@@ -27,6 +27,9 @@ part 'group_reader.dart';
 part 'work.dart';
 part 'weeks.dart';
 part 'parts.dart';
+part 'home_blocks.dart';
+part 'week_review.dart';
+part 'calm.dart';
 part 'practice.dart';
 part 'forms.dart';
 part 'traits.dart';
@@ -725,89 +728,4 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       ),
     ),
   );
-}
-
-Widget home(VoidCallback toSteps) {
-  return list([
-    dayCard(DateTime.now()),
-    const TodayPrompts(),
-    LayoutBuilder(
-      builder: (c, box) {
-        final row =
-            box.maxWidth >= 320 && MediaQuery.textScalerOf(c).scale(14) <= 16;
-        final primary = FilledButton(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(0, 54),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          onPressed: () => journal('cr', 'Кризисная', crisis, tips: hints),
-          child: const Text('Заполнить кризисную', textAlign: TextAlign.center),
-        );
-        final secondary = FilledButton.tonal(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(0, 54),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          onPressed: support,
-          child: const Text('Мне нужна поддержка', textAlign: TextAlign.center),
-        );
-        return row
-            ? Row(
-                children: [
-                  Expanded(child: primary),
-                  const SizedBox(width: 8),
-                  Expanded(child: secondary),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [primary, const SizedBox(height: 6), secondary],
-              );
-      },
-    ),
-    quickAccess(),
-    Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTileTheme(
-        data: const ListTileThemeData(
-          minLeadingWidth: 24,
-          horizontalTitleGap: 14,
-          iconColor: null,
-        ),
-        child: Column(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.edit_note_rounded),
-              title: const Text('Текущая работа по шагу'),
-              subtitle: stepSummary(),
-              onTap: toSteps,
-            ),
-            const Divider(height: 1, indent: 54, endIndent: 16),
-            ritualTile(),
-            ListTile(
-              leading: const Icon(Icons.air_rounded),
-              title: const Text('Тихая пауза'),
-              onTap: quiet,
-            ),
-            ListTile(
-              leading: const Icon(Icons.compare_arrows_rounded),
-              title: const Text('14 характерных особенностей'),
-              onTap: () => traitHub(),
-            ),
-            const ExpansionTile(
-              title: Text('Дерево опор'),
-              leading: Icon(Icons.park_outlined),
-              children: [Tree()],
-            ),
-          ],
-        ),
-      ),
-    ),
-  ]);
 }

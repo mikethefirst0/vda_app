@@ -94,6 +94,8 @@ void main() {
   testWidgets('Карта частей: диалог, очередь говорящих, своя часть', (t) async {
     await start(t);
     await press(t, find.text('Практики'));
+    await t.ensureVisible(find.text('Карта внутренних частей'));
+    await t.pumpAndSettle();
     await press(t, find.text('Карта внутренних частей'));
     expect(find.byKey(const ValueKey('part-kid')), findsOneWidget);
     expect(find.byKey(const ValueKey('part-love')), findsOneWidget);

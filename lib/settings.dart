@@ -8,6 +8,11 @@ void settings() {
     () => StatefulBuilder(
       builder: (c, set) => list([
         tile('Внешний вид и шрифт', appearance, icon: Icons.palette_outlined),
+        tile(
+          'Главный экран',
+          homeBuilder,
+          icon: Icons.dashboard_customize_outlined,
+        ),
         tile('Мои ежедневники', manageFeeds, icon: Icons.tune),
         tile('Напоминания', reminders, icon: Icons.notifications_none),
         head('Приватность'),
