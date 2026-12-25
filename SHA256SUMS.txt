@@ -1,0 +1,2 @@
+a30fbcaff6ed22f446af26b2c96378ce76eed7d16277d648f099844d81df3327  Opora-Android-arm64.apk
+71bb2b6877ba8febeca552f4e1fbc8365ee96a770e9d37bc0a632bab633c406e  Opora-Windows-x64.zip
