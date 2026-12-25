@@ -256,7 +256,13 @@ Widget annotated({
               );
             });
             if (workbook) {
-              action('В шаг ${step()}', () => addQuestion(quote, suffix));
+              final guide = v.get('book:3')?['id'] == scope;
+              action(guide ? 'В вопросы темы' : 'В шаг ${step()}', () {
+                if (guide != parentTrack) {
+                  pref('_track', guide ? 'parent' : 'yellow');
+                }
+                addQuestion(quote, suffix);
+              });
             }
           }
           return AdaptiveTextSelectionToolbar.buttonItems(

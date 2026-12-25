@@ -18,6 +18,7 @@ import 'book.dart';
 import 'group_texts.dart';
 part 'group_reader.dart';
 part 'work.dart';
+part 'weeks.dart';
 part 'practice.dart';
 part 'forms.dart';
 part 'traits.dart';

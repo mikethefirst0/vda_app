@@ -331,27 +331,20 @@ class Tree extends StatefulWidget {
 }
 
 class _TreeState extends State<Tree> {
-  final active = <int>{};
-  static bool played = false;
-  bool touched = false;
-  @override
-  void initState() {
-    super.initState();
-    if (!played && motion) {
-      played = true;
-      for (int i = 0; i < 14; i++) {
-        Future.delayed(Duration(milliseconds: 700 + 130 * i), () {
-          if (mounted && !touched) {
-            setState(() => active.add(i));
-          }
-        });
-      }
-    }
-  }
+  final active = <int>{for (int i = 0; i < 14; i++) i};
 
   Widget leaf(int i) {
     final positive = active.contains(i);
-    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final fill = positive
+        ? (dark ? const Color(0xff1f4a2c) : const Color(0xffd3ebd0))
+        : (dark ? const Color(0xff6b211c) : const Color(0xffffd9d4));
+    final ink = positive
+        ? (dark ? const Color(0xffd3ebd0) : const Color(0xff173d24))
+        : (dark ? const Color(0xffffdad5) : const Color(0xff5c1410));
+    final accent = positive
+        ? (dark ? const Color(0xff8fd19e) : const Color(0xff2e7d43))
+        : (dark ? const Color(0xffffb4a9) : const Color(0xffb3261e));
     final radius = BorderRadius.only(
       topLeft: Radius.circular(i.isEven ? 30 : 9),
       bottomRight: Radius.circular(i.isEven ? 30 : 9),
@@ -361,11 +354,10 @@ class _TreeState extends State<Tree> {
     return Expanded(
       child: Semantics(
         button: true,
-        label: 'Черта ${i + 1}',
+        label: '${positive ? "Опора" : "Черта"} ${i + 1}',
         child: GestureDetector(
           key: ValueKey('leaf-$i'),
           onTap: () => setState(() {
-            touched = true;
             if (!active.remove(i)) {
               active.add(i);
             }
@@ -376,21 +368,13 @@ class _TreeState extends State<Tree> {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
             constraints: const BoxConstraints(minHeight: 92),
-            decoration: BoxDecoration(
-              color: positive
-                  ? scheme.primaryContainer
-                  : scheme.tertiaryContainer,
-              borderRadius: radius,
-            ),
+            decoration: BoxDecoration(color: fill, borderRadius: radius),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   '${i + 1}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: positive ? scheme.primary : scheme.tertiary,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: accent),
                 ),
                 AnimatedSwitcher(
                   duration: transition,
@@ -401,9 +385,7 @@ class _TreeState extends State<Tree> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: positive
-                          ? scheme.onPrimaryContainer
-                          : scheme.onTertiaryContainer,
+                      color: ink,
                     ),
                   ),
                 ),
@@ -421,12 +403,11 @@ class _TreeState extends State<Tree> {
     child: Column(
       children: [
         const Text(
-          'Нажатие меняет черту на опору. Удержание открывает полный текст.',
+          'Зелёный лист — опора. Нажатие покажет черту красным. Удержание открывает полный текст.',
           textAlign: TextAlign.center,
         ),
         TextButton(
           onPressed: () => setState(() {
-            touched = true;
             if (active.length == 14) {
               active.clear();
             } else {

@@ -358,6 +358,40 @@ void main() {
     expect(find.byTooltip('Закладки и заметки'), findsNothing);
     expect(find.byType(SelectableText), findsNothing);
   });
+  testWidgets('Дерево: опоры зелёные по умолчанию, черты красные', (t) async {
+    await start(t);
+    await t.ensureVisible(find.text('Дерево опор'));
+    await t.pumpAndSettle();
+    await press(t, find.text('Дерево опор'));
+    final leaf = find.byKey(const ValueKey('leaf-0'));
+    await t.ensureVisible(leaf);
+    await t.pumpAndSettle();
+    Color fill() =>
+        (t
+                    .widget<AnimatedContainer>(
+                      find.descendant(
+                        of: leaf,
+                        matching: find.byType(AnimatedContainer),
+                      ),
+                    )
+                    .decoration
+                as BoxDecoration)
+            .color!;
+    for (int i = 0; i < 14; i++) {
+      expect(find.text(traitRows[i][1]), findsOneWidget);
+      expect(find.text(traitRows[i][0]), findsNothing);
+    }
+    expect(fill().g, greaterThan(fill().r));
+    await press(t, leaf);
+    expect(find.text(traitRows[0][0]), findsOneWidget);
+    expect(find.text(traitRows[0][1]), findsNothing);
+    expect(fill().r, greaterThan(fill().g));
+    await t.ensureVisible(find.text('Показать все опоры'));
+    await t.pumpAndSettle();
+    await press(t, find.text('Показать все опоры'));
+    expect(find.text(traitRows[0][1]), findsOneWidget);
+    expect(fill().g, greaterThan(fill().r));
+  });
   testWidgets('Главная: черта 14, тёмная тема и скрытие первого дневника', (
     t,
   ) async {

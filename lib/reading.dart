@@ -327,7 +327,7 @@ class _BookReaderState extends State<BookReader> {
         text: line,
         title: chapters[pos]['title'],
         query: query,
-        workbook: widget.slot == 1,
+        workbook: widget.slot == 1 || widget.slot == 3,
         style: TextStyle(
           fontSize: typeSize,
           height: leading,
@@ -443,10 +443,11 @@ Widget meetingText(String key, bool public, {String? label, String? hint}) =>
 Widget resources({bool public = false}) => list([
   head('В начале собрания'),
   meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
-  meetingText('the_problem', public, hint: 'Или 14 характерных особенностей'),
+  meetingText('the_problem', public),
   tile(
     '14 характерных особенностей',
     () => traitHub(public: public),
+    sub: 'Список черт • отдельный текст',
     icon: Icons.compare_arrows,
   ),
   meetingText('the_solution', public),

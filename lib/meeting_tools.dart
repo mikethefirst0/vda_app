@@ -10,16 +10,19 @@ class SharingTimer extends StatefulWidget {
 
 class _SharingTimerState extends State<SharingTimer> {
   final watch = Stopwatch();
-  int minutes = 3;
+  int total = ((v.get('_timer') ?? 180) as int).clamp(30, 1800);
   Timer? tick;
-  int get remaining =>
-      (minutes * 60 - watch.elapsed.inSeconds).clamp(0, minutes * 60);
+  int get remaining => (total - watch.elapsed.inSeconds).clamp(0, total);
+  int get warning => total > 60 ? 30 : 10;
   void reset(int value) {
     tick?.cancel();
     watch
       ..stop()
       ..reset();
-    setState(() => minutes = value);
+    setState(() => total = value.clamp(30, 1800));
+    if (v.get('_timer') != total) {
+      pref('_timer', total);
+    }
   }
 
   void toggle() {
@@ -57,7 +60,7 @@ class _SharingTimerState extends State<SharingTimer> {
     final scheme = Theme.of(context).colorScheme;
     final color = seconds == 0
         ? scheme.error
-        : seconds <= 30
+        : seconds <= warning
         ? scheme.tertiary
         : scheme.primary;
     return list([
@@ -70,11 +73,28 @@ class _SharingTimerState extends State<SharingTimer> {
         alignment: WrapAlignment.center,
         spacing: 6,
         children: [
-          for (final n in [1, 3, 4, 5])
+          for (final n in [60, 150, 180, 210, 240, 300])
             ChoiceChip(
-              label: Text('$n мин'),
-              selected: n == minutes,
+              label: Text(durationLabel(n)),
+              selected: n == total,
               onSelected: watch.isRunning ? null : (_) => reset(n),
+            ),
+        ],
+      ),
+      Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          for (final d in [-30, -10, 10, 30])
+            TextButton(
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                minimumSize: const Size(0, 40),
+              ),
+              onPressed: watch.isRunning || total + d < 30 || total + d > 1800
+                  ? null
+                  : () => reset(total + d),
+              child: Text('${d > 0 ? "+" : "−"}${d.abs()} с'),
             ),
         ],
       ),
@@ -90,7 +110,7 @@ class _SharingTimerState extends State<SharingTimer> {
                 Positioned.fill(
                   child: CircularProgressIndicator(
                     strokeWidth: 9,
-                    value: seconds / (minutes * 60),
+                    value: seconds / total,
                     color: color,
                     backgroundColor: scheme.surfaceContainerHighest,
                   ),
@@ -117,9 +137,9 @@ class _SharingTimerState extends State<SharingTimer> {
       Text(
         seconds == 0
             ? 'Время вышло'
-            : seconds <= 30
-            ? 'Осталось не больше 30 секунд'
-            : minutes == 1
+            : seconds <= warning
+            ? 'Осталось не больше $warning секунд'
+            : total == 60
             ? 'Минута молчания'
             : 'Время для высказывания',
         textAlign: TextAlign.center,
@@ -137,13 +157,14 @@ class _SharingTimerState extends State<SharingTimer> {
               : 'Начать',
         ),
       ),
-      TextButton(
-        onPressed: () => reset(minutes),
-        child: const Text('Сбросить'),
-      ),
+      TextButton(onPressed: () => reset(total), child: const Text('Сбросить')),
     ]);
   }
 }
+
+String durationLabel(int seconds) => seconds % 60 == 0
+    ? '${seconds ~/ 60} мин'
+    : '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, "0")}';
 
 List<String> shareFragments(String id, int count) {
   final parts = <String>[];

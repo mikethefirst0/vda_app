@@ -3,20 +3,15 @@ part of 'main.dart';
 int step() => v.get('_step') ?? 1;
 String roundId() => v.get('_round') ?? 'first';
 String roundName() => v.get('round:${roundId()}') ?? 'Первый круг';
-String scope() => '${roundId()}:${step()}';
-String? current() => v.get('_current:${scope()}');
-List pool() {
-  final b = v.get('book:1');
-  return v.get('pool:${scope()}') ??
-      [
-        for (final q in b?['tasks'] ?? [])
-          if (q['step'] == step())
-            {
-              'key': '${b["id"]}:${q["c"]}:${q["i"]}',
-              'text': '${q["section"]}\n${q["text"]}',
-            },
-      ];
+String scope() => parentTrack
+    ? '${roundId()}:${guideUnits().isNotEmpty ? "lpg" : "lp"}:${unit()}'
+    : '${roundId()}:${step()}';
+String? current() {
+  final s = scope(), weeks = weeksOf(s);
+  return weeks.isEmpty ? null : weeks[weekIndex(s, weeks)].id;
 }
+
+List pool() => v.get('pool:${scope()}') ?? sourcePool();
 
 void addQuestion(String text, String key) {
   final items = pool();
@@ -28,25 +23,31 @@ void addQuestion(String text, String key) {
     ...items,
     {'key': key, 'text': text},
   ], history: false);
-  say('Добавлено в шаг ${step()}');
+  say('Добавлено • ${unitShort()}');
 }
 
 void selectQuestions() {
-  final b = v.get('book:1');
+  final slot = parentTrack ? 3 : 1;
+  final b = v.get('book:$slot');
   if (b == null) {
-    say('Сначала загрузите Жёлтую тетрадь или добавьте вопросы вручную');
+    say(
+      parentTrack
+          ? 'Сначала загрузите путеводитель в разделе «Книги» или добавьте вопросы вручную'
+          : 'Сначала загрузите Жёлтую тетрадь или добавьте вопросы вручную',
+    );
     return;
   }
   final qs = (b['questions'] as List)
       .where(
         (q) =>
+            parentTrack ||
             b['steps']?['${step()}'] == null ||
             b['chapters'][q['c']]['step'] == step(),
       )
       .toList();
   final selected = <int>{};
   page(
-    'Пункты • шаг ${step()}',
+    'Пункты • ${unitShort()}',
     () => StatefulBuilder(
       builder: (c, set) => Column(
         children: [
@@ -94,52 +95,6 @@ void selectQuestions() {
           ),
         ],
       ),
-    ),
-  );
-}
-
-void batch() {
-  final s = scope();
-  final used = {
-    for (final id in v.ids('set:$s:'))
-      for (final q in v.get(id)) q['key'],
-  };
-  final available = pool().where((x) => !used.contains(x['key'])).toList();
-  if (available.isEmpty) {
-    page('Пополнить шаг ${step()}', () => list(questionTools()));
-    return;
-  }
-  final chosen = available.take(3).toList();
-  page(
-    'Следующие вопросы',
-    () => StatefulBuilder(
-      builder: (c, set) => list([
-        for (final (i, q) in chosen.indexed)
-          tile(
-            q['text'],
-            () => page(
-              'Заменить пункт',
-              () => list([
-                for (final other in available)
-                  if (!chosen.contains(other))
-                    tile(other['text'], () {
-                      set(() => chosen[i] = other);
-                      nav.currentState!.pop();
-                    }),
-              ]),
-            ),
-            sub: 'Пункт ${i + 1} • заменить',
-          ),
-        FilledButton(
-          onPressed: () {
-            final id = 'set:$s:${uid()}';
-            v.put(id, chosen);
-            v.put('_current:$s', id);
-            Navigator.pop(c);
-          },
-          child: const Text('К ответам'),
-        ),
-      ]),
     ),
   );
 }
@@ -236,8 +191,22 @@ Future<void> manualQuestion() async {
 }
 
 List<Widget> questionTools() => [
-  tile('Разобрать пункты Жёлтой тетради', selectQuestions),
+  tile('План недель', weekPlan, icon: Icons.calendar_view_week),
+  tile(
+    parentTrack
+        ? 'Выбрать вопросы из путеводителя'
+        : 'Разобрать пункты Жёлтой тетради',
+    selectQuestions,
+  ),
   tile('Добавить вопрос вручную', manualQuestion),
+  if (parentTrack && guideUnits().isEmpty)
+    tile('Добавить свою тему', () async {
+      final name = await ask('Название темы');
+      if (name != null && name.trim().isNotEmpty) {
+        v.put('lpunits', [...v.get('lpunits') ?? const [], name.trim()]);
+        pref('_unit', parentUnits().length);
+      }
+    }, icon: Icons.add),
   if (pool().isNotEmpty)
     tile(
       'Проверить очередь • ${pool().length}',
@@ -294,6 +263,7 @@ void chooseRound() => page(
         v.put('round:$id', name);
         v.put('_round', id);
         v.put('_step', 1);
+        pref('_unit', 1);
         nav.currentState!.pop();
       }
     }),
@@ -307,81 +277,155 @@ List remaining(String s) {
   return pool().where((q) => !used.contains(q['key'])).toList();
 }
 
-void activateSet(String s, String id, List items) {
-  if (v.get(id) == null) {
-    v.put(id, items);
-  }
-  if (v.get('_current:$s') != id) {
-    v.put('_current:$s', id, history: false);
-  }
-}
-
 Widget steps() {
-  final s = scope(), sets = v.ids('set:$s:');
-  final cur = current();
-  final remainingItems = remaining(s);
-  final existing = cur != null && v.get(cur) != null
-      ? cur
-      : remainingItems.isEmpty
-      ? sets.firstOrNull
-      : null;
-  final items = existing == null
-      ? remainingItems.take(3).toList()
-      : v.get(existing) as List;
-  final candidate = existing ?? 'set:$s:${uid()}';
-  String ensure() {
-    final id = existing ?? v.get('_current:$s') ?? candidate;
-    activateSet(s, id, items);
-    return id;
-  }
-
+  final s = scope(), weeks = weeksOf(s);
+  final at = weekIndex(s, weeks);
+  final week = weeks.isEmpty ? null : weeks[at];
+  final existing = week?.id;
+  final items = week?.items ?? const [];
+  String ensure() => materialize(s, at);
   final done = existing == null
       ? 0
-      : List.generate(items.length, (i) => v.get('a:$existing:$i'))
-            .where(
-              (x) =>
-                  x is Map &&
-                  x.values.whereType<String>().any((a) => a.trim().isNotEmpty),
-            )
-            .length;
+      : List.generate(
+          items.length,
+          (i) => v.get('a:$existing:$i'),
+        ).where(answered).length;
+  final units = parentTrack ? parentUnits() : const <String>[];
+  void go(int index) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    pref('_week:$s', index);
+  }
+
   return KeyedSubtree(
-    key: ValueKey('$s:${items.isEmpty ? "empty" : items.first["key"]}'),
+    key: ValueKey('$s:$at:${items.isEmpty ? "empty" : items.first["key"]}'),
     child: list([
+      SegmentedButton<bool>(
+        showSelectedIcon: false,
+        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+        segments: [
+          for (final (i, name) in [
+            'Жёлтая тетрадь',
+            'Любящий родитель',
+          ].indexed)
+            ButtonSegment(
+              value: i == 1,
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(name, maxLines: 1, softWrap: false),
+              ),
+            ),
+        ],
+        selected: {parentTrack},
+        onSelectionChanged: (x) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          pref('_track', x.first ? 'parent' : 'yellow');
+        },
+      ),
       Row(
         children: [
-          DropdownButton<int>(
-            value: step(),
-            underline: const SizedBox.shrink(),
-            items: [
-              for (int i = 1; i <= 12; i++)
-                DropdownMenuItem(
-                  value: i,
-                  child: Text(
-                    'Шаг $i',
-                    style: const TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w600,
+          if (parentTrack)
+            Expanded(
+              flex: 3,
+              child: DropdownButton<int>(
+                value: unit(),
+                isExpanded: true,
+                underline: const SizedBox.shrink(),
+                items: [
+                  for (final (i, name) in units.indexed)
+                    DropdownMenuItem(
+                      value: i + 1,
+                      child: Text(
+                        name,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
+                onChanged: (n) {
+                  if (n != null) {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    pref('_unit', n);
+                  }
+                },
+              ),
+            )
+          else ...[
+            DropdownButton<int>(
+              value: step(),
+              underline: const SizedBox.shrink(),
+              items: [
+                for (int i = 1; i <= 12; i++)
+                  DropdownMenuItem(
+                    value: i,
+                    child: Text(
+                      'Шаг $i',
+                      style: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-            ],
-            onChanged: (n) {
-              if (n != null) {
-                FocusManager.instance.primaryFocus?.unfocus();
-                v.put('_step', n);
-              }
-            },
-          ),
-          const Spacer(),
-          Flexible(
-            child: TextButton(
-              onPressed: chooseRound,
-              child: Text(roundName(), overflow: TextOverflow.ellipsis),
+              ],
+              onChanged: (n) {
+                if (n != null) {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  v.put('_step', n);
+                }
+              },
+            ),
+          ],
+          Expanded(
+            flex: 2,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: chooseRound,
+                child: Text(roundName(), overflow: TextOverflow.ellipsis),
+              ),
             ),
           ),
         ],
       ),
       if (items.isNotEmpty) ...[
+        Row(
+          children: [
+            IconButton(
+              tooltip: 'Предыдущая неделя',
+              visualDensity: VisualDensity.compact,
+              onPressed: at == 0 ? null : () => go(at - 1),
+              icon: const Icon(Icons.chevron_left),
+            ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.center,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Неделя ${at + 1} из ${weeks.length}',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Следующая неделя',
+              visualDensity: VisualDensity.compact,
+              onPressed: at + 1 >= weeks.length ? null : () => go(at + 1),
+              icon: const Icon(Icons.chevron_right),
+            ),
+            TextButton.icon(
+              onPressed: weekPlan,
+              icon: const Icon(Icons.calendar_view_week, size: 18),
+              label: const Text('План'),
+            ),
+          ],
+        ),
         Row(
           children: [
             Expanded(child: Text('Ответы: $done из ${items.length}')),
@@ -406,18 +450,15 @@ Widget steps() {
             resolve: () => 'a:${ensure()}:$i',
             index: i,
           ),
-        if (existing != null && remainingItems.isNotEmpty)
+        if (at + 1 < weeks.length)
           TextButton(
-            onPressed: () {
-              final next = 'set:$s:${uid()}';
-              activateSet(s, next, remainingItems.take(3).toList());
-            },
-            child: const Text('Следующие 3 вопроса'),
+            onPressed: () => go(at + 1),
+            child: Text('Перейти к неделе ${at + 2}'),
           ),
       ] else ...[
         StepAnswer(
           key: ValueKey('reflection:$s'),
-          question: prompts[step() - 1],
+          question: prompt(),
           record: 'reflection:$s',
           resolve: () => 'reflection:$s',
           index: 0,
@@ -429,51 +470,55 @@ Widget steps() {
           label: const Text('Добавить свой вопрос'),
         ),
       ],
-      tile(
-        'Инструменты шага ${step()}',
-        () => stepKit(step()),
-        icon: Icons.handyman_outlined,
-      ),
-      if (step() == 1) tile('Упражнение 1 • семейное дерево', family),
-      if (step() == 4) ...[
-        if (v.get('book:1')?['tasks'] != null)
-          tile('Упражнения и таблицы из тетради', workbookForms),
-        tile('Семейное дерево', family),
-        tile('Инвентаризация обид', inventory),
-      ],
-      if (step() == 8 || step() == 9) tile('Ущерб и возмещение', amends),
-      if (step() == 10)
+      if (parentTrack)
         tile(
-          'Вечерний обзор',
-          () => journal('evening', 'Сегодня', [
-            'За что я себе благодарен?',
-            'Где мне было трудно?',
-            'Что можно исправить завтра?',
-          ]),
+          'Практики любящего родителя',
+          () => page(
+            'Практики любящего родителя',
+            () => list([
+              for (final (i, p) in parentStages.indexed)
+                tile(
+                  p.first,
+                  () => journal('parent:$i', p.first, p.skip(1).toList()),
+                  sub: p[1],
+                ),
+            ]),
+          ),
+          icon: Icons.spa_outlined,
+        )
+      else ...[
+        tile(
+          'Инструменты шага ${step()}',
+          () => stepKit(step()),
+          icon: Icons.handyman_outlined,
         ),
-      if (sets.isNotEmpty)
-        ExpansionTile(
-          title: Text('Мои подборки • ${sets.length}'),
-          children: [
-            for (final id in sets)
-              tile(stamp(v.rows[id]['t']), () {
-                v.put('_current:$s', id);
-              }, sub: v.get(id).first['text']),
-          ],
-        ),
+        if (step() == 1) tile('Упражнение 1 • семейное дерево', family),
+        if (step() == 4) ...[
+          if (v.get('book:1')?['tasks'] != null)
+            tile('Упражнения и таблицы из тетради', workbookForms),
+          tile('Семейное дерево', family),
+          tile('Инвентаризация обид', inventory),
+        ],
+        if (step() == 8 || step() == 9) tile('Ущерб и возмещение', amends),
+        if (step() == 10)
+          tile(
+            'Вечерний обзор',
+            () => journal('evening', 'Сегодня', [
+              'За что я себе благодарен?',
+              'Где мне было трудно?',
+              'Что можно исправить завтра?',
+            ]),
+          ),
+      ],
       ExpansionTile(
         title: const Text('Настроить вопросы'),
-        children: [
-          if (remainingItems.isNotEmpty)
-            tile('Выбрать или заменить вопросы', batch),
-          ...questionTools(),
-        ],
+        children: questionTools(),
       ),
       ExpansionTile(
-        title: const Text('Материалы по шагу'),
+        title: Text(parentTrack ? 'Материалы' : 'Материалы по шагу'),
         leading: const Icon(Icons.menu_book_outlined),
         children: [
-          for (final slot in [1, 0])
+          for (final slot in parentTrack ? [3] : [1, 0])
             ListTile(
               dense: true,
               title: Text(books[slot]),
@@ -484,16 +529,28 @@ Widget steps() {
               ),
               onTap: () => v.get('book:$slot') == null
                   ? load(slot)
-                  : readBook(slot, v.get('book:$slot')['steps']?['${step()}']),
+                  : readBook(
+                      slot,
+                      parentTrack
+                          ? null
+                          : v.get('book:$slot')['steps']?['${step()}'],
+                    ),
+            ),
+          if (parentTrack)
+            ListTile(
+              dense: true,
+              title: const Text('Материалы любящего родителя'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: parentPath,
             ),
           if (items.isNotEmpty)
             tile(
-              prompts[step() - 1],
+              prompt(),
               () => edit(
                 'reflection:$s',
                 'Мои размышления',
                 ['Запись'],
-                intro: prompts[step() - 1],
+                intro: prompt(),
                 focusFirst: true,
               ),
               sub: 'Авторская подсказка',

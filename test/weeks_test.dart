@@ -1,0 +1,218 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vda_app/main.dart';
+
+void main() {
+  setUp(() {
+    v.rows = {};
+    v.queue = Completer<void>().future;
+  });
+  Future<void> start(WidgetTester t) async {
+    t.view.physicalSize = const Size(360, 780);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const App());
+    await t.pumpAndSettle();
+  }
+
+  Future<void> press(WidgetTester t, Finder f) async {
+    await t.ensureVisible(f);
+    await t.pumpAndSettle();
+    await t.tap(f);
+    await t.pumpAndSettle();
+  }
+
+  void seed(int count) => pref('pool:first:1', [
+    for (int i = 1; i <= count; i++) {'key': 'q$i', 'text': 'Вопрос $i'},
+  ]);
+  List<List<String>> keys() => [
+    for (final w in planOf('first:1')) [for (final q in w) q['key'] as String],
+  ];
+
+  test('Недели по три вопроса, перенос сохраняет ответ', () {
+    seed(7);
+    expect(keys(), [
+      ['q1', 'q2', 'q3'],
+      ['q4', 'q5', 'q6'],
+      ['q7'],
+    ]);
+    final first = materialize('first:1', 0);
+    v.put('a:$first:1', {'Ответ': 'Мой ответ'});
+    final plan = planOf('first:1');
+    plan[2].add(plan[0].removeAt(1));
+    applyPlan('first:1', plan);
+    expect(keys(), [
+      ['q1', 'q3'],
+      ['q4', 'q5', 'q6'],
+      ['q7', 'q2'],
+    ]);
+    final ids = weekIds('first:1');
+    expect(ids, hasLength(3));
+    expect(ids.first, first);
+    expect(v.get('a:${ids[2]}:1')['Ответ'], 'Мой ответ');
+    expect(v.get('a:$first:1'), isNull);
+    expect(remaining('first:1'), isEmpty);
+    expect(current(), first);
+  });
+
+  test('Перемешивание не трогает отвеченные, размер недели меняется', () {
+    seed(8);
+    final first = materialize('first:1', 0);
+    v.put('a:$first:0', {'Ответ': 'Готово'});
+    final mixed = shuffled(planOf('first:1'), Random(4));
+    expect(mixed.map((w) => w.length), [3, 3, 2]);
+    expect(mixed[0][0]['key'], 'q1');
+    expect(mixed.expand((w) => w).map((q) => q['key']).toSet(), hasLength(8));
+    applyPlan('first:1', chunk(mixed.expand((w) => w).toList(), 2));
+    expect(keys().map((w) => w.length), [2, 2, 2, 2]);
+    expect(v.get('a:$first:0')['Ответ'], 'Готово');
+    final plan = planOf('first:1')..removeLast();
+    applyPlan('first:1', plan);
+    expect(weekIds('first:1'), hasLength(3));
+    expect(keys().expand((w) => w), hasLength(6));
+  });
+
+  test('Старые подборки идут первыми неделями по времени создания', () {
+    seed(5);
+    v.put('set:first:1:200', [
+      {'key': 'q2', 'text': 'Вопрос 2'},
+    ]);
+    v.put('set:first:1:100', [
+      {'key': 'q1', 'text': 'Вопрос 1'},
+    ]);
+    expect(weekIds('first:1'), ['set:first:1:100', 'set:first:1:200']);
+    expect(keys(), [
+      ['q1'],
+      ['q2'],
+      ['q3', 'q4', 'q5'],
+    ]);
+    expect(weekIndex('first:1', weeksOf('first:1')), 2);
+  });
+
+  test('Главы путеводителя становятся разделами дорожки', () {
+    pref('_track', 'parent');
+    expect(scope(), 'first:lp:1');
+    expect(sourcePool(), hasLength(6));
+    pref('book:3', {
+      'id': 'guide-test',
+      'chapters': [
+        for (final title in ['Введение', 'Глава 1. А', 'Вопросы', 'Глава 2. Б'])
+          {
+            'title': title,
+            'lines': [title],
+          },
+        {
+          'title': 'Глава 3. В',
+          'lines': ['Глава 3. В'],
+        },
+      ],
+      'questions': [
+        {'c': 0, 'i': 1, 'text': 'Вне глав?'},
+        {'c': 2, 'i': 1, 'text': 'Первый вопрос?'},
+        {'c': 3, 'i': 1, 'text': 'Второй вопрос?'},
+      ],
+    });
+    expect(parentUnits(), ['Глава 1. А', 'Глава 2. Б', 'Глава 3. В']);
+    expect(scope(), 'first:lpg:1');
+    expect(pool().single['text'], 'Первый вопрос?');
+    pref('_unit', 2);
+    expect(pool().single['text'], 'Второй вопрос?');
+    expect(unitShort(), 'Глава 2');
+  });
+
+  testWidgets('Шаги: недели, план и перенос вопроса стрелкой', (t) async {
+    seed(7);
+    await start(t);
+    await press(t, find.text('Шаги'));
+    expect(find.text('Неделя 1 из 3'), findsOneWidget);
+    expect(find.text('Вопрос 1'), findsOneWidget);
+    await press(t, find.byTooltip('Следующая неделя'));
+    expect(find.text('Неделя 2 из 3'), findsOneWidget);
+    expect(find.text('Вопрос 4'), findsOneWidget);
+    expect(find.text('Вопрос 1'), findsNothing);
+    expect(v.ids('set:first:1:'), isEmpty);
+    await t.enterText(find.byType(TextField).first, 'Ответ недели 2');
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pumpAndSettle();
+    expect(v.ids('set:first:1:'), hasLength(2));
+    expect(v.get('a:${current()}:0')['Ответ'], 'Ответ недели 2');
+    await press(t, find.text('План'));
+    expect(find.text('Неделя 2 • текущая'), findsOneWidget);
+    await press(t, find.byKey(const ValueKey('up-1-0')));
+    expect(keys(), [
+      ['q1', 'q2', 'q3', 'q4'],
+      ['q5', 'q6'],
+      ['q7'],
+    ]);
+    expect(v.get('a:${weekIds("first:1").first}:3')['Ответ'], 'Ответ недели 2');
+    expect(find.text('Неделя 1 • текущая'), findsOneWidget);
+    await press(t, find.byKey(const ValueKey('menu-2-0')));
+    await press(t, find.text('В неделю 2'));
+    expect(keys(), [
+      ['q1', 'q2', 'q3', 'q4'],
+      ['q5', 'q6', 'q7'],
+    ]);
+    await t.drag(find.byType(ListView).last, const Offset(0, 3000));
+    await t.pumpAndSettle();
+    await press(t, find.byTooltip('Вопросов в неделе'));
+    await press(t, find.text('По 2 в неделе').last);
+    expect(keys().map((w) => w.length), [2, 2, 2, 1]);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.textContaining('из 4'), findsOneWidget);
+  });
+
+  testWidgets('Переключатель дорожки открывает вопросы любящего родителя', (
+    t,
+  ) async {
+    seed(3);
+    await start(t);
+    await press(t, find.text('Шаги'));
+    await press(t, find.text('Любящий родитель'));
+    expect(parentTrack, isTrue);
+    expect(find.text(parentQuestions[0][0]), findsOneWidget);
+    expect(find.text('Вопрос 1'), findsNothing);
+    expect(find.text('Неделя 1 из 2'), findsOneWidget);
+    expect(find.textContaining('Инструменты шага'), findsNothing);
+    await t.enterText(find.byType(TextField).first, 'Дома у окна');
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pumpAndSettle();
+    expect(v.ids('set:first:lp:1:'), hasLength(1));
+    expect(v.ids('set:first:1:'), isEmpty);
+    await press(t, find.text('Жёлтая тетрадь'));
+    expect(find.text('Вопрос 1'), findsOneWidget);
+    expect(find.text('Дома у окна'), findsNothing);
+  });
+
+  testWidgets('Таймер 3:30 и подстройка по 10 и 30 секунд', (t) async {
+    await start(t);
+    openTimer();
+    await t.pumpAndSettle();
+    await press(t, find.text('3:30'));
+    expect(find.text('03:30'), findsOneWidget);
+    await press(t, find.text('2:30'));
+    expect(find.text('02:30'), findsOneWidget);
+    await press(t, find.text('+10 с'));
+    await press(t, find.text('+30 с'));
+    expect(find.text('03:10'), findsOneWidget);
+    expect(v.get('_timer'), 190);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    openTimer();
+    await t.pumpAndSettle();
+    expect(find.text('03:10'), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('Группы: Проблема и 14 черт идут отдельными пунктами', (t) async {
+    await start(t);
+    await press(t, find.text('Группы'));
+    expect(find.text('Проблема'), findsOneWidget);
+    expect(find.textContaining('Или 14'), findsNothing);
+    expect(find.text('14 характерных особенностей'), findsOneWidget);
+  });
+}

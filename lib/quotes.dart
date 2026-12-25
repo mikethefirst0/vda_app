@@ -158,8 +158,9 @@ Widget stepSummary() {
   final id = current();
   final rows = id == null ? null : v.get(id);
   if (rows is! List || rows.isEmpty) {
-    return Text('Шаг ${step()} • ${roundName()}');
+    return Text('${unitShort()} • ${roundName()}');
   }
+  final week = weekIndex(scope(), weeksOf(scope())) + 1;
   final done = List.generate(rows.length, (i) => v.get('a:$id:$i'))
       .where(
         (a) =>
@@ -171,7 +172,7 @@ Widget stepSummary() {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Шаг ${step()} • ${roundName()} • $done из ${rows.length}',
+        '${unitShort()} • неделя $week • $done из ${rows.length}',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
@@ -204,10 +205,14 @@ Widget quickAccess() => Builder(
                 child: Icon(icon, color: scheme.onSecondaryContainer, size: 23),
               ),
               const SizedBox(height: 5),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: Theme.of(c).textTheme.labelLarge,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: Theme.of(c).textTheme.labelLarge,
+                ),
               ),
             ],
           ),
