@@ -72,6 +72,7 @@ Future<void> load(int slot) async {
 }
 
 Widget library() => list([
+  tile('Мои цитаты и закладки', quoteShelf, icon: Icons.format_quote_rounded),
   tile('Ежедневники • читать по дате', daily),
   for (final (i, name) in books.indexed)
     Builder(
@@ -123,10 +124,13 @@ Widget library() => list([
     'Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.',
   ),
 ]);
-void readBook(int slot, [int? at]) {
+void readBook(int slot, [int? at, int startLine = 0, String highlight = '']) {
   final b = v.get('book:$slot');
   if (b != null) {
-    page(books[slot], () => BookReader(slot, b, at));
+    page(
+      books[slot],
+      () => BookReader(slot, b, at, startLine: startLine, highlight: highlight),
+    );
   }
 }
 
@@ -161,7 +165,16 @@ TextSpan foundText(String line, String query, ColorScheme scheme) {
 }
 
 class BookReader extends StatefulWidget {
-  const BookReader(this.slot, this.book, this.start, {super.key});
+  const BookReader(
+    this.slot,
+    this.book,
+    this.start, {
+    super.key,
+    this.startLine = 0,
+    this.highlight = '',
+  });
+  final int startLine;
+  final String highlight;
   final int slot;
   final Data book;
   final int? start;
@@ -173,8 +186,9 @@ class _BookReaderState extends State<BookReader> {
   List get chapters => widget.book['chapters'];
   String get id => widget.book['id'];
   late int pos = widget.start ?? v.get('pos:$id') ?? 0;
-  int anchor = 0, serial = 0;
-  String query = '';
+  late int anchor = widget.startLine;
+  int serial = 0;
+  late String query = widget.highlight;
   final scroll = ScrollController(keepScrollOffset: false);
   double travel = 0;
   @override

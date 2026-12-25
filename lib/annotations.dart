@@ -247,6 +247,14 @@ Widget annotated({
               mark == null ? 'Маркер' : 'Снять маркер',
               () => v.put(mark ?? 'mark:$suffix', mark == null ? meta : null),
             );
+            final favorite = 'favorite:$suffix';
+            final already = v.get(favorite) != null;
+            action(already ? 'Убрать из избранного' : 'В избранное', () {
+              v.put(favorite, already ? null : meta);
+              say(
+                already ? 'Убрано из избранного' : 'Сохранено в «Мои цитаты»',
+              );
+            });
             if (workbook) {
               action('В шаг ${step()}', () => addQuestion(quote, suffix));
             }

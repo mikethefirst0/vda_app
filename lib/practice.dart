@@ -1,6 +1,7 @@
 part of 'main.dart';
 
 const practiceFields = <String, List<String>>{
+  'critic': criticFields,
   'request': requestFields,
   'cr': crisis,
   'check': ['Мои чувства', 'Что мне нужно', 'О чём могу попросить'],
@@ -22,6 +23,7 @@ const practiceFields = <String, List<String>>{
   ],
 };
 const practiceNames = {
+  'critic': 'Внутренний Критик',
   'request': 'От чувства к просьбе',
   'cr': 'Кризисная',
   'check': 'Как я сейчас?',
@@ -133,6 +135,14 @@ class _PracticeTabsState extends State<PracticeTabs> {
         : null,
   );
   Widget overview() => list([
+    Card(
+      child: ListTile(
+        leading: const Icon(Icons.calendar_month_outlined),
+        title: const Text('Календарь чувств'),
+        subtitle: const Text('Дни, чувства и повторяющиеся ситуации'),
+        onTap: openCalendar,
+      ),
+    ),
     section('Моё состояние', Icons.favorite_outline, [
       entry('cr'),
       entry('check'),
@@ -143,6 +153,7 @@ class _PracticeTabsState extends State<PracticeTabs> {
       entry('kid'),
       entry('teen'),
       entry('love'),
+      entry('critic'),
     ]),
     section('Поддержка', Icons.volunteer_activism_outlined, [
       line('Мой план поддержки', support),
@@ -188,60 +199,15 @@ class _PracticeTabsState extends State<PracticeTabs> {
       line('Шаги 8 и 9', () => amends(quick: true)),
     ]),
   ]);
-  String label(String id) {
-    final p = id.split(':');
-    if (p.first == 'tool') {
-      return stepExercises[p[1]]?.$2 ?? 'Инвентаризация по тетради';
-    }
-    if (p.first == 'parent') {
-      final n = int.tryParse(p[1]);
-      if (n != null && n >= 0 && n < parentStages.length) {
-        return pathLabels[n];
-      }
-    }
-    return practiceNames[p.first]!;
-  }
-
-  void reopen(String id) {
-    final p = id.split(':'), kind = p.first;
-    final stage = kind == 'parent' ? int.tryParse(p[1]) : null;
-    final data = v.get(id) as Map;
-    final fields = <String>{
-      if (kind == 'tool') ...?stepExercises[p[1]]?.$3,
-      if (kind == 'tool' && p[1] == 'full')
-        for (final q in v.get('book:1')?['tasks'] ?? [])
-          if (q['step'] == 10) q['text'].toString(),
-      ...?practiceFields[kind],
-      if (stage != null && stage >= 0 && stage < parentStages.length)
-        ...parentStages[stage].skip(1),
-      for (final e in data.entries)
-        if (e.value is String && !e.key.toString().startsWith('_'))
-          e.key.toString(),
-    }.toList();
-    edit(
-      id,
-      label(id),
-      fields,
-      request: kind == 'request',
-      tips: kind == 'cr' && fields.length == crisis.length ? hints : null,
-    );
-  }
 
   Widget history() {
-    final all = v
-        .ids('')
-        .where(
-          (id) =>
-              practiceNames.containsKey(id.split(':').first) &&
-              v.get(id) is Map,
-        )
-        .toList();
+    final all = journalIds();
     final hits = all
         .where(
           (id) =>
               (filter == null || id.startsWith('$filter:')) &&
               (query.isEmpty ||
-                  '${label(id)} ${(v.get(id) as Map).values.join(" ")}'
+                  '${entryTitle(id)} ${(v.get(id) as Map).values.join(" ")}'
                       .toLowerCase()
                       .contains(query)),
         )
@@ -288,19 +254,24 @@ class _PracticeTabsState extends State<PracticeTabs> {
       for (final id in hits)
         Card(
           child: ListTile(
-            title: Text(label(id)),
+            title: Text(entryTitle(id)),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  stamp(v.rows[id]['t']),
+                  dayNumber(entryDay(id)),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 Text(preview(id), maxLines: 2, overflow: TextOverflow.ellipsis),
+                if (topics(id).isNotEmpty)
+                  Text(
+                    topics(id).join(' • '),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
               ],
             ),
             trailing: const Icon(Icons.edit_outlined),
-            onTap: () => reopen(id),
+            onTap: () => reopenEntry(id),
           ),
         ),
     ]);

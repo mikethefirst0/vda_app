@@ -31,6 +31,8 @@ part 'step_tools.dart';
 part 'meeting_tools.dart';
 part 'support.dart';
 part 'reminders.dart';
+part 'insights.dart';
+part 'quotes.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -374,6 +376,65 @@ void edit(
                   ],
                 ),
             ],
+          if ([
+            'cr',
+            'check',
+            'critic',
+            'evening',
+            'request',
+          ].contains(id.split(':').first))
+            ExpansionTile(
+              title: const Text('Метки ситуации'),
+              subtitle: Text(
+                (data['_topics'] as List?)?.join(' • ') ??
+                    'Необязательно • для личного обзора',
+              ),
+              children: [
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final tag in <String>{
+                      ...topicOptions,
+                      ...List<String>.from(data['_topics'] ?? []),
+                    })
+                      FilterChip(
+                        label: Text(tag),
+                        selected:
+                            (data['_topics'] as List?)?.contains(tag) ?? false,
+                        onSelected: (on) => set(() {
+                          final updated = Set<String>.from(
+                            data['_topics'] ?? [],
+                          );
+                          if (on) {
+                            updated.add(tag);
+                          } else {
+                            updated.remove(tag);
+                          }
+                          data['_topics'] = updated.toList();
+                          change();
+                        }),
+                      ),
+                    ActionChip(
+                      avatar: const Icon(Icons.add, size: 17),
+                      label: const Text('Своя метка'),
+                      onPressed: () async {
+                        final tag = await ask('Короткая метка');
+                        if (tag == null || tag.isEmpty || !c.mounted) {
+                          return;
+                        }
+                        set(() {
+                          data['_topics'] = {
+                            ...List<String>.from(data['_topics'] ?? []),
+                            tag,
+                          }.toList();
+                          change();
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
           if (request) ...[
             head('Моя формулировка'),
             ListenableBuilder(
@@ -661,17 +722,47 @@ Widget home(VoidCallback toSteps) {
   return list([
     dayCard(DateTime.now()),
     const TodayPrompts(),
-    FilledButton.icon(
-      onPressed: () => journal('cr', 'Кризисная', crisis, tips: hints),
-      icon: const Icon(Icons.favorite_border),
-      label: const Text('Заполнить кризисную'),
+    LayoutBuilder(
+      builder: (c, box) {
+        final row =
+            box.maxWidth >= 320 && MediaQuery.textScalerOf(c).scale(14) <= 16;
+        final primary = FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 54),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          onPressed: () => journal('cr', 'Кризисная', crisis, tips: hints),
+          child: const Text('Заполнить кризисную', textAlign: TextAlign.center),
+        );
+        final secondary = FilledButton.tonal(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 54),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          onPressed: support,
+          child: const Text('Мне нужна поддержка', textAlign: TextAlign.center),
+        );
+        return row
+            ? Row(
+                children: [
+                  Expanded(child: primary),
+                  const SizedBox(width: 8),
+                  Expanded(child: secondary),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [primary, const SizedBox(height: 6), secondary],
+              );
+      },
     ),
-    TextButton.icon(
-      onPressed: support,
-      icon: const Icon(Icons.volunteer_activism_outlined),
-      label: const Text('Мне нужна поддержка'),
-    ),
-    const SizedBox(height: 10),
+    quickAccess(),
     Card(
       clipBehavior: Clip.antiAlias,
       child: ListTileTheme(
@@ -685,7 +776,7 @@ Widget home(VoidCallback toSteps) {
             ListTile(
               leading: const Icon(Icons.edit_note_rounded),
               title: const Text('Текущая работа по шагу'),
-              subtitle: Text('Шаг ${step()} • ${roundName()}'),
+              subtitle: stepSummary(),
               onTap: toSteps,
             ),
             const Divider(height: 1, indent: 54, endIndent: 16),
@@ -703,12 +794,6 @@ Widget home(VoidCallback toSteps) {
               title: Text('Дерево опор'),
               leading: Icon(Icons.park_outlined),
               children: [Tree()],
-            ),
-            ListTile(
-              leading: const Icon(Icons.mood_outlined),
-              title: const Text('Как я сейчас?'),
-              onTap: () =>
-                  journal('check', 'Самопроверка', practiceFields['check']!),
             ),
           ],
         ),

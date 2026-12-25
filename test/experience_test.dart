@@ -370,6 +370,7 @@ void main() {
     expect(find.text('Первый текст'), findsOneWidget);
     expect(find.text('14'), findsNothing);
     await t.ensureVisible(find.text('Дерево опор'));
+    await t.pumpAndSettle();
     await press(t, find.text('Дерево опор'));
     final last = find.byKey(const ValueKey('leaf-13'));
     await t.ensureVisible(last);
