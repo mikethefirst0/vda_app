@@ -108,7 +108,7 @@ void meeting() {
   int index = 0;
   bool all = false, hide = false;
   page(
-    'Малая группа',
+    'Малая группа • ${unitShort()}',
     () => StatefulBuilder(
       builder: (c, set) => list([
         Wrap(

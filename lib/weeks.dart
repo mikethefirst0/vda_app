@@ -305,6 +305,62 @@ List<List<Data>> shuffled(List<List<Data>> plan, [math.Random? random]) {
 
 const weekNote = ['Что я понял за эту неделю', 'Что беру в следующую'];
 
+/// Практика по времени суток: утро, день, вечер.
+(String, String, IconData) ritualNow([DateTime? now]) {
+  final hour = (now ?? DateTime.now()).hour;
+  return hour < 12
+      ? ('morning', 'Утреннее намерение', Icons.wb_twilight)
+      : hour < 17
+      ? ('thanks', 'Список благодарностей', Icons.favorite_border)
+      : ('review', 'Вечерняя инвентаризация', Icons.nightlight_outlined);
+}
+
+bool ritualDone(String key, [DateTime? now]) {
+  final today = DateUtils.dateOnly(now ?? DateTime.now());
+  return v
+      .ids('tool:$key:')
+      .any((id) => answered(v.get(id)) && entryDay(id) == today);
+}
+
+Widget ritualTile() {
+  final (key, title, icon) = ritualNow();
+  final done = ritualDone(key);
+  return ListTile(
+    leading: Icon(icon),
+    title: Text(title),
+    subtitle: Text(
+      done ? 'Сегодня записано • можно дополнить' : 'Короткая запись',
+    ),
+    trailing: done ? const Icon(Icons.check_circle_outline, size: 20) : null,
+    onTap: () => startExercise(key),
+  );
+}
+
+/// Текст всех ответов шага для ручной передачи: копируется только по команде.
+String answersText(String s) {
+  final out = StringBuffer();
+  for (final (i, w) in weeksOf(s).indexed) {
+    if (w.id == null) {
+      continue;
+    }
+    out.writeln('Неделя ${i + 1}');
+    for (final (j, q) in w.items.indexed) {
+      final a = v.get('a:${w.id}:$j');
+      if (!answered(a)) {
+        continue;
+      }
+      out.writeln('\n${planLabel(q["text"])}');
+      for (final e in (a as Map).entries) {
+        if (e.value is String && e.value.trim().isNotEmpty) {
+          out.writeln(e.key == 'Ответ' ? e.value : '${e.key}: ${e.value}');
+        }
+      }
+    }
+    out.writeln();
+  }
+  return out.toString().trim();
+}
+
 /// Сколько вопросов шага уже с ответом и сколько всего.
 (int, int) stepProgress(List<Week> weeks) {
   int filled = 0, total = 0;
@@ -328,6 +384,17 @@ void stepOverview() {
     final weeks = weeksOf(s);
     final body = TextStyle(fontSize: typeSize, height: leading);
     return list([
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: answersText(s)));
+            say('Ответы скопированы. Буфер обмена виден другим приложениям.');
+          },
+          icon: const Icon(Icons.copy_outlined, size: 18),
+          label: const Text('Скопировать ответы'),
+        ),
+      ),
       for (final (i, w) in weeks.indexed)
         if (w.id != null) ...[
           head('Неделя ${i + 1}'),
@@ -383,8 +450,10 @@ void weekPlan() {
   FocusManager.instance.primaryFocus?.unfocus();
   final s = scope();
   final label = unitShort();
+  List<List<Data>>? undo;
   void update(void Function(List<List<Data>> plan) change) {
     final plan = planOf(s);
+    undo = planOf(s);
     change(plan);
     applyPlan(s, plan);
   }
@@ -398,6 +467,16 @@ void weekPlan() {
       Wrap(
         spacing: 6,
         children: [
+          if (undo != null)
+            ActionChip(
+              avatar: const Icon(Icons.undo, size: 18),
+              label: const Text('Отменить'),
+              onPressed: () {
+                final back = undo!;
+                undo = null;
+                applyPlan(s, back);
+              },
+            ),
           ActionChip(
             avatar: const Icon(Icons.shuffle, size: 18),
             label: const Text('Перемешать'),

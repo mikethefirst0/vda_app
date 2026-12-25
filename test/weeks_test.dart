@@ -232,6 +232,48 @@ void main() {
     expect(find.text('Вопрос 4'), findsOneWidget);
   });
 
+  test('Практика по времени суток и отметка за сегодня', () {
+    expect(ritualNow(DateTime(2026, 12, 25, 8)).$1, 'morning');
+    expect(ritualNow(DateTime(2026, 12, 25, 13)).$1, 'thanks');
+    expect(ritualNow(DateTime(2026, 12, 25, 21)).$1, 'review');
+    final day = DateTime(2026, 12, 25, 9);
+    expect(ritualDone('morning', day), isFalse);
+    v.put('tool:morning:${day.microsecondsSinceEpoch}', {'Поле': 'Запись'});
+    expect(ritualDone('morning', day), isTrue);
+    expect(ritualDone('morning', day.add(const Duration(days: 1))), isFalse);
+    expect(ritualDone('review', day), isFalse);
+  });
+
+  test('Текст ответов шага: только недели с ответами', () {
+    seed(4);
+    final id = materialize('first:1', 0);
+    v.put('a:$id:1', {'Ответ': 'Раз', 'Мои чувства': 'Страх'});
+    expect(
+      answersText('first:1'),
+      'Неделя 1\n\nВопрос 2\nРаз\nМои чувства: Страх',
+    );
+  });
+
+  testWidgets('План: отмена возвращает порядок и ответ', (t) async {
+    seed(6);
+    final id = materialize('first:1', 0);
+    v.put('a:$id:0', {'Ответ': 'На месте'});
+    await start(t);
+    await press(t, find.text('Шаги'));
+    await press(t, find.text('План'));
+    expect(find.text('Отменить'), findsNothing);
+    await press(t, find.byKey(const ValueKey('down-0-0')));
+    await press(t, find.byKey(const ValueKey('down-0-1')));
+    await press(t, find.byKey(const ValueKey('down-0-2')));
+    expect(keys().first, ['q2', 'q3']);
+    await t.drag(find.byType(ListView).last, const Offset(0, 3000));
+    await t.pumpAndSettle();
+    await press(t, find.text('Отменить'));
+    expect(keys().first, ['q2', 'q3', 'q1']);
+    expect(v.get('a:$id:2')['Ответ'], 'На месте');
+    expect(find.text('Отменить'), findsNothing);
+  });
+
   testWidgets('Таймер: следующий выступающий перезапускает отсчёт', (t) async {
     await start(t);
     openTimer();

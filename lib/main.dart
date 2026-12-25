@@ -9,7 +9,8 @@ import 'package:html/parser.dart' as web;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart' show MethodChannel, PlatformException;
+import 'package:flutter/services.dart'
+    show Clipboard, ClipboardData, MethodChannel, PlatformException;
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -781,6 +782,7 @@ Widget home(VoidCallback toSteps) {
               onTap: toSteps,
             ),
             const Divider(height: 1, indent: 54, endIndent: 16),
+            ritualTile(),
             ListTile(
               leading: const Icon(Icons.air_rounded),
               title: const Text('Тихая пауза'),
