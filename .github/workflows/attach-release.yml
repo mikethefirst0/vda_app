@@ -1,0 +1,22 @@
+name: Attach verified release files
+on:
+  push:
+    branches: [release-files-v1.9.0]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the files and attach them to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sha256sum --check SHA256SUMS.txt
+          test "$(gh release view v1.9.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v1.9.0 Opora-Android-arm64.apk Opora-Windows-x64.zip SHA256SUMS.txt
