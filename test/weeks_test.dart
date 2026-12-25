@@ -25,6 +25,20 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  Future<void> reach(WidgetTester t, Finder f) async {
+    await t.scrollUntilVisible(
+      f,
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await press(t, f);
+  }
+
   void seed(int count) => pref('pool:first:1', [
     for (int i = 1; i <= count; i++) {'key': 'q$i', 'text': 'Вопрос $i'},
   ]);
@@ -185,6 +199,53 @@ void main() {
     await press(t, find.text('Жёлтая тетрадь'));
     expect(find.text('Вопрос 1'), findsOneWidget);
     expect(find.text('Дома у окна'), findsNothing);
+  });
+
+  testWidgets('Итог недели, общий прогресс и страница ответов', (t) async {
+    seed(4);
+    await start(t);
+    await press(t, find.text('Шаги'));
+    expect(find.text('Итог недели'), findsNothing);
+    await t.enterText(find.byType(TextField).first, 'Ответ 1');
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pumpAndSettle();
+    for (int i = 1; i < 3; i++) {
+      v.put('a:${current()}:$i', {'Ответ': 'Ответ ${i + 1}'});
+    }
+    await t.pumpAndSettle();
+    expect(find.text('Ответы: 3 из 3 • всего 3 из 4'), findsOneWidget);
+    expect(stepProgress(weeksOf('first:1')), (3, 4));
+    await reach(t, find.text('Итог недели'));
+    await t.enterText(find.byType(TextField).first, 'Стало спокойнее');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(v.get('weeknote:${current()}')[weekNote.first], 'Стало спокойнее');
+    await reach(t, find.textContaining('Мои ответы'));
+    expect(find.text('Ответ 2'), findsOneWidget);
+    expect(find.textContaining('Стало спокойнее'), findsOneWidget);
+    expect(find.text('Неделя 2'), findsNothing);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView).first, const Offset(0, 3000));
+    await t.pumpAndSettle();
+    await reach(t, find.text('Неделя завершена • к неделе 2'));
+    expect(find.text('Вопрос 4'), findsOneWidget);
+  });
+
+  testWidgets('Таймер: следующий выступающий перезапускает отсчёт', (t) async {
+    await start(t);
+    openTimer();
+    await t.pumpAndSettle();
+    expect(find.text('Следующий выступающий'), findsNothing);
+    await press(t, find.text('Начать'));
+    await press(t, find.text('Следующий выступающий'));
+    expect(find.text('Высказывание 2'), findsOneWidget);
+    expect(find.text('Пауза'), findsOneWidget);
+    await press(t, find.text('Пауза'));
+    await press(t, find.text('Сбросить'));
+    expect(find.text('Высказывание 2'), findsNothing);
+    await t.pageBack();
+    await t.pumpAndSettle();
   });
 
   testWidgets('Таймер 3:30 и подстройка по 10 и 30 секунд', (t) async {

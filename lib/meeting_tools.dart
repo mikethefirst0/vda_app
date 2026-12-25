@@ -12,6 +12,7 @@ class _SharingTimerState extends State<SharingTimer> {
   final watch = Stopwatch();
   int total = ((v.get('_timer') ?? 180) as int).clamp(30, 1800);
   Timer? tick;
+  int speaker = 1;
   int get remaining => (total - watch.elapsed.inSeconds).clamp(0, total);
   int get warning => total > 60 ? 30 : 10;
   void reset(int value) {
@@ -19,7 +20,10 @@ class _SharingTimerState extends State<SharingTimer> {
     watch
       ..stop()
       ..reset();
-    setState(() => total = value.clamp(30, 1800));
+    setState(() {
+      total = value.clamp(30, 1800);
+      speaker = 1;
+    });
     if (v.get('_timer') != total) {
       pref('_timer', total);
     }
@@ -45,6 +49,16 @@ class _SharingTimerState extends State<SharingTimer> {
       });
     }
     setState(() {});
+  }
+
+  void next() {
+    watch.reset();
+    speaker++;
+    if (watch.isRunning) {
+      setState(() {});
+    } else {
+      toggle();
+    }
   }
 
   @override
@@ -139,8 +153,10 @@ class _SharingTimerState extends State<SharingTimer> {
             ? 'Время вышло'
             : seconds <= warning
             ? 'Осталось не больше $warning секунд'
-            : total == 60
+            : total == 60 && speaker == 1
             ? 'Минута молчания'
+            : speaker > 1
+            ? 'Высказывание $speaker'
             : 'Время для высказывания',
         textAlign: TextAlign.center,
       ),
@@ -157,6 +173,12 @@ class _SharingTimerState extends State<SharingTimer> {
               : 'Начать',
         ),
       ),
+      if (watch.isRunning || watch.elapsedMilliseconds > 0)
+        OutlinedButton.icon(
+          onPressed: next,
+          icon: const Icon(Icons.skip_next_outlined),
+          label: const Text('Следующий выступающий'),
+        ),
       TextButton(onPressed: () => reset(total), child: const Text('Сбросить')),
     ]);
   }

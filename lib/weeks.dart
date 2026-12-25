@@ -303,6 +303,74 @@ List<List<Data>> shuffled(List<List<Data>> plan, [math.Random? random]) {
   ];
 }
 
+const weekNote = ['Что я понял за эту неделю', 'Что беру в следующую'];
+
+/// Сколько вопросов шага уже с ответом и сколько всего.
+(int, int) stepProgress(List<Week> weeks) {
+  int filled = 0, total = 0;
+  for (final w in weeks) {
+    total += w.items.length;
+    if (w.id != null) {
+      for (int j = 0; j < w.items.length; j++) {
+        if (answered(v.get('a:${w.id}:$j'))) {
+          filled++;
+        }
+      }
+    }
+  }
+  return (filled, total);
+}
+
+void stepOverview() {
+  FocusManager.instance.primaryFocus?.unfocus();
+  final s = scope();
+  page('Мои ответы • ${unitShort()}', () {
+    final weeks = weeksOf(s);
+    final body = TextStyle(fontSize: typeSize, height: leading);
+    return list([
+      for (final (i, w) in weeks.indexed)
+        if (w.id != null) ...[
+          head('Неделя ${i + 1}'),
+          for (final (j, q) in w.items.indexed) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 4),
+              child: Text(
+                planLabel(q['text']),
+                style: body.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (!answered(v.get('a:${w.id}:$j')))
+              Text(
+                'Без ответа',
+                style: TextStyle(
+                  color: Theme.of(nav.currentContext!).hintColor,
+                ),
+              ),
+            for (final e in ((v.get('a:${w.id}:$j') ?? {}) as Map).entries)
+              if (e.value is String && e.value.trim().isNotEmpty)
+                SelectableText(
+                  e.key == 'Ответ' ? e.value : '${e.key}: ${e.value}',
+                  style: body,
+                ),
+          ],
+          if (answered(v.get('weeknote:${w.id}'))) ...[
+            const Padding(
+              padding: EdgeInsets.only(top: 10, bottom: 4),
+              child: Text(
+                'Итог недели',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            for (final e in (v.get('weeknote:${w.id}') as Map).entries)
+              if (e.value is String && e.value.trim().isNotEmpty)
+                SelectableText('${e.key}: ${e.value}', style: body),
+          ],
+          const Divider(height: 24),
+        ],
+    ]);
+  });
+}
+
 /// Для списка плана: без строки с названием раздела книги.
 String planLabel(String text) {
   final cut = text.indexOf('\n');
@@ -421,6 +489,10 @@ void weekPlan() {
             Expanded(
               child: head('Неделя ${i + 1}${i == now ? " • текущая" : ""}'),
             ),
+            Text(
+              '${week.where((q) => answered(q['data'])).length}/${week.length}',
+            ),
+            const SizedBox(width: 8),
             if (i != now)
               TextButton(
                 onPressed: () {

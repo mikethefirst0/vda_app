@@ -290,6 +290,8 @@ Widget steps() {
           items.length,
           (i) => v.get('a:$existing:$i'),
         ).where(answered).length;
+  final (filled, total) = stepProgress(weeks);
+  final note = existing == null ? null : v.get('weeknote:$existing');
   final units = parentTrack ? parentUnits() : const <String>[];
   void go(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -428,7 +430,11 @@ Widget steps() {
         ),
         Row(
           children: [
-            Expanded(child: Text('Ответы: $done из ${items.length}')),
+            Expanded(
+              child: Text(
+                'Ответы: $done из ${items.length}${weeks.length > 1 ? " • всего $filled из $total" : ""}',
+              ),
+            ),
             if (existing != null)
               TextButton.icon(
                 onPressed: () {
@@ -450,11 +456,23 @@ Widget steps() {
             resolve: () => 'a:${ensure()}:$i',
             index: i,
           ),
-        if (at + 1 < weeks.length)
-          TextButton(
-            onPressed: () => go(at + 1),
-            child: Text('Перейти к неделе ${at + 2}'),
+        if (existing != null)
+          tile(
+            'Итог недели',
+            () => edit('weeknote:$existing', 'Итог недели ${at + 1}', weekNote),
+            sub: answered(note) ? preview('weeknote:$existing') : null,
+            icon: Icons.edit_note,
           ),
+        if (at + 1 < weeks.length)
+          done == items.length
+              ? FilledButton.tonal(
+                  onPressed: () => go(at + 1),
+                  child: Text('Неделя завершена • к неделе ${at + 2}'),
+                )
+              : TextButton(
+                  onPressed: () => go(at + 1),
+                  child: Text('Перейти к неделе ${at + 2}'),
+                ),
       ] else ...[
         StepAnswer(
           key: ValueKey('reflection:$s'),
@@ -510,6 +528,13 @@ Widget steps() {
             ]),
           ),
       ],
+      if (filled > 0)
+        tile(
+          'Мои ответы • ${unitShort()}',
+          stepOverview,
+          sub: 'Всё по порядку недель, только чтение',
+          icon: Icons.article_outlined,
+        ),
       ExpansionTile(
         title: const Text('Настроить вопросы'),
         children: questionTools(),
