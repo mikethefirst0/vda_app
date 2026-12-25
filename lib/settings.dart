@@ -9,6 +9,7 @@ void settings() {
       builder: (c, set) => list([
         tile('Внешний вид и шрифт', appearance, icon: Icons.palette_outlined),
         tile('Мои ежедневники', manageFeeds, icon: Icons.tune),
+        tile('Напоминания', reminders, icon: Icons.notifications_none),
         head('Приватность'),
         tile(
           v.get('_lock') == null ? 'Установить пароль' : 'Выключить пароль',

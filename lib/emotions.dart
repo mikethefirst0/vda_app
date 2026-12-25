@@ -304,6 +304,11 @@ class _FeelingPickerState extends State<FeelingPicker> {
                 ],
               ),
             ),
+          if (!widget.pick && chosen.isNotEmpty)
+            FilledButton(
+              onPressed: () => composeRequest(chosen.toList()),
+              child: const Text('Подобрать потребность и просьбу'),
+            ),
           if (widget.pick)
             Padding(
               padding: const EdgeInsets.all(8),

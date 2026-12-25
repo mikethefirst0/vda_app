@@ -1,6 +1,7 @@
 part of 'main.dart';
 
 const practiceFields = <String, List<String>>{
+  'request': requestFields,
   'cr': crisis,
   'check': ['Мои чувства', 'Что мне нужно', 'О чём могу попросить'],
   'kid': [
@@ -21,6 +22,7 @@ const practiceFields = <String, List<String>>{
   ],
 };
 const practiceNames = {
+  'request': 'От чувства к просьбе',
   'cr': 'Кризисная',
   'check': 'Как я сейчас?',
   'evening': 'Вечерний обзор',
@@ -142,6 +144,12 @@ class _PracticeTabsState extends State<PracticeTabs> {
       entry('teen'),
       entry('love'),
     ]),
+    section('Поддержка', Icons.volunteer_activism_outlined, [
+      line('Мой план поддержки', support),
+      line('Попутчики', peers),
+      line('От чувства к просьбе', () => composeRequest()),
+      line('Напоминания', reminders),
+    ]),
     section('Путь любящего родителя', Icons.spa_outlined, [
       for (final (i, p) in parentStages.indexed)
         line(
@@ -214,6 +222,7 @@ class _PracticeTabsState extends State<PracticeTabs> {
       id,
       label(id),
       fields,
+      request: kind == 'request',
       tips: kind == 'cr' && fields.length == crisis.length ? hints : null,
     );
   }

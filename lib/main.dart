@@ -9,6 +9,7 @@ import 'package:html/parser.dart' as web;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show MethodChannel, PlatformException;
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -28,6 +29,8 @@ part 'annotations.dart';
 part 'emotions.dart';
 part 'step_tools.dart';
 part 'meeting_tools.dart';
+part 'support.dart';
+part 'reminders.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -229,6 +232,7 @@ void edit(
   Data? seed,
   bool answer = false,
   bool guidedStart = false,
+  bool request = false,
   String? past,
   bool focusFirst = false,
   List<Widget> Function()? extra,
@@ -293,12 +297,43 @@ void edit(
                 autofocus: i == 0 && focusFirst,
                 controller: controls[f],
                 minLines: answer && i == 0 ? 5 : 2,
+                decoration: request && f == requestFields[2]
+                    ? const InputDecoration(
+                        hintText: 'Одно конкретное действие',
+                      )
+                    : null,
                 maxLines: null,
                 onChanged: (x) {
                   data[f] = x;
                   change();
                 },
               ),
+              if (request && i > 0)
+                Wrap(
+                  spacing: 5,
+                  children: [
+                    for (final word in (i == 1 ? needs : requests))
+                      ActionChip(
+                        label: Text(word, maxLines: 3),
+                        onPressed: () {
+                          final ctrl = controls[f]!;
+                          data[f] = ctrl.text = i == 1
+                              ? {
+                                  ...ctrl.text
+                                      .split(',')
+                                      .map((x) => x.trim())
+                                      .where((x) => x.isNotEmpty),
+                                  word,
+                                }.join(', ')
+                              : [
+                                  if (ctrl.text.isNotEmpty) ctrl.text,
+                                  word,
+                                ].join(' ');
+                          change();
+                        },
+                      ),
+                  ],
+                ),
               if (f == 'Мои чувства')
                 Wrap(
                   spacing: 6,
@@ -339,6 +374,20 @@ void edit(
                   ],
                 ),
             ],
+          if (request) ...[
+            head('Моя формулировка'),
+            ListenableBuilder(
+              listenable: Listenable.merge(controls.values.toList()),
+              builder: (_, _) => SelectableText(
+                requestText(data).isEmpty
+                    ? 'Выберите слова или напишите свои.'
+                    : requestText(data),
+              ),
+            ),
+            const Text(
+              'Текст остаётся в журнале. Автоматической отправки нет.',
+            ),
+          ],
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () {
@@ -611,10 +660,16 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 Widget home(VoidCallback toSteps) {
   return list([
     dayCard(DateTime.now()),
+    const TodayPrompts(),
     FilledButton.icon(
       onPressed: () => journal('cr', 'Кризисная', crisis, tips: hints),
       icon: const Icon(Icons.favorite_border),
       label: const Text('Заполнить кризисную'),
+    ),
+    TextButton.icon(
+      onPressed: support,
+      icon: const Icon(Icons.volunteer_activism_outlined),
+      label: const Text('Мне нужна поддержка'),
     ),
     const SizedBox(height: 10),
     Card(

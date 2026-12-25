@@ -23,6 +23,54 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  test('Контакты и расписание не попадают в экспорт', () {
+    pref('_peer:test', {'Имя или псевдоним': 'Пример'});
+    pref('_reminder:0', 540);
+    pref('support:plan', {'Мой следующий небольшой шаг': 'Пауза'});
+    expect(v.export(true).keys, ['support:plan']);
+    expect(dialNumber('+7 (000) 111-22-33'), '+70001112233');
+    expect(dialNumber('номер не задан'), isNull);
+    expect(dialNumber('*100#'), isNull);
+  });
+  test('Напоминания выключены по умолчанию и настраиваются независимо', () {
+    final now = DateTime(2026, 12, 25, 9, 15);
+    expect(isDue(0, now), isFalse);
+    pref('_reminder:0', 555);
+    pref('_reminder:1', 1200);
+    expect(isDue(0, now.subtract(const Duration(minutes: 1))), isFalse);
+    expect(isDue(0, now), isTrue);
+    expect(isDue(1, now), isFalse);
+    pref('_seen:0', dayNumber(now));
+    expect(isDue(0, now), isFalse);
+    expect(isDue(0, DateTime(2026, 12, 26, 10)), isTrue);
+    expect(timeLabel(555), '09:15');
+  });
+  testWidgets('План поддержки сохраняется и доступен с главной', (t) async {
+    await start(t);
+    await press(t, find.text('Мне нужна поддержка'));
+    await press(t, find.text('Составить план поддержки'));
+    await t.enterText(find.byType(TextField).first, 'Замечаю напряжение');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text('Замечаю напряжение'), findsOneWidget);
+    expect(v.get('support:plan')[supportFields.first], 'Замечаю напряжение');
+  });
+  testWidgets('Из круга чувств к просьбе и записи в журнале', (t) async {
+    await start(t);
+    openFeelings();
+    await t.pumpAndSettle();
+    await press(t, find.text('Тревога'));
+    await press(t, find.text('Подобрать потребность и просьбу'));
+    expect(find.text('Тревога'), findsWidgets);
+    await t.ensureVisible(find.text('Отдых'));
+    await t.pumpAndSettle();
+    await press(t, find.text('Отдых'));
+    await t.pageBack();
+    await t.pumpAndSettle();
+    final data = v.get(v.ids('request:').single);
+    expect(requestText(data), 'Сейчас я чувствую: Тревога. Мне важно: Отдых.');
+  });
+
   testWidgets('В режиме чтения остаются только отмеченные абзацы', (t) async {
     pref('a:example:0', {
       'Ответ': 'Первый абзац\n\nЛичное продолжение',
