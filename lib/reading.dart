@@ -127,11 +127,77 @@ Widget library() => list([
 void readBook(int slot, [int? at, int startLine = 0, String highlight = '']) {
   final b = v.get('book:$slot');
   if (b != null) {
-    page(
-      books[slot],
-      () => BookReader(slot, b, at, startLine: startLine, highlight: highlight),
+    nav.currentState!.push(
+      MaterialPageRoute(
+        builder: (_) => BookScreen(slot, b, at, startLine, highlight),
+      ),
     );
   }
+}
+
+/// Экран книги: обычный вид с заголовком или чтение во весь экран.
+class BookScreen extends StatefulWidget {
+  const BookScreen(
+    this.slot,
+    this.book,
+    this.start,
+    this.startLine,
+    this.highlight, {
+    super.key,
+  });
+  final int slot, startLine;
+  final Data book;
+  final int? start;
+  final String highlight;
+  @override
+  State<BookScreen> createState() => _BookScreenState();
+}
+
+class _BookScreenState extends State<BookScreen> {
+  bool full = v.get('_fullread') == true;
+  void apply() => SystemChrome.setEnabledSystemUIMode(
+    full ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
+  );
+  @override
+  void initState() {
+    super.initState();
+    if (full) {
+      apply();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (full) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
+    super.dispose();
+  }
+
+  void toggle() {
+    setState(() => full = !full);
+    pref('_fullread', full);
+    apply();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: full ? null : AppBar(title: Text(books[widget.slot])),
+    body: SafeArea(
+      child: ListenableBuilder(
+        listenable: v,
+        builder: (_, _) => BookReader(
+          widget.slot,
+          widget.book,
+          widget.start,
+          startLine: widget.startLine,
+          highlight: widget.highlight,
+          full: full,
+          onFull: toggle,
+        ),
+      ),
+    ),
+  );
 }
 
 TextSpan foundText(String line, String query, ColorScheme scheme) {
@@ -172,7 +238,11 @@ class BookReader extends StatefulWidget {
     super.key,
     this.startLine = 0,
     this.highlight = '',
+    this.full = false,
+    this.onFull,
   });
+  final bool full;
+  final VoidCallback? onFull;
   final int startLine;
   final String highlight;
   final int slot;
@@ -343,41 +413,48 @@ class _BookReaderState extends State<BookReader> {
     const center = ValueKey('anchor');
     return Column(
       children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          alignment: WrapAlignment.center,
-          children: [
-            IconButton(
-              tooltip: 'Предыдущий раздел',
-              onPressed: pos > 0 ? () => go(pos - 1) : null,
-              icon: const Icon(Icons.arrow_back),
-            ),
-            TextButton(
-              onPressed: contents,
-              child: Text('☰  ${pos + 1} / ${chapters.length}'),
-            ),
-            IconButton(
-              tooltip: 'Следующий раздел',
-              onPressed: pos + 1 < chapters.length ? () => go(pos + 1) : null,
-              icon: const Icon(Icons.arrow_forward),
-            ),
-            IconButton(
-              tooltip: 'Оформление',
-              onPressed: appearance,
-              icon: const Icon(Icons.text_fields),
-            ),
-            IconButton(
-              tooltip: 'Поиск',
-              onPressed: search,
-              icon: const Icon(Icons.search),
-            ),
-            IconButton(
-              tooltip: 'Закладки',
-              onPressed: marks,
-              icon: const Icon(Icons.bookmarks_outlined),
-            ),
-          ],
-        ),
+        if (!widget.full)
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.center,
+            children: [
+              IconButton(
+                tooltip: 'Предыдущий раздел',
+                onPressed: pos > 0 ? () => go(pos - 1) : null,
+                icon: const Icon(Icons.arrow_back),
+              ),
+              TextButton(
+                onPressed: contents,
+                child: Text('☰  ${pos + 1} / ${chapters.length}'),
+              ),
+              IconButton(
+                tooltip: 'Следующий раздел',
+                onPressed: pos + 1 < chapters.length ? () => go(pos + 1) : null,
+                icon: const Icon(Icons.arrow_forward),
+              ),
+              IconButton(
+                tooltip: 'Оформление',
+                onPressed: appearance,
+                icon: const Icon(Icons.text_fields),
+              ),
+              IconButton(
+                tooltip: 'Поиск',
+                onPressed: search,
+                icon: const Icon(Icons.search),
+              ),
+              IconButton(
+                tooltip: 'Закладки',
+                onPressed: marks,
+                icon: const Icon(Icons.bookmarks_outlined),
+              ),
+              if (widget.onFull != null)
+                IconButton(
+                  tooltip: 'Во весь экран',
+                  onPressed: widget.onFull,
+                  icon: const Icon(Icons.fullscreen),
+                ),
+            ],
+          ),
         if (query.isNotEmpty)
           InputChip(
             label: Text(query, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -422,6 +499,31 @@ class _BookReaderState extends State<BookReader> {
             ),
           ),
         ),
+        if (widget.full)
+          Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${pos + 1} / ${chapters.length} • ${chapters[pos]["title"]}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: Theme.of(context).hintColor,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Показать панель',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: widget.onFull,
+                  icon: const Icon(Icons.fullscreen_exit, size: 20),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }

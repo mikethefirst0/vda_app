@@ -10,7 +10,13 @@ import 'package:html/parser.dart' as web;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart'
-    show Clipboard, ClipboardData, MethodChannel, PlatformException;
+    show
+        Clipboard,
+        ClipboardData,
+        MethodChannel,
+        PlatformException,
+        SystemChrome,
+        SystemUiMode;
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -20,6 +26,7 @@ import 'group_texts.dart';
 part 'group_reader.dart';
 part 'work.dart';
 part 'weeks.dart';
+part 'parts.dart';
 part 'practice.dart';
 part 'forms.dart';
 part 'traits.dart';

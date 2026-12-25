@@ -39,6 +39,7 @@ const practiceNames = {
   'reflection': 'Размышления по шагу',
   'reflection-day': 'Мысли о чтении',
   'tool': 'Практики шагов',
+  'talk': 'Диалог с частью',
 };
 const pathLabels = [
   'Безопасное место',
@@ -150,6 +151,11 @@ class _PracticeTabsState extends State<PracticeTabs> {
       line('Круг и список чувств', () => openFeelings()),
     ]),
     section('Внутренняя семья', Icons.people_outline, [
+      line(
+        'Карта внутренних частей',
+        innerMap,
+        hint: 'Диалог от лица любящего родителя',
+      ),
       entry('kid'),
       entry('teen'),
       entry('love'),

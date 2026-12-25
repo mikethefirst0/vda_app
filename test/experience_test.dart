@@ -245,6 +245,8 @@ void main() {
     pref('kid:old', {'Чего я испугался?': 'Прежний ответ'});
     await start(t);
     await press(t, find.text('Практики'));
+    await t.ensureVisible(find.text('Внутренний ребёнок'));
+    await t.pumpAndSettle();
     await press(t, find.text('Внутренний ребёнок'));
     expect(find.text('Новая запись'), findsNothing);
     expect(
