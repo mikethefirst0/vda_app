@@ -1,0 +1,466 @@
+part of 'main.dart';
+
+const palettes = {
+  'Лес': green,
+  'Лаванда': Color(0xff75528e),
+  'Море': Color(0xff196587),
+  'Терракота': Color(0xffa44428),
+};
+const feeds = ['ВДА', 'Внутренний ребёнок', 'Мой EPUB'];
+List<String> feedOrder() => [
+  ...{...List<String>.from(v.get('_order') ?? []), ...feeds},
+].where(feeds.contains).toList();
+List<String> enabledFeeds() => feedOrder()
+    .where(
+      (f) =>
+          v.get('_hide:$f') != true &&
+          (f != 'Мой EPUB' || v.get('book:2') != null),
+    )
+    .toList();
+double get typeSize => (v.get('_size') ?? 19).toDouble();
+double get leading => (v.get('_leading') ?? 1.38).toDouble();
+bool get motion => v.get('_motion') != false;
+Duration get transition =>
+    motion ? const Duration(milliseconds: 280) : Duration.zero;
+String? get familyName => switch (v.get('_font')) {
+  'Книжный' =>
+    Platform.isWindows
+        ? 'Georgia'
+        : Platform.isIOS
+        ? 'Georgia'
+        : 'serif',
+  'Моно' =>
+    Platform.isWindows
+        ? 'Consolas'
+        : Platform.isIOS
+        ? 'Menlo'
+        : 'monospace',
+  _ => null,
+};
+ThemeData appTheme(Brightness brightness) {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: palettes[v.get('_palette')] ?? green,
+    brightness: brightness,
+  );
+  final surface = v.get('_paper') == true && brightness == Brightness.light
+      ? const Color(0xfffff5e0)
+      : scheme.surface;
+  return ThemeData(
+    colorScheme: scheme,
+    fontFamily: familyName,
+    scaffoldBackgroundColor: surface,
+    appBarTheme: AppBarTheme(backgroundColor: surface),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surfaceContainerLow,
+      border: const OutlineInputBorder(),
+    ),
+  );
+}
+
+void pref(String id, dynamic x) => v.put(id, x, history: false);
+Widget options(String key, List<String> labels) => Wrap(
+  spacing: 8,
+  children: [
+    for (final l in labels)
+      ChoiceChip(
+        label: Text(l),
+        selected: (v.get(key) ?? labels.first) == l,
+        onSelected: (_) => pref(key, l),
+      ),
+  ],
+);
+void appearance() => page(
+  'Внешний вид',
+  () => list([
+    head('Тема'),
+    options('_theme', ['Системная', 'Светлая', 'Тёмная']),
+    head('Палитра'),
+    Wrap(
+      spacing: 8,
+      children: [
+        for (final e in palettes.entries)
+          ChoiceChip(
+            avatar: CircleAvatar(backgroundColor: e.value),
+            label: Text(e.key),
+            selected: (v.get('_palette') ?? 'Лес') == e.key,
+            onSelected: (_) => pref('_palette', e.key),
+          ),
+      ],
+    ),
+    SwitchListTile(
+      title: const Text('Тёплый фон бумаги'),
+      subtitle: const Text('В светлом режиме'),
+      value: v.get('_paper') == true,
+      onChanged: (x) => pref('_paper', x),
+    ),
+    SwitchListTile(
+      title: const Text('Плавные переходы'),
+      subtitle: const Text('Карточки, темы и дерево'),
+      value: motion,
+      onChanged: (x) => pref('_motion', x),
+    ),
+    head('Свайп в книге'),
+    options('_swipe', ['Экран', 'Раздел']),
+    head('Шрифт'),
+    options('_font', ['Системный', 'Книжный', 'Моно']),
+    head('Масштаб интерфейса'),
+    options('_scale', ['100%', '90%', '110%', '120%']),
+    head('Чтение • ${typeSize.round()} пт'),
+    Slider(
+      min: 15,
+      max: 35,
+      divisions: 20,
+      value: typeSize,
+      onChanged: (n) => pref('_size', n),
+    ),
+    Text('Межстрочный интервал  ${leading.toStringAsFixed(2)}'),
+    Slider(
+      min: 1.15,
+      max: 2.05,
+      divisions: 18,
+      value: leading,
+      onChanged: (n) => pref('_leading', n),
+    ),
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          'Мне можно двигаться в своём темпе. Даже маленький шаг имеет значение.',
+          style: TextStyle(fontSize: typeSize, height: leading),
+        ),
+      ),
+    ),
+  ]),
+);
+void manageFeeds() => page(
+  'Мои ежедневники',
+  () => Builder(
+    builder: (c) {
+      final order = feedOrder();
+      return list([
+        head('Порядок чтения'),
+        SwitchListTile(
+          title: const Text('Загружать при открытии приложения'),
+          subtitle: const Text(
+            'Раз в день запрашивать чтения у t.me. Сервис увидит IP и дату, но не личные записи.',
+          ),
+          value: v.get('_autoDay') == true,
+          onChanged: (x) {
+            pref('_autoDay', x);
+            if (x) {
+              unawaited(refreshFeed());
+            }
+          },
+        ),
+        const Text(
+          'Перетащите за ручку. Первый включённый источник с доступным изданием будет на главной. Скрытие не удаляет записи.',
+        ),
+        ReorderableListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          itemCount: order.length,
+          onReorderItem: (from, to) {
+            order.insert(to, order.removeAt(from));
+            pref('_order', order);
+          },
+          itemBuilder: (_, i) {
+            final f = order[i];
+            return Card(
+              key: ValueKey(f),
+              child: ListTile(
+                leading: ReorderableDragStartListener(
+                  index: i,
+                  child: const Padding(
+                    padding: EdgeInsets.all(6),
+                    child: Icon(Icons.drag_handle),
+                  ),
+                ),
+                title: Text(f),
+                subtitle: Text(
+                  f == 'Мой EPUB' && v.get('book:2') == null
+                      ? 'Книга не загружена'
+                      : enabledFeeds().firstOrNull == f
+                      ? 'Основной'
+                      : v.get('_hide:$f') == true
+                      ? 'Скрыт'
+                      : 'Включён',
+                ),
+                trailing: Switch(
+                  value: v.get('_hide:$f') != true,
+                  onChanged: (x) => pref('_hide:$f', !x),
+                ),
+                onTap: () {
+                  order.insert(0, order.removeAt(i));
+                  pref('_order', order);
+                  pref('_hide:$f', false);
+                },
+              ),
+            );
+          },
+        ),
+        const Text('Нажмите на название, чтобы поставить источник первым.'),
+        if (v.get('book:2') == null) tile('Загрузить свой EPUB', () => load(2)),
+      ]);
+    },
+  ),
+);
+({String topic, String quote}) excerpt(String raw, {bool epub = false}) {
+  final lines = raw
+      .split('\n')
+      .map((l) => l.trim())
+      .where((l) => l.isNotEmpty)
+      .toList();
+  if (lines.isEmpty) {
+    return (topic: '', quote: '');
+  }
+  final date = RegExp(
+    '^0?[0-9]{1,2} (?:${months.join("|")})(?:[.,:]| |\$)',
+    caseSensitive: false,
+  );
+  final at = lines.take(4).toList().indexWhere(date.hasMatch);
+  final start = at >= 0
+      ? at + 1
+      : !epub && lines.length >= 3
+      ? 2
+      : 0;
+  final text = lines.skip(start).toList();
+  if (text.isEmpty) {
+    return (topic: '', quote: '');
+  }
+  final first = text.first;
+  final hasTopic = first.length <= 68 && !first.startsWith('«');
+  final topic = hasTopic ? first.replaceFirst(RegExp(r'\.$'), '') : '';
+  final rest = text.skip(hasTopic ? 1 : 0).firstOrNull ?? '';
+  final end = rest.startsWith('«')
+      ? rest.indexOf('»')
+      : rest.indexOf(RegExp(r'[.!?](?:\s|$)'));
+  var quote = end >= 0 ? rest.substring(0, end + 1) : rest;
+  if (quote.length > 110) {
+    final cut = quote.lastIndexOf(' ', 108);
+    quote = '${quote.substring(0, cut > 60 ? cut : 108)}…';
+  }
+  return (topic: topic, quote: quote);
+}
+
+bool fetching = false;
+Future<void> refreshFeed() async {
+  final now = DateTime.now();
+  final today = '${now.year}-${now.month}-${now.day}';
+  if (fetching ||
+      v.get('_autoDay') != true ||
+      !enabledFeeds().any((n) => n != 'Мой EPUB') ||
+      v.get('_lastDay') == today) {
+    return;
+  }
+  fetching = true;
+  try {
+    final data = await getDay(now);
+    if (data.isNotEmpty) {
+      pref('_lastDay', today);
+    }
+  } catch (_) {
+    /* Leave the offline reading in place. */
+  } finally {
+    fetching = false;
+  }
+}
+
+void quiet() => page('Тихая пауза', () => const Quiet());
+
+class Quiet extends StatefulWidget {
+  const Quiet({super.key});
+  @override
+  State<Quiet> createState() => _QuietState();
+}
+
+class _QuietState extends State<Quiet> with SingleTickerProviderStateMixin {
+  late final AnimationController pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 5),
+  );
+  bool running = true;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (motion && !MediaQuery.disableAnimationsOf(context) && running) {
+      pulse.repeat(reverse: true);
+    } else {
+      pulse.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return list([
+      const SizedBox(height: 32),
+      const Text(
+        'Почувствуйте опору под ногами.\nДышите в своём темпе.',
+        style: TextStyle(fontSize: 21, height: 1.5),
+        textAlign: TextAlign.center,
+      ),
+      SizedBox(
+        height: 310,
+        child: AnimatedBuilder(
+          animation: pulse,
+          builder: (_, child) {
+            final t = Curves.easeInOut.transform(pulse.value);
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                for (final size in [254.0, 208.0, 162.0])
+                  Transform.scale(
+                    scale: .78 + .3 * t,
+                    child: Container(
+                      width: size,
+                      height: size,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: scheme.primary.withValues(alpha: .09),
+                      ),
+                    ),
+                  ),
+                Icon(
+                  Icons.spa_rounded,
+                  color: scheme.primary,
+                  size: 64 + 18 * t,
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+      if (motion && !MediaQuery.disableAnimationsOf(context))
+        TextButton(
+          onPressed: () => setState(() {
+            running = !running;
+            if (running) {
+              pulse.repeat(reverse: true);
+            } else {
+              pulse.stop();
+            }
+          }),
+          child: Text(running ? 'Остановить движение' : 'Продолжить движение'),
+        ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Завершить'),
+      ),
+    ]);
+  }
+}
+
+Widget dayCard(DateTime d) => Builder(
+  builder: (c) {
+    final scheme = Theme.of(c).colorScheme;
+    final name = enabledFeeds().firstOrNull;
+    final book = v.get('book:2');
+    final at = book?['dates'][dateLabel(d)];
+    final snippet = name == 'Мой EPUB'
+        ? excerpt(
+            at == null
+                ? ''
+                : (book['chapters'][at]['lines'] as List).take(4).join('\n'),
+            epub: true,
+          )
+        : excerpt(v.get('_reading:${dateLabel(d)}')?[name]?['text'] ?? '');
+    final hasText = snippet.topic.isNotEmpty || snippet.quote.isNotEmpty;
+    void open() => name == 'Мой EPUB' ? readBook(2, at) : dayReading(d);
+    if (name == null) {
+      return tile('Настроить ежедневники', manageFeeds);
+    }
+    return AnimatedContainer(
+      duration: transition,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          colors: [scheme.primaryContainer, scheme.tertiaryContainer],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: open,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 8, 12, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Сегодня, ${dateLabel(d)}  ·  $name',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Настроить ежедневники',
+                      onPressed: manageFeeds,
+                      icon: Icon(Icons.tune, color: scheme.onPrimaryContainer),
+                    ),
+                  ],
+                ),
+                if (snippet.topic.isNotEmpty)
+                  Text(
+                    snippet.topic,
+                    style: TextStyle(
+                      fontSize: 26,
+                      height: 1.18,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                if (snippet.quote.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 7),
+                    child: Text(
+                      snippet.quote,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 20,
+                        height: 1.34,
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    hasText
+                        ? 'Читать полностью →'
+                        : name == 'Мой EPUB'
+                        ? 'Открыть книгу →'
+                        : 'Загрузить чтение с t.me →',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      decoration: TextDecoration.underline,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+);

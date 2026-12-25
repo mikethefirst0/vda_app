@@ -1,0 +1,473 @@
+part of 'main.dart';
+
+Future<void> link(String url) async {
+  try {
+    if (await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)) {
+      return;
+    }
+  } catch (_) {}
+  say('Не удалось открыть ссылку');
+}
+
+const base = 'https://adultchildren.ru/';
+void daily() => page(
+  'Ежедневник',
+  () => list([
+    tile('Мои ежедневники', manageFeeds, sub: 'Настроить порядок и видимость'),
+    tile(
+      'Читать сегодня • ${dateLabel(DateTime.now())}',
+      () => dayReading(DateTime.now()),
+      sub: 'Два текста группы «Весна» • загрузка с t.me по нажатию',
+    ),
+    tile('Выбрать день', () async {
+      final now = DateTime.now();
+      final d = await showDatePicker(
+        context: nav.currentContext!,
+        firstDate: DateTime(2020),
+        lastDate: now,
+        initialDate: now,
+      );
+      if (d != null) {
+        dayReading(d);
+      }
+    }),
+    const Text(
+      'Групповые публикации, редакция перевода не подтверждена. Поиск по дню и месяцу, возможны публикации предыдущих лет.',
+    ),
+    if (v.get('book:2') == null)
+      tile('Загрузить своё издание EPUB', () => load(2)),
+    tile(
+      'Литература РКО',
+      () => link('${base}lit/'),
+      sub: 'Каталог, не автоматическая проверка редакции',
+    ),
+    tile(
+      'Ежедневное чтение ACA • английский',
+      () => link('https://adultchildren.org/literature/meditation/'),
+    ),
+  ]),
+);
+Future<void> load(int slot) async {
+  try {
+    final file = await FilePicker.pickFile();
+    if (file == null) {
+      return;
+    }
+    if (!file.name.toLowerCase().endsWith('.epub')) {
+      say('Выберите EPUB');
+      return;
+    }
+    final b = await compute(parseBook, await file.readAsBytes());
+    await afterUnlock();
+    if (v.get('book:$slot') != null &&
+        !await confirm('Заменить книгу? Заметки привязаны к прежнему файлу.')) {
+      return;
+    }
+    await afterUnlock();
+    v.put('book:$slot', b, history: false);
+    readBook(slot);
+  } catch (_) {
+    say('Не удалось прочитать EPUB. Нужен текстовый файл без DRM до 12 МБ.');
+  }
+}
+
+Widget library() => list([
+  tile('Ежедневники • читать по дате', daily),
+  for (final (i, name) in books.indexed)
+    Builder(
+      builder: (context) {
+        final book = v.get('book:$i');
+        return Card(
+          child: ListTile(
+            contentPadding: const EdgeInsets.only(
+              left: 16,
+              right: 5,
+              top: 5,
+              bottom: 5,
+            ),
+            title: Text(
+              name,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: book == null
+                ? null
+                : Text(
+                    'Продолжить • раздел ${(v.get("pos:${book["id"]}") ?? 0) + 1} из ${book["chapters"].length}',
+                  ),
+            onTap: () => book == null ? load(i) : readBook(i),
+            trailing: book == null
+                ? TextButton.icon(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: () => load(i),
+                    icon: const Icon(Icons.add, size: 16),
+                    label: const Text('EPUB', style: TextStyle(fontSize: 13)),
+                  )
+                : PopupMenuButton<String>(
+                    tooltip: 'Действия с книгой',
+                    onSelected: (_) => load(i),
+                    itemBuilder: (_) => [
+                      const PopupMenuItem(
+                        value: 'replace',
+                        child: Text('Заменить EPUB'),
+                      ),
+                    ],
+                  ),
+          ),
+        );
+      },
+    ),
+  tile('Материалы любящего родителя', parentPath),
+  const Text(
+    'Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.',
+  ),
+]);
+void readBook(int slot, [int? at]) {
+  final b = v.get('book:$slot');
+  if (b != null) {
+    page(books[slot], () => BookReader(slot, b, at));
+  }
+}
+
+TextSpan foundText(String line, String query, ColorScheme scheme) {
+  if (query.isEmpty) {
+    return TextSpan(text: line);
+  }
+  final spans = <TextSpan>[];
+  int offset = 0;
+  for (final m in RegExp(
+    RegExp.escape(query),
+    caseSensitive: false,
+    unicode: true,
+  ).allMatches(line)) {
+    spans.add(TextSpan(text: line.substring(offset, m.start)));
+    spans.add(
+      TextSpan(
+        text: m[0],
+        style: TextStyle(
+          backgroundColor: scheme.brightness == Brightness.dark
+              ? const Color(0xffffcd64)
+              : const Color(0xffffdf72),
+          color: const Color(0xff241500),
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+    offset = m.end;
+  }
+  spans.add(TextSpan(text: line.substring(offset)));
+  return TextSpan(children: spans);
+}
+
+class BookReader extends StatefulWidget {
+  const BookReader(this.slot, this.book, this.start, {super.key});
+  final int slot;
+  final Data book;
+  final int? start;
+  @override
+  State<BookReader> createState() => _BookReaderState();
+}
+
+class _BookReaderState extends State<BookReader> {
+  List get chapters => widget.book['chapters'];
+  String get id => widget.book['id'];
+  late int pos = widget.start ?? v.get('pos:$id') ?? 0;
+  int anchor = 0, serial = 0;
+  String query = '';
+  final scroll = ScrollController(keepScrollOffset: false);
+  double travel = 0;
+  @override
+  void dispose() {
+    scroll.dispose();
+    super.dispose();
+  }
+
+  void go(int chapter, [int line = 0, String term = '']) {
+    if (!mounted || chapter < 0 || chapter >= chapters.length) {
+      return;
+    }
+    setState(() {
+      pos = chapter;
+      anchor = line;
+      query = term;
+      serial++;
+    });
+    v.put('pos:$id', pos, history: false);
+  }
+
+  void flip(int delta) {
+    if (!scroll.hasClients || scroll.positions.length != 1) {
+      return;
+    }
+    final p = scroll.position;
+    if (v.get('_swipe') == 'Раздел' ||
+        (delta == 1 ? p.extentAfter : p.extentBefore) < 2) {
+      go(pos + delta);
+      return;
+    }
+    final target = (p.pixels + delta * p.viewportDimension * .88)
+        .clamp(p.minScrollExtent, p.maxScrollExtent)
+        .toDouble();
+    if (motion) {
+      scroll.animateTo(target, duration: transition, curve: Curves.easeOut);
+    } else {
+      scroll.jumpTo(target);
+    }
+  }
+
+  void contents() => page(
+    'Оглавление',
+    () => ListView.builder(
+      itemCount: chapters.length,
+      itemBuilder: (_, i) => tile('${i + 1}. ${chapters[i]["title"]}', () {
+        nav.currentState!.pop();
+        go(i);
+      }),
+    ),
+  );
+  void marks() => openAnnotations(
+    id,
+    chapters: chapters,
+    jump: (c, i, text) => go(c, i, text),
+  );
+  Future<void> search() async {
+    final q = await ask('Найти в книге', initial: query);
+    if (!mounted || q == null || q.isEmpty) {
+      return;
+    }
+    final hits = <(int, int, String)>[];
+    final pattern = RegExp(
+      RegExp.escape(q),
+      caseSensitive: false,
+      unicode: true,
+    );
+    for (final (n, ch) in chapters.indexed) {
+      for (final (i, line) in (ch['lines'] as List).indexed) {
+        final m = pattern.firstMatch(line);
+        if (m == null) {
+          continue;
+        }
+        final start = (m.start - 45).clamp(0, m.start);
+        hits.add((n, i, (start > 0 ? '…' : '') + line.substring(start)));
+      }
+    }
+    page(
+      'Найдено: ${hits.length}',
+      () => hits.isEmpty
+          ? const Center(child: Text('В книге нет такой фразы'))
+          : ListView.builder(
+              itemCount: hits.length,
+              itemBuilder: (c, i) {
+                final (n, a, s) = hits[i];
+                return Card(
+                  child: ListTile(
+                    title: Text(
+                      chapters[n]['title'],
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text.rich(
+                      foundText(s, q, Theme.of(c).colorScheme),
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onTap: () {
+                      Navigator.pop(c);
+                      go(n, a, q);
+                    },
+                  ),
+                );
+              },
+            ),
+    );
+  }
+
+  Widget para(int i) {
+    final line = chapters[pos]['lines'][i] as String;
+    final image = widget.book['illustrations']?[line];
+    if (image != null) {
+      return GestureDetector(
+        onTap: () => page(
+          'Иллюстрация',
+          () => InteractiveViewer(
+            maxScale: 6,
+            child: Center(child: Image.memory(base64Decode(image))),
+          ),
+        ),
+        child: Image.memory(
+          base64Decode(image),
+          errorBuilder: (_, _, _) => Text(line),
+        ),
+      );
+    }
+    if (RegExp(r'^[ _…\.\-]{5,}$').hasMatch(line)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: EdgeInsets.only(bottom: i == 0 ? 6 : 3),
+      child: annotated(
+        scope: id,
+        chapter: pos,
+        index: i,
+        text: line,
+        title: chapters[pos]['title'],
+        query: query,
+        workbook: widget.slot == 1,
+        style: TextStyle(
+          fontSize: typeSize,
+          height: leading,
+          fontWeight: i == 0 ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final count = (chapters[pos]['lines'] as List).length;
+    const center = ValueKey('anchor');
+    return Column(
+      children: [
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.center,
+          children: [
+            IconButton(
+              tooltip: 'Предыдущий раздел',
+              onPressed: pos > 0 ? () => go(pos - 1) : null,
+              icon: const Icon(Icons.arrow_back),
+            ),
+            TextButton(
+              onPressed: contents,
+              child: Text('☰  ${pos + 1} / ${chapters.length}'),
+            ),
+            IconButton(
+              tooltip: 'Следующий раздел',
+              onPressed: pos + 1 < chapters.length ? () => go(pos + 1) : null,
+              icon: const Icon(Icons.arrow_forward),
+            ),
+            IconButton(
+              tooltip: 'Оформление',
+              onPressed: appearance,
+              icon: const Icon(Icons.text_fields),
+            ),
+            IconButton(
+              tooltip: 'Поиск',
+              onPressed: search,
+              icon: const Icon(Icons.search),
+            ),
+            IconButton(
+              tooltip: 'Закладки',
+              onPressed: marks,
+              icon: const Icon(Icons.bookmarks_outlined),
+            ),
+          ],
+        ),
+        if (query.isNotEmpty)
+          InputChip(
+            label: Text(query, maxLines: 1, overflow: TextOverflow.ellipsis),
+            onDeleted: () => setState(() => query = ''),
+          ),
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 780),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: (_) => travel = 0,
+                onHorizontalDragUpdate: (d) => travel += d.delta.dx,
+                onHorizontalDragEnd: (d) {
+                  if (travel.abs() > 48 ||
+                      d.velocity.pixelsPerSecond.dx.abs() > 280) {
+                    flip(travel < 0 ? 1 : -1);
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: CustomScrollView(
+                    key: ValueKey(serial),
+                    controller: scroll,
+                    center: center,
+                    slivers: [
+                      if (anchor > 0)
+                        SliverList.builder(
+                          itemCount: anchor,
+                          itemBuilder: (_, i) => para(anchor - i - 1),
+                        ),
+                      SliverList.builder(
+                        key: center,
+                        itemCount: count - anchor,
+                        itemBuilder: (_, i) => para(anchor + i),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 52)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Widget meetingText(String key, bool public, {String? label, String? hint}) =>
+    Card(
+      child: ListTile(
+        title: Text(label ?? groupTitles[key]!),
+        subtitle: hint == null ? null : Text(hint),
+        onTap: () => openGroup(key, public: public),
+        trailing: IconButton(
+          tooltip: 'Открыть на сайте РКО',
+          onPressed: () => groupSource(key),
+          icon: const Icon(Icons.open_in_new, size: 18),
+        ),
+      ),
+    );
+Widget resources({bool public = false}) => list([
+  head('В начале собрания'),
+  meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
+  meetingText('the_problem', public, hint: 'Или 14 характерных особенностей'),
+  tile(
+    '14 характерных особенностей',
+    () => traitHub(public: public),
+    icon: Icons.compare_arrows,
+  ),
+  meetingText('the_solution', public),
+  meetingText('12steps', public),
+  const Divider(height: 28, thickness: 1.5),
+  head('В конце собрания'),
+  meetingText('12traditions', public),
+  meetingText('promises', public),
+  meetingText(
+    'aca-serenity-prayer',
+    public,
+    label: 'Заключительная молитва',
+    hint: 'На выбор группы • здесь молитва о душевном покое',
+  ),
+  const Divider(height: 28),
+  head('Для участников и ведущего'),
+  tile(
+    'Тихий таймер',
+    openTimer,
+    sub: 'Минута молчания и высказывания',
+    icon: Icons.timer_outlined,
+  ),
+  tile('Список чувств', () => openFeelings(), icon: Icons.donut_large_outlined),
+  meetingText('sample-meeting-format', public),
+  head('Найти группу'),
+  for (final e in {
+    'Очные собрания': '${base}groups/offline_list/',
+    'Карта': '${base}groups/map/',
+    'Онлайн': '${base}groups/online_list/',
+    'Русскоязычный комитет обслуживания': base,
+    'Всемирная организация ACA': 'https://adultchildren.org/',
+    'ВДА Екатеринбург • региональный сайт': 'https://vda-ekb.ru/',
+    'Детки в сетке • неофициальный форум (HTTP)':
+        'http://www.detki-v-setke.ru/',
+  }.entries)
+    tile(e.key, () => link(e.value), icon: Icons.open_in_new),
+  const Text('Независимое приложение. Ссылки открываются во внешнем браузере.'),
+]);

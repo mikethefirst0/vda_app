@@ -1,0 +1,676 @@
+part of 'main.dart';
+
+int step() => v.get('_step') ?? 1;
+String roundId() => v.get('_round') ?? 'first';
+String roundName() => v.get('round:${roundId()}') ?? 'Первый круг';
+String scope() => '${roundId()}:${step()}';
+String? current() => v.get('_current:${scope()}');
+List pool() {
+  final b = v.get('book:1');
+  return v.get('pool:${scope()}') ??
+      [
+        for (final q in b?['tasks'] ?? [])
+          if (q['step'] == step())
+            {
+              'key': '${b["id"]}:${q["c"]}:${q["i"]}',
+              'text': '${q["section"]}\n${q["text"]}',
+            },
+      ];
+}
+
+void addQuestion(String text, String key) {
+  final items = pool();
+  if (items.any((x) => x['key'] == key)) {
+    say('Уже добавлено');
+    return;
+  }
+  v.put('pool:${scope()}', [
+    ...items,
+    {'key': key, 'text': text},
+  ], history: false);
+  say('Добавлено в шаг ${step()}');
+}
+
+void selectQuestions() {
+  final b = v.get('book:1');
+  if (b == null) {
+    say('Сначала загрузите Жёлтую тетрадь или добавьте вопросы вручную');
+    return;
+  }
+  final qs = (b['questions'] as List)
+      .where(
+        (q) =>
+            b['steps']?['${step()}'] == null ||
+            b['chapters'][q['c']]['step'] == step(),
+      )
+      .toList();
+  final selected = <int>{};
+  page(
+    'Пункты • шаг ${step()}',
+    () => StatefulBuilder(
+      builder: (c, set) => Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text(
+              'Проверьте распознавание. Отметьте пункты своего шага по порядку книги. Отдельный абзац можно добавить из читалки.',
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: qs.length,
+              itemBuilder: (_, i) {
+                final q = qs[i];
+                return CheckboxListTile(
+                  title: Text(q['text']),
+                  subtitle: Text(b['chapters'][q['c']]['title']),
+                  value: selected.contains(i),
+                  onChanged: (x) => set(() {
+                    if (x!) {
+                      selected.add(i);
+                    } else {
+                      selected.remove(i);
+                    }
+                  }),
+                );
+              },
+            ),
+          ),
+          SafeArea(
+            child: FilledButton(
+              onPressed: () {
+                final items = [...pool()];
+                for (final i in selected.toList()..sort()) {
+                  final q = qs[i], key = '${b["id"]}:${q["c"]}:${q["i"]}';
+                  if (!items.any((x) => x['key'] == key)) {
+                    items.add({'key': key, 'text': q['text']});
+                  }
+                }
+                v.put('pool:${scope()}', items, history: false);
+                Navigator.pop(c);
+              },
+              child: Text('Добавить: ${selected.length}'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void batch() {
+  final s = scope();
+  final used = {
+    for (final id in v.ids('set:$s:'))
+      for (final q in v.get(id)) q['key'],
+  };
+  final available = pool().where((x) => !used.contains(x['key'])).toList();
+  if (available.isEmpty) {
+    page('Пополнить шаг ${step()}', () => list(questionTools()));
+    return;
+  }
+  final chosen = available.take(3).toList();
+  page(
+    'Следующие вопросы',
+    () => StatefulBuilder(
+      builder: (c, set) => list([
+        for (final (i, q) in chosen.indexed)
+          tile(
+            q['text'],
+            () => page(
+              'Заменить пункт',
+              () => list([
+                for (final other in available)
+                  if (!chosen.contains(other))
+                    tile(other['text'], () {
+                      set(() => chosen[i] = other);
+                      nav.currentState!.pop();
+                    }),
+              ]),
+            ),
+            sub: 'Пункт ${i + 1} • заменить',
+          ),
+        FilledButton(
+          onPressed: () {
+            final id = 'set:$s:${uid()}';
+            v.put(id, chosen);
+            v.put('_current:$s', id);
+            Navigator.pop(c);
+          },
+          child: const Text('К ответам'),
+        ),
+      ]),
+    ),
+  );
+}
+
+void meeting() {
+  final id = current();
+  if (id == null) {
+    return;
+  }
+  final items = v.get(id) as List;
+  int index = 0;
+  bool all = false, hide = false;
+  page(
+    'Малая группа',
+    () => StatefulBuilder(
+      builder: (c, set) => list([
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          children: [
+            if (!hide)
+              TextButton.icon(
+                onPressed: () => prepareReading(id, items.length),
+                icon: const Icon(Icons.chrome_reader_mode_outlined),
+                label: const Text('Что я готов прочитать'),
+              ),
+            IconButton(
+              tooltip: 'Тихий таймер',
+              onPressed: openTimer,
+              icon: const Icon(Icons.timer_outlined),
+            ),
+          ],
+        ),
+        SwitchListTile(
+          title: const Text('Общий лист'),
+          value: all,
+          onChanged: (x) => set(() => all = x),
+        ),
+        SwitchListTile(
+          title: const Text('Скрыть ответы'),
+          value: hide,
+          onChanged: (x) => set(() => hide = x),
+        ),
+        if (!all)
+          Wrap(
+            spacing: 10,
+            children: [
+              for (int i = 0; i < items.length; i++)
+                ChoiceChip(
+                  label: Text('Пункт ${i + 1}'),
+                  selected: index == i,
+                  onSelected: (_) => set(() => index = i),
+                ),
+            ],
+          ),
+        for (final (i, q) in items.indexed)
+          if (all || i == index) ...[
+            head(q['text']),
+            if (!hide)
+              for (final e in ((v.get('a:$id:$i') ?? {}) as Map).entries)
+                if (e.value is String && e.value != '')
+                  SelectableText(
+                    '${e.key}\n${e.value}',
+                    style: TextStyle(fontSize: typeSize, height: leading),
+                  ),
+            if (!hide)
+              tile(
+                'Ответить или дополнить',
+                () => edit(
+                  'a:$id:$i',
+                  'Пункт ${i + 1}',
+                  ['Ответ', ...crisis],
+                  intro: q['text'],
+                  answer: true,
+                ),
+              ),
+          ],
+        tile(
+          'Заметка после встречи',
+          () => edit('after:$id', 'После встречи', [
+            'Что откликнулось',
+            'Что хочу попробовать',
+          ]),
+        ),
+      ]),
+    ),
+  );
+}
+
+Future<void> manualQuestion() async {
+  final x = await ask('Текст пункта');
+  if (x != null && x.isNotEmpty) {
+    addQuestion(x, uid());
+  }
+}
+
+List<Widget> questionTools() => [
+  tile('Разобрать пункты Жёлтой тетради', selectQuestions),
+  tile('Добавить вопрос вручную', manualQuestion),
+  if (pool().isNotEmpty)
+    tile(
+      'Проверить очередь • ${pool().length}',
+      () => page(
+        'Очередь',
+        () => list([
+          for (final (i, q) in pool().indexed)
+            tile(q['text'], () async {
+              final x = await ask(
+                'Изменить или очистить для удаления',
+                initial: q['text'],
+              );
+              if (x == null) {
+                return;
+              }
+              final items = [...pool()];
+              if (x.isEmpty) {
+                items.removeAt(i);
+              } else {
+                items[i] = {...q as Data, 'text': x};
+              }
+              v.put('pool:${scope()}', items, history: false);
+            }),
+        ]),
+      ),
+    ),
+];
+const prompts = [
+  'Что я больше не могу контролировать?',
+  'Где я нахожу поддержку?',
+  'Какой выбор я могу сделать сегодня?',
+  'Что я замечаю в истории семьи?',
+  'С кем мне безопасно поделиться?',
+  'Какая защита мне больше не нужна?',
+  'О какой помощи я хочу попросить?',
+  'Какой ущерб я причинил и к чему готов?',
+  'Как исправить последствия, не причиняя нового вреда?',
+  'Что сегодня требует внимания?',
+  'Что помогает мне остановиться и прислушаться?',
+  'Чем я могу поделиться, уважая границы?',
+];
+void chooseRound() => page(
+  'Продолжить или начать заново',
+  () => list([
+    for (final x in ['round:first', ...v.ids('round:')])
+      tile(v.get(x) ?? 'Первый круг', () {
+        v.put('_round', x.substring(6));
+        nav.currentState!.pop();
+      }),
+    tile('Новый круг', () async {
+      final name = await ask('Название круга');
+      if (name != null && name.isNotEmpty) {
+        final id = uid();
+        v.put('round:$id', name);
+        v.put('_round', id);
+        v.put('_step', 1);
+        nav.currentState!.pop();
+      }
+    }),
+  ]),
+);
+List remaining(String s) {
+  final used = {
+    for (final id in v.ids('set:$s:'))
+      for (final q in v.get(id)) q['key'],
+  };
+  return pool().where((q) => !used.contains(q['key'])).toList();
+}
+
+void activateSet(String s, String id, List items) {
+  if (v.get(id) == null) {
+    v.put(id, items);
+  }
+  if (v.get('_current:$s') != id) {
+    v.put('_current:$s', id, history: false);
+  }
+}
+
+Widget steps() {
+  final s = scope(), sets = v.ids('set:$s:');
+  final cur = current();
+  final remainingItems = remaining(s);
+  final existing = cur != null && v.get(cur) != null
+      ? cur
+      : remainingItems.isEmpty
+      ? sets.firstOrNull
+      : null;
+  final items = existing == null
+      ? remainingItems.take(3).toList()
+      : v.get(existing) as List;
+  final candidate = existing ?? 'set:$s:${uid()}';
+  String ensure() {
+    final id = existing ?? v.get('_current:$s') ?? candidate;
+    activateSet(s, id, items);
+    return id;
+  }
+
+  final done = existing == null
+      ? 0
+      : List.generate(items.length, (i) => v.get('a:$existing:$i'))
+            .where(
+              (x) =>
+                  x is Map &&
+                  x.values.whereType<String>().any((a) => a.trim().isNotEmpty),
+            )
+            .length;
+  return KeyedSubtree(
+    key: ValueKey('$s:${items.isEmpty ? "empty" : items.first["key"]}'),
+    child: list([
+      Row(
+        children: [
+          DropdownButton<int>(
+            value: step(),
+            underline: const SizedBox.shrink(),
+            items: [
+              for (int i = 1; i <= 12; i++)
+                DropdownMenuItem(
+                  value: i,
+                  child: Text(
+                    'Шаг $i',
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+            onChanged: (n) {
+              if (n != null) {
+                FocusManager.instance.primaryFocus?.unfocus();
+                v.put('_step', n);
+              }
+            },
+          ),
+          const Spacer(),
+          Flexible(
+            child: TextButton(
+              onPressed: chooseRound,
+              child: Text(roundName(), overflow: TextOverflow.ellipsis),
+            ),
+          ),
+        ],
+      ),
+      if (items.isNotEmpty) ...[
+        Row(
+          children: [
+            Expanded(child: Text('Ответы: $done из ${items.length}')),
+            if (existing != null)
+              TextButton.icon(
+                onPressed: () {
+                  ensure();
+                  meeting();
+                },
+                icon: const Icon(Icons.groups_outlined),
+                label: const Text('Читать на встрече'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        LinearProgressIndicator(value: done / items.length),
+        for (final (i, q) in items.indexed)
+          StepAnswer(
+            key: ValueKey('$s:${q["key"]}:$i'),
+            question: q['text'],
+            record: existing == null ? null : 'a:$existing:$i',
+            resolve: () => 'a:${ensure()}:$i',
+            index: i,
+          ),
+        if (existing != null && remainingItems.isNotEmpty)
+          TextButton(
+            onPressed: () {
+              final next = 'set:$s:${uid()}';
+              activateSet(s, next, remainingItems.take(3).toList());
+            },
+            child: const Text('Следующие 3 вопроса'),
+          ),
+      ] else ...[
+        StepAnswer(
+          key: ValueKey('reflection:$s'),
+          question: prompts[step() - 1],
+          record: 'reflection:$s',
+          resolve: () => 'reflection:$s',
+          index: 0,
+          reflection: true,
+        ),
+        TextButton.icon(
+          onPressed: manualQuestion,
+          icon: const Icon(Icons.add),
+          label: const Text('Добавить свой вопрос'),
+        ),
+      ],
+      tile(
+        'Инструменты шага ${step()}',
+        () => stepKit(step()),
+        icon: Icons.handyman_outlined,
+      ),
+      if (step() == 1) tile('Упражнение 1 • семейное дерево', family),
+      if (step() == 4) ...[
+        if (v.get('book:1')?['tasks'] != null)
+          tile('Упражнения и таблицы из тетради', workbookForms),
+        tile('Семейное дерево', family),
+        tile('Инвентаризация обид', inventory),
+      ],
+      if (step() == 8 || step() == 9) tile('Ущерб и возмещение', amends),
+      if (step() == 10)
+        tile(
+          'Вечерний обзор',
+          () => journal('evening', 'Сегодня', [
+            'За что я себе благодарен?',
+            'Где мне было трудно?',
+            'Что можно исправить завтра?',
+          ]),
+        ),
+      if (sets.isNotEmpty)
+        ExpansionTile(
+          title: Text('Мои подборки • ${sets.length}'),
+          children: [
+            for (final id in sets)
+              tile(stamp(v.rows[id]['t']), () {
+                v.put('_current:$s', id);
+              }, sub: v.get(id).first['text']),
+          ],
+        ),
+      ExpansionTile(
+        title: const Text('Настроить вопросы'),
+        children: [
+          if (remainingItems.isNotEmpty)
+            tile('Выбрать или заменить вопросы', batch),
+          ...questionTools(),
+        ],
+      ),
+      ExpansionTile(
+        title: const Text('Материалы по шагу'),
+        leading: const Icon(Icons.menu_book_outlined),
+        children: [
+          for (final slot in [1, 0])
+            ListTile(
+              dense: true,
+              title: Text(books[slot]),
+              trailing: Icon(
+                v.get('book:$slot') == null
+                    ? Icons.file_open_outlined
+                    : Icons.chevron_right,
+              ),
+              onTap: () => v.get('book:$slot') == null
+                  ? load(slot)
+                  : readBook(slot, v.get('book:$slot')['steps']?['${step()}']),
+            ),
+          if (items.isNotEmpty)
+            tile(
+              prompts[step() - 1],
+              () => edit(
+                'reflection:$s',
+                'Мои размышления',
+                ['Запись'],
+                intro: prompts[step() - 1],
+                focusFirst: true,
+              ),
+              sub: 'Авторская подсказка',
+            ),
+        ],
+      ),
+    ]),
+  );
+}
+
+class StepAnswer extends StatefulWidget {
+  const StepAnswer({
+    super.key,
+    required this.question,
+    required this.record,
+    required this.resolve,
+    required this.index,
+    this.reflection = false,
+  });
+  final String question;
+  final String? record;
+  final String Function() resolve;
+  final int index;
+  final bool reflection;
+  @override
+  State<StepAnswer> createState() => _StepAnswerState();
+}
+
+class _StepAnswerState extends State<StepAnswer> {
+  String get field => widget.reflection ? 'Запись' : 'Ответ';
+  late final controller = TextEditingController(
+    text: v.get(widget.record ?? '')?[field] ?? '',
+  );
+  final node = FocusNode();
+  Timer? timer;
+  String? pending;
+  void commit() {
+    timer?.cancel();
+    final id = pending;
+    if (id == null) {
+      return;
+    }
+    pending = null;
+    final data = Map<String, dynamic>.from(v.get(id) ?? {});
+    data[field] = controller.text;
+    v.put(id, data);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    node.addListener(() {
+      if (!node.hasFocus) {
+        commit();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(StepAnswer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!node.hasFocus && pending == null) {
+      final value = v.get(widget.record ?? '')?[field] ?? '';
+      if (controller.text != value) {
+        controller.text = value;
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    final id = pending, txt = controller.text, k = field;
+    if (id != null) {
+      scheduleMicrotask(() {
+        v.put(id, {...Map<String, dynamic>.from(v.get(id) ?? {}), k: txt});
+      });
+    }
+    controller.dispose();
+    node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12, bottom: 6),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.reflection)
+          const Text('Для размышления • авторская подсказка'),
+        SelectableText(
+          widget.question,
+          style: TextStyle(
+            fontSize: typeSize,
+            height: leading,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          focusNode: node,
+          minLines: 3,
+          maxLines: null,
+          decoration: InputDecoration(
+            hintText: 'Мой ответ',
+            suffixIcon: IconButton(
+              tooltip: 'Развернуть ответ',
+              icon: const Icon(Icons.open_in_full),
+              onPressed: () {
+                commit();
+                final id = widget.resolve();
+                edit(
+                  id,
+                  widget.reflection
+                      ? 'Мои размышления'
+                      : 'Пункт ${widget.index + 1}',
+                  [field, if (!widget.reflection) ...crisis],
+                  intro: widget.question,
+                  answer: !widget.reflection,
+                  focusFirst: true,
+                );
+              },
+            ),
+          ),
+          onChanged: (text) {
+            pending = widget.resolve();
+            timer?.cancel();
+            timer = Timer(const Duration(milliseconds: 450), commit);
+          },
+        ),
+        if (!widget.reflection)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () {
+                commit();
+                final id = widget.resolve();
+                edit(
+                  id,
+                  'Пункт ${widget.index + 1}',
+                  ['Ответ', ...crisis],
+                  intro: widget.question,
+                  answer: true,
+                  guidedStart: true,
+                );
+              },
+              child: const Text('Ответ по схеме'),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+void journal(
+  String prefix,
+  String title,
+  List<String> fields, {
+  List<String>? tips,
+  List<Widget> Function()? extra,
+}) {
+  edit(
+    '$prefix:${uid()}',
+    title,
+    fields,
+    tips: tips,
+    past: prefix,
+    focusFirst: true,
+    extra: extra,
+  );
+}
+
+String preview(String id) =>
+    (v.get(id) as Map).values
+        .whereType<String>()
+        .where((x) => x.isNotEmpty)
+        .firstOrNull ??
+    'Без названия';

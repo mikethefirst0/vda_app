@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+ <defs>
+  <linearGradient id="bg" x2=".4" y2="1"><stop stop-color="#207463"/><stop offset="1" stop-color="#092f32"/></linearGradient>
+  <linearGradient id="leaf" x2=".7" y2=".84"><stop stop-color="#e0f6b3"/><stop offset="1" stop-color="#65ceab"/></linearGradient>
+  <linearGradient id="gold" x2=".5" y2="1"><stop stop-color="#ffe9a4"/><stop offset="1" stop-color="#ffb963"/></linearGradient>
+ </defs>
+ <rect width="1024" height="1024" fill="url(#bg)"/>
+ <g id="mark">
+  <circle cx="512" cy="280" r="89" fill="url(#gold)"/>
+  <path fill="#fff8de" d="M512 647C498 515 352 474 321 309Q446 345 512 446Q578 345 703 309C672 474 526 515 512 647Z"/>
+  <path fill="url(#leaf)" d="M176 414C381 478 476 620 492 822C304 796 169 656 176 414Z"/>
+  <path fill="url(#leaf)" d="M848 414C643 478 548 620 532 822C720 796 855 656 848 414Z"/>
+  <path fill="#14826e" opacity=".52" d="M492 822Q340 753 247 531Q399 688 492 822M532 822Q684 753 777 531Q625 688 532 822"/>
+ </g>
+</svg>

@@ -1,0 +1,80 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vda_app/main.dart';
+import 'package:vda_app/group_texts.dart';
+
+void main() {
+  test('Все материалы РКО есть локально, четыре списка согласованы', () {
+    expect(readings.keys.toSet(), groupTitles.keys.toSet());
+    for (final id in ['12steps', '12traditions', 'promises']) {
+      expect(readings[id], hasLength(12));
+    }
+    for (final id in [
+      'laundry_list',
+      'flip-side-luandry-list',
+      'other-list',
+      'flip-side-other-list',
+    ]) {
+      expect(readings[id], hasLength(14));
+    }
+    for (final items in readings.values) {
+      expect(items, isNotEmpty);
+      for (final text in items) {
+        expect(text.trim(), isNotEmpty);
+        expect(text, isNot(contains('Макет страницы')));
+      }
+    }
+  });
+  testWidgets('Группы: чтение без сети, следующий пункт и весь список', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(360, 740);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const App());
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    Future<void> tap(String s) async {
+      await t.tap(find.text(s));
+      await t.pumpAndSettle();
+    }
+
+    await tap('Группы');
+    await tap('12 Шагов');
+    expect(find.text('1 / 12'), findsOneWidget);
+    await tap('Далее');
+    await tap('По одному');
+    expect(
+      find.text(readings['12steps']![1], findRichText: true),
+      findsWidgets,
+    );
+    expect(
+      find.text(readings['12steps']![0], findRichText: true),
+      findsNothing,
+    );
+    await tap('Весь список');
+    await tap('Назад');
+    expect(find.text('1 / 12'), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text('14 черт попарно'), findsNothing);
+    await tap('14 характерных особенностей');
+    await tap('14 черт попарно');
+    await tap('По одному');
+    final more = find.text('Показать вторую пару');
+    await t.ensureVisible(more);
+    await t.pumpAndSettle();
+    await t.tap(more);
+    await t.pumpAndSettle();
+    for (final id in [
+      'laundry_list',
+      'flip-side-luandry-list',
+      'other-list',
+      'flip-side-other-list',
+    ]) {
+      expect(find.text(readings[id]![0], findRichText: true), findsWidgets);
+    }
+    await tap('Далее');
+    expect(find.text('2 / 14'), findsOneWidget);
+  });
+}
