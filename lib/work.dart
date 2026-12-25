@@ -332,10 +332,10 @@ Widget steps() {
                 value: unit(),
                 isExpanded: true,
                 underline: const SizedBox.shrink(),
-                items: [
-                  for (final (i, name) in units.indexed)
-                    DropdownMenuItem(
-                      value: i + 1,
+                selectedItemBuilder: (_) => [
+                  for (final name in units)
+                    Align(
+                      alignment: Alignment.centerLeft,
                       child: Text(
                         name,
                         overflow: TextOverflow.ellipsis,
@@ -343,6 +343,27 @@ Widget steps() {
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
                         ),
+                      ),
+                    ),
+                ],
+                items: [
+                  for (final (i, name) in units.indexed)
+                    DropdownMenuItem(
+                      value: i + 1,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              name,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Text(progressLabel(i + 1)),
+                        ],
                       ),
                     ),
                 ],
@@ -358,16 +379,36 @@ Widget steps() {
             DropdownButton<int>(
               value: step(),
               underline: const SizedBox.shrink(),
-              items: [
+              selectedItemBuilder: (_) => [
                 for (int i = 1; i <= 12; i++)
-                  DropdownMenuItem(
-                    value: i,
+                  Align(
+                    alignment: Alignment.centerLeft,
                     child: Text(
                       'Шаг $i',
                       style: const TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w600,
                       ),
+                    ),
+                  ),
+              ],
+              items: [
+                for (int i = 1; i <= 12; i++)
+                  DropdownMenuItem(
+                    value: i,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Шаг $i',
+                          style: const TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Text(progressLabel(i)),
+                      ],
                     ),
                   ),
               ],

@@ -169,7 +169,7 @@ void main() {
       ['q1', 'q2', 'q3', 'q4'],
       ['q5', 'q6', 'q7'],
     ]);
-    await t.drag(find.byType(ListView).last, const Offset(0, 3000));
+    await t.drag(find.byType(ReorderableListView), const Offset(0, 3000));
     await t.pumpAndSettle();
     await press(t, find.byTooltip('Вопросов в неделе'));
     await press(t, find.text('По 2 в неделе').last);
@@ -232,6 +232,61 @@ void main() {
     expect(find.text('Вопрос 4'), findsOneWidget);
   });
 
+  test(
+    'Перетаскивание: между неделями, в новую неделю, заголовки на месте',
+    () {
+      List<List<Map<String, dynamic>>> plan() => [
+        [
+          {'key': 'a'},
+          {'key': 'b'},
+        ],
+        [
+          {'key': 'c'},
+        ],
+      ];
+      List<List<String>> ids(List<List<Map<String, dynamic>>> p) => [
+        for (final w in p)
+          if (w.isNotEmpty) [for (final q in w) q['key'] as String],
+      ];
+      // строки: 0 заголовок, 1 a, 2 b, 3 заголовок, 4 c, 5 новая неделя
+      expect(ids(dragMove(plan(), 1, 4)), [
+        ['b'],
+        ['c', 'a'],
+      ]);
+      expect(ids(dragMove(plan(), 4, 1)), [
+        ['c', 'a', 'b'],
+      ]);
+      expect(ids(dragMove(plan(), 2, 5)), [
+        ['a'],
+        ['c'],
+        ['b'],
+      ]);
+      expect(ids(dragMove(plan(), 2, 0)), [
+        ['b', 'a'],
+        ['c'],
+      ]);
+      expect(ids(dragMove(plan(), 0, 4)), ids(plan()));
+    },
+  );
+
+  test('Прогресс по шагам для списка выбора', () {
+    seed(4);
+    expect(progressLabel(1), '');
+    final id = materialize('first:1', 0);
+    v.put('a:$id:0', {'Ответ': 'Есть'});
+    expect(progressAt(1), (1, 4));
+    expect(progressLabel(1), '1/4');
+    expect(progressLabel(2), '');
+    pref('pool:first:3', [
+      {'key': 'z', 'text': 'Один'},
+    ]);
+    v.put('set:first:3:1', [
+      {'key': 'z', 'text': 'Один'},
+    ]);
+    v.put('a:set:first:3:1:0', {'Ответ': 'Готово'});
+    expect(progressLabel(3), '✓');
+  });
+
   test('Практика по времени суток и отметка за сегодня', () {
     expect(ritualNow(DateTime(2026, 12, 25, 8)).$1, 'morning');
     expect(ritualNow(DateTime(2026, 12, 25, 13)).$1, 'thanks');
@@ -266,12 +321,31 @@ void main() {
     await press(t, find.byKey(const ValueKey('down-0-1')));
     await press(t, find.byKey(const ValueKey('down-0-2')));
     expect(keys().first, ['q2', 'q3']);
-    await t.drag(find.byType(ListView).last, const Offset(0, 3000));
+    await t.drag(find.byType(ReorderableListView), const Offset(0, 3000));
     await t.pumpAndSettle();
     await press(t, find.text('Отменить'));
     expect(keys().first, ['q2', 'q3', 'q1']);
     expect(v.get('a:$id:2')['Ответ'], 'На месте');
     expect(find.text('Отменить'), findsNothing);
+  });
+
+  testWidgets('План: вопрос перетаскивается удержанием', (t) async {
+    seed(6);
+    await start(t);
+    await press(t, find.text('Шаги'));
+    await press(t, find.text('План'));
+    final g = await t.startGesture(t.getCenter(find.text('Вопрос 1')));
+    await t.pump(const Duration(milliseconds: 700));
+    for (int i = 0; i < 12; i++) {
+      await g.moveBy(const Offset(0, 30));
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await g.up();
+    await t.pumpAndSettle();
+    final after = keys();
+    expect(after.first.first, isNot('q1'));
+    expect(after.expand((w) => w).toSet(), hasLength(6));
+    expect(find.text('Отменить'), findsOneWidget);
   });
 
   testWidgets('Таймер: следующий выступающий перезапускает отсчёт', (t) async {

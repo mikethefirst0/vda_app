@@ -130,9 +130,9 @@ String prompt() => parentTrack
     : prompts[step() - 1];
 
 /// Вопросы источника по умолчанию, до личных правок.
-List sourcePool() {
+List sourcePool({int? at}) {
   if (parentTrack) {
-    final guide = guideUnits(), n = unit();
+    final guide = guideUnits(), n = at ?? unit();
     if (guide.isNotEmpty) {
       return guide[n - 1].$2;
     }
@@ -146,7 +146,7 @@ List sourcePool() {
   final b = v.get('book:1');
   return [
     for (final q in b?['tasks'] ?? [])
-      if (q['step'] == step())
+      if (q['step'] == (at ?? step()))
         {
           'key': '${b["id"]}:${q["c"]}:${q["i"]}',
           'text': '${q["section"]}\n${q["text"]}',
@@ -446,6 +446,65 @@ String planLabel(String text) {
       : text;
 }
 
+/// Перенос перетаскиванием. Строки списка: заголовок недели, её вопросы,
+/// в конце зона новой недели. Заголовки не двигаются. [to] — позиция
+/// после изъятия строки, как в onReorderItem.
+List<List<Data>> dragMove(List<List<Data>> plan, int from, int to) {
+  final rows = <Data?>[
+    for (final w in plan) ...[null, ...w],
+    null,
+  ];
+  if (from < 0 || from >= rows.length || rows[from] == null) {
+    return plan;
+  }
+  final target = to.clamp(0, rows.length - 1);
+  rows.insert(target, rows.removeAt(from));
+  final out = <List<Data>>[[]];
+  bool first = true;
+  for (final r in rows) {
+    if (r != null) {
+      out.last.add(r);
+    } else if (first) {
+      first = false;
+    } else {
+      out.add([]);
+    }
+  }
+  return out;
+}
+
+String scopeAt(int n) => parentTrack
+    ? '${roundId()}:${guideUnits().isNotEmpty ? "lpg" : "lp"}:$n'
+    : '${roundId()}:$n';
+
+/// Ответы и всего вопросов для шага или темы с номером [n].
+(int, int) progressAt(int n) {
+  final s = scopeAt(n);
+  final used = <dynamic>{};
+  int filled = 0, total = 0;
+  for (final id in v.ids('set:$s:')) {
+    final items = v.get(id) as List;
+    total += items.length;
+    for (final (j, q) in items.indexed) {
+      used.add(q['key']);
+      if (answered(v.get('a:$id:$j'))) {
+        filled++;
+      }
+    }
+  }
+  final rest = (v.get('pool:$s') ?? sourcePool(at: n)) as List;
+  return (filled, total + rest.where((q) => !used.contains(q['key'])).length);
+}
+
+String progressLabel(int n) {
+  final (filled, total) = progressAt(n);
+  return total == 0 || filled == 0
+      ? ''
+      : filled == total
+      ? '✓'
+      : '$filled/$total';
+}
+
 void weekPlan() {
   FocusManager.instance.primaryFocus?.unfocus();
   final s = scope();
@@ -463,247 +522,308 @@ void weekPlan() {
     final weeks = weeksOf(s);
     final now = weekIndex(s, weeks);
     final size = weekSize(s);
-    return list([
-      Wrap(
-        spacing: 6,
-        children: [
-          if (undo != null)
-            ActionChip(
-              avatar: const Icon(Icons.undo, size: 18),
-              label: const Text('Отменить'),
-              onPressed: () {
-                final back = undo!;
-                undo = null;
-                applyPlan(s, back);
-              },
-            ),
-          ActionChip(
-            avatar: const Icon(Icons.shuffle, size: 18),
-            label: const Text('Перемешать'),
-            onPressed: () {
-              update((plan) {
-                final mixed = shuffled(plan);
-                plan
-                  ..clear()
-                  ..addAll(mixed);
-              });
-              say('Вопросы без ответа перемешаны');
-            },
-          ),
-          ActionChip(
-            avatar: const Icon(Icons.sort, size: 18),
-            label: const Text('По порядку'),
-            onPressed: () => update((plan) {
-              final order = [for (final q in sourcePool()) q['key']];
-              int rank(Data q) {
-                final at = order.indexOf(q['key']);
-                return at < 0 ? order.length : at;
-              }
-
-              final flat =
-                  [for (final (i, q) in plan.expand((w) => w).indexed) (i, q)]
-                    ..sort((a, b) {
-                      final byRank = rank(a.$2).compareTo(rank(b.$2));
-                      return byRank != 0 ? byRank : a.$1.compareTo(b.$1);
-                    });
-              final ordered = chunk([for (final x in flat) x.$2], size);
-              plan
-                ..clear()
-                ..addAll(ordered);
-            }),
-          ),
-          ActionChip(
-            avatar: const Icon(Icons.add, size: 18),
-            label: const Text('Вопрос'),
-            onPressed: () async {
-              final text = await ask('Текст вопроса');
-              if (text == null || text.trim().isEmpty) {
-                return;
-              }
-              update((plan) {
-                final q = <String, dynamic>{'key': uid(), 'text': text.trim()};
-                if (plan.isEmpty || plan.last.length >= size) {
-                  plan.add([q]);
-                } else {
-                  plan.last.add(q);
-                }
-              });
-            },
-          ),
-          PopupMenuButton<int>(
-            tooltip: 'Вопросов в неделе',
-            onSelected: (n) {
-              v.put('size:$s', n, history: false);
-              update((plan) {
-                final even = chunk(plan.expand((w) => w).toList(), n);
-                plan
-                  ..clear()
-                  ..addAll(even);
-              });
-            },
-            itemBuilder: (_) => [
-              for (int n = 1; n <= 7; n++)
-                PopupMenuItem(value: n, child: Text('По $n в неделе')),
-            ],
-            child: IgnorePointer(
-              child: Chip(
-                avatar: const Icon(Icons.calendar_view_week, size: 18),
-                label: Text('По $size в неделе'),
-              ),
-            ),
-          ),
-        ],
-      ),
-      const Padding(
-        padding: EdgeInsets.symmetric(vertical: 6),
-        child: Text(
-          'Стрелки переносят вопрос выше или ниже, в том числе в соседнюю неделю. Ответ переезжает вместе с вопросом.',
-        ),
-      ),
-      if (plan.isEmpty)
-        const Text('Вопросов пока нет. Добавьте свой или выберите из книги.'),
-      for (final (i, week) in plan.indexed) ...[
-        Row(
-          children: [
-            Expanded(
-              child: head('Неделя ${i + 1}${i == now ? " • текущая" : ""}'),
-            ),
-            Text(
-              '${week.where((q) => answered(q['data'])).length}/${week.length}',
-            ),
-            const SizedBox(width: 8),
-            if (i != now)
-              TextButton(
-                onPressed: () {
-                  pref('_week:$s', i);
-                  nav.currentState!.pop();
-                },
-                child: const Text('Открыть'),
-              ),
-          ],
-        ),
-        for (final (j, q) in week.indexed)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 2, 6),
-              child: Row(
+    final starts = <int>[];
+    int offset = 0;
+    for (final w in plan) {
+      starts.add(offset);
+      offset += w.length + 1;
+    }
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 840),
+        child: ReorderableListView(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 70),
+          buildDefaultDragHandles: false,
+          onReorderItem: (from, to) => update((plan) {
+            final moved = dragMove(plan, from, to);
+            plan
+              ..clear()
+              ..addAll(moved);
+          }),
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 6,
                 children: [
-                  Icon(
-                    answered(q['data'])
-                        ? Icons.check_circle
-                        : Icons.circle_outlined,
-                    size: 18,
-                    semanticLabel: answered(q['data'])
-                        ? 'Есть ответ'
-                        : 'Без ответа',
+                  if (undo != null)
+                    ActionChip(
+                      avatar: const Icon(Icons.undo, size: 18),
+                      label: const Text('Отменить'),
+                      onPressed: () {
+                        final back = undo!;
+                        undo = null;
+                        applyPlan(s, back);
+                      },
+                    ),
+                  ActionChip(
+                    avatar: const Icon(Icons.shuffle, size: 18),
+                    label: const Text('Перемешать'),
+                    onPressed: () {
+                      update((plan) {
+                        final mixed = shuffled(plan);
+                        plan
+                          ..clear()
+                          ..addAll(mixed);
+                      });
+                      say('Вопросы без ответа перемешаны');
+                    },
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      planLabel(q['text']),
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  for (final dir in [-1, 1])
-                    IconButton(
-                      key: ValueKey('${dir < 0 ? "up" : "down"}-$i-$j'),
-                      tooltip: dir < 0 ? 'Выше' : 'Ниже',
-                      padding: EdgeInsets.zero,
-                      style: IconButton.styleFrom(
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      constraints: const BoxConstraints.tightFor(
-                        width: 36,
-                        height: 44,
-                      ),
-                      icon: Icon(
-                        dir < 0 ? Icons.arrow_upward : Icons.arrow_downward,
-                        size: 19,
-                      ),
-                      onPressed:
-                          (dir < 0 && i == 0 && j == 0) ||
-                              (dir > 0 &&
-                                  i == plan.length - 1 &&
-                                  j == week.length - 1 &&
-                                  week.length == 1)
-                          ? null
-                          : () => update((plan) {
-                              final w = plan[i], to = j + dir;
-                              if (to >= 0 && to < w.length) {
-                                final x = w[j];
-                                w[j] = w[to];
-                                w[to] = x;
-                              } else if (dir < 0) {
-                                plan[i - 1].add(w.removeAt(j));
-                              } else if (i + 1 < plan.length) {
-                                plan[i + 1].insert(0, w.removeAt(j));
-                              } else {
-                                plan.add([w.removeAt(j)]);
-                              }
-                            }),
-                    ),
-                  PopupMenuButton<String>(
-                    key: ValueKey('menu-$i-$j'),
-                    tooltip: 'Действия с вопросом',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 190),
-                    style: IconButton.styleFrom(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: const Size(36, 44),
-                      fixedSize: const Size(36, 44),
-                    ),
-                    icon: const Icon(Icons.more_vert, size: 19),
-                    onSelected: (act) async {
-                      if (act == 'text') {
-                        final text = await ask(
-                          'Текст вопроса',
-                          initial: q['text'],
-                        );
-                        if (text != null && text.trim().isNotEmpty) {
-                          update((plan) => plan[i][j]['text'] = text.trim());
-                        }
-                      } else if (act == 'drop') {
-                        if (!answered(q['data']) ||
-                            await confirm('Убрать вопрос вместе с ответом?')) {
-                          update((plan) => plan[i].removeAt(j));
-                        }
-                      } else {
-                        final to = int.parse(act);
-                        update((plan) {
-                          final x = plan[i].removeAt(j);
-                          if (to >= plan.length) {
-                            plan.add([x]);
-                          } else {
-                            plan[to].add(x);
-                          }
-                        });
+                  ActionChip(
+                    avatar: const Icon(Icons.sort, size: 18),
+                    label: const Text('По порядку'),
+                    onPressed: () => update((plan) {
+                      final order = [for (final q in sourcePool()) q['key']];
+                      int rank(Data q) {
+                        final at = order.indexOf(q['key']);
+                        return at < 0 ? order.length : at;
                       }
+
+                      final flat =
+                          [
+                            for (final (i, q) in plan.expand((w) => w).indexed)
+                              (i, q),
+                          ]..sort((a, b) {
+                            final byRank = rank(a.$2).compareTo(rank(b.$2));
+                            return byRank != 0 ? byRank : a.$1.compareTo(b.$1);
+                          });
+                      final ordered = chunk([for (final x in flat) x.$2], size);
+                      plan
+                        ..clear()
+                        ..addAll(ordered);
+                    }),
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: const Text('Вопрос'),
+                    onPressed: () async {
+                      final text = await ask('Текст вопроса');
+                      if (text == null || text.trim().isEmpty) {
+                        return;
+                      }
+                      update((plan) {
+                        final q = <String, dynamic>{
+                          'key': uid(),
+                          'text': text.trim(),
+                        };
+                        if (plan.isEmpty || plan.last.length >= size) {
+                          plan.add([q]);
+                        } else {
+                          plan.last.add(q);
+                        }
+                      });
+                    },
+                  ),
+                  PopupMenuButton<int>(
+                    tooltip: 'Вопросов в неделе',
+                    onSelected: (n) {
+                      v.put('size:$s', n, history: false);
+                      update((plan) {
+                        final even = chunk(plan.expand((w) => w).toList(), n);
+                        plan
+                          ..clear()
+                          ..addAll(even);
+                      });
                     },
                     itemBuilder: (_) => [
-                      for (int k = 0; k < plan.length; k++)
-                        if (k != i)
-                          PopupMenuItem(
-                            value: '$k',
-                            child: Text('В неделю ${k + 1}'),
-                          ),
-                      PopupMenuItem(
-                        value: '${plan.length}',
-                        child: const Text('В новую неделю'),
-                      ),
-                      const PopupMenuDivider(),
-                      const PopupMenuItem(
-                        value: 'text',
-                        child: Text('Изменить текст'),
-                      ),
-                      const PopupMenuItem(value: 'drop', child: Text('Убрать')),
+                      for (int n = 1; n <= 7; n++)
+                        PopupMenuItem(value: n, child: Text('По $n в неделе')),
                     ],
+                    child: IgnorePointer(
+                      child: Chip(
+                        avatar: const Icon(Icons.calendar_view_week, size: 18),
+                        label: Text('По $size в неделе'),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 6),
+                child: Text(
+                  'Удерживайте вопрос, чтобы перетащить его в любую неделю. Стрелки сдвигают на одну позицию. Ответ переезжает вместе с вопросом.',
+                ),
+              ),
+              if (plan.isEmpty)
+                const Text(
+                  'Вопросов пока нет. Добавьте свой или выберите из книги.',
+                ),
+            ],
           ),
-      ],
-    ]);
+          children: [
+            for (final (i, week) in plan.indexed) ...[
+              Row(
+                key: ValueKey('week-$i'),
+                children: [
+                  Expanded(
+                    child: head(
+                      'Неделя ${i + 1}${i == now ? " • текущая" : ""}',
+                    ),
+                  ),
+                  Text(
+                    '${week.where((q) => answered(q['data'])).length}/${week.length}',
+                  ),
+                  const SizedBox(width: 8),
+                  if (i != now)
+                    TextButton(
+                      onPressed: () {
+                        pref('_week:$s', i);
+                        nav.currentState!.pop();
+                      },
+                      child: const Text('Открыть'),
+                    ),
+                ],
+              ),
+              for (final (j, q) in week.indexed)
+                ReorderableDelayedDragStartListener(
+                  key: ValueKey('q-$i-$j'),
+                  index: starts[i] + 1 + j,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 6, 2, 6),
+                      child: Row(
+                        children: [
+                          Icon(
+                            answered(q['data'])
+                                ? Icons.check_circle
+                                : Icons.circle_outlined,
+                            size: 18,
+                            semanticLabel: answered(q['data'])
+                                ? 'Есть ответ'
+                                : 'Без ответа',
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              planLabel(q['text']),
+                              maxLines: 4,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          for (final dir in [-1, 1])
+                            IconButton(
+                              key: ValueKey('${dir < 0 ? "up" : "down"}-$i-$j'),
+                              tooltip: dir < 0 ? 'Выше' : 'Ниже',
+                              padding: EdgeInsets.zero,
+                              style: IconButton.styleFrom(
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              constraints: const BoxConstraints.tightFor(
+                                width: 36,
+                                height: 44,
+                              ),
+                              icon: Icon(
+                                dir < 0
+                                    ? Icons.arrow_upward
+                                    : Icons.arrow_downward,
+                                size: 19,
+                              ),
+                              onPressed:
+                                  (dir < 0 && i == 0 && j == 0) ||
+                                      (dir > 0 &&
+                                          i == plan.length - 1 &&
+                                          j == week.length - 1 &&
+                                          week.length == 1)
+                                  ? null
+                                  : () => update((plan) {
+                                      final w = plan[i], to = j + dir;
+                                      if (to >= 0 && to < w.length) {
+                                        final x = w[j];
+                                        w[j] = w[to];
+                                        w[to] = x;
+                                      } else if (dir < 0) {
+                                        plan[i - 1].add(w.removeAt(j));
+                                      } else if (i + 1 < plan.length) {
+                                        plan[i + 1].insert(0, w.removeAt(j));
+                                      } else {
+                                        plan.add([w.removeAt(j)]);
+                                      }
+                                    }),
+                            ),
+                          PopupMenuButton<String>(
+                            key: ValueKey('menu-$i-$j'),
+                            tooltip: 'Действия с вопросом',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 190),
+                            style: IconButton.styleFrom(
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              minimumSize: const Size(36, 44),
+                              fixedSize: const Size(36, 44),
+                            ),
+                            icon: const Icon(Icons.more_vert, size: 19),
+                            onSelected: (act) async {
+                              if (act == 'text') {
+                                final text = await ask(
+                                  'Текст вопроса',
+                                  initial: q['text'],
+                                );
+                                if (text != null && text.trim().isNotEmpty) {
+                                  update(
+                                    (plan) => plan[i][j]['text'] = text.trim(),
+                                  );
+                                }
+                              } else if (act == 'drop') {
+                                if (!answered(q['data']) ||
+                                    await confirm(
+                                      'Убрать вопрос вместе с ответом?',
+                                    )) {
+                                  update((plan) => plan[i].removeAt(j));
+                                }
+                              } else {
+                                final to = int.parse(act);
+                                update((plan) {
+                                  final x = plan[i].removeAt(j);
+                                  if (to >= plan.length) {
+                                    plan.add([x]);
+                                  } else {
+                                    plan[to].add(x);
+                                  }
+                                });
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              for (int k = 0; k < plan.length; k++)
+                                if (k != i)
+                                  PopupMenuItem(
+                                    value: '$k',
+                                    child: Text('В неделю ${k + 1}'),
+                                  ),
+                              PopupMenuItem(
+                                value: '${plan.length}',
+                                child: const Text('В новую неделю'),
+                              ),
+                              const PopupMenuDivider(),
+                              const PopupMenuItem(
+                                value: 'text',
+                                child: Text('Изменить текст'),
+                              ),
+                              const PopupMenuItem(
+                                value: 'drop',
+                                child: Text('Убрать'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+            if (plan.isNotEmpty)
+              Padding(
+                key: const ValueKey('week-new'),
+                padding: const EdgeInsets.fromLTRB(6, 14, 6, 6),
+                child: Text(
+                  'Перетащите вопрос сюда, чтобы начать новую неделю',
+                  style: TextStyle(
+                    color: Theme.of(nav.currentContext!).hintColor,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   });
 }
