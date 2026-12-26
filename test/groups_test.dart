@@ -77,4 +77,44 @@ void main() {
     await tap('Далее');
     expect(find.text('2 / 14'), findsOneWidget);
   });
+  testWidgets('Читалка: переход к предыдущему и следующему тексту', (t) async {
+    t.view.physicalSize = const Size(360, 780);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const App());
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    Future<void> tap(String s) async {
+      await t.tap(find.text(s));
+      await t.pumpAndSettle();
+    }
+
+    await tap('Группы');
+    await tap('12 Шагов');
+    expect(find.text('1 / 12'), findsOneWidget);
+    await tap('Следующий текст');
+    expect(find.text('12 Традиций'), findsOneWidget);
+    expect(find.text('1 / 12'), findsOneWidget);
+    await tap('Предыдущий текст');
+    expect(find.text('12 Шагов'), findsOneWidget);
+    await tap('По одному');
+    await tap('Назад');
+    expect(find.text('Решение • любящий родитель'), findsOneWidget);
+    final tail = readings['the_solution']!.length;
+    expect(find.text('$tail / $tail'), findsOneWidget);
+    await tap('Далее');
+    expect(find.text('12 Шагов'), findsOneWidget);
+    expect(find.text('1 / 12'), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await tap('14 характерных особенностей');
+    await tap('14 черт попарно');
+    expect(find.text('1 / 14'), findsOneWidget);
+    await tap('Следующий текст');
+    expect(find.text('14 характерных особенностей'), findsOneWidget);
+    expect(find.text('1 / 14'), findsOneWidget);
+    await tap('Следующий текст');
+    expect(find.text('Оборотная сторона'), findsOneWidget);
+    expect(find.text('1 / 14'), findsOneWidget);
+  });
 }

@@ -41,6 +41,7 @@ const practiceNames = {
   'tool': 'Практики шагов',
   'talk': 'Диалог с частью',
   'review': 'Обзор недели',
+  'meeting': 'Заметки с группы',
 };
 const pathLabels = [
   'Безопасное место',
@@ -167,6 +168,11 @@ class _PracticeTabsState extends State<PracticeTabs> {
     section('Поддержка', Icons.volunteer_activism_outlined, [
       line('Мой план поддержки', support),
       line('Попутчики', peers),
+      line(
+        'Личный блокнот',
+        meetingNotes,
+        hint: 'Заметки с групп, теги и мысли в цитаты',
+      ),
       line('От чувства к просьбе', () => composeRequest()),
       line('Напоминания', reminders),
     ]),

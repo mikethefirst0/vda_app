@@ -5,6 +5,8 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:path_provider/path_provider.dart';
+import 'package:archive/archive.dart';
+import 'package:xml/xml.dart';
 import 'package:html/parser.dart' as web;
 
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +47,10 @@ part 'support.dart';
 part 'reminders.dart';
 part 'insights.dart';
 part 'quotes.dart';
+part 'notebook.dart';
+part 'preambles.dart';
+part 'timer.dart';
+part 'book_transfer.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -260,6 +266,8 @@ void edit(
   List<Widget> Function()? extra,
 }) {
   final data = Map<String, dynamic>.from(v.get(id) ?? seed ?? {});
+  final kind = id.split(':').first;
+  final meeting = kind == 'meeting';
   final controls = {
     for (final f in fields) f: TextEditingController(text: data[f] ?? ''),
   };
@@ -405,19 +413,22 @@ void edit(
             'critic',
             'evening',
             'request',
-          ].contains(id.split(':').first))
+            'meeting',
+          ].contains(kind))
             ExpansionTile(
-              title: const Text('Метки ситуации'),
+              title: Text(meeting ? 'Теги' : 'Метки ситуации'),
               subtitle: Text(
                 (data['_topics'] as List?)?.join(' • ') ??
-                    'Необязательно • для личного обзора',
+                    (meeting
+                        ? 'Необязательно • для поиска в блокноте'
+                        : 'Необязательно • для личного обзора'),
               ),
               children: [
                 Wrap(
                   spacing: 6,
                   children: [
                     for (final tag in <String>{
-                      ...topicOptions,
+                      ...(meeting ? meetingTagOptions : topicOptions),
                       ...List<String>.from(data['_topics'] ?? []),
                     })
                       FilterChip(
@@ -439,7 +450,7 @@ void edit(
                       ),
                     ActionChip(
                       avatar: const Icon(Icons.add, size: 17),
-                      label: const Text('Своя метка'),
+                      label: Text(meeting ? 'Свой тег' : 'Своя метка'),
                       onPressed: () async {
                         final tag = await ask('Короткая метка');
                         if (tag == null || tag.isEmpty || !c.mounted) {
@@ -554,6 +565,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    meetingTimer.init();
     if (!locked) {
       unawaited(refreshFeed());
     }
@@ -577,6 +589,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    meetingTimer.handleLifecycle(state);
     if (state == AppLifecycleState.resumed && !locked) {
       setState(() {});
       unawaited(refreshFeed());
@@ -637,7 +650,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                   disableAnimations:
                       !motion || MediaQuery.disableAnimationsOf(c),
                 ),
-                child: child!,
+                child: Stack(
+                  children: [
+                    child!,
+                    const Positioned.fill(child: TimerBubbleLayer()),
+                  ],
+                ),
               ),
             ),
           ],
@@ -663,6 +681,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
             actions: locked
                 ? []
                 : [
+                    if (index == 3)
+                      IconButton(
+                        tooltip: 'Личный блокнот',
+                        onPressed: meetingNotes,
+                        icon: const Icon(Icons.edit_note_rounded),
+                      ),
                     if (v.get('_lock') != null)
                       IconButton(
                         onPressed: lock,

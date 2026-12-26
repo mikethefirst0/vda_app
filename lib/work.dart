@@ -121,11 +121,17 @@ void meeting() {
                 label: const Text('Что я готов прочитать'),
               ),
             IconButton(
-              tooltip: 'Тихий таймер',
+              tooltip: 'Таймер',
               onPressed: openTimer,
               icon: const Icon(Icons.timer_outlined),
             ),
           ],
+        ),
+        tile(
+          'Личный блокнот',
+          meetingNotes,
+          sub: 'Записать мысль с группы • теги и цитаты',
+          icon: Icons.edit_note_rounded,
         ),
         SwitchListTile(
           title: const Text('Общий лист'),
@@ -806,9 +812,15 @@ void journal(
   );
 }
 
-String preview(String id) =>
-    (v.get(id) as Map).values
-        .whereType<String>()
-        .where((x) => x.isNotEmpty)
-        .firstOrNull ??
-    'Без названия';
+String preview(String id) {
+  final data = v.get(id) as Map;
+  final note = data['Заметка'];
+  if (note is String && note.trim().isNotEmpty) {
+    return note;
+  }
+  return data.values
+          .whereType<String>()
+          .where((x) => x.isNotEmpty)
+          .firstOrNull ??
+      'Без названия';
+}

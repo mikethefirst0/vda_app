@@ -1,39 +1,196 @@
 package org.vdacompanion.vda_app
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import android.os.Build
-import android.Manifest
-import android.content.pm.PackageManager
 
-class MainActivity : FlutterActivity(){
+class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
-    override fun configureFlutterEngine(engine:FlutterEngine){
+    private var timerPending: MethodChannel.Result? = null
+    private var timerChannel: MethodChannel? = null
+    private var timerOverlay: TimerOverlay? = null
+
+    override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
-        MethodChannel(engine.dartExecutor.binaryMessenger,"opora/reminders").setMethodCallHandler { call,result ->
-            when(call.method){
-                "allow" -> {
-                    if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
-                        if(pending!=null){result.success(false)}else{
-                            pending=result
-                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),703)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "opora/reminders")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "allow" -> {
+                        if (Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            if (pending != null) {
+                                result.success(false)
+                            } else {
+                                pending = result
+                                requestPermissions(
+                                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                    703
+                                )
+                            }
+                        } else {
+                            result.success(DailyReminder.allowed(this))
                         }
-                    }else{result.success(DailyReminder.allowed(this))}
+                    }
+                    "set" -> try {
+                        DailyReminder.configure(
+                            this,
+                            call.argument<Int>("slot")!!,
+                            call.argument<Int>("minute")!!
+                        )
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("schedule", "Cannot schedule notification", null)
+                    }
+                    else -> result.notImplemented()
                 }
-                "set" -> try {
-                    DailyReminder.configure(this,call.argument<Int>("slot")!!,call.argument<Int>("minute")!!)
+            }
+
+        timerOverlay?.hide()
+        val overlay = TimerOverlay(
+            applicationContext,
+            object : TimerOverlay.Events {
+                override fun onTap() {
+                    runOnUiThread { timerChannel?.invokeMethod("overlayTap", null) }
+                }
+
+                override fun onDoubleTap() {
+                    runOnUiThread { timerChannel?.invokeMethod("overlayDoubleTap", null) }
+                }
+
+                override fun onLongPress() {
+                    openTimerApp()
+                }
+            }
+        )
+        timerOverlay = overlay
+        val channel = MethodChannel(engine.dartExecutor.binaryMessenger, "opora/timer")
+        timerChannel = channel
+        channel.setMethodCallHandler { call, result ->
+            val args = call.arguments as? Map<*, *>
+            when (call.method) {
+                "overlayAllowed" -> result.success(overlay.allowed())
+                "requestOverlay" -> {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
+                            startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:$packageName")
+                                )
+                            )
+                        }
+                    } catch (_: Exception) {
+                    }
                     result.success(true)
-                }catch(e:Exception){result.error("schedule","Cannot schedule notification",null)}
+                }
+                "notifyAllowed" -> {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        if (timerPending != null) {
+                            result.success(false)
+                        } else {
+                            timerPending = result
+                            requestPermissions(
+                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                704
+                            )
+                        }
+                    } else {
+                        result.success(TimerNotifier.allowed(this))
+                    }
+                }
+                "timerOverlayShow" -> {
+                    overlay.show(
+                        longArg(args, "remainingMs"),
+                        longArg(args, "totalMs"),
+                        args?.get("running") == true,
+                        intArg(args, "speaker")
+                    )
+                    result.success(true)
+                }
+                "timerOverlayUpdate" -> {
+                    overlay.update(
+                        longArg(args, "remainingMs"),
+                        longArg(args, "totalMs"),
+                        args?.get("running") == true,
+                        intArg(args, "speaker")
+                    )
+                    result.success(true)
+                }
+                "timerOverlayHide" -> {
+                    overlay.hide()
+                    result.success(true)
+                }
+                "timerNotify" -> {
+                    TimerNotifier.show(
+                        this,
+                        longArg(args, "remainingMs"),
+                        longArg(args, "totalMs"),
+                        args?.get("running") == true,
+                        intArg(args, "speaker")
+                    )
+                    result.success(true)
+                }
+                "timerNotifyFinish" -> {
+                    TimerNotifier.finish(this, intArg(args, "speaker"))
+                    result.success(true)
+                }
+                "timerNotifyClear" -> {
+                    TimerNotifier.clear(this)
+                    result.success(true)
+                }
                 else -> result.notImplemented()
             }
         }
     }
-    override fun onRequestPermissionsResult(code:Int,permissions:Array<out String>,results:IntArray){
-        super.onRequestPermissionsResult(code,permissions,results)
-        if(code==703){
-            pending?.success(DailyReminder.allowed(this))
-            pending=null
+
+    private fun longArg(args: Map<*, *>?, key: String): Long =
+        (args?.get(key) as? Number)?.toLong() ?: 0L
+
+    private fun intArg(args: Map<*, *>?, key: String): Int =
+        (args?.get(key) as? Number)?.toInt() ?: 1
+
+    private fun openTimerApp() {
+        try {
+            val intent = Intent(this, MainActivity::class.java).addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            )
+            startActivity(intent)
+        } catch (_: Exception) {
         }
+    }
+
+    override fun onRequestPermissionsResult(
+        code: Int,
+        permissions: Array<out String>,
+        results: IntArray
+    ) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code == 703) {
+            pending?.success(DailyReminder.allowed(this))
+            pending = null
+        }
+        if (code == 704) {
+            timerPending?.success(TimerNotifier.allowed(this))
+            timerPending = null
+        }
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) {
+            timerOverlay?.hide()
+            TimerNotifier.clear(this)
+        }
+        super.onDestroy()
     }
 }

@@ -94,6 +94,12 @@ const petalColors = [
   0xffffe194,
 ];
 
+const _feelingsSelectHint = Text(
+  'Отмечайте чувства — они появятся крупными буквами сверху и сохранятся.',
+  textAlign: TextAlign.center,
+  style: TextStyle(fontSize: 12),
+);
+
 Future<List<String>?> openFeelings({bool pick = false, bool public = false}) =>
     page<List<String>>(
       'Список чувств',
@@ -109,15 +115,83 @@ class FeelingPicker extends StatefulWidget {
 }
 
 class _FeelingPickerState extends State<FeelingPicker> {
+  static const _chosenKey = '_chosenFeelings';
   final chosen = <String>{};
+  final _detailsKey = GlobalKey();
   int active = 0, mode = 0;
   String query = '';
   final names = feelingFamilies.keys.toList();
-  void toggle(String s) => setState(() {
-    if (!chosen.remove(s)) {
-      chosen.add(s);
+
+  bool get _persisted => !widget.pick && !widget.public;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_persisted) {
+      return;
     }
-  });
+    final saved = v.get(_chosenKey);
+    if (saved is List) {
+      chosen.addAll(saved.whereType<String>());
+    }
+  }
+
+  void _saveChosen() {
+    if (_persisted) {
+      pref(_chosenKey, chosen.toList());
+    }
+  }
+
+  void toggle(String s) {
+    setState(() {
+      if (!chosen.remove(s)) {
+        chosen.add(s);
+      }
+    });
+    _saveChosen();
+  }
+
+  void clearChosen() {
+    setState(() {
+      chosen.clear();
+    });
+    _saveChosen();
+  }
+
+  Future<void> addCustom() async {
+    final value = await ask('Своё чувство');
+    if (!mounted || value == null) {
+      return;
+    }
+    final word = value.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (word.isEmpty ||
+        chosen.any((s) => s.toLowerCase() == word.toLowerCase())) {
+      return;
+    }
+    setState(() {
+      chosen.add(word);
+    });
+    _saveChosen();
+  }
+
+  void _selectPetal(int n) {
+    setState(() => active = n);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final ctx = _detailsKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.25,
+          duration: transition,
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
   Widget chips(Iterable<String> words) => Wrap(
     spacing: 6,
     runSpacing: 2,
@@ -130,19 +204,132 @@ class _FeelingPickerState extends State<FeelingPicker> {
         ),
     ],
   );
-  Widget details(int n) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-    child: Column(
+
+  Widget details(int n, {bool boxed = false}) {
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Что точнее описывает моё состояние?',
-          style: Theme.of(context).textTheme.labelLarge,
+        Row(
+          children: [
+            CircleAvatar(radius: 7, backgroundColor: Color(petalColors[n])),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${names[n]}: подробнее',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+          ],
         ),
+        const SizedBox(height: 6),
         chips([names[n], ...feelingFamilies[names[n]]!]),
       ],
-    ),
+    );
+    if (!boxed) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+        child: content,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          child: content,
+        ),
+      ),
+    );
+  }
+
+  Widget customChip() => ActionChip(
+    avatar: const Icon(Icons.add, size: 18),
+    label: const Text('Своё чувство'),
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    visualDensity: VisualDensity.compact,
+    onPressed: addCustom,
   );
+
+  Widget selectedPanel() {
+    final theme = Theme.of(context);
+    if (chosen.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+        child: Align(alignment: Alignment.centerLeft, child: customChip()),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Выбранные чувства',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Очистить выбранные',
+                    icon: const Icon(Icons.clear_all, size: 20),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 32,
+                      height: 32,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: clearChosen,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Align(alignment: Alignment.centerLeft, child: customChip()),
+              const SizedBox(height: 4),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 156),
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      for (final s in chosen)
+                        InputChip(
+                          label: Text(
+                            s,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                          onDeleted: () => toggle(s),
+                          deleteButtonTooltipMessage: 'Убрать',
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget circle() => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 356),
@@ -157,9 +344,8 @@ class _FeelingPickerState extends State<FeelingPicker> {
                 if (p.distance > w / 2 || p.distance < w * .18) {
                   return;
                 }
-                setState(
-                  () => active =
-                      ((p.direction + math.pi / 2) / (math.pi / 4)).round() % 8,
+                _selectPetal(
+                  ((p.direction + math.pi / 2) / (math.pi / 4)).round() % 8,
                 );
               },
               child: CustomPaint(
@@ -178,7 +364,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
                           button: true,
                           selected: n == active,
                           label: name,
-                          onTap: () => setState(() => active = n),
+                          onTap: () => _selectPetal(n),
                           child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
@@ -233,81 +419,80 @@ class _FeelingPickerState extends State<FeelingPicker> {
     return SafeArea(
       child: Column(
         children: [
-          Wrap(
-            spacing: 6,
-            children: [
-              for (final (i, s) in ['Круг', 'Ветви', 'Поиск'].indexed)
-                ChoiceChip(
-                  label: Text(s),
-                  selected: mode == i,
-                  onSelected: (_) => setState(() => mode = i),
-                ),
-            ],
-          ),
-          Expanded(
-            child: list([
-              if (mode == 0) ...[
-                const Text(
-                  'Выберите сектор, затем одно или несколько слов.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 10),
-                circle(),
-                AnimatedSize(
-                  duration: transition,
-                  alignment: Alignment.topCenter,
-                  child: details(active),
-                ),
-              ] else if (mode == 1) ...[
-                for (final (i, s) in names.indexed)
-                  Card(
-                    child: ExpansionTile(
-                      leading: CircleAvatar(
-                        radius: 8,
-                        backgroundColor: Color(petalColors[i]),
-                      ),
-                      title: Text(s),
-                      children: [details(i)],
-                    ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+            child: Wrap(
+              spacing: 6,
+              children: [
+                for (final (i, s) in ['Круг', 'Ветви', 'Поиск'].indexed)
+                  ChoiceChip(
+                    label: Text(s),
+                    selected: mode == i,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) => setState(() => mode = i),
                   ),
-              ] else ...[
-                TextField(
-                  decoration: const InputDecoration(
-                    hintText: 'Найти чувство',
-                    prefixIcon: Icon(Icons.search),
-                  ),
-                  onChanged: (s) =>
-                      setState(() => query = s.trim().toLowerCase()),
-                ),
-                if (matches.isEmpty)
-                  const Text('Нет совпадений')
-                else
-                  chips(matches),
               ],
-              const Divider(),
-              chips(['Усталость', 'Оцепенение', 'Не знаю, что чувствую']),
-              const Text(
-                'Это подсказки, а не оценка. Можно испытывать несколько чувств одновременно.',
-              ),
-            ]),
+            ),
           ),
-          if (chosen.isNotEmpty)
-            SizedBox(
-              height: 50,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final s in chosen)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: InputChip(
-                        label: Text(s),
-                        onDeleted: () => toggle(s),
+          selectedPanel(),
+          Expanded(
+            child: KeyedSubtree(
+              key: ValueKey(mode),
+              child: list([
+                if (mode == 0) ...[
+                  const Text(
+                    'Нажмите на лепесток: откроются его чувства.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 10),
+                  circle(),
+                  AnimatedSize(
+                    duration: transition,
+                    alignment: Alignment.topCenter,
+                    child: KeyedSubtree(
+                      key: _detailsKey,
+                      child: details(active, boxed: true),
+                    ),
+                  ),
+                ] else if (mode == 1) ...[
+                  _feelingsSelectHint,
+                  const SizedBox(height: 6),
+                  for (final (i, s) in names.indexed)
+                    Card(
+                      child: ExpansionTile(
+                        leading: CircleAvatar(
+                          radius: 8,
+                          backgroundColor: Color(petalColors[i]),
+                        ),
+                        title: Text(s),
+                        children: [details(i)],
                       ),
                     ),
+                ] else ...[
+                  _feelingsSelectHint,
+                  const SizedBox(height: 6),
+                  TextField(
+                    decoration: const InputDecoration(
+                      hintText: 'Найти чувство',
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                    onChanged: (s) =>
+                        setState(() => query = s.trim().toLowerCase()),
+                  ),
+                  if (matches.isEmpty)
+                    const Text('Нет совпадений')
+                  else
+                    chips(matches),
                 ],
-              ),
+                const Divider(),
+                chips(['Усталость', 'Оцепенение', 'Не знаю, что чувствую']),
+                const Text(
+                  'Это подсказки, а не оценка. Можно испытывать несколько чувств одновременно.',
+                ),
+              ]),
             ),
+          ),
           if (!widget.pick && !widget.public && chosen.isNotEmpty)
             FilledButton(
               onPressed: () => composeRequest(chosen.toList()),

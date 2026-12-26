@@ -5,6 +5,9 @@ String entryTitle(String id) {
   if (p.first == 'tool') {
     return stepExercises[p[1]]?.$2 ?? 'Инвентаризация по тетради';
   }
+  if (p.first == 'meeting') {
+    return 'Заметка с группы';
+  }
   if (p.first == 'parent') {
     final n = int.tryParse(p[1]);
     if (n != null && n >= 0 && n < parentStages.length) {
@@ -16,6 +19,10 @@ String entryTitle(String id) {
 
 void reopenEntry(String id) {
   final p = id.split(':'), kind = p.first;
+  if (kind == 'meeting') {
+    editMeetingNote(id);
+    return;
+  }
   final stage = kind == 'parent' ? int.tryParse(p[1]) : null;
   final data = v.get(id) as Map;
   final fields = <String>{

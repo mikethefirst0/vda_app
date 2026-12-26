@@ -81,11 +81,56 @@ void traitHub({bool public = false}) {
   );
 }
 
-void openGroup(String id, {int start = 0, bool public = false}) => page(
-  groupTitles[id] ?? '14 черт попарно',
-  () => GroupReader(id, start: start, public: public),
-  annotations: public ? null : 'group-$id',
+/// Order of built-in group texts, matching the «Группы» menu.
+const groupTextSequence = <String>[
+  'aca-serenity-prayer',
+  'the_problem',
+  'pairs',
+  'laundry_list',
+  'flip-side-luandry-list',
+  'other-list',
+  'flip-side-other-list',
+  'the_solution',
+  '12steps',
+  '12traditions',
+  'promises',
+  'sample-meeting-format',
+];
+
+Route<void> groupRoute(
+  String id, {
+  int start = 0,
+  bool public = false,
+  double? size,
+  bool? focus,
+}) => MaterialPageRoute(
+  builder: (c) => Scaffold(
+    appBar: AppBar(
+      title: Text(groupTitles[id] ?? '14 черт попарно'),
+      actions: [
+        if (!public)
+          IconButton(
+            tooltip: 'Закладки и заметки',
+            onPressed: () => openAnnotations('group-$id'),
+            icon: const Icon(Icons.bookmarks_outlined),
+          ),
+      ],
+    ),
+    body: ListenableBuilder(
+      listenable: v,
+      builder: (_, _) => GroupReader(
+        id,
+        start: start,
+        public: public,
+        initialSize: size,
+        initialFocus: focus,
+      ),
+    ),
+  ),
 );
+
+void openGroup(String id, {int start = 0, bool public = false}) =>
+    nav.currentState!.push(groupRoute(id, start: start, public: public));
 
 class GroupReader extends StatefulWidget {
   const GroupReader(
@@ -94,11 +139,15 @@ class GroupReader extends StatefulWidget {
     this.start = 0,
     this.public = false,
     this.parts = const [],
+    this.initialSize,
+    this.initialFocus,
   });
   final List<String> parts;
   final bool public;
   final int start;
   final String id;
+  final double? initialSize;
+  final bool? initialFocus;
   @override
   State<GroupReader> createState() => _GroupReaderState();
 }
@@ -110,11 +159,37 @@ class _GroupReaderState extends State<GroupReader> {
           (paired ? 'laundry_list' : widget.id)]!;
   late final anchors = List.generate(lines.length, (_) => GlobalKey());
   late int current = widget.start;
-  late double size = typeSize;
-  late bool focus = widget.start != 0;
+  late double size = widget.initialSize ?? typeSize;
+  late bool focus = widget.initialFocus ?? widget.start != 0;
   ColorScheme get colors => Theme.of(context).colorScheme;
   final expanded = <int>{};
   final scroll = ScrollController();
+
+  List<String> get sequence => widget.parts.isNotEmpty || widget.id == 'custom'
+      ? const <String>[]
+      : groupTextSequence;
+  String? get previousText {
+    final i = sequence.indexOf(widget.id);
+    return i > 0 ? sequence[i - 1] : null;
+  }
+
+  String? get nextText {
+    final i = sequence.indexOf(widget.id);
+    return i >= 0 && i < sequence.length - 1 ? sequence[i + 1] : null;
+  }
+
+  void openText(String id, {int start = 0}) {
+    Navigator.of(context).pushReplacement(
+      groupRoute(
+        id,
+        start: start,
+        public: widget.public,
+        size: size,
+        focus: focus,
+      ),
+    );
+  }
+
   @override
   void dispose() {
     scroll.dispose();
@@ -261,6 +336,8 @@ class _GroupReaderState extends State<GroupReader> {
             'flip-side-other-list',
           ]
         : [widget.id];
+    final prev = previousText;
+    final next = nextText;
     return SafeArea(
       child: Column(
         children: [
@@ -334,6 +411,71 @@ class _GroupReaderState extends State<GroupReader> {
               ),
             ),
           ),
+          if (prev != null || next != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Tooltip(
+                      message: prev == null
+                          ? 'Предыдущего текста нет'
+                          : groupTitles[prev] ?? prev,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                        ),
+                        onPressed: prev == null ? null : () => openText(prev),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.chevron_left, size: 18),
+                            SizedBox(width: 2),
+                            Flexible(
+                              child: Text(
+                                'Предыдущий текст',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: false,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Tooltip(
+                      message: next == null
+                          ? 'Следующего текста нет'
+                          : groupTitles[next] ?? next,
+                      child: FilledButton.tonal(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                        ),
+                        onPressed: next == null ? null : () => openText(next),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Следующий текст',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: false,
+                              ),
+                            ),
+                            SizedBox(width: 2),
+                            Icon(Icons.chevron_right, size: 18),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             child: Row(
@@ -344,7 +486,14 @@ class _GroupReaderState extends State<GroupReader> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                     ),
-                    onPressed: current == 0 ? null : () => select(current - 1),
+                    onPressed: current == 0 && prev == null
+                        ? null
+                        : () => current == 0
+                              ? openText(
+                                  prev!,
+                                  start: readings[prev]!.length - 1,
+                                )
+                              : select(current - 1),
                     child: const Text('Назад'),
                   ),
                 ),
@@ -367,9 +516,11 @@ class _GroupReaderState extends State<GroupReader> {
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                     ),
-                    onPressed: current == lines.length - 1
+                    onPressed: current == lines.length - 1 && next == null
                         ? null
-                        : () => select(current + 1),
+                        : () => current == lines.length - 1
+                              ? openText(next!)
+                              : select(current + 1),
                     child: const Text('Далее'),
                   ),
                 ),
