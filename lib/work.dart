@@ -322,7 +322,6 @@ Widget steps() {
     child: list([
       SegmentedButton<bool>(
         showSelectedIcon: false,
-        style: const ButtonStyle(visualDensity: VisualDensity.compact),
         segments: [
           for (final (i, name) in [
             'Жёлтая тетрадь',

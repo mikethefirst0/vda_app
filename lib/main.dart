@@ -717,10 +717,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                     ),
                     if (v.get('_lock') != null)
                       IconButton(
+                        tooltip: 'Заблокировать',
                         onPressed: lock,
                         icon: const Icon(Icons.lock_outline),
                       ),
                     IconButton(
+                      tooltip: 'Настройки',
                       onPressed: settings,
                       icon: const Icon(Icons.settings_outlined),
                     ),

@@ -20,7 +20,7 @@ time and do not combine plans that share files.
 | [009](009-android-app-shortcuts.md) | Android launcher shortcuts: crisis, timer, quiet pause | P2 | M | 002 (recommended) | DONE |
 | [010](010-timer-end-vibration.md) | Opt-in vibration when the timer ends | P2 | S | none | DONE |
 | [011](011-global-search.md) | Global search across entries, quotes, preambles, books | P2 | M | none | DONE |
-| [012](012-accessibility-pass.md) | Label icon buttons; tap-target guideline tests | P2 | M | after 009/011 if in progress | TODO |
+| [012](012-accessibility-pass.md) | Label icon buttons; tap-target guideline tests | P2 | M | after 009/011 if in progress | DONE |
 | [013](013-first-run-welcome.md) | Skippable first-run welcome (privacy, lock, home preset) | P2 | M | none | TODO |
 | [014](014-host-mode-spike.md) | Design spike: guided host mode | P3 | M | none | TODO |
 | [015](015-evening-summary-spike.md) | Design spike: gentle evening summary | P3 | S | none | TODO |

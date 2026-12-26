@@ -116,9 +116,6 @@ Widget library() {
               onTap: () => book == null ? load(i) : readBook(i),
               trailing: book == null
                   ? TextButton.icon(
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
                       onPressed: () => load(i),
                       icon: const Icon(Icons.add, size: 16),
                       label: const Text('EPUB', style: TextStyle(fontSize: 13)),
