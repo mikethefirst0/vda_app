@@ -289,6 +289,13 @@ class _PracticeTabsState extends State<PracticeTabs> {
             onTap: () => reopenEntry(id),
           ),
         ),
+      if (removedIds().isNotEmpty)
+        tile(
+          'Недавно убранные',
+          removedRecords,
+          sub: 'Вернуть запись, убранную из списка',
+          icon: Icons.restore_from_trash_outlined,
+        ),
     ]);
   }
 
@@ -557,3 +564,65 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
     ]),
   );
 }
+
+List<String> removedIds() =>
+    v.rows.keys.where((id) {
+      final row = v.rows[id];
+      if (id.startsWith('_') || id.startsWith('book:') || row is! Map) {
+        return false;
+      }
+      if (!practiceNames.containsKey(id.split(':').first)) {
+        return false;
+      }
+      final h = row['h'];
+      return row['v'] == null &&
+          h is List &&
+          h.isNotEmpty &&
+          h.first['v'] is Map;
+    }).toList()..sort(
+      (a, b) => (v.rows[b]['t'] as int).compareTo(v.rows[a]['t'] as int),
+    );
+
+Map removedVersion(String id) => (v.rows[id]['h'] as List).first['v'] as Map;
+
+void restoreRecord(String id) => v.put(id, removedVersion(id));
+
+String removedPreview(String id) =>
+    removedVersion(id).values
+        .whereType<String>()
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .firstOrNull ??
+    'Без текста';
+
+void removedRecords() => page(
+  'Недавно убранные',
+  () => ListenableBuilder(
+    listenable: v,
+    builder: (c, _) {
+      final ids = removedIds();
+      return list([
+        if (ids.isEmpty)
+          const Text('Здесь появятся записи, которые вы убрали из списка.'),
+        for (final id in ids)
+          Card(
+            child: ListTile(
+              title: Text(entryTitle(id)),
+              subtitle: Text(
+                '${stamp(v.rows[id]['t'] as int)}\n${removedPreview(id)}',
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: TextButton(
+                onPressed: () {
+                  restoreRecord(id);
+                  say('Запись возвращена');
+                },
+                child: const Text('Вернуть'),
+              ),
+            ),
+          ),
+      ]);
+    },
+  ),
+);
