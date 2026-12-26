@@ -15,9 +15,22 @@ class MainActivity : FlutterActivity() {
     private var timerPending: MethodChannel.Result? = null
     private var timerChannel: MethodChannel? = null
     private var timerOverlay: TimerOverlay? = null
+    private var shortcutChannel: MethodChannel? = null
+    private var pendingAction: String? = null
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        pendingAction = shortcutAction(intent)
+        shortcutChannel = MethodChannel(engine.dartExecutor.binaryMessenger, "opora/shortcuts").also {
+            it.setMethodCallHandler { call, result ->
+                if (call.method == "take") {
+                    result.success(pendingAction)
+                    pendingAction = null
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
         MethodChannel(engine.dartExecutor.binaryMessenger, "opora/reminders")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -168,6 +181,16 @@ class MainActivity : FlutterActivity() {
             startActivity(intent)
         } catch (_: Exception) {
         }
+    }
+
+    private fun shortcutAction(intent: Intent?): String? =
+        intent?.getStringExtra("opora_action")?.takeIf { it in setOf("crisis", "timer", "quiet") }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val action = shortcutAction(intent) ?: return
+        setIntent(intent)
+        shortcutChannel?.invokeMethod("action", action)
     }
 
     override fun onRequestPermissionsResult(

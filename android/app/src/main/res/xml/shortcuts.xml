@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="crisis"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_crisis"
+        android:shortcutShortLabel="@string/shortcut_crisis_short"
+        android:shortcutLongLabel="@string/shortcut_crisis_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="org.vdacompanion.vda_app"
+            android:targetClass="org.vdacompanion.vda_app.MainActivity">
+            <extra android:name="opora_action" android:value="crisis"/>
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="timer"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_timer"
+        android:shortcutShortLabel="@string/shortcut_timer_short"
+        android:shortcutLongLabel="@string/shortcut_timer_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="org.vdacompanion.vda_app"
+            android:targetClass="org.vdacompanion.vda_app.MainActivity">
+            <extra android:name="opora_action" android:value="timer"/>
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="quiet"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_quiet"
+        android:shortcutShortLabel="@string/shortcut_quiet_short"
+        android:shortcutLongLabel="@string/shortcut_quiet_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="org.vdacompanion.vda_app"
+            android:targetClass="org.vdacompanion.vda_app.MainActivity">
+            <extra android:name="opora_action" android:value="quiet"/>
+        </intent>
+    </shortcut>
+</shortcuts>
