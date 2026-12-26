@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.epub binary
+*.jpg binary
+*.bat text eol=crlf

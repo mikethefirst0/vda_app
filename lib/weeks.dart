@@ -109,8 +109,26 @@ List<(String, List<Data>)> guideUnits() {
   return _guide;
 }
 
+/// Путеводитель включается явно: импорт книги сам не переключает темы,
+/// иначе ответы по встроенным темам перестают быть видны.
+bool useGuide() {
+  if (guideUnits().isEmpty) {
+    return false;
+  }
+  final p = v.get('_lpguide');
+  if (p is bool) {
+    return p;
+  }
+  return !v.rows.keys.any(
+    (k) => k.startsWith('weeks:${roundId()}:lp:') && v.get(k) != null,
+  );
+}
+
+List<(String, List<Data>)> activeGuide() =>
+    useGuide() ? guideUnits() : const [];
+
 List<String> parentUnits() {
-  final guide = guideUnits();
+  final guide = activeGuide();
   return guide.isNotEmpty
       ? [for (final u in guide) u.$1]
       : [
@@ -122,7 +140,7 @@ List<String> parentUnits() {
 int unit() => ((v.get('_unit') ?? 1) as int).clamp(1, parentUnits().length);
 String unitShort() => !parentTrack
     ? 'Шаг ${step()}'
-    : guideUnits().isNotEmpty
+    : activeGuide().isNotEmpty
     ? 'Глава ${unit()}'
     : 'Тема ${unit()}';
 String prompt() => parentTrack
@@ -132,7 +150,7 @@ String prompt() => parentTrack
 /// Вопросы источника по умолчанию, до личных правок.
 List sourcePool({int? at}) {
   if (parentTrack) {
-    final guide = guideUnits(), n = at ?? unit();
+    final guide = activeGuide(), n = at ?? unit();
     if (guide.isNotEmpty) {
       return guide[n - 1].$2;
     }
@@ -506,7 +524,7 @@ List<List<Data>> dragMove(List<List<Data>> plan, int from, int to) {
 }
 
 String scopeAt(int n) => parentTrack
-    ? '${roundId()}:${guideUnits().isNotEmpty ? "lpg" : "lp"}:$n'
+    ? '${roundId()}:${useGuide() ? "lpg" : "lp"}:$n'
     : '${roundId()}:$n';
 
 /// Ответы и всего вопросов для шага или темы с номером [n].

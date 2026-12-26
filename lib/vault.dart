@@ -45,6 +45,14 @@ Future<String> password(String pass, String salt) =>
     compute(derive, [pass, salt]);
 typedef Data = Map<String, dynamic>;
 
+class TooLarge implements Exception {
+  const TooLarge();
+}
+
+final privateIp = RegExp(r'^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)');
+const tooLargeStatus =
+    'Данные больше 64 МБ • выключите обмен EPUB на обоих устройствах';
+
 class Vault extends ChangeNotifier {
   File _volume(String id) {
     if (!RegExp(r'^[a-zA-Z0-9_=-]{40,50}$').hasMatch(id)) {
@@ -272,7 +280,7 @@ class Vault extends ChangeNotifier {
     final out = BytesBuilder();
     await for (final part in stream.timeout(const Duration(seconds: 30))) {
       if (out.length + part.length > 64000000) {
-        throw FormatException();
+        throw const TooLarge();
       }
       out.add(part);
     }
@@ -288,10 +296,14 @@ class Vault extends ChangeNotifier {
     if (host.isEmpty) {
       server = await HttpServer.bind(InternetAddress.anyIPv4, 47631);
       status =
-          'Ожидание • ${(await NetworkInterface.list(type: InternetAddressType.IPv4)).expand((i) => i.addresses).map((a) => a.address).join(', ')}';
+          'Ожидание • ${(await NetworkInterface.list(type: InternetAddressType.IPv4)).expand((i) => i.addresses).map((a) => a.address).where(privateIp.hasMatch).join(', ')}';
       server!.listen((r) async {
         try {
-          if (r.method != 'POST' || pairing != token) {
+          if (r.method != 'POST' ||
+              pairing != token ||
+              !privateIp.hasMatch(
+                r.connectionInfo?.remoteAddress.address ?? '',
+              )) {
             throw FormatException();
           }
           final data = await openBox(token, await read(r));
@@ -310,6 +322,10 @@ class Vault extends ChangeNotifier {
               'rows': export(books && data['books']),
             }),
           );
+        } on TooLarge {
+          status = tooLargeStatus;
+          notifyListeners();
+          r.response.statusCode = 413;
         } catch (_) {
           r.response.statusCode = 400;
         } finally {
@@ -354,6 +370,8 @@ class Vault extends ChangeNotifier {
             save();
           }
           status = 'Обновлено ${DateTime.now().toString().substring(11, 19)}';
+        } on TooLarge {
+          status = tooLargeStatus;
         } catch (_) {
           status = 'Нет связи • повтор через 45 с';
         } finally {

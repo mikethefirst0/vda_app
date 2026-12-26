@@ -4,7 +4,7 @@ int step() => v.get('_step') ?? 1;
 String roundId() => v.get('_round') ?? 'first';
 String roundName() => v.get('round:${roundId()}') ?? 'Первый круг';
 String scope() => parentTrack
-    ? '${roundId()}:${guideUnits().isNotEmpty ? "lpg" : "lp"}:${unit()}'
+    ? '${roundId()}:${useGuide() ? "lpg" : "lp"}:${unit()}'
     : '${roundId()}:${step()}';
 String? current() {
   final s = scope(), weeks = weeksOf(s);
@@ -199,7 +199,7 @@ List<Widget> questionTools() => [
     selectQuestions,
   ),
   tile('Добавить вопрос вручную', manualQuestion),
-  if (parentTrack && guideUnits().isEmpty)
+  if (parentTrack && !useGuide())
     tile('Добавить свою тему', () async {
       final name = await ask('Название темы');
       if (name != null && name.trim().isNotEmpty) {

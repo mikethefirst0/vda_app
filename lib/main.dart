@@ -84,7 +84,7 @@ Future<void> main() async {
   }
 }
 
-const appVersion = '2.0.0';
+const appVersion = '2.1.0';
 const green = Color(0xff255948);
 const books = [
   'Большая красная книга',

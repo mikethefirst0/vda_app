@@ -146,6 +146,15 @@ void parentPath() => page(
       tile('Открыть мой путеводитель', () => readBook(3))
     else
       tile('Импортировать путеводитель • EPUB', () => load(3)),
+    if (guideUnits().isNotEmpty)
+      SwitchListTile(
+        title: const Text('Вопросы по главам путеводителя'),
+        subtitle: const Text(
+          'Выключено — авторские темы. Ответы обоих вариантов хранятся отдельно и не пропадают при переключении.',
+        ),
+        value: useGuide(),
+        onChanged: (x) => v.put('_lpguide', x, history: false),
+      ),
     tile(
       'Рабочие листы и аудио ACA',
       () =>
