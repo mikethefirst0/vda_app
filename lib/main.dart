@@ -15,6 +15,7 @@ import 'package:flutter/services.dart'
     show
         Clipboard,
         ClipboardData,
+        HapticFeedback,
         MethodChannel,
         PlatformException,
         SystemChrome,

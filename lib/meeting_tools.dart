@@ -37,7 +37,12 @@ class _SharingTimerState extends State<SharingTimer> {
           ? scheme.tertiary
           : scheme.primary;
       return list([
-        const Text('Без звука и вибрации.', textAlign: TextAlign.center),
+        Text(
+          t.vibrateEnabled
+              ? 'Без звука • вибрация, когда время вышло.'
+              : 'Без звука и вибрации.',
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 14),
         Wrap(
           alignment: WrapAlignment.center,
@@ -153,6 +158,15 @@ class _SharingTimerState extends State<SharingTimer> {
             secondary: const Icon(Icons.bubble_chart_outlined),
             value: t.bubbleEnabled,
             onChanged: t.setBubbleEnabled,
+          ),
+        ),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Вибрация в конце'),
+            subtitle: const Text('Только на этом устройстве, без звука'),
+            secondary: const Icon(Icons.vibration),
+            value: t.vibrateEnabled,
+            onChanged: t.setVibrateEnabled,
           ),
         ),
         if (t.bubbleEnabled)

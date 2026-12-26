@@ -27,6 +27,20 @@ class MeetingTimer extends ChangeNotifier {
   int get warning => total > 60 ? 30 : 10;
   bool get bubbleEnabled => v.get('_timer_bubble') != false;
   bool get notificationsEnabled => v.get('_timer_notify') == true;
+  bool get vibrateEnabled => v.get('_timer_vibrate') == true;
+
+  void setVibrateEnabled(bool on) {
+    pref('_timer_vibrate', on);
+    notifyListeners();
+  }
+
+  Future<void> _buzz() async {
+    for (var i = 0; i < 3; i++) {
+      await HapticFeedback.heavyImpact();
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+    }
+  }
+
   bool get overlayAllowed => _overlayAllowed;
   bool get showInAppBubble =>
       bubbleEnabled && active && !_pageVisible && _foreground;
@@ -140,10 +154,16 @@ class MeetingTimer extends ChangeNotifier {
     });
   }
 
+  @visibleForTesting
+  void finishNow() => _finish();
+
   void _finish() {
     _tick?.cancel();
     _tick = null;
     _watch.stop();
+    if (vibrateEnabled) {
+      unawaited(_buzz());
+    }
     _afterChange(finished: true);
   }
 

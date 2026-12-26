@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vda_app/main.dart';
@@ -112,5 +113,64 @@ void main() {
     meetingTimer.setBubbleEnabled(true);
     meetingTimer.reset(meetingTimer.total);
     await t.pumpAndSettle();
+  });
+
+  Future<int> finishCounting(WidgetTester t, bool vibrate) async {
+    var haptics = 0;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics++;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    pref('_timer_vibrate', vibrate);
+    await t.pumpWidget(const MaterialApp(home: Scaffold()));
+    meetingTimer.reset(30);
+    meetingTimer.toggle();
+    meetingTimer.finishNow();
+    await t.pump(const Duration(seconds: 2));
+    return haptics;
+  }
+
+  testWidgets('Вибрация в конце: три импульса, если включена', (t) async {
+    expect(await finishCounting(t, true), 3);
+  });
+
+  testWidgets('Без вибрации по умолчанию', (t) async {
+    expect(await finishCounting(t, false), 0);
+  });
+
+  testWidgets('Переключатель «Вибрация в конце» сохраняет настройку', (
+    t,
+  ) async {
+    await start(t);
+    openTimer();
+    await t.pumpAndSettle();
+    expect(find.text('Без звука и вибрации.'), findsOneWidget);
+    await t.scrollUntilVisible(
+      find.text('Вибрация в конце'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await press(t, find.text('Вибрация в конце'));
+    await t.scrollUntilVisible(
+      find.textContaining('вибрация, когда'),
+      -200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(v.get('_timer_vibrate'), true);
+    expect(
+      find.text('Без звука • вибрация, когда время вышло.'),
+      findsOneWidget,
+    );
   });
 }
