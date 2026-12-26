@@ -53,6 +53,7 @@ part 'preambles.dart';
 part 'timer.dart';
 part 'book_transfer.dart';
 part 'shortcuts.dart';
+part 'search.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -709,6 +710,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                         onPressed: meetingNotes,
                         icon: const Icon(Icons.edit_note_rounded),
                       ),
+                    IconButton(
+                      tooltip: 'Поиск',
+                      onPressed: globalSearch,
+                      icon: const Icon(Icons.search),
+                    ),
                     if (v.get('_lock') != null)
                       IconButton(
                         onPressed: lock,
