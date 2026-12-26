@@ -54,6 +54,7 @@ part 'timer.dart';
 part 'book_transfer.dart';
 part 'shortcuts.dart';
 part 'search.dart';
+part 'welcome.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -589,6 +590,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     meetingTimer.init();
     listenShortcuts(() => locked);
+    if (!locked && needsWelcome()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => showWelcome());
+    }
     if (!locked) {
       unawaited(refreshFeed());
     }
