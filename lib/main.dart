@@ -65,6 +65,25 @@ final msg = GlobalKey<ScaffoldMessengerState>();
 void say(String s) => msg.currentState
   ?..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(s)));
+void removeWithUndo(String id, String message) {
+  final before = v.get(id);
+  if (before == null) {
+    return;
+  }
+  v.put(id, null);
+  msg.currentState
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: SnackBarAction(
+          label: 'Отменить',
+          onPressed: () => v.put(id, before),
+        ),
+      ),
+    );
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
