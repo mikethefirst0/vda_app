@@ -6,12 +6,18 @@
 
 > Это независимое приложение. Оно не является изданием или сервисом сообщества ВДА (РКО) или ACA и не заменяет литературу программы, группу, спонсора или помощь специалиста. В экстренной ситуации звоните 112.
 
-<p>
-  <img src="docs/screenshots/01-home.png" width="200">
-  <img src="docs/screenshots/03-steps.png" width="200">
-  <img src="docs/screenshots/09-week.png" width="200">
-  <img src="docs/screenshots/08-calm.png" width="200">
-</p>
+<table>
+  <tr>
+    <td><img src="docs/store/01-01-home.png" width="260"></td>
+    <td><img src="docs/store/02-03-steps.png" width="260"></td>
+    <td><img src="docs/store/03-04-plan.png" width="260"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/store/04-05-parent.png" width="260"></td>
+    <td><img src="docs/store/05-08-calm.png" width="260"></td>
+    <td><img src="docs/store/06-09-week.png" width="260"></td>
+  </tr>
+</table>
 
 ## Что умеет
 
