@@ -14,6 +14,16 @@ time and do not combine plans that share files.
 | [003](003-configure-release-signing.md) | Sign Android release builds with a persistent release key | P1 | M | none | TODO |
 | [004](004-bounded-picked-file-reads.md) | Bound memory when reading file-picker files before parsing | P2 | M | 002 | TODO |
 | [005](005-android-native-unit-tests.md) | Add Android JVM unit-test harness and cover timer/reminder logic | P2 | M | 003 | TODO |
+| [006](006-restore-removed-records.md) | Restore removed records; keep last version on removal (fixes 2-minute history loss) | P1 | M | none | DONE |
+| [007](007-undo-snackbar.md) | Undo snackbar for one-tap removals | P1 | S | none | DONE |
+| [008](008-emergency-call-button.md) | Tappable «Позвонить 112» on calm and support screens | P1 | S | none | DONE |
+| [009](009-android-app-shortcuts.md) | Android launcher shortcuts: crisis, timer, quiet pause | P2 | M | 002 (recommended) | TODO |
+| [010](010-timer-end-vibration.md) | Opt-in vibration when the timer ends | P2 | S | none | TODO |
+| [011](011-global-search.md) | Global search across entries, quotes, preambles, books | P2 | M | none | TODO |
+| [012](012-accessibility-pass.md) | Label icon buttons; tap-target guideline tests | P2 | M | after 009/011 if in progress | TODO |
+| [013](013-first-run-welcome.md) | Skippable first-run welcome (privacy, lock, home preset) | P2 | M | none | TODO |
+| [014](014-host-mode-spike.md) | Design spike: guided host mode | P3 | M | none | TODO |
+| [015](015-evening-summary-spike.md) | Design spike: gentle evening summary | P3 | S | none | TODO |
 
 Status values: `TODO`, `IN PROGRESS`, `DONE`, `BLOCKED`, `REJECTED`.
 
@@ -104,3 +114,11 @@ without new evidence:
 4. When finished, update this index row (`TODO` → `IN PROGRESS` → `DONE`, or
    `BLOCKED` with reason) and record any operator follow-up such as Android
    signing secrets.
+
+## UX batch (2026-12-27, commit `765e246`)
+
+- 006 and 007 both edit `lib/main.dart` in different places; run sequentially.
+- 009 should follow 002 because shortcut handling waits on `afterUnlock()`.
+- 012 should run after 009/011 so new app bar buttons get labels too.
+- 013 changes what tests see when pumping `App` on an empty vault; run it last among Dart plans or update tests accordingly.
+- 014/015 are design spikes: deliverables are docs plus unmerged prototype branches.

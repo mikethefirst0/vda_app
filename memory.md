@@ -139,3 +139,8 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 - reading.dart resources(): section renamed «Раздел для участников» (Таймер, Список чувств, Личный блокнот); `sample-meeting-format` moved to «Преамбулы» and retitled «Официальная преамбула» (groupTitles); 14 черт tile now Card+ListTile with «Открыть на сайте РКО» link (laundry_list) instead of compare_arrows icon.
 - preambles.dart: `exportPreamble`/`chooseAndExportPreamble` save custom preamble as UTF-8 TXT via `FilePicker.saveFile`; «Экспортировать» button in custom preamble reader; tile «Экспортировать свою преамбулу» shown only when custom preambles exist. Test added in preambles_test.
 - Verified: analyze clean, 87 tests passed; split APK installed on phone and tablet (data preserved).
+
+## UX plans - 2026-12-27
+- Wrote plans/006-015 (UX batch, against 765e246) + updated plans/README.md index. Not committed. Found bug: `Vault.put` drops latest version from history when a record is removed within 2 min of last save (vault.dart:164-171) -> plan 006.
+- Next step: pick plans to execute (suggested order 006, 007, 008, then 010, 011, 009, 012, 013; 014/015 are design spikes).
+- 2026-12-27: plans 006-008 DONE on branch ux/006-008 (from feature/companion-tools-2026-12): vault removal keeps last version + «Недавно убранные» (Практики → Журнал, shown only when removed records exist); removeWithUndo for highlights; emergencyCall() «Позвонить 112» on calm deck and support page. analyze clean, 96 tests passed. Not pushed, not installed on devices.

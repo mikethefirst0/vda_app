@@ -62,8 +62,17 @@ void composeRequest([List<String> initial = const []]) {
   );
 }
 
+Widget emergencyCall() => OutlinedButton.icon(
+  onPressed: () => openPeer('112'),
+  icon: const Icon(Icons.phone_in_talk_outlined),
+  label: const Text('Позвонить 112'),
+);
+
 String? dialNumber(String raw) {
   final number = raw.replaceAll(RegExp(r'[\s().-]'), '');
+  if (number == '112') {
+    return number;
+  }
   return RegExp(r'^\+?[0-9]{5,15}$').hasMatch(number) ? number : null;
 }
 
@@ -178,6 +187,8 @@ void support() => page('Мне нужна поддержка', () {
       icon: const Icon(Icons.air),
       label: const Text('Тихая пауза'),
     ),
+    const SizedBox(height: 8),
+    emergencyCall(),
     if ((saved as Map).isEmpty)
       const Padding(
         padding: EdgeInsets.all(12),
@@ -213,7 +224,7 @@ void support() => page('Мне нужна поддержка', () {
     const Padding(
       padding: EdgeInsets.symmetric(vertical: 16),
       child: Text(
-        'При непосредственной опасности обратитесь в местную экстренную службу. Приложение не вызывает помощь.',
+        'При угрозе жизни или здоровью звоните 112. Кнопка открывает телефон, приложение само помощь не вызывает.',
       ),
     ),
   ]);

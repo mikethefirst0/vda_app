@@ -193,8 +193,10 @@ class _CalmDeckState extends State<CalmDeck> {
                   ],
                 ),
                 const SizedBox(height: 4),
+                emergencyCall(),
+                const SizedBox(height: 4),
                 Text(
-                  'Короткие подсказки, не медицинская помощь. При угрозе жизни звоните 112.',
+                  'Короткие подсказки, не медицинская помощь.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12.5,
