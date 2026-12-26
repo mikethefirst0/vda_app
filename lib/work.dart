@@ -227,6 +227,19 @@ List<Widget> questionTools() => [
                 items.removeAt(i);
               } else {
                 items[i] = {...q as Data, 'text': x};
+                for (final w in weekIds(scope())) {
+                  final list = v.get(w) as List?;
+                  if (list == null) {
+                    continue;
+                  }
+                  final upd = [
+                    for (final e in list)
+                      (e as Map)['key'] == q['key'] ? {...e, 'text': x} : e,
+                  ];
+                  if (jsonEncode(upd) != jsonEncode(list)) {
+                    v.put(w, upd);
+                  }
+                }
               }
               v.put('pool:${scope()}', items, history: false);
             }),
@@ -729,6 +742,7 @@ class _StepAnswerState extends State<StepAnswer> {
               icon: const Icon(Icons.open_in_full),
               onPressed: () {
                 commit();
+                node.unfocus();
                 final id = widget.resolve();
                 edit(
                   id,
@@ -755,6 +769,7 @@ class _StepAnswerState extends State<StepAnswer> {
             child: TextButton(
               onPressed: () {
                 commit();
+                node.unfocus();
                 final id = widget.resolve();
                 edit(
                   id,

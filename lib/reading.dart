@@ -572,7 +572,7 @@ Widget resources({bool public = false}) => list([
     sub: 'Минута молчания и высказывания',
     icon: Icons.timer_outlined,
   ),
-  tile('Список чувств', () => openFeelings(), icon: Icons.donut_large_outlined),
+  tile('Список чувств', () => openFeelings(public: public), icon: Icons.donut_large_outlined),
   meetingText('sample-meeting-format', public),
   head('Найти группу'),
   for (final e in {

@@ -255,6 +255,5 @@ Data parseBook(Uint8List bytes) {
     'dates': dates,
     'questions': qs,
     'title': tags('title').firstOrNull?.innerText ?? 'EPUB',
-    'raw': base64Encode(bytes),
   };
 }

@@ -66,6 +66,9 @@ class Vault extends ChangeNotifier {
       if (record['u'] != e.value['volume']) {
         throw const FormatException();
       }
+      if (record['v'] is Map) {
+        (record['v'] as Map).remove('raw');
+      }
       root[e.key] = record;
     }
     return root;
@@ -88,7 +91,26 @@ class Vault extends ChangeNotifier {
     return root;
   }
 
-  final secure = const FlutterSecureStorage();
+  Future<void> _dropOrphans() async {
+    final used = {
+      for (final e in rows.entries)
+        if (e.key.startsWith('book:') && e.value['v'] != null) e.value['u'],
+    };
+    final prefix = '${file.uri.pathSegments.last}.';
+    await for (final f in file.parent.list()) {
+      final name = f.uri.pathSegments.last;
+      if (f is File && name.startsWith(prefix) && name.endsWith('.volume')) {
+        final id = name.substring(prefix.length, name.length - 7);
+        if (!used.contains(id)) {
+          await f.delete();
+        }
+      }
+    }
+  }
+
+  final secure = const FlutterSecureStorage(
+    aOptions: AndroidOptions(resetOnError: false),
+  );
   late String key;
   late File file;
   Data rows = {};
@@ -131,15 +153,23 @@ class Vault extends ChangeNotifier {
         ((prev?['t'] ?? 0) as int) + 1,
       ),
       'u': randomKey(),
-      'h': history && prev != null
+      'h': history && prev != null && !_recent(prev)
           ? [
               {'v': prev['v'], 't': prev['t'], 'u': prev['u']},
               ...prev['h'],
             ].take(30).toList()
+          : prev != null && _recent(prev)
+          ? prev['h']
           : [],
     };
     save();
   }
+
+  bool _recent(dynamic prev) =>
+      DateTime.now().microsecondsSinceEpoch - (prev['t'] as int) <
+      const Duration(minutes: 2).inMicroseconds;
+
+  Future<void> flush() => queue;
 
   void save() {
     notifyListeners();
@@ -158,6 +188,7 @@ class Vault extends ChangeNotifier {
           if (old.existsSync()) {
             await old.delete();
           }
+          await _dropOrphans();
           if (failed) {
             failed = false;
             notifyListeners();

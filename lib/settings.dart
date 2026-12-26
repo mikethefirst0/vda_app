@@ -141,6 +141,7 @@ void settings() {
           ),
           const SizedBox(height: 12),
           TextFormField(
+            initialValue: host,
             onChanged: (s) => host = s.trim(),
             decoration: const InputDecoration(
               labelText: 'IPv4 первого устройства',
@@ -167,6 +168,12 @@ void settings() {
           SelectableText(v.pairing!),
           FilledButton(onPressed: v.stop, child: const Text('Остановить')),
         ],
+        const SizedBox(height: 18),
+        const Text(
+          'Моя опора $appVersion • независимое приложение, не издание РКО или ACA',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12.5),
+        ),
       ]),
     ),
   );

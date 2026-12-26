@@ -84,6 +84,7 @@ Future<void> main() async {
   }
 }
 
+const appVersion = '2.0.0';
 const green = Color(0xff255948);
 const books = [
   'Большая красная книга',
@@ -237,6 +238,13 @@ Future<bool> confirm(String title) async =>
       ),
     ) ??
     false;
+final pendingCommits = <void Function()>{};
+void flushPending() {
+  for (final c in pendingCommits.toList()) {
+    c();
+  }
+}
+
 void edit(
   String id,
   String title,
@@ -260,7 +268,7 @@ void edit(
     data['guided'] = true;
   }
   Timer? timer;
-  bool dirty = false;
+  bool dirty = v.get(id) == null && (seed?.isNotEmpty ?? false);
   void commit() {
     timer?.cancel();
     if (dirty) {
@@ -268,6 +276,8 @@ void edit(
       dirty = false;
     }
   }
+
+  pendingCommits.add(commit);
 
   void change() {
     dirty = true;
@@ -282,6 +292,7 @@ void edit(
         onPopInvokedWithResult: (ok, _) {
           if (ok) {
             commit();
+            pendingCommits.remove(commit);
           }
         },
         child: list([
@@ -569,6 +580,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed && !locked) {
       setState(() {});
       unawaited(refreshFeed());
+    }
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      flushPending();
     }
     if (state == AppLifecycleState.paused && v.get('_lock') != null) {
       lock();

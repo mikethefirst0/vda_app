@@ -10,7 +10,6 @@ const homeBlocks = <String, String>{
   'calm': 'Карточки самоуспокоения',
   'week': 'Обзор недели',
   'parts': 'Карта внутренних частей',
-  'traits': '14 характерных особенностей',
   'tree': 'Дерево опор',
 };
 const homeDefault = [
@@ -22,7 +21,6 @@ const homeDefault = [
   'quiet',
   'calm',
   'week',
-  'traits',
   'tree',
 ];
 
@@ -222,14 +220,6 @@ Widget home(VoidCallback toSteps) {
             leading: Icon(Icons.hub_outlined),
             title: Text('Карта внутренних частей'),
             onTap: innerMap,
-          ),
-        );
-      case 'traits':
-        tiles.add(
-          ListTile(
-            leading: const Icon(Icons.compare_arrows_rounded),
-            title: const Text('14 характерных особенностей'),
-            onTap: () => traitHub(),
           ),
         );
       case 'tree':

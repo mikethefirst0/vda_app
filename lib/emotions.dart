@@ -94,12 +94,16 @@ const petalColors = [
   0xffffe194,
 ];
 
-Future<List<String>?> openFeelings({bool pick = false}) =>
-    page<List<String>>('Список чувств', () => FeelingPicker(pick: pick));
+Future<List<String>?> openFeelings({bool pick = false, bool public = false}) =>
+    page<List<String>>(
+      'Список чувств',
+      () => FeelingPicker(pick: pick, public: public),
+    );
 
 class FeelingPicker extends StatefulWidget {
   final bool pick;
-  const FeelingPicker({super.key, required this.pick});
+  final bool public;
+  const FeelingPicker({super.key, required this.pick, this.public = false});
   @override
   State<FeelingPicker> createState() => _FeelingPickerState();
 }
@@ -304,7 +308,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
                 ],
               ),
             ),
-          if (!widget.pick && chosen.isNotEmpty)
+          if (!widget.pick && !widget.public && chosen.isNotEmpty)
             FilledButton(
               onPressed: () => composeRequest(chosen.toList()),
               child: const Text('Подобрать потребность и просьбу'),

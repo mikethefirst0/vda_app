@@ -252,6 +252,13 @@ void applyPlan(String s, List<List<Data>> plan) {
       if (w.isNotEmpty) w,
   ];
   final old = weekIds(s);
+  final home = <dynamic, int>{
+    for (final (i, w) in before.indexed)
+      for (final q in w.items) (q as Map)['key']: i,
+  };
+  final notes = [
+    for (final w in before) w.id == null ? null : v.get('weeknote:${w.id}'),
+  ];
   final ids = [
     for (int i = 0; i < weeks.length; i++)
       i < old.length ? old[i] : 'set:$s:${uid()}$i',
@@ -273,6 +280,31 @@ void applyPlan(String s, List<List<Data>> plan) {
       if (jsonEncode(v.get('a:$id:$j')) != jsonEncode(next)) {
         v.put('a:$id:$j', next);
       }
+    }
+  }
+  final taken = <int>{};
+  final nextNotes = <String, dynamic>{};
+  for (int i = 0; i < weeks.length; i++) {
+    final votes = <int, int>{};
+    for (final q in weeks[i]) {
+      final h = home[q['key']];
+      if (h != null) {
+        votes[h] = (votes[h] ?? 0) + 1;
+      }
+    }
+    final best = (votes.entries.toList()..sort((a, b) => b.value - a.value))
+        .map((e) => e.key)
+        .where((k) => !taken.contains(k) && k < notes.length && notes[k] != null)
+        .firstOrNull;
+    if (best != null) {
+      taken.add(best);
+      nextNotes[ids[i]] = notes[best];
+    }
+  }
+  for (final id in {...old, ...ids}) {
+    final next = nextNotes[id];
+    if (jsonEncode(v.get('weeknote:$id')) != jsonEncode(next)) {
+      v.put('weeknote:$id', next);
     }
   }
   v.put('weeks:$s', ids, history: false);
