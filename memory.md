@@ -128,3 +128,14 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 - On 2026-12-26 user copied the four resulting EPUBs into git-ignored `tool/` (`Утверждения Рокель Лернер.epub`, `Мелоди Битти.epub`, `Ежедневник ВДА.epub`, `Ежедневники ВДА (сборник).epub`); `tool/` also has `ACA_12_shagov_Zheltaya_tetrad.epub`, `Aca_W._Vzroslyie_Deti_Iz_Alkogol.epub`, `icons.cjs`. Do not commit `tool/`.
 - Import constraint resolved: all four match fixed slot 2 (`matchBookSlot`: `ежедневн`/`дневник` or >=10 dates); the new destination dialog now lets the user place extras in «Другие книги» and swap which daily reader occupies «Ежедневник». Phone now has «Ежедневники ВДА (сборник).epub» in slot 2 and the other three daily readers in extra slots; copies remain in `/sdcard/Download/vda_books`. Older `tool/` EPUBs (`ACA_12_shagov_Zheltaya_tetrad.epub`, `Aca_W._Vzroslyie_Deti_Iz_Alkogol.epub`) were not imported yet.
 - Next step: optionally import the same four on the tablet if needed; re-crawl later with `node tg-collect.js crawl <ch>` then `build` and `make-epub.js` (commands in `SOURCES.md`); optionally ask RKO for a licensed text.
+
+## Guide EPUB (Путеводитель) - 2026-12-27
+- Source: user-provided `tool/Putevoditel.epub` (Google Docs export, 15.9 MB, 1647 images) exceeds the 12 MB `parseBook` limit. `tool/slim-epub.ps1` (git-ignored) re-encodes images >=2 KB to JPEG (max width 640, q60, same filenames, text untouched) -> `tool/Путеводитель ВДА.epub` 10.36 MB; `parseBook`: 538 chapters, 2259 illustrations.
+- Not bundled into the APK (copyright decision); imported via the existing fixed slot 3 «Путеводитель по любящему родителю» (EPUB button) on phone EQUS8HAMWCINX8CM and tablet HA228AJF; reader opened 1/538 on both. Copies in `/sdcard/Download/vda_books`. No code changes.
+- `tool/ui.ps1` = adb uiautomator helper (dump/tap by text). During automation stray taps selected feelings on the phone; cleared back to empty.
+- Branch `feature/companion-tools-2026-12` pushed to origin (commit 27fae2d); PR body in `plans/PR-companion-tools.md` (uncommitted); PR not yet opened.
+
+## Groups tab tweaks - 2026-12-27
+- reading.dart resources(): section renamed «Раздел для участников» (Таймер, Список чувств, Личный блокнот); `sample-meeting-format` moved to «Преамбулы» and retitled «Официальная преамбула» (groupTitles); 14 черт tile now Card+ListTile with «Открыть на сайте РКО» link (laundry_list) instead of compare_arrows icon.
+- preambles.dart: `exportPreamble`/`chooseAndExportPreamble` save custom preamble as UTF-8 TXT via `FilePicker.saveFile`; «Экспортировать» button in custom preamble reader; tile «Экспортировать свою преамбулу» shown only when custom preambles exist. Test added in preambles_test.
+- Verified: analyze clean, 87 tests passed; split APK installed on phone and tablet (data preserved).

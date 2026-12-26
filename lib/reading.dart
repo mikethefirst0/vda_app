@@ -615,11 +615,17 @@ Widget resources({bool public = false}) => list([
   head('В начале собрания'),
   meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
   meetingText('the_problem', public),
-  tile(
-    '14 характерных особенностей',
-    () => traitHub(public: public),
-    sub: 'Список черт • отдельный текст',
-    icon: Icons.compare_arrows,
+  Card(
+    child: ListTile(
+      title: const Text('14 характерных особенностей'),
+      subtitle: const Text('Список черт • отдельный текст'),
+      onTap: () => traitHub(public: public),
+      trailing: IconButton(
+        tooltip: 'Открыть на сайте РКО',
+        onPressed: () => groupSource('laundry_list'),
+        icon: const Icon(Icons.open_in_new, size: 18),
+      ),
+    ),
   ),
   meetingText('the_solution', public),
   meetingText('12steps', public),
@@ -634,7 +640,7 @@ Widget resources({bool public = false}) => list([
     hint: 'На выбор группы • здесь молитва о душевном покое',
   ),
   const Divider(height: 28),
-  head('Для участников и ведущего'),
+  head('Раздел для участников'),
   tile(
     'Таймер',
     openTimer,
@@ -646,7 +652,6 @@ Widget resources({bool public = false}) => list([
     () => openFeelings(public: public),
     icon: Icons.donut_large_outlined,
   ),
-  meetingText('sample-meeting-format', public),
   if (!public)
     tile(
       'Личный блокнот',
@@ -656,6 +661,7 @@ Widget resources({bool public = false}) => list([
     ),
   const Divider(height: 28),
   head('Преамбулы'),
+  meetingText('sample-meeting-format', public),
   tile(
     'Преамбула спикерского собрания',
     () => openSpeakerPreamble(public: public),
@@ -677,6 +683,14 @@ Widget resources({bool public = false}) => list([
       sub: 'Из DOCX, ODT, буфера обмена или текстом',
       icon: Icons.upload_file_outlined,
     ),
+    if (preambleIds(speaker: true).isNotEmpty ||
+        preambleIds(speaker: false).isNotEmpty)
+      tile(
+        'Экспортировать свою преамбулу',
+        chooseAndExportPreamble,
+        sub: 'Сохранить в файл TXT',
+        icon: Icons.ios_share_outlined,
+      ),
   ],
   head('Найти группу'),
   for (final e in {

@@ -75,6 +75,69 @@ void openSpeakerPreamble({bool public = false}) => page(
   annotations: public ? null : 'preamble-speaker',
 );
 
+String preambleExportText(Map row) {
+  final title = '${row['title'] ?? 'Преамбула'}'.trim();
+  final body = preambleLines('${row['text'] ?? ''}').join('\n\n');
+  return '$title\n\n$body\n';
+}
+
+String preambleFileName(String title) {
+  final safe = title
+      .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  final short = safe.length > 60 ? safe.substring(0, 60).trim() : safe;
+  return '${short.isEmpty ? 'Преамбула' : short}.txt';
+}
+
+Future<void> exportPreamble(String id) async {
+  final row = v.get(id);
+  if (row is! Map) {
+    say('Преамбула не найдена');
+    return;
+  }
+  try {
+    final uri = await FilePicker.saveFile(
+      fileName: preambleFileName('${row['title'] ?? ''}'),
+      bytes: Uint8List.fromList(utf8.encode(preambleExportText(row))),
+    );
+    await afterUnlock();
+    if (uri != null) {
+      say('Преамбула сохранена');
+    }
+  } catch (_) {
+    say('Преамбула не сохранена');
+  }
+}
+
+Future<void> chooseAndExportPreamble() async {
+  final ids = [...preambleIds(speaker: true), ...preambleIds(speaker: false)];
+  if (ids.isEmpty) {
+    say('Своих преамбул пока нет');
+    return;
+  }
+  final id = ids.length == 1
+      ? ids.first
+      : await showDialog<String>(
+          context: nav.currentContext!,
+          builder: (c) => SimpleDialog(
+            title: const Text('Какую преамбулу экспортировать?'),
+            children: [
+              for (final id in ids)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.of(c).pop(id),
+                  child: Text(
+                    '${(v.get(id) as Map?)?['title'] ?? 'Преамбула'}',
+                  ),
+                ),
+            ],
+          ),
+        );
+  if (id != null) {
+    await exportPreamble(id);
+  }
+}
+
 void openPreamble(String key) {
   if (key == 'speaker') {
     openSpeakerPreamble();
@@ -99,6 +162,7 @@ void openPreamble(String key) {
       lines: preambleLines('${live['text'] ?? ''}'),
       speaker: speaker,
       onEdit: () => editPreamble(key, speaker: speaker),
+      onExport: () => exportPreamble(id),
       onDelete: () async {
         if (!await confirm('Удалить преамбулу?')) {
           return;
@@ -121,6 +185,7 @@ class PreambleReader extends StatefulWidget {
     this.interactive = true,
     this.hint,
     this.onEdit,
+    this.onExport,
     this.onDelete,
   });
 
@@ -131,6 +196,7 @@ class PreambleReader extends StatefulWidget {
   final bool interactive;
   final String? hint;
   final VoidCallback? onEdit;
+  final VoidCallback? onExport;
   final VoidCallback? onDelete;
 
   @override
@@ -204,6 +270,12 @@ class _PreambleReaderState extends State<PreambleReader> {
                           onPressed: widget.onEdit,
                           icon: const Icon(Icons.edit_outlined),
                           label: const Text('Изменить'),
+                        ),
+                      if (widget.onExport != null)
+                        OutlinedButton.icon(
+                          onPressed: widget.onExport,
+                          icon: const Icon(Icons.ios_share_outlined),
+                          label: const Text('Экспортировать'),
                         ),
                       if (widget.onDelete != null)
                         TextButton.icon(

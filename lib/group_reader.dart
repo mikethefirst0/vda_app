@@ -11,7 +11,7 @@ const groupTitles = {
   'flip-side-other-list': 'Оборотная сторона Другого списка',
   'the_problem': 'Проблема',
   'aca-serenity-prayer': 'Молитва о душевном покое',
-  'sample-meeting-format': 'Пример формата собрания',
+  'sample-meeting-format': 'Официальная преамбула',
 };
 void groupSource(String id) => link('${base}lit/base/$id/');
 const traitSources = [

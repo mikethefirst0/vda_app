@@ -13,6 +13,17 @@ Uint8List zipOf(String path, String xml) {
 }
 
 void main() {
+  test('Экспорт своей преамбулы: текст и безопасное имя файла', () {
+    expect(
+      preambleExportText({'title': ' Наша группа ', 'text': 'Первый\nВторой'}),
+      'Наша группа\n\nПервый\n\nВторой\n',
+    );
+    expect(
+      preambleFileName('Группа: «Весна»/2026?'),
+      'Группа «Весна» 2026.txt',
+    );
+    expect(preambleFileName('  '), 'Преамбула.txt');
+  });
   setUp(() {
     v.rows = {};
     v.queue = Completer<void>().future;
