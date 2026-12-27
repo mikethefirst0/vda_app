@@ -355,6 +355,9 @@ void main() {
     expect(find.text('Следующий выступающий'), findsNothing);
     await press(t, find.text('Начать'));
     await press(t, find.text('Следующий выступающий'));
+    expect(meetingTimer.speaker, 2);
+    await t.scrollUntilVisible(find.text('Высказывание 2'), -200);
+    await t.pumpAndSettle();
     expect(find.text('Высказывание 2'), findsOneWidget);
     expect(find.text('Пауза'), findsOneWidget);
     await press(t, find.text('Пауза'));

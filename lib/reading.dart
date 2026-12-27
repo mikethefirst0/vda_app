@@ -59,71 +59,135 @@ Future<void> load(int slot) async {
     }
     final b = await compute(parseBook, await file.readAsBytes());
     await afterUnlock();
-    if (v.get('book:$slot') != null &&
+    final previous = v.get('book:$slot');
+    if (previous != null &&
         !await confirm('Заменить книгу? Заметки привязаны к прежнему файлу.')) {
       return;
     }
     await afterUnlock();
-    v.put('book:$slot', b, history: false);
+    final saved = Map<String, dynamic>.from(b);
+    if (slot >= books.length) {
+      final oldName = previous is Data
+          ? (previous['name'] as String?)?.trim()
+          : null;
+      saved['name'] = oldName != null && oldName.isNotEmpty
+          ? oldName
+          : cleanEpubName(file.name, saved);
+    }
+    v.put('book:$slot', saved, history: false);
     readBook(slot);
   } catch (_) {
     say('Не удалось прочитать EPUB. Нужен текстовый файл без DRM до 12 МБ.');
   }
 }
 
-Widget library() => list([
-  tile('Мои цитаты и закладки', quoteShelf, icon: Icons.format_quote_rounded),
-  tile('Ежедневники • читать по дате', daily),
-  for (final (i, name) in books.indexed)
-    Builder(
-      builder: (context) {
-        final book = v.get('book:$i');
-        return Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.only(
-              left: 16,
-              right: 5,
-              top: 5,
-              bottom: 5,
-            ),
-            title: Text(
-              name,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: book == null
-                ? null
-                : Text(
-                    'Продолжить • раздел ${(v.get("pos:${book["id"]}") ?? 0) + 1} из ${book["chapters"].length}',
-                  ),
-            onTap: () => book == null ? load(i) : readBook(i),
-            trailing: book == null
-                ? TextButton.icon(
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    onPressed: () => load(i),
-                    icon: const Icon(Icons.add, size: 16),
-                    label: const Text('EPUB', style: TextStyle(fontSize: 13)),
-                  )
-                : PopupMenuButton<String>(
-                    tooltip: 'Действия с книгой',
-                    onSelected: (_) => load(i),
-                    itemBuilder: (_) => [
-                      const PopupMenuItem(
-                        value: 'replace',
-                        child: Text('Заменить EPUB'),
-                      ),
-                    ],
-                  ),
-          ),
-        );
-      },
+Widget library() {
+  final extra = extraBookSlots();
+  return list([
+    tile(
+      'Перенос книг',
+      bookTransfer,
+      sub: 'Инструкция, свои EPUB и пакетный импорт',
+      icon: Icons.upload_file,
     ),
-  tile('Материалы любящего родителя', parentPath),
-  const Text(
-    'Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.',
-  ),
-]);
+    tile('Мои цитаты и закладки', quoteShelf, icon: Icons.format_quote_rounded),
+    tile('Ежедневники • читать по дате', daily),
+    for (final (i, name) in books.indexed)
+      Builder(
+        builder: (context) {
+          final book = v.get('book:$i');
+          return Card(
+            child: ListTile(
+              contentPadding: const EdgeInsets.only(
+                left: 16,
+                right: 5,
+                top: 5,
+                bottom: 5,
+              ),
+              title: Text(
+                name,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: book == null
+                  ? null
+                  : Text(
+                      'Продолжить • раздел ${(v.get("pos:${book["id"]}") ?? 0) + 1} из ${book["chapters"].length}',
+                    ),
+              onTap: () => book == null ? load(i) : readBook(i),
+              trailing: book == null
+                  ? TextButton.icon(
+                      onPressed: () => load(i),
+                      icon: const Icon(Icons.add, size: 16),
+                      label: const Text('EPUB', style: TextStyle(fontSize: 13)),
+                    )
+                  : PopupMenuButton<String>(
+                      tooltip: 'Действия с книгой',
+                      onSelected: (_) => load(i),
+                      itemBuilder: (_) => [
+                        const PopupMenuItem(
+                          value: 'replace',
+                          child: Text('Заменить EPUB'),
+                        ),
+                      ],
+                    ),
+            ),
+          );
+        },
+      ),
+    if (extra.isNotEmpty) ...[
+      head('Другие книги'),
+      for (final i in extra)
+        Builder(
+          builder: (context) {
+            final book = v.get('book:$i') as Data?;
+            return Card(
+              child: ListTile(
+                contentPadding: const EdgeInsets.only(
+                  left: 16,
+                  right: 5,
+                  top: 5,
+                  bottom: 5,
+                ),
+                title: Text(
+                  bookTitle(i, book),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  'Продолжить • раздел ${(v.get("pos:${book?["id"]}") ?? 0) + 1} из ${(book?["chapters"] as List?)?.length ?? 0}',
+                ),
+                onTap: () => readBook(i),
+                trailing: PopupMenuButton<String>(
+                  tooltip: 'Действия с книгой',
+                  onSelected: (action) {
+                    if (action == 'replace') {
+                      load(i);
+                    } else if (action == 'delete') {
+                      deleteBook(i);
+                    }
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'replace',
+                      child: Text('Заменить EPUB'),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text('Удалить книгу'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+    ],
+    tile('Материалы любящего родителя', parentPath),
+    const Text(
+      'Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.',
+    ),
+  ]);
+}
+
 void readBook(int slot, [int? at, int startLine = 0, String highlight = '']) {
   final b = v.get('book:$slot');
   if (b != null) {
@@ -182,7 +246,9 @@ class _BookScreenState extends State<BookScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: full ? null : AppBar(title: Text(books[widget.slot])),
+    appBar: full
+        ? null
+        : AppBar(title: Text(bookTitle(widget.slot, widget.book))),
     body: SafeArea(
       child: ListenableBuilder(
         listenable: v,
@@ -546,11 +612,17 @@ Widget resources({bool public = false}) => list([
   head('В начале собрания'),
   meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
   meetingText('the_problem', public),
-  tile(
-    '14 характерных особенностей',
-    () => traitHub(public: public),
-    sub: 'Список черт • отдельный текст',
-    icon: Icons.compare_arrows,
+  Card(
+    child: ListTile(
+      title: const Text('14 характерных особенностей'),
+      subtitle: const Text('Список черт • отдельный текст'),
+      onTap: () => traitHub(public: public),
+      trailing: IconButton(
+        tooltip: 'Открыть на сайте РКО',
+        onPressed: () => groupSource('laundry_list'),
+        icon: const Icon(Icons.open_in_new, size: 18),
+      ),
+    ),
   ),
   meetingText('the_solution', public),
   meetingText('12steps', public),
@@ -565,15 +637,58 @@ Widget resources({bool public = false}) => list([
     hint: 'На выбор группы • здесь молитва о душевном покое',
   ),
   const Divider(height: 28),
-  head('Для участников и ведущего'),
+  head('Раздел для участников'),
   tile(
-    'Тихий таймер',
+    'Таймер',
     openTimer,
     sub: 'Минута молчания и высказывания',
     icon: Icons.timer_outlined,
   ),
-  tile('Список чувств', () => openFeelings(public: public), icon: Icons.donut_large_outlined),
+  tile(
+    'Список чувств',
+    () => openFeelings(public: public),
+    icon: Icons.donut_large_outlined,
+  ),
+  if (!public)
+    tile(
+      'Личный блокнот',
+      meetingNotes,
+      sub: 'Заметки с групп, теги и мысли в цитаты',
+      icon: Icons.edit_note_rounded,
+    ),
+  const Divider(height: 28),
+  head('Преамбулы'),
   meetingText('sample-meeting-format', public),
+  tile(
+    'Преамбула спикерского собрания',
+    () => openSpeakerPreamble(public: public),
+    sub: 'Готовая подсказка для ведущего',
+    icon: Icons.record_voice_over_outlined,
+  ),
+  if (!public) ...[
+    for (final id in preambleIds(speaker: true)) preambleTile(id),
+    tile(
+      'Добавить свою спикерскую преамбулу',
+      () => addPreamble(speaker: true),
+      sub: 'Из DOCX, ODT, буфера обмена или текстом',
+      icon: Icons.record_voice_over_outlined,
+    ),
+    for (final id in preambleIds(speaker: false)) preambleTile(id),
+    tile(
+      'Добавить свою преамбулу',
+      () => addPreamble(speaker: false),
+      sub: 'Из DOCX, ODT, буфера обмена или текстом',
+      icon: Icons.upload_file_outlined,
+    ),
+    if (preambleIds(speaker: true).isNotEmpty ||
+        preambleIds(speaker: false).isNotEmpty)
+      tile(
+        'Экспортировать свою преамбулу',
+        chooseAndExportPreamble,
+        sub: 'Сохранить в файл TXT',
+        icon: Icons.ios_share_outlined,
+      ),
+  ],
   head('Найти группу'),
   for (final e in {
     'Очные собрания': '${base}groups/offline_list/',

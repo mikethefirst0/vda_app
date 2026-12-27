@@ -89,7 +89,8 @@ void openAnnotations(
                         ? null
                         : IconButton(
                             tooltip: 'Убрать',
-                            onPressed: () => v.put(k, null),
+                            onPressed: () =>
+                                removeWithUndo(k, 'Отметка убрана'),
                             icon: const Icon(Icons.close),
                           ),
                   ),

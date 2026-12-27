@@ -1,5 +1,23 @@
 part of 'main.dart';
 
+/// Asks for a new app password (twice) and saves it. Returns true on success.
+Future<bool> setupLock({String? first}) async {
+  final p = first ?? await ask('Новый пароль • от 8 символов', secret: true);
+  if (p == null) {
+    return false;
+  }
+  if (p.length < 8 || await ask('Повторите пароль', secret: true) != p) {
+    say('Пароль слишком короткий или не совпал');
+    return false;
+  }
+  final salt = randomKey();
+  v.put('_lock', {
+    'salt': salt,
+    'hash': await password(p, salt),
+  }, history: false);
+  return true;
+}
+
 void settings() {
   bool booksToo = false;
   String token = randomKey(), host = '';
@@ -35,17 +53,9 @@ void settings() {
               }
               return;
             }
-            if (p.length < 8 ||
-                await ask('Повторите пароль', secret: true) != p) {
-              say('Пароль слишком короткий или не совпал');
-              return;
-            }
-            final salt = randomKey();
-            v.put('_lock', {
-              'salt': salt,
-              'hash': await password(p, salt),
-            }, history: false);
+            await setupLock(first: p);
           },
+
           sub: 'Блокировка интерфейса при запуске и паузе. На компьютере блокируйте вручную.',
         ),
         for (final e in {

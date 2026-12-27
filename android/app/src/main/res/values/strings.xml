@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_crisis_short">Кризисная</string>
+    <string name="shortcut_crisis_long">Новая кризисная запись</string>
+    <string name="shortcut_timer_short">Таймер</string>
+    <string name="shortcut_timer_long">Таймер высказываний</string>
+    <string name="shortcut_quiet_short">Тихая пауза</string>
+    <string name="shortcut_quiet_long">Тихая пауза</string>
+</resources>

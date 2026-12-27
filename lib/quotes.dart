@@ -1,9 +1,9 @@
 part of 'main.dart';
 
 int? volumeSlot(String scope) {
-  for (int i = 0; i < books.length; i++) {
-    if (v.get('book:$i')?['id'] == scope) {
-      return i;
+  for (final slot in savedBookSlots()) {
+    if (v.get('book:$slot')?['id'] == scope) {
+      return slot;
     }
   }
   return null;
@@ -12,10 +12,16 @@ int? volumeSlot(String scope) {
 String quoteSource(String scope) {
   final slot = volumeSlot(scope);
   if (slot != null) {
-    return books[slot];
+    return bookTitle(slot);
   }
   if (scope.startsWith('group-')) {
     return 'Группы';
+  }
+  if (scope.startsWith('meeting-')) {
+    return 'Заметки с группы';
+  }
+  if (scope.startsWith('preamble-')) {
+    return 'Преамбулы';
   }
   if (scope.startsWith('daily-')) {
     return 'Ежедневник';
@@ -56,7 +62,7 @@ void quoteShelf() {
           TextField(
             decoration: const InputDecoration(
               prefixIcon: Icon(Icons.search),
-              hintText: 'Текст или название книги',
+              hintText: 'Текст или источник',
             ),
             onChanged: (s) => set(() => query = s.trim().toLowerCase()),
           ),
@@ -67,7 +73,7 @@ void quoteShelf() {
                 query.isNotEmpty
                     ? 'Совпадений нет'
                     : starred
-                    ? 'Выделите слова в книге, ежедневнике или тексте группы. В меню выделения выберите «В избранное».'
+                    ? 'Выделите слова в книге, ежедневнике или тексте группы. В меню выделения выберите «В избранное». Или отметьте заметку звёздочкой в «Личном блокноте».'
                     : 'Пока нет закладок. Их можно добавить через выделение текста.',
               ),
             ),
@@ -140,6 +146,28 @@ void quoteShelf() {
                                 start: item['i'],
                               ),
                               child: const Text('Открыть на группе'),
+                            ),
+                          ),
+                        if (scope.startsWith('meeting-') &&
+                            v.get('meeting:${scope.substring(8)}') != null)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              onPressed: () => editMeetingNote(
+                                'meeting:${scope.substring(8)}',
+                              ),
+                              child: const Text('Открыть заметку'),
+                            ),
+                          ),
+                        if (scope.startsWith('preamble-') &&
+                            (scope == 'preamble-speaker' ||
+                                v.get('preamble:${scope.substring(9)}') !=
+                                    null))
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              onPressed: () => openPreamble(scope.substring(9)),
+                              child: const Text('Открыть преамбулу'),
                             ),
                           ),
                       ],

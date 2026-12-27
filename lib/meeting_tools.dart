@@ -1,6 +1,6 @@
 part of 'main.dart';
 
-void openTimer() => page('Тихий таймер', () => const SharingTimer());
+void openTimer() => page('Таймер', () => const SharingTimer());
 
 class SharingTimer extends StatefulWidget {
   const SharingTimer({super.key});
@@ -9,179 +9,213 @@ class SharingTimer extends StatefulWidget {
 }
 
 class _SharingTimerState extends State<SharingTimer> {
-  final watch = Stopwatch();
-  int total = ((v.get('_timer') ?? 180) as int).clamp(30, 1800);
-  Timer? tick;
-  int speaker = 1;
-  int get remaining => (total - watch.elapsed.inSeconds).clamp(0, total);
-  int get warning => total > 60 ? 30 : 10;
-  void reset(int value) {
-    tick?.cancel();
-    watch
-      ..stop()
-      ..reset();
-    setState(() {
-      total = value.clamp(30, 1800);
-      speaker = 1;
-    });
-    if (v.get('_timer') != total) {
-      pref('_timer', total);
-    }
-  }
-
-  void toggle() {
-    tick?.cancel();
-    if (watch.isRunning) {
-      watch.stop();
-    } else {
-      if (remaining == 0) {
-        watch.reset();
-      }
-      watch.start();
-      tick = Timer.periodic(const Duration(milliseconds: 250), (t) {
-        if (remaining == 0) {
-          watch.stop();
-          t.cancel();
-        }
-        if (mounted) {
-          setState(() {});
-        }
-      });
-    }
-    setState(() {});
-  }
-
-  void next() {
-    watch.reset();
-    speaker++;
-    if (watch.isRunning) {
-      setState(() {});
-    } else {
-      toggle();
+  @override
+  void initState() {
+    super.initState();
+    meetingTimer.setPageVisible(true);
+    if (Platform.isAndroid) {
+      unawaited(meetingTimer.refreshOverlayPermission());
     }
   }
 
   @override
   void dispose() {
-    tick?.cancel();
-    watch.stop();
+    meetingTimer.setPageVisible(false);
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final seconds = remaining;
-    final scheme = Theme.of(context).colorScheme;
-    final color = seconds == 0
-        ? scheme.error
-        : seconds <= warning
-        ? scheme.tertiary
-        : scheme.primary;
-    return list([
-      const Text(
-        'Без звука и вибрации. Оставьте экран открытым.',
-        textAlign: TextAlign.center,
-      ),
-      const SizedBox(height: 14),
-      Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 6,
-        children: [
-          for (final n in [60, 150, 180, 210, 240, 300])
-            ChoiceChip(
-              label: Text(durationLabel(n)),
-              selected: n == total,
-              onSelected: watch.isRunning ? null : (_) => reset(n),
-            ),
-        ],
-      ),
-      Wrap(
-        alignment: WrapAlignment.center,
-        children: [
-          for (final d in [-30, -10, 10, 30])
-            TextButton(
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 9),
-                minimumSize: const Size(0, 40),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: meetingTimer,
+    builder: (context, _) {
+      final t = meetingTimer;
+      final seconds = t.remaining;
+      final scheme = Theme.of(context).colorScheme;
+      final color = seconds == 0
+          ? scheme.error
+          : seconds <= t.warning
+          ? scheme.tertiary
+          : scheme.primary;
+      return list([
+        Text(
+          t.vibrateEnabled
+              ? 'Без звука • вибрация, когда время вышло.'
+              : 'Без звука и вибрации.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          children: [
+            for (final n in [60, 150, 180, 210, 240, 300])
+              ChoiceChip(
+                label: Text(durationLabel(n)),
+                selected: n == t.total,
+                onSelected: t.running ? null : (_) => t.reset(n),
               ),
-              onPressed: watch.isRunning || total + d < 30 || total + d > 1800
-                  ? null
-                  : () => reset(total + d),
-              child: Text('${d > 0 ? "+" : "−"}${d.abs()} с'),
-            ),
-        ],
-      ),
-      const SizedBox(height: 22),
-      Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 250),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned.fill(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 9,
-                    value: seconds / total,
-                    color: color,
-                    backgroundColor: scheme.surfaceContainerHighest,
-                  ),
+          ],
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            for (final d in [-30, -10, 10, 30])
+              TextButton(
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  minimumSize: const Size(0, 40),
                 ),
-                FractionallySizedBox(
-                  widthFactor: .78,
-                  child: FittedBox(
-                    child: Text(
-                      '${(seconds ~/ 60).toString().padLeft(2, "0")}:${(seconds % 60).toString().padLeft(2, "0")}',
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 56,
-                        fontWeight: FontWeight.w600,
+                onPressed: t.running || t.total + d < 30 || t.total + d > 1800
+                    ? null
+                    : () => t.reset(t.total + d),
+                child: Text('${d > 0 ? "+" : "−"}${d.abs()} с'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 22),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 250),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 9,
+                      value: seconds / t.total,
+                      color: color,
+                      backgroundColor: scheme.surfaceContainerHighest,
+                    ),
+                  ),
+                  FractionallySizedBox(
+                    widthFactor: .78,
+                    child: FittedBox(
+                      child: Text(
+                        '${(seconds ~/ 60).toString().padLeft(2, "0")}:${(seconds % 60).toString().padLeft(2, "0")}',
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 56,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
-      const SizedBox(height: 26),
-      Text(
-        seconds == 0
-            ? 'Время вышло'
-            : seconds <= warning
-            ? 'Осталось не больше $warning секунд'
-            : total == 60 && speaker == 1
-            ? 'Минута молчания'
-            : speaker > 1
-            ? 'Высказывание $speaker'
-            : 'Время для высказывания',
-        textAlign: TextAlign.center,
-      ),
-      const SizedBox(height: 10),
-      FilledButton(
-        onPressed: toggle,
-        child: Text(
-          watch.isRunning
-              ? 'Пауза'
-              : seconds == 0
-              ? 'Ещё раз'
-              : watch.elapsedMilliseconds > 0
-              ? 'Продолжить'
-              : 'Начать',
+        const SizedBox(height: 26),
+        Text(
+          seconds == 0
+              ? 'Время вышло'
+              : seconds <= t.warning
+              ? 'Осталось не больше ${t.warning} секунд'
+              : t.total == 60 && t.speaker == 1
+              ? 'Минута молчания'
+              : t.speaker > 1
+              ? 'Высказывание ${t.speaker}'
+              : 'Время для высказывания',
+          textAlign: TextAlign.center,
         ),
-      ),
-      if (watch.isRunning || watch.elapsedMilliseconds > 0)
-        OutlinedButton.icon(
-          onPressed: next,
-          icon: const Icon(Icons.skip_next_outlined),
-          label: const Text('Следующий выступающий'),
+        const SizedBox(height: 10),
+        FilledButton(
+          onPressed: t.toggle,
+          child: Text(
+            t.running
+                ? 'Пауза'
+                : seconds == 0
+                ? 'Ещё раз'
+                : t.started
+                ? 'Продолжить'
+                : 'Начать',
+          ),
         ),
-      TextButton(onPressed: () => reset(total), child: const Text('Сбросить')),
-    ]);
-  }
+        if (t.running || t.started)
+          OutlinedButton.icon(
+            onPressed: t.next,
+            icon: const Icon(Icons.skip_next_outlined),
+            label: const Text('Следующий выступающий'),
+          ),
+        TextButton(
+          onPressed: () => t.reset(t.total),
+          child: const Text('Сбросить'),
+        ),
+        const Divider(height: 28),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Плавающий кружок'),
+            subtitle: Text(
+              Platform.isAndroid
+                  ? t.overlayAllowed
+                        ? 'Внутри приложения и поверх других приложений'
+                        : 'Внутри приложения • разрешите показ поверх других приложений'
+                  : 'Внутри приложения • остаётся после выхода с экрана таймера',
+            ),
+            secondary: const Icon(Icons.bubble_chart_outlined),
+            value: t.bubbleEnabled,
+            onChanged: t.setBubbleEnabled,
+          ),
+        ),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Вибрация в конце'),
+            subtitle: const Text('Только на этом устройстве, без звука'),
+            secondary: const Icon(Icons.vibration),
+            value: t.vibrateEnabled,
+            onChanged: t.setVibrateEnabled,
+          ),
+        ),
+        if (t.bubbleEnabled)
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.touch_app_outlined),
+              title: Text('Управление кружком'),
+              subtitle: Text(
+                'Одно нажатие ставит таймер на паузу, ещё одно — возобновляет. '
+                'Двойное нажатие сбрасывает время и переключает на следующего '
+                'выступающего. Долгое нажатие открывает таймер.',
+              ),
+            ),
+          ),
+        if (Platform.isAndroid && t.bubbleEnabled && !t.overlayAllowed)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.layers_outlined),
+              title: const Text('Разрешить поверх других приложений'),
+              subtitle: const Text(
+                'Нужно, чтобы кружок был виден вне приложения',
+              ),
+              onTap: t.requestOverlayPermission,
+            ),
+          ),
+        if (Platform.isAndroid)
+          Card(
+            child: SwitchListTile(
+              title: const Text('Уведомления'),
+              subtitle: const Text(
+                'Отсчёт и сигнал «Время вышло» в шторке, без звука',
+              ),
+              secondary: const Icon(Icons.notifications_active_outlined),
+              value: t.notificationsEnabled,
+              onChanged: (on) {
+                unawaited(t.setNotificationsEnabled(on));
+              },
+            ),
+          )
+        else
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Системные уведомления и кружок поверх других приложений доступны на Android. Кружок внутри приложения работает везде.',
+            ),
+          ),
+      ]);
+    },
+  );
 }
 
 String durationLabel(int seconds) => seconds % 60 == 0

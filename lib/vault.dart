@@ -161,7 +161,12 @@ class Vault extends ChangeNotifier {
         ((prev?['t'] ?? 0) as int) + 1,
       ),
       'u': randomKey(),
-      'h': history && prev != null && !_recent(prev)
+      'h': value == null && prev != null && prev['v'] != null
+          ? [
+              {'v': prev['v'], 't': prev['t'], 'u': prev['u']},
+              ...prev['h'],
+            ].take(30).toList()
+          : history && prev != null && !_recent(prev)
           ? [
               {'v': prev['v'], 't': prev['t'], 'u': prev['u']},
               ...prev['h'],
