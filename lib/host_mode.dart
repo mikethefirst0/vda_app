@@ -143,6 +143,56 @@ bool applyHostSharePreset(int seconds) {
   return true;
 }
 
+/// How long a saved host-mode checklist stays valid. An old meeting must not
+/// leak into the next one, so `_host` expires after six hours.
+const hostProgressTtl = Duration(hours: 6);
+
+/// Saved checklist state: stages marked done and the highlighted stage.
+class HostProgress {
+  const HostProgress(this.done, this.current);
+
+  final Set<int> done;
+  final int current;
+}
+
+/// Reads the checklist saved in the device-only `_host` record. Returns null
+/// when nothing was saved, the record is corrupted, or it is older than
+/// [hostProgressTtl]. Unknown stage indices are dropped and `current` is
+/// clamped, so a damaged record never breaks the screen.
+HostProgress? loadHostProgress([DateTime? now]) {
+  final raw = v.get('_host');
+  if (raw is! Map) {
+    return null;
+  }
+  final ts = raw['ts'];
+  final current = raw['current'];
+  final done = raw['done'];
+  if (ts is! int || current is! int || done is! List) {
+    return null;
+  }
+  final elapsed = (now ?? DateTime.now()).millisecondsSinceEpoch - ts;
+  if (elapsed < 0 || elapsed > hostProgressTtl.inMilliseconds) {
+    return null;
+  }
+  final marks = <int>{
+    for (final i in done)
+      if (i is int && i >= 0 && i < hostStages.length) i,
+  };
+  return HostProgress(marks, current.clamp(0, hostStages.length - 1));
+}
+
+/// Saves the checklist to the device-only `_host` record (`_` keeps it out of
+/// export, backup and LAN sync). `ts` is refreshed on every change.
+void saveHostProgress(Set<int> done, int current, [DateTime? now]) {
+  pref('_host', {
+    'ts': (now ?? DateTime.now()).millisecondsSinceEpoch,
+    'done': done.toList()..sort(),
+    'current': current.clamp(0, hostStages.length - 1),
+  });
+}
+
+void clearHostProgress() => pref('_host', null);
+
 void hostMode({bool public = false}) =>
     page('Провести собрание', () => HostMode(public: public));
 
@@ -154,11 +204,30 @@ class HostMode extends StatefulWidget {
 }
 
 class _HostModeState extends State<HostMode> {
-  // Session-only progress: nothing is stored in the vault, the marks live
-  // until the host leaves the screen.
+  // In the regular (unlocked) mode the marks survive leaving the screen, app
+  // locks and restarts for six hours (`_host`). Public mode keeps them in
+  // memory only and never reads or writes the private record.
   final done = <int>{};
   int current = 0;
   late String choice = hostChoice(public: widget.public);
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.public) {
+      final saved = loadHostProgress();
+      if (saved != null) {
+        done.addAll(saved.done);
+        current = saved.current;
+      }
+    }
+  }
+
+  void persist() {
+    if (!widget.public) {
+      saveHostProgress(done, current);
+    }
+  }
 
   void choose(String value) {
     setState(() => choice = value);
@@ -174,12 +243,23 @@ class _HostModeState extends State<HostMode> {
         current = (i + 1).clamp(0, hostStages.length - 1);
       }
     });
+    persist();
   }
 
-  void resetProgress() => setState(() {
-    done.clear();
-    current = 0;
-  });
+  void selectCurrent(int i) {
+    setState(() => current = i);
+    persist();
+  }
+
+  void resetProgress() {
+    setState(() {
+      done.clear();
+      current = 0;
+    });
+    if (!widget.public) {
+      clearHostProgress();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +356,9 @@ class _HostModeState extends State<HostMode> {
       Padding(
         padding: const EdgeInsets.only(left: 6),
         child: Text(
-          'Отметки этапов живут только до выхода с экрана.',
+          widget.public
+              ? 'Отметки живут до выхода с экрана.'
+              : 'Отметки хранятся 6 часов.',
           style: theme.textTheme.bodySmall,
         ),
       ),
@@ -304,7 +386,7 @@ class _HostModeState extends State<HostMode> {
                   ),
                   title: Text('${i + 1}. ${s.title}'),
                   subtitle: Text(s.hint),
-                  onTap: () => setState(() => current = i),
+                  onTap: () => selectCurrent(i),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 16),
