@@ -1,0 +1,73 @@
+# Design: «Провести собрание» (host mode)
+
+Status: design spike (plan 014). Prototype: branch `spike/host-mode`, commit `a117cdf` (not for merge).
+
+## Problem
+
+A group host juggles several screens during a meeting: the official meeting format (now called «Официальная преамбула»), readings in the Groups tab, the timer, and sometimes the notebook. A new host does not know the order and loses their place. Every building block already exists; what is missing is one guided flow.
+
+## Goals and non-goals
+
+- Goal: one screen that lists the meeting stages in the official order and opens the right text or tool for each stage in one tap.
+- Goal: no new storage on `main` until the maintainer confirms the flow.
+- Non-goal: editing or rewriting official texts from adultchildren.ru.
+- Non-goal: sharing state between devices (for example, a second host).
+
+## Stage list (derived from the official format)
+
+The stages follow `sample-meeting-format` in `lib/group_texts.dart`. Each stage opens the host text at its first item (`openGroup('sample-meeting-format', start: n)`; the reader then opens in one-item focus mode).
+
+| # | Stage | Format items | Extra buttons |
+|---|---|---|---|
+| 1 | Открытие | 0 (welcome, phones, purpose, minute of silence) | Молитва о душевном покое |
+| 2 | Чтения | 4 (who reads what) | Проблема, 14 характерных особенностей, Решение, 12 Шагов |
+| 3 | Новичкам и правила | 5 (resonance, newcomers, six meetings, sharing rules, anonymity, no cross-talk) | — |
+| 4 | Высказывания | 11 (today's topic, order of sharing, start/end) | Таймер, Личный блокнот (hidden in public mode) |
+| 5 | Седьмая Традиция | 15 (basket, 12 Traditions) | 12 Традиций |
+| 6 | Объявления | 17 (secretary, treasurer, intergroup) | — |
+| 7 | Завершение | 22 (closing, Promises, circle, closing prayer) | 12 Обещаний, Заключительная молитва |
+
+The prototype test `test/host_mode_test.dart` checks that the item indices exist and are in increasing order, and that stages 4 and 7 point at the expected lines.
+
+## Reuse map
+
+| Need | Existing code |
+|---|---|
+| Host text at a given item | `openGroup(id, start:)` → `GroupReader` (`lib/group_reader.dart`), focus mode when `start != 0` |
+| Readings | `openGroup('the_problem' / 'the_solution' / '12steps' / '12traditions' / 'promises' / 'aca-serenity-prayer')`, `traitHub()` |
+| Sharing time | shared `MeetingTimer` + `openTimer()` (`lib/timer.dart`, `lib/meeting_tools.dart`); the floating bubble keeps the countdown visible while the host reads |
+| Notes during the meeting | `meetingNotes()` (`lib/notebook.dart`) |
+| Speaker meetings | `openSpeakerPreamble()` and custom preambles (`lib/preambles.dart`) |
+| Locked app | `resources(public: true)` already exists; host mode takes the same `public` flag and hides the notebook |
+
+## Prototype behaviour (`lib/host_mode.dart` on the spike branch)
+
+- Entry: first tile on the Groups tab, «Провести собрание • Черновик • этапы по официальному формату».
+- One card per stage: number and title, short hint, «Текст ведущего» button plus the stage's extra buttons.
+- A check icon marks a stage done and highlights the next one. Progress lives in widget state only and is lost on leaving the screen.
+- After all 7 stages: «Возвращайтесь! Программа работает!».
+
+## Options for the full build
+
+1. Keep progress for the current meeting only (in memory, as now). Simplest, nothing to leak.
+2. Save it under a private `_host` pref so that it survives an app restart during the meeting. Clear it after 6 hours.
+3. Per-group templates: which readings, speaker vs regular meeting, and sharing time per group (for example, `hostTemplate:<uid>`, backed up like preambles).
+
+Recommendation: start with option 1 plus an optional sharing-time preset per meeting (sets `meetingTimer.reset(seconds)` when stage 4 opens). Templates (option 3) only if hosts ask for them.
+
+## Lock and background
+
+- In public (locked) mode only built-in texts and the timer are offered; the notebook and custom preambles are hidden.
+- When the app locks (`lock()` pops to the first route), host progress is lost in option 1. With option 2 it is restored after unlock.
+
+## Open questions for the maintainer
+
+1. Is the stage order right for your groups, or should «Новичкам и правила» come before the readings?
+2. Should stage 2 let the host choose between «Проблема» and «14 характерных особенностей» (the format says «или»), and remember the choice?
+3. Speaker meetings: should host mode switch to the speaker preamble automatically when the meeting type is «спикерское»?
+4. Should the sharing timer start automatically when stage 4 is opened?
+5. Is «Провести собрание» the right name, and should it be the first tile on the Groups tab?
+
+## Screenshots
+
+Not taken: both test devices were behind a system screen lock during the spike. Install the spike build (`git switch spike/host-mode && flutter build apk --release --split-per-abi`) and take 3–5 screenshots on a 360×780 screen for `docs/design/host-mode/`.
