@@ -96,10 +96,10 @@ Future<bool> setupLock({String? first}) async {
   return true;
 }
 
-void settings() {
+void settings({VoidCallback? onWiped}) {
   bool booksToo = false;
   String token = randomKey(), host = '';
-  bool savingBackup = false;
+  bool savingBackup = false, wiping = false;
   page(
     'Данные и доступ',
     () => StatefulBuilder(
@@ -155,6 +155,41 @@ void settings() {
           }
         }
 
+        Future<void> startWipe() async {
+          if (wiping) {
+            return;
+          }
+          if (!await _confirmWipeIntro()) {
+            return;
+          }
+          if (!await _confirmWipeTyping()) {
+            return;
+          }
+          if (!c.mounted) {
+            return;
+          }
+          set(() => wiping = true);
+          var ok = false;
+          try {
+            ok = await wipeAllData();
+          } catch (_) {
+            ok = false;
+          }
+          if (ok) {
+            onWiped?.call();
+          }
+          if (!c.mounted) {
+            return;
+          }
+          set(() => wiping = false);
+          if (!ok) {
+            say('Не удалось стереть данные. Записи не изменены.');
+            return;
+          }
+          nav.currentState?.popUntil((r) => r.isFirst);
+          say('Все данные на этом устройстве стёрты');
+        }
+
         return list([
           tile('Внешний вид и шрифт', appearance, icon: Icons.palette_outlined),
           tile(
@@ -206,6 +241,7 @@ void settings() {
               value: v.get(e.key) == true,
               onChanged: (x) => v.put(e.key, x),
             ),
+          _wipeTile(c, wiping, startWipe),
           head('Резервная копия'),
           const Text(
             'Включает книги, записи и историю, но не настройки. Храните файл отдельно от ключа. Восстановление объединяет данные.',

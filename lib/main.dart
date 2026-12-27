@@ -42,6 +42,7 @@ part 'forms.dart';
 part 'traits.dart';
 part 'reading.dart';
 part 'settings.dart';
+part 'wipe.dart';
 part 'journey.dart';
 part 'style.dart';
 part 'annotations.dart';
@@ -769,7 +770,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                       ),
                     IconButton(
                       tooltip: 'Настройки',
-                      onPressed: settings,
+                      onPressed: () =>
+                          settings(onWiped: () => setState(() => index = 0)),
                       icon: const Icon(Icons.settings_outlined),
                     ),
                   ],

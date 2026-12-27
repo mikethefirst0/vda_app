@@ -147,7 +147,9 @@ class Vault extends ChangeNotifier {
     }
   }
 
-  final secure = const FlutterSecureStorage(
+  /// Mutable so tests can substitute an in-memory storage; production keeps
+  /// the platform secure storage with the same options.
+  FlutterSecureStorage secure = const FlutterSecureStorage(
     aOptions: AndroidOptions(resetOnError: false),
   );
   late String key;
@@ -302,6 +304,84 @@ class Vault extends ChangeNotifier {
     );
     if (merge(await openBox(k, b['data']), true)) {
       save();
+    }
+  }
+
+  /// Erases every local record, book and history entry, then rotates the
+  /// local vault key so leftover encrypted files cannot be opened. External
+  /// backups and files chosen by the user are never touched.
+  ///
+  /// If the new empty journal cannot be put in place, the old key is restored
+  /// and the old rows and journal stay intact before the error is rethrown.
+  Future<void> wipe() async {
+    await stop();
+    await queue;
+    final oldKey = key;
+    final newKey = randomKey();
+    await secure.write(key: 'local.v1', value: newKey);
+    try {
+      await _replaceWithEmptyJournal(newKey);
+    } catch (_) {
+      try {
+        await secure.write(key: 'local.v1', value: oldKey);
+      } catch (_) {}
+      rethrow;
+    }
+    key = newKey;
+    rows = {};
+    _unreadable.clear();
+    failed = false;
+    await _removeLeftovers();
+    notifyListeners();
+  }
+
+  Future<void> _replaceWithEmptyJournal(String newKey) async {
+    final tmp = File('${file.path}.tmp');
+    final old = File('${file.path}.old');
+    await tmp.writeAsString(
+      await seal(newKey, <String, dynamic>{}),
+      flush: true,
+    );
+    if (await old.exists()) {
+      await old.delete();
+    }
+    if (await file.exists()) {
+      await file.rename(old.path);
+    }
+    try {
+      await tmp.rename(file.path);
+    } catch (_) {
+      if (!await file.exists() && await old.exists()) {
+        await old.rename(file.path);
+      }
+      rethrow;
+    }
+    try {
+      if (await old.exists()) {
+        await old.delete();
+      }
+    } catch (_) {
+      // The new empty journal is already in place; any old copy is
+      // unreadable with the rotated key and is removed by the cleanup below.
+    }
+  }
+
+  Future<void> _removeLeftovers() async {
+    final prefix = '${file.uri.pathSegments.last}.';
+    try {
+      if (!await file.parent.exists()) {
+        return;
+      }
+      await for (final f in file.parent.list()) {
+        final name = f.uri.pathSegments.last;
+        if (f is File && name.startsWith(prefix)) {
+          try {
+            await f.delete();
+          } catch (_) {}
+        }
+      }
+    } catch (_) {
+      // Leftover encrypted files are unreadable after the key rotation.
     }
   }
 
