@@ -150,6 +150,12 @@ String eveningDayLabel(DateTime day, DateTime today) {
 bool showEvening(DateTime now) =>
     now.hour >= eveningHour() && v.get('_evening_seen') != dayNumber(now);
 
+/// Whether the «Итог дня» block is on the home screen: the saved `_home`
+/// order or the current preset (`homeDefault` / `newcomerHome`). The block is
+/// opt-in for «Я в программе», so this is the single source of truth for the
+/// settings switch and the home builder.
+bool eveningOnHome() => homeOrder().contains('evening');
+
 /// Hides the card for the rest of [now]'s day (`_evening_seen`).
 void hideEvening(DateTime now) => pref('_evening_seen', dayNumber(now));
 
@@ -161,12 +167,21 @@ Widget _eveningLink(IconData icon, String label, VoidCallback tap) =>
       label: Text(label),
     );
 
-void eveningSettings() => page(
-  'Итог дня',
-  () => list([
+void eveningSettings() => page('Итог дня', () {
+  final onHome = eveningOnHome();
+  return list([
     head('Когда показывать'),
-    const Text(
-      'Карточка появляется на главной после выбранного часа, пока вы её не скроете. Днём её не видно.',
+    SwitchListTile(
+      key: const ValueKey('evening-home'),
+      contentPadding: EdgeInsets.zero,
+      title: const Text('Показывать на главной'),
+      value: onHome,
+      onChanged: (on) => setHomeBlock('evening', on),
+    ),
+    Text(
+      onHome
+          ? 'Карточка появляется на главной после выбранного часа, пока вы её не скроете. Днём её не видно.'
+          : 'Сейчас карточка на главной выключена. Включите переключатель выше — и она будет появляться после выбранного часа.',
     ),
     const SizedBox(height: 8),
     Wrap(
@@ -200,8 +215,8 @@ void eveningSettings() => page(
         ],
       ),
     ),
-  ]),
-);
+  ]);
+});
 
 /// Focused page opened from the «Итог дня» reminder prompt. Shows the same
 /// summary regardless of the evening hour or whether the home block is on.

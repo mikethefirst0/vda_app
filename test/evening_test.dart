@@ -374,6 +374,111 @@ void main() {
     },
   );
 
+  test('Показ на главной: eveningOnHome учитывает набор и _home', () {
+    // По умолчанию «Итог дня» на главной выключен.
+    expect(homeOrder(), isNot(contains('evening')));
+    expect(eveningOnHome(), isFalse);
+    // Набор «Я новичок» включает блок.
+    pref('_home', newcomerHome);
+    expect(eveningOnHome(), isTrue);
+    // Переключатель добавляет блок в конец и убирает обратно.
+    pref('_home', null);
+    setHomeBlock('evening', true);
+    expect(eveningOnHome(), isTrue);
+    expect(homeOrder().last, 'evening');
+    setHomeBlock('evening', false);
+    expect(eveningOnHome(), isFalse);
+    expect(homeOrder(), isNot(contains('evening')));
+  });
+
+  testWidgets('Переключатель «Показывать на главной» в настройках «Итог дня»', (
+    t,
+  ) async {
+    await pumpShell(t);
+    eveningSettings();
+    await t.pumpAndSettle();
+    final sw = find.byKey(const ValueKey('evening-home'));
+    expect(sw, findsOneWidget);
+    expect(find.text('Показывать на главной'), findsOneWidget);
+    expect(t.widget<SwitchListTile>(sw).value, isFalse);
+    expect(
+      find.text(
+        'Сейчас карточка на главной выключена. Включите переключатель выше — и она будет появляться после выбранного часа.',
+      ),
+      findsOneWidget,
+    );
+    await t.tap(find.descendant(of: sw, matching: find.byType(Switch)));
+    await t.pumpAndSettle();
+    expect(homeOrder(), contains('evening'));
+    expect(homeOrder().last, 'evening');
+    expect(t.widget<SwitchListTile>(sw).value, isTrue);
+    expect(
+      find.text(
+        'Карточка появляется на главной после выбранного часа, пока вы её не скроете. Днём её не видно.',
+      ),
+      findsOneWidget,
+    );
+    // Час по-прежнему настраивается при включённом показе.
+    await t.tap(find.text('21:00'));
+    await t.pumpAndSettle();
+    expect(v.get('_evening_hour'), 21);
+    // Выключаем обратно: блок убирается из _home.
+    await t.tap(find.descendant(of: sw, matching: find.byType(Switch)));
+    await t.pumpAndSettle();
+    expect(eveningOnHome(), isFalse);
+    expect(v.get('_home'), isNot(contains('evening')));
+  });
+
+  testWidgets('«Данные и доступ»: плитка «Итог дня» ведёт к переключателю', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(360, 820);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const App());
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Настройки'));
+    await t.pumpAndSettle();
+    expect(find.text('На главной выключен'), findsOneWidget);
+    await t.tap(find.text('Итог дня'));
+    await t.pumpAndSettle();
+    expect(find.text('Показывать на главной'), findsOneWidget);
+    await t.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('evening-home')),
+        matching: find.byType(Switch),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(eveningOnHome(), isTrue);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text('На главной после 19:00'), findsOneWidget);
+  });
+
+  testWidgets('Настройки «Итог дня»: доступность и крупный шрифт', (t) async {
+    final handle = t.ensureSemantics();
+    await pumpShell(t);
+    eveningSettings();
+    await t.pumpAndSettle();
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+    handle.dispose();
+    await pumpShell(t, size: const Size(320, 640), textScale: 2);
+    eveningSettings();
+    await t.pumpAndSettle();
+    expect(find.text('Показывать на главной'), findsOneWidget);
+    await t.scrollUntilVisible(
+      find.text('Прошлые итоги'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Прошлые итоги'), findsOneWidget);
+    expect(find.text('Настроить напоминание'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   test('Прошлые итоги: дни с записями, новые сверху, без сегодня и пустых', () {
     final today = DateTime(2026, 12, 27, 20);
     // Сегодняшний день в историю не попадает.

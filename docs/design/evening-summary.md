@@ -70,8 +70,9 @@ Spike settings (private prefs, never exported):
    Invalid values fall back to 19.
 3. Opt-in for existing users: `evening` is not in `homeDefault`, so nothing changes for them.
    The «Я новичок» preset from the welcome (`newcomerHome`) includes `evening`; the card still
-   appears only from `eveningHour()` and can be hidden until tomorrow or switched off in
-   «Настроить главный экран».
+   appears only from `eveningHour()` and can be hidden until tomorrow or switched off. Visibility
+   is controlled by one switch, «Показывать на главной», on the «Итог дня» settings page (see
+   «Home visibility» below); the home builder keeps its own switch and order controls.
 4. «Что сегодня помогло?» opens the gratitude exercise (`startExercise('thanks')`).
 5. Quote only from favorites (`favorite:`), sorted ids, picked by day index so it is
    stable during the day. Broken or empty favorites are skipped.
@@ -148,3 +149,28 @@ and tap «Прошлые итоги».
    `days`, future dates, cross-year heading, newcomer preset includes `evening` while
    `homeDefault` does not, empty state, past card wording and hidden today actions,
    navigation from settings, a11y guidelines and large text.
+
+## Home visibility (`Показывать на главной`, implemented)
+
+A «Я в программе» user keeps the default home without the evening block, so the block stays
+opt-in. To make that choice explicit instead of hidden in the home builder:
+
+1. `eveningOnHome()` is `homeOrder().contains('evening')` — the single source of truth that
+   respects the saved `_home` order and both presets (`homeDefault`, `newcomerHome`).
+2. `eveningSettings()` starts with a `SwitchListTile` «Показывать на главной»
+   (`ValueKey('evening-home')`) wired to `setHomeBlock('evening', on)`, the same path as the
+   home builder: turning it on appends the block to the end of `_home`, turning it off removes
+   it. The hour chips and links stay available in both states.
+3. The copy under the switch depends on the state: on — «Карточка появляется на главной после
+   выбранного часа, пока вы её не скроете. Днём её не видно.»; off — «Сейчас карточка на
+   главной выключена. Включите переключатель выше — и она будет появляться после выбранного
+   часа.».
+4. «Данные и доступ» has a tile «Итог дня» (`Icons.nights_stay_outlined`, next to «Напоминания»)
+   that opens `eveningSettings()`; its subtitle shows the state: «На главной после 19:00» or
+   «На главной выключен».
+5. No behaviour change for existing users: `homeDefault`, `EveningSummary`, `_evening_hour` and
+   `_evening_seen` stay as they were.
+6. Tests (`test/evening_test.dart`): `eveningOnHome()` unit checks (default off, `newcomerHome`
+   on, `setHomeBlock` on/off), the settings switch off → on → off with the `_home` record and
+   both copy states, the tile entry from «Данные и доступ» and its subtitle, accessibility
+   guidelines and a large font on a narrow screen.

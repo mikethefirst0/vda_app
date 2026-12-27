@@ -33,6 +33,14 @@ void settings() {
         ),
         tile('Мои ежедневники', manageFeeds, icon: Icons.tune),
         tile('Напоминания', reminders, icon: Icons.notifications_none),
+        tile(
+          'Итог дня',
+          eveningSettings,
+          icon: Icons.nights_stay_outlined,
+          sub: eveningOnHome()
+              ? 'На главной после ${eveningHourLabel(eveningHour())}'
+              : 'На главной выключен',
+        ),
         head('Приватность'),
         tile(
           v.get('_lock') == null ? 'Установить пароль' : 'Выключить пароль',
