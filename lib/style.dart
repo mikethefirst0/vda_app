@@ -1,6 +1,10 @@
 part of 'main.dart';
 
+/// Default palette: warm burgundy, inspired by ACA community sites
+/// (see `docs/design/brand.md`). A saved `_palette` always wins.
+const defaultPalette = 'Вишня';
 const palettes = {
+  defaultPalette: Color(0xff7a2e35),
   'Лес': green,
   'Лаванда': Color(0xff75528e),
   'Море': Color(0xff196587),
@@ -39,7 +43,7 @@ String? get familyName => switch (v.get('_font')) {
 };
 ThemeData appTheme(Brightness brightness) {
   final scheme = ColorScheme.fromSeed(
-    seedColor: palettes[v.get('_palette')] ?? green,
+    seedColor: palettes[v.get('_palette')] ?? palettes[defaultPalette]!,
     brightness: brightness,
   );
   final surface = v.get('_paper') == true && brightness == Brightness.light
@@ -83,7 +87,7 @@ void appearance() => page(
           ChoiceChip(
             avatar: CircleAvatar(backgroundColor: e.value),
             label: Text(e.key),
-            selected: (v.get('_palette') ?? 'Лес') == e.key,
+            selected: (v.get('_palette') ?? defaultPalette) == e.key,
             onSelected: (_) => pref('_palette', e.key),
           ),
       ],

@@ -67,7 +67,7 @@ ThemeData readerTheme(ThemeData base) {
   }
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: palettes[v.get('_palette')] ?? green,
+        seedColor: palettes[v.get('_palette')] ?? palettes[defaultPalette]!,
         brightness: t.tone,
       ).copyWith(
         surface: paper,
