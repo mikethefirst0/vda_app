@@ -71,4 +71,15 @@ Recommendation: start with option 1 plus an optional sharing-time preset per mee
 
 ## Screenshots
 
-Not taken: both test devices were behind a system screen lock during the spike. Install the spike build (`git switch spike/host-mode && flutter build apk --release --split-per-abi`) and take 3–5 screenshots on a 360×780 screen for `docs/design/host-mode/`.
+Spike build `893cae7` (`spike/host-mode`) on a phone, 1280×2800, scaled to 540 px wide.
+
+| Entry under «Преамбулы» | Official preamble | Speaker preamble, stage checked | Speaker preamble text |
+|---|---|---|---|
+| ![Groups tab with «Провести собрание» under «Преамбулы»](host-mode/entry.png) | ![Host mode with the official preamble selected](host-mode/official.png) | ![Speaker preamble selected, stage 1 checked](host-mode/speaker-checked.png) | ![Speaker preamble opened from stage 1](host-mode/speaker-text.png) |
+
+1. Entry point: the tile sits first in the «Преамбулы» section of the Groups tab.
+2. Official preamble: «Текст ведущего» on each stage opens the official format at the matching item.
+3. Speaker preamble: the stage button becomes «Преамбула»; checked stages are kept only until the screen is closed.
+4. The speaker preamble opens as a full text in the reader.
+
+Custom group preambles also appear in the chooser when the user has saved any; this phone had none, so that state is not shown.
