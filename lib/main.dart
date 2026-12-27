@@ -350,56 +350,76 @@ Future<T?> page<T>(
   Object title,
   Widget Function() body, {
   String? annotations,
+  bool reader = false,
 }) => nav.currentState!.push<T>(
   MaterialPageRoute(
-    builder: (c) => Scaffold(
-      appBar: AppBar(
-        title: ListenableBuilder(
-          listenable: v,
-          builder: (_, _) =>
-              Text(title is String Function() ? title() : title as String),
+    builder: (c) {
+      Widget scaffold() => Scaffold(
+        appBar: AppBar(
+          title: ListenableBuilder(
+            listenable: v,
+            builder: (_, _) =>
+                Text(title is String Function() ? title() : title as String),
+          ),
+          actions: [
+            if (annotations != null)
+              IconButton(
+                tooltip: L.tooltipBookmarks,
+                onPressed: () =>
+                    openAnnotations(annotations, reader: reader),
+                icon: const Icon(Icons.bookmarks_outlined),
+              ),
+          ],
         ),
-        actions: [
-          if (annotations != null)
-            IconButton(
-              tooltip: L.tooltipBookmarks,
-              onPressed: () => openAnnotations(annotations),
-              icon: const Icon(Icons.bookmarks_outlined),
-            ),
-        ],
-      ),
-      body: ListenableBuilder(listenable: v, builder: (_, _) => body()),
-    ),
+        body: ListenableBuilder(listenable: v, builder: (_, _) => body()),
+      );
+      if (!reader) {
+        return scaffold();
+      }
+      // Sub-pages opened from the book reader follow its page tone.
+      return ListenableBuilder(
+        listenable: v,
+        builder: (c, _) =>
+            Theme(data: readerTheme(Theme.of(c)), child: scaffold()),
+      );
+    },
   ),
 );
 Future<String?> ask(
   String title, {
   String initial = '',
   bool secret = false,
+  bool reader = false,
 }) async {
   var value = initial;
   return showDialog<String>(
     context: nav.currentContext!,
-    builder: (c) => AlertDialog(
-      title: Text(title),
-      content: TextFormField(
-        initialValue: value,
-        autofocus: true,
-        obscureText: secret,
-        maxLines: secret ? 1 : 4,
-        onChanged: (s) => value = s,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(c),
-          child: Text(L.cancel),
+    builder: (c) {
+      final dialog = AlertDialog(
+        title: Text(title),
+        content: TextFormField(
+          initialValue: value,
+          autofocus: true,
+          obscureText: secret,
+          maxLines: secret ? 1 : 4,
+          onChanged: (s) => value = s,
         ),
-        FilledButton(
-          onPressed: () => Navigator.pop(c, value.trim()),
-          child: Text(L.done),
-        ),
-      ],
-    ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: Text(L.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, value.trim()),
+            child: Text(L.done),
+          ),
+        ],
+      );
+      // Dialogs opened from the book reader follow its page tone.
+      return reader
+          ? Theme(data: readerTheme(Theme.of(c)), child: dialog)
+          : dialog;
+    },
   );
 }
 
@@ -441,6 +461,7 @@ void edit(
   String? past,
   bool focusFirst = false,
   List<Widget> Function()? extra,
+  bool reader = false,
 }) {
   final data = Map<String, dynamic>.from(v.get(id) ?? seed ?? {});
   final kind = id.split(':').first;
@@ -691,7 +712,14 @@ void edit(
                   stamp(v.rows[old]['t']),
                   () {
                     commit();
-                    edit(old, title, fields, tips: tips, focusFirst: true);
+                    edit(
+                      old,
+                      title,
+                      fields,
+                      tips: tips,
+                      focusFirst: true,
+                      reader: reader,
+                    );
                   },
                   sub: preview(old),
                   icon: Icons.edit_outlined,
@@ -720,6 +748,7 @@ void edit(
                         ),
                       ),
                 ]),
+                reader: reader,
               ),
               child: Text(L.editVersionHistory),
             ),
@@ -738,6 +767,7 @@ void edit(
         ]),
       ),
     ),
+    reader: reader,
   ).whenComplete(commit);
 }
 

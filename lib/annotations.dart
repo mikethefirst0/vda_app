@@ -28,6 +28,7 @@ void openAnnotations(
   String scope, {
   List? chapters,
   void Function(int, int, String)? jump,
+  bool reader = false,
 }) {
   page(
     L.annTitle,
@@ -54,8 +55,13 @@ void openAnnotations(
                   jump?.call(data['c'], data['i'], quote);
                 }
 
-                void change() =>
-                    edit(k, L.annNote, ['Комментарий'], intro: quote);
+                void change() => edit(
+                  k,
+                  L.annNote,
+                  ['Комментарий'],
+                  intro: quote,
+                  reader: reader,
+                );
                 return Card(
                   child: ListTile(
                     title: Text(
@@ -75,6 +81,7 @@ void openAnnotations(
                         : () => page(
                             L.annFragment,
                             () => list([SelectableText(quote)]),
+                            reader: reader,
                           ),
                     trailing: note && jump != null
                         ? IconButton(
@@ -95,6 +102,7 @@ void openAnnotations(
             ),
         ],
     ]),
+    reader: reader,
   );
 }
 

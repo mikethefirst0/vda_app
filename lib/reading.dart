@@ -519,14 +519,16 @@ class _BookReaderState extends State<BookReader> {
         );
       },
     ),
+    reader: true,
   );
   void marks() => openAnnotations(
     id,
     chapters: chapters,
     jump: (c, i, text) => go(c, i, text),
+    reader: true,
   );
   Future<void> search() async {
-    final q = await ask(L.readerSearchTitle, initial: query);
+    final q = await ask(L.readerSearchTitle, initial: query, reader: true);
     if (!mounted || q == null || q.isEmpty) {
       return;
     }
@@ -574,6 +576,7 @@ class _BookReaderState extends State<BookReader> {
                 );
               },
             ),
+      reader: true,
     );
   }
 
@@ -591,6 +594,7 @@ class _BookReaderState extends State<BookReader> {
               maxScale: 6,
               child: Center(child: Image.memory(base64Decode(image))),
             ),
+            reader: true,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
