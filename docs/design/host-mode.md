@@ -1,6 +1,6 @@
 # Design: «Провести собрание» (host mode)
 
-Status: design spike (plan 014). Prototype: branch `spike/host-mode`, commit `a117cdf` (not for merge).
+Status: design spike (plan 014). Prototype: branch `spike/host-mode`, commits `a117cdf` and `893cae7` (not for merge).
 
 ## Problem
 
@@ -37,13 +37,14 @@ The prototype test `test/host_mode_test.dart` checks that the item indices exist
 | Readings | `openGroup('the_problem' / 'the_solution' / '12steps' / '12traditions' / 'promises' / 'aca-serenity-prayer')`, `traitHub()` |
 | Sharing time | shared `MeetingTimer` + `openTimer()` (`lib/timer.dart`, `lib/meeting_tools.dart`); the floating bubble keeps the countdown visible while the host reads |
 | Notes during the meeting | `meetingNotes()` (`lib/notebook.dart`) |
-| Speaker meetings | `openSpeakerPreamble()` and custom preambles (`lib/preambles.dart`) |
+| Preamble choice | `openSpeakerPreamble()`, `openPreamble(uid)`, `preambleIds(speaker:)` (`lib/preambles.dart`) |
 | Locked app | `resources(public: true)` already exists; host mode takes the same `public` flag and hides the notebook |
 
 ## Prototype behaviour (`lib/host_mode.dart` on the spike branch)
 
-- Entry: first tile on the Groups tab, «Провести собрание • Черновик • этапы по официальному формату».
-- One card per stage: number and title, short hint, «Текст ведущего» button plus the stage's extra buttons.
+- Entry: first tile of the «Преамбулы» section on the Groups tab, «Провести собрание • Черновик • этапы собрания с выбранной преамбулой».
+- Preamble choice at the top («Преамбула собрания»): «Официальная», «Спикерская», or any custom preamble of the group by its title. The choice is saved in the private pref `_host_preamble` and restored next time; custom preambles are hidden in public (locked) mode, and a saved custom choice falls back to «Официальная» there.
+- One card per stage: number and title, short hint, a host-text button plus the stage's extra buttons. With «Официальная» the button is «Текст ведущего» and opens the official format at the stage's first item. With «Спикерская» or a custom preamble the button is «Преамбула» and opens the chosen text in full, because those texts are not split into stages.
 - A check icon marks a stage done and highlights the next one. Progress lives in widget state only and is lost on leaving the screen.
 - After all 7 stages: «Возвращайтесь! Программа работает!».
 
@@ -64,9 +65,9 @@ Recommendation: start with option 1 plus an optional sharing-time preset per mee
 
 1. Is the stage order right for your groups, or should «Новичкам и правила» come before the readings?
 2. Should stage 2 let the host choose between «Проблема» and «14 характерных особенностей» (the format says «или»), and remember the choice?
-3. Speaker meetings: should host mode switch to the speaker preamble automatically when the meeting type is «спикерское»?
+3. ~~Speaker meetings: switch to the speaker preamble automatically?~~ Answered: no automatic switch. The host chooses the preamble explicitly: official, speaker, or one of the group's custom preambles; the entry point lives in the «Преамбулы» section.
 4. Should the sharing timer start automatically when stage 4 is opened?
-5. Is «Провести собрание» the right name, and should it be the first tile on the Groups tab?
+5. Is «Провести собрание» the right name? (Placement answered: first tile in the «Преамбулы» section.)
 
 ## Screenshots
 
