@@ -176,18 +176,39 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 
 ## Autopilot (started 2026-12-27)
 - Branch: `auto/session-1` in worktree `C:\src\vda_auto` (based on `ux/reader-redesign`, PR #6). One draft PR from this branch to `main`; never merge, never create releases or tags.
-- Goal: up to 10 features, 8 hours. Progress: 0 / 10. App version stays as in `pubspec.yaml` (2.1.0 at start); do not bump it.
+- Goal: up to 10 features, 8 hours. Progress: 1 / 10. App version stays as in `pubspec.yaml` (2.1.0 at start); do not bump it.
 - Each feature: 1) plan (append to queue below), 2) implement following `skills/ui-ux-excellence/SKILL.md`, 3) tests + fixes, `flutter analyze`, `flutter test`, `flutter build apk --debug --target-platform android-arm64`, Conventional Commit, `git push`, update the draft PR body, update this section.
 - Hard rules: keep all project rules above (no books in APK, local-only storage, no cloud, never commit `tool/`, `android/key.properties`, keystores or APKs). Do not touch devices via adb. Do not edit files outside this worktree. If the build or tests are red, fix them before starting a new feature.
 - Pick features from: audit findings (recents preview privacy, dead-end storage screen, backup reminder, save performance), reader follow-ups (contents/search in page theme, group reader styling), README refresh. Prefer high user value, low risk.
 
 ### Queue and log
-- [ ] Feature 1: hide the app preview in recent apps (audit finding: recents preview privacy). CRITICAL: with a password set, the recents thumbnail still shows journal text.
+- [x] Feature 1: hide the app preview in recent apps (audit finding: recents preview privacy). CRITICAL: with a password set, the recents thumbnail still shows journal text.
   - Policy: pref `_hide_preview` (bool, not exported). When unset it follows the password: on if `_lock` is set, off otherwise. An explicit choice always wins.
   - Android: channel `opora/privacy`, method `hidePreview` (bool). API 33+ uses `setRecentsScreenshotEnabled(false)`, so the user's own screenshots keep working; API 24-32 falls back to `FLAG_SECURE`, which also blocks screenshots (say so in the switch subtitle).
   - Dart: `lib/privacy.dart` syncs on start and on vault changes, only when the value changed; failures are silent to the user and retried on the next change.
   - UI: switch «Скрывать экран в недавних» in Настройки → Приватность, Android only until the iOS part lands.
   - Files: `lib/privacy.dart`, `lib/main.dart`, `lib/settings.dart`, `PrivacyWindow.kt`, `MainActivity.kt`, `test/privacy_test.dart`, `PrivacyWindowTest.kt`.
   - Core verified: analyze clean, 133 Flutter tests, 2 new Robolectric tests, debug APK builds. Not checked on a real device (recents thumbnail itself).
-  - Steps: [x] core (policy, channel, native, switch, tests); [ ] iOS cover while the app is inactive, README privacy line, PR body.
+  - Steps: [x] core (policy, channel, native, switch, tests); [x] iOS cover while the app is inactive, README privacy line, PR body.
+  - iOS: `PrivacyCover` in `ios/Runner/SceneDelegate.swift` (scene deactivate/activate notifications), channel registered in `AppDelegate.swift`; the switch is shown on Android and iOS. Swift is NOT compiled or tried (Windows host; only release.yml builds iOS, on tags).
+  - Verified: analyze clean, 138 Flutter tests passed (11 skipped), debug arm64 APK builds.
+  - Next concrete step: Feature 1b (plain-language help in Settings).
   - Non-goals: changing when the app locks, desktop window previews.
+### Queued by the user (2026-12-27 13:18) — do these right after Feature 1, in this order
+- [ ] Feature 2: colours and app icon based on the design style currently used in the ACA (ВДА) community.
+  - Research the public look of ACA materials (adultchildren.org, Russian-speaking community sites such as the РКО site): main colours, mood, type. Record sources and chosen hex values with WCAG AA contrast checks in `docs/design/brand.md`.
+  - Update the seed palette in `lib/style.dart` (keep the other palettes as options), and the Android launcher icon (adaptive icon: foreground + background, monochrome layer), regenerated for all densities.
+  - HARD LIMIT: do not copy ACA logos, the ACA triangle-in-circle mark, wordmarks or other trademarks into the icon or UI. The app states it is independent and not official ACA material; take only general colour/mood inspiration and draw an original mark.
+- [ ] Feature 3: English version of the app.
+  - Add Flutter localization (gen-l10n / ARB, `ru` default, `en`), move user-visible strings to ARB step by step (start with navigation, settings, welcome, reader, timer), follow the system locale with a manual override in settings.
+  - Adapt in-app material for English: for ACA texts (Problem, Solution, 12 Steps, 14 Traits, preambles, meeting format) do NOT translate or bundle copyrighted ACA literature; in English show short descriptions and link to the official English sources on adultchildren.org, the same way the Russian version links to РКО. App-authored texts (prompts, hints, welcome, demo questions) may be translated.
+  - Tests for both locales; screenshots of key screens in English. Split into several commits; it may take more than one autopilot feature slot (count it as one feature per finished stage in the progress).
+- [ ] Feature 1b (user, 13:19, small — do it BEFORE Feature 2): plain-language help in Settings → «Резервная копия» and «Локальная сеть» (`lib/settings.dart`) for inexperienced users.
+  - Explain in short Russian sentences (and keep strings ready for the English l10n of Feature 3):
+    - why the app needs local network access: only to send records directly between two of the user's own devices on the same Wi‑Fi; nothing goes to the internet or to the developer; the access is needed only while «Включить обмен» is on; if Android asks for permission to find devices on the local network, this is the reason;
+    - what a backup file is (an encrypted file with books, records and history; settings are not included), where to keep it (a different place than the phone, e.g. computer or flash drive), and that the file cannot be opened without the phrase or key;
+    - the difference between «фраза» (chosen by the user, at least 12 characters) and «ключ» (generated, shown once after saving; either one opens the copy), and that both must be stored separately from the file;
+    - what «объединить» means on restore (records from the copy are added, nothing is deleted, newer versions win);
+    - the LAN fields: «Общий секретный ключ», «IPv4 первого устройства» (where to find it, leave empty on the first device), «Разрешаю обмен EPUB», port 47631, «каждые 45 секунд», reconnect after restart.
+  - UI: keep the section compact — one short summary line per block plus an expandable «Как это работает?» (ExpansionTile or info button → page) with step-by-step text; field helperText under the two text fields. Follow the UI/UX skill (48dp targets, contrast, 8dp spacing). Do not change backup/LAN behaviour.
+  - Tests: widget test that the explanations are reachable and the existing backup/LAN controls still work.

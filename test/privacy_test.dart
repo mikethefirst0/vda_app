@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,29 +68,55 @@ void main() {
     expect(calls, [false, false]);
   }, variant: android);
 
-  testWidgets('Переключатель в настройках', (t) async {
-    t.view.physicalSize = const Size(360, 820);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(const App());
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Настройки'));
-    await t.pumpAndSettle();
-    final row = find.widgetWithText(
-      SwitchListTile,
-      'Скрывать экран в недавних',
-    );
-    await t.scrollUntilVisible(
-      row,
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await t.ensureVisible(row);
-    await t.pumpAndSettle();
-    await t.tap(row);
-    await t.pumpAndSettle();
-    expect(v.get('_hide_preview'), isTrue);
-    expect(calls.last, true);
-    expect(t.takeException(), isNull);
-  }, variant: android);
+  testWidgets('iOS получает выбор и не обещает запрет снимков', (t) async {
+    v.put('_lock', {'salt': 's', 'hash': 'h'}, history: false);
+    listenPreview();
+    await t.pump();
+    expect(calls, [true]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('На компьютере платформа не вызывается', (t) async {
+    listenPreview();
+    await t.pump();
+    expect(calls, isEmpty);
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets(
+    'Переключатель в настройках',
+    (t) async {
+      t.view.physicalSize = const Size(360, 820);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(const App());
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Настройки'));
+      await t.pumpAndSettle();
+      final row = find.widgetWithText(
+        SwitchListTile,
+        'Скрывать экран в недавних',
+      );
+      await t.scrollUntilVisible(
+        row,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await t.ensureVisible(row);
+      await t.pumpAndSettle();
+      await t.tap(row);
+      await t.pumpAndSettle();
+      expect(v.get('_hide_preview'), isTrue);
+      expect(calls.last, true);
+      expect(
+        find.textContaining('снимки экрана'),
+        defaultTargetPlatform == TargetPlatform.android
+            ? findsOneWidget
+            : findsNothing,
+      );
+      expect(t.takeException(), isNull);
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
 }

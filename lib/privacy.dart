@@ -10,7 +10,9 @@ bool get hidePreview =>
     v.get('_hide_preview') as bool? ?? v.get('_lock') != null;
 
 bool get previewSupported =>
-    !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS);
 
 /// Sends the current choice to the platform when it has changed.
 void syncPreview() {

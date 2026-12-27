@@ -70,8 +70,10 @@ void settings() {
         if (previewSupported)
           SwitchListTile(
             title: const Text('Скрывать экран в недавних'),
-            subtitle: const Text(
-              'В списке открытых приложений не видно записей. На Android 12 и более ранних версиях также запрещает снимки экрана.',
+            subtitle: Text(
+              defaultTargetPlatform == TargetPlatform.android
+                  ? 'В списке открытых приложений не видно записей. На Android 12 и более ранних версиях также запрещает снимки экрана.'
+                  : 'В списке открытых приложений не видно записей.',
             ),
             value: hidePreview,
             onChanged: (x) => v.put('_hide_preview', x, history: false),
