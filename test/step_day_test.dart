@@ -131,6 +131,16 @@ void main() {
     },
   );
 
+  testWidgets('Заголовок карточки открывает вкладку «Шаги»', (t) async {
+    seed(3);
+    await start(t);
+    await t.ensureVisible(find.text('Текущая работа по шагу'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Текущая работа по шагу'));
+    await t.pumpAndSettle();
+    expect(find.text('Жёлтая тетрадь'), findsOneWidget);
+  });
+
   testWidgets('Когда всё отвечено, карточка открывает шаг', (t) async {
     seed(3);
     final id = materialize('first:1', 0);
@@ -181,5 +191,32 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(TextField), findsOneWidget);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Карточка «Шаг дня» проходит гайдлайны доступности', (t) async {
+    seed(3);
+    t.view.physicalSize = const Size(360, 820);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final handle = t.ensureSemantics();
+    await t.pumpWidget(
+      MaterialApp(
+        navigatorKey: nav,
+        scaffoldMessengerKey: msg,
+        theme: appTheme(Brightness.light),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: StepTodayCard(onOpen: () {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+    handle.dispose();
   });
 }

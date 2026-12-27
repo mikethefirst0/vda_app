@@ -149,40 +149,47 @@ class StepTodayCard extends StatelessWidget {
                   ),
               ],
             ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: onOpen,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(
-                        'Текущая работа по шагу',
-                        style: Theme.of(context).textTheme.titleMedium,
+            // One tappable row for «open the step»: the chevron is a visual
+            // cue only, so screen readers hear a single button.
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: onOpen,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Текущая работа по шагу',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Icon(
+                          Icons.chevron_right,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Открыть шаг',
-                  onPressed: onOpen,
-                  icon: const Icon(Icons.chevron_right),
-                ),
-              ],
+              ),
             ),
             Padding(
-              padding: const EdgeInsets.only(left: 0, right: 8),
+              padding: const EdgeInsets.only(right: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(stepContext),
                   if (f.total > 0) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     LinearProgressIndicator(
                       value: f.done / f.total,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ],
                   const SizedBox(height: 12),

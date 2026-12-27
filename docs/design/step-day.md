@@ -36,8 +36,9 @@ parent-track unit):
 
 - Home block id `step` (label «Шаг дня», same position in `_home`) renders
   `StepTodayCard` as a standalone card instead of a grouped list row.
-- Header: «Шаг дня», current-week progress `N из M`, a title «Текущая работа по шагу»
-  that opens the «Шаги» tab (with a chevron button for the same action).
+- Header: «Шаг дня», current-week progress `N из M`, a title row «Текущая работа по шагу»
+  that opens the «Шаги» tab. The whole row is one button (at least 48 dp high) with a
+  decorative chevron, so the same action is not offered twice to screen readers.
 - Body: context line (`Шаг N • неделя M` or the parent-track unit), linear progress,
   the question text at the user's reading size, and the single primary CTA «Ответить».
 - Answering calls the existing `edit('a:<weekId>:<index>', 'Шаг N • вопрос M',
