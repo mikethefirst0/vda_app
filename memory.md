@@ -182,4 +182,11 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 - Pick features from: audit findings (recents preview privacy, dead-end storage screen, backup reminder, save performance), reader follow-ups (contents/search in page theme, group reader styling), README refresh. Prefer high user value, low risk.
 
 ### Queue and log
-- [ ] Feature 1: (filled by the planning step)
+- [ ] Feature 1: hide the app preview in recent apps (audit finding: recents preview privacy). CRITICAL: with a password set, the recents thumbnail still shows journal text.
+  - Policy: pref `_hide_preview` (bool, not exported). When unset it follows the password: on if `_lock` is set, off otherwise. An explicit choice always wins.
+  - Android: channel `opora/privacy`, method `hidePreview` (bool). API 33+ uses `setRecentsScreenshotEnabled(false)`, so the user's own screenshots keep working; API 24-32 falls back to `FLAG_SECURE`, which also blocks screenshots (say so in the switch subtitle).
+  - Dart: `lib/privacy.dart` syncs on start and on vault changes, only when the value changed; failures are silent to the user and retried on the next change.
+  - UI: switch «Скрывать экран в недавних» in Настройки → Приватность, Android only until the iOS part lands.
+  - Files: `lib/privacy.dart`, `lib/main.dart`, `lib/settings.dart`, `PrivacyWindow.kt`, `MainActivity.kt`, `test/privacy_test.dart`, `PrivacyWindowTest.kt`.
+  - Steps: [ ] core (policy, channel, native, switch, tests); [ ] iOS cover while the app is inactive, README privacy line, PR body.
+  - Non-goals: changing when the app locks, desktop window previews.
