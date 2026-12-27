@@ -60,6 +60,7 @@ part 'shortcuts.dart';
 part 'search.dart';
 part 'welcome.dart';
 part 'host_mode.dart';
+part 'evening.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;

@@ -11,6 +11,7 @@ const homeBlocks = <String, String>{
   'week': 'Обзор недели',
   'parts': 'Карта внутренних частей',
   'tree': 'Дерево опор',
+  'evening': 'Итог дня',
 };
 const homeDefault = [
   'day',
@@ -90,6 +91,12 @@ void homeBuilder() => page('Главный экран', () {
                   onChanged: (on) => setHomeBlock(id, on),
                 ),
                 title: Text(homeBlocks[id]!),
+                subtitle: id == 'evening'
+                    ? Text(
+                        'После ${eveningHourLabel(eveningHour())} • изменить время',
+                      )
+                    : null,
+                onTap: id == 'evening' ? eveningSettings : null,
                 trailing: ReorderableDragStartListener(
                   index: i,
                   child: const Padding(
@@ -230,6 +237,11 @@ Widget home(VoidCallback toSteps) {
             children: [Tree()],
           ),
         );
+      case 'evening':
+        flush();
+        // Not const on purpose: a fresh instance on every home rebuild lets
+        // the card pick up new entries and settings from the vault.
+        out.add(EveningSummary());
     }
   }
   flush();

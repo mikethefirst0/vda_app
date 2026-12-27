@@ -1,6 +1,6 @@
 # Design: gentle evening summary («Итог дня»)
 
-Status: design spike (plan 015). Prototype: branch `spike/evening-summary`, commit `c84f9b9` (not for merge).
+Status: implemented in `lib/evening.dart` (see «Decisions» below). Prototype: branch `spike/evening-summary`, commit `c84f9b9` (not for merge).
 
 ## Problem
 
@@ -59,3 +59,30 @@ Spike settings (private prefs, never exported):
 3. Should the card appear automatically for «Я новичок» users from the welcome screen, or stay strictly opt-in?
 4. Is the gratitude exercise the right follow-up, or should «Что сегодня помогло?» open a one-line note instead?
 5. Should the quote come only from favorites, or also from the daily reader of the day?
+
+## Decisions (implemented)
+
+1. Copy variant A: title «Итог дня», «Вы отметили: …», empty day «Сегодня без записей — это тоже нормально.».
+2. The hour is configurable: `_evening_hour` (default 19), presets 16:00–23:00 on the
+   «Итог дня» page, opened from the block row in «Настроить главный экран».
+   Invalid values fall back to 19.
+3. Strictly opt-in (`evening` is not in `homeDefault`); nothing changes for existing users.
+4. «Что сегодня помогло?» opens the gratitude exercise (`startExercise('thanks')`).
+5. Quote only from favorites (`favorite:`), sorted ids, picked by day index so it is
+   stable during the day. Broken or empty favorites are skipped.
+
+## Implementation notes (`lib/evening.dart`)
+
+- `DaySummary` / `daySummary(day)`: entries of the day in chronological order, feelings
+  de-duplicated case-insensitively, tags sorted; empty or corrupted records are skipped.
+- `EveningSummary`: stateful home card. Hidden state renders `SizedBox.shrink()`; refresh
+  on resume and every 30 s so the card appears when the hour arrives; «Скрыть до завтра»
+  writes `_evening_seen` and removes the card immediately.
+- States: empty day, entries without feelings («Вы сегодня нашли время для себя.»),
+  entries with feelings/tags, quote present/absent. Data is local and synchronous, so
+  there is no loading state; unreadable records degrade gracefully instead of an error.
+- UI/UX: one gentle CTA (text button), 48×48 tap targets, theme colors (WCAG AA),
+  4/8 spacing scale, buttons wrap on narrow screens and large font scales.
+- Tests: `test/evening_test.dart` (day filtering, empty/corrupted data, quote stability,
+  time window and hide, card states, gratitude flow, a11y guidelines, large text,
+  settings page and home builder opt-in).
