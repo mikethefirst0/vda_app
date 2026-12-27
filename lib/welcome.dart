@@ -1,6 +1,6 @@
 part of 'main.dart';
 
-const newcomerHome = ['day', 'crisis', 'quiet', 'calm'];
+const newcomerHome = ['day', 'crisis', 'quiet', 'calm', 'evening'];
 
 /// The welcome is for fresh installs only: existing users with any personal
 /// data never see it and are marked as welcomed silently.
@@ -154,7 +154,7 @@ class _WelcomeState extends State<Welcome> {
                   const SizedBox(height: 8),
                   Text(
                     preset == 'newcomer'
-                        ? 'Только главное: чтение дня, кризисная, тихая пауза и карточки самоуспокоения.'
+                        ? 'Только главное: чтение дня, кризисная, тихая пауза, карточки самоуспокоения и вечерний «Итог дня».'
                         : 'Все блоки: шаги, практики, обзор недели и дерево опор.',
                   ),
                   const SizedBox(height: 8),

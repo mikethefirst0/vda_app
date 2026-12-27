@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vda_app/book.dart';
 import 'package:vda_app/main.dart';
 
 void main() {
@@ -42,6 +43,30 @@ void main() {
             ),
           ),
         ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  Future<void> pumpShell(
+    WidgetTester t, {
+    Size size = const Size(360, 780),
+    double textScale = 1,
+  }) async {
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        navigatorKey: nav,
+        scaffoldMessengerKey: msg,
+        theme: appTheme(Brightness.light),
+        builder: (c, child) => MediaQuery(
+          data: MediaQuery.of(c)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: const Scaffold(),
       ),
     );
     await t.pumpAndSettle();
@@ -348,4 +373,149 @@ void main() {
       expect(homeOrder(), contains('evening'));
     },
   );
+
+  test('Прошлые итоги: дни с записями, новые сверху, без сегодня и пустых', () {
+    final today = DateTime(2026, 12, 27, 20);
+    // Сегодняшний день в историю не попадает.
+    v.put('check:${stampAt(DateTime(2026, 12, 27, 9))}', {
+      'Мои чувства': 'Радость',
+    });
+    v.put('check:${stampAt(DateTime(2026, 12, 26, 9))}', {
+      'Мои чувства': 'Тревога',
+    });
+    // День с одними метками тоже считается итогом.
+    v.put('check:${stampAt(DateTime(2026, 12, 25, 9))}', {
+      '_topics': ['Работа'],
+    });
+    // Пустая запись и битая запись не создают карточек.
+    v.put('check:${stampAt(DateTime(2026, 12, 24, 9))}', {
+      'Мои чувства': '   ',
+    });
+    v.put('check:${stampAt(DateTime(2026, 12, 23, 9))}', 'не карта');
+    v.put('check:${stampAt(DateTime(2026, 12, 20, 9))}', {
+      'Мои чувства': 'Покой',
+    });
+    final history = eveningHistory(today);
+    expect(history, [
+      DateTime(2026, 12, 26),
+      DateTime(2026, 12, 25),
+      DateTime(2026, 12, 20),
+    ]);
+    expect(daySummary(history.first).feelings, ['Тревога']);
+    // История ничего не сохраняет и не добавляет служебных ключей.
+    expect(v.rows.keys.where((k) => k.startsWith('_')), isEmpty);
+  });
+
+  test('Прошлые итоги: окно в 14 дней, границы, будущее и смена года', () {
+    final today = DateTime(2026, 1, 2, 20);
+    // 19 декабря — ровно 14 дней назад: ещё в окне.
+    v.put('check:${stampAt(DateTime(2025, 12, 19, 9))}', {
+      'Мои чувства': 'Старое',
+    });
+    // 18 декабря — 15 дней назад: уже вне окна.
+    v.put('check:${stampAt(DateTime(2025, 12, 18, 9))}', {
+      'Мои чувства': 'Слишком старое',
+    });
+    v.put('check:${stampAt(DateTime(2026, 1, 1, 9))}', {
+      'Мои чувства': 'Вчера',
+    });
+    v.put('check:${stampAt(DateTime(2026, 1, 3, 9))}', {
+      'Мои чувства': 'Будущее',
+    });
+    expect(eveningHistory(today), [
+      DateTime(2026, 1, 1),
+      DateTime(2025, 12, 19),
+    ]);
+    expect(eveningHistory(today, days: 1), [DateTime(2026, 1, 1)]);
+    expect(eveningHistory(today, days: 0), isEmpty);
+    expect(eveningDayLabel(DateTime(2025, 12, 19), today), '19 декабря 2025');
+    expect(eveningDayLabel(DateTime(2026, 1, 1), today), '1 января');
+  });
+
+  test('Набор «Я новичок» включает «Итог дня», обычный — нет', () {
+    expect(newcomerHome, contains('evening'));
+    expect(homeDefault, isNot(contains('evening')));
+  });
+
+  testWidgets('Прошлые итоги: пустое состояние без оценок', (t) async {
+    await pumpShell(t);
+    eveningHistoryPage();
+    await t.pumpAndSettle();
+    expect(find.text('Прошлые итоги'), findsOneWidget);
+    expect(find.text('Пока пусто'), findsOneWidget);
+    expect(
+      find.text('Здесь появятся итоги прошлых дней, когда в них будут записи.'),
+      findsOneWidget,
+    );
+    expect(find.byType(Card), findsNothing);
+  });
+
+  testWidgets('Прошлые итоги: карточки прошлых дней без «сегодня»', (t) async {
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1, 12);
+    final before = DateTime(now.year, now.month, now.day - 2, 12);
+    v.put('check:${stampAt(yesterday)}', {
+      'Мои чувства': 'Тревога',
+      '_topics': ['Работа'],
+    });
+    // День без чувств: на прошлой карточке текст не про «сегодня».
+    v.put('tool:thanks:${stampAt(before)}', {
+      'Что хорошего я заметил': 'Тишина',
+    });
+    // Сегодняшняя запись в историю не попадает.
+    v.put('check:${stampAt(now)}', {'Мои чувства': 'Радость'});
+    await pumpShell(t);
+    eveningHistoryPage();
+    await t.pumpAndSettle();
+    expect(find.text(dateLabel(yesterday)), findsOneWidget);
+    expect(find.text(dateLabel(before)), findsOneWidget);
+    expect(find.text(dateLabel(now)), findsNothing);
+    expect(find.text('Вы отметили: Тревога.'), findsOneWidget);
+    expect(find.text('Метки: Работа'), findsOneWidget);
+    expect(find.text('В этот день вы нашли время для себя.'), findsOneWidget);
+    expect(find.text('Вы сегодня нашли время для себя.'), findsNothing);
+    expect(find.text('Что сегодня помогло?'), findsNothing);
+    expect(find.text('Скрыть до завтра'), findsNothing);
+    expect(find.textContaining('Сегодня без записей'), findsNothing);
+  });
+
+  testWidgets('Из настроек «Итог дня» открываются прошлые итоги', (t) async {
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1, 12);
+    v.put('check:${stampAt(yesterday)}', {'Мои чувства': 'Спокойствие'});
+    await pumpShell(t);
+    eveningSettings();
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Прошлые итоги'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Прошлые итоги'));
+    await t.pumpAndSettle();
+    expect(find.text('Прошлые итоги'), findsOneWidget);
+    expect(find.text('Вы отметили: Спокойствие.'), findsOneWidget);
+  });
+
+  testWidgets('Прошлые итоги проходят гайдлайны доступности и крупный шрифт', (
+    t,
+  ) async {
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1, 12);
+    v.put('check:${stampAt(yesterday)}', {
+      'Мои чувства': 'Тревога, усталость',
+      '_topics': ['Работа', 'Семья'],
+    });
+    v.put('favorite:a', {'preview': 'Я достаточно хорош'});
+    final handle = t.ensureSemantics();
+    await pumpShell(t);
+    eveningHistoryPage();
+    await t.pumpAndSettle();
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+    handle.dispose();
+    await pumpShell(t, size: const Size(320, 640), textScale: 2);
+    eveningHistoryPage();
+    await t.pumpAndSettle();
+    expect(find.text('Вы отметили: Тревога, усталость.'), findsOneWidget);
+    expect(find.text('«Я достаточно хорош»'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
 }

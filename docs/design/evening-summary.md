@@ -68,7 +68,10 @@ Spike settings (private prefs, never exported):
 2. The hour is configurable: `_evening_hour` (default 19), presets 16:00–23:00 on the
    «Итог дня» page, opened from the block row in «Настроить главный экран».
    Invalid values fall back to 19.
-3. Strictly opt-in (`evening` is not in `homeDefault`); nothing changes for existing users.
+3. Opt-in for existing users: `evening` is not in `homeDefault`, so nothing changes for them.
+   The «Я новичок» preset from the welcome (`newcomerHome`) includes `evening`; the card still
+   appears only from `eveningHour()` and can be hidden until tomorrow or switched off in
+   «Настроить главный экран».
 4. «Что сегодня помогло?» opens the gratitude exercise (`startExercise('thanks')`).
 5. Quote only from favorites (`favorite:`), sorted ids, picked by day index so it is
    stable during the day. Broken or empty favorites are skipped.
@@ -115,3 +118,33 @@ Spike settings (private prefs, never exported):
   toggle, link from the evening settings). Native Android tests in
   `DailyReminderTest.kt` cover slot 2 scheduling, restore, notification and rejection of
   unknown slots.
+
+## History (`Прошлые итоги`, implemented)
+
+A small look back at previous days: open «Итог дня» settings (or the reminder summary page)
+and tap «Прошлые итоги».
+
+1. No new storage: every card is rebuilt from the encrypted journal with `daySummary(day)`,
+   so the page works offline, is included in nothing new (nothing to export or sync) and
+   never drifts from the journal. The quote of the day is picked by date from the current
+   favorites, like on the card.
+2. Only previous days with content: `eveningHistory(today, {days})` returns past calendar
+   days within `eveningHistoryDays` (14) days before today, newest first. Today, future
+   dates, days without entries and empty or corrupted entries are skipped; repeated days
+   collapse to one card.
+3. Copy: page title «Прошлые итоги», intro «Итоги собираются из ваших записей за день. Их
+   можно перечитать в любой момент.», empty state «Пока пусто» / «Здесь появятся итоги
+   прошлых дней, когда в них будут записи.». Day heading is `dateLabel(day)` (with the
+   year added when it differs from today's year).
+4. `EveningCard(past: true)` is used for previous days: a record without feelings reads
+   «В этот день вы нашли время для себя.» instead of «сегодня», and the gratitude action
+   («Что сегодня помогло?») and «Скрыть до завтра» are hidden, because they are about today.
+   «Вы отметили: …», tags and the quote render the same way.
+5. Entry points: `eveningSettings()` and `eveningPage()` both have a «Прошлые итоги» link
+   (48 dp minimum height) in a wrapping row next to their existing link, so large fonts do
+   not overflow on 320 dp screens. Day headings carry `Semantics(header: true)`.
+6. Tests (`test/evening_test.dart`): history selection (past only, newest first, empty and
+   corrupted entries skipped, tag-only day counts), 14-day window boundaries, custom
+   `days`, future dates, cross-year heading, newcomer preset includes `evening` while
+   `homeDefault` does not, empty state, past card wording and hidden today actions,
+   navigation from settings, a11y guidelines and large text.
