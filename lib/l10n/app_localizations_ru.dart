@@ -478,7 +478,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня», «Книги» (библиотека, перенос книг и читалка) и «Шаги» (шаги и план недель, инструменты, самоуспокоение, обзор недели, внутренние части, поиск) уже на английском, остальные разделы — следом.';
+      'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня», «Книги», «Шаги» и «Практики» (обзор, журнал, счётчики, редактор, календарь чувств, просьба) уже на английском, остальные разделы — следом.';
 
   @override
   String get homeBuilderTitle => 'Главный экран';
@@ -2538,4 +2538,674 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get parentStageTitle8 => 'Ежедневная забота';
+
+  @override
+  String get practiceTabOverview => 'Обзор';
+
+  @override
+  String get practiceTabJournal => 'Журнал';
+
+  @override
+  String get practiceTabCounters => 'Счётчики';
+
+  @override
+  String get practiceCalendarSub => 'Дни, чувства и повторяющиеся ситуации';
+
+  @override
+  String get practiceSecState => 'Моё состояние';
+
+  @override
+  String get practiceSecFamily => 'Внутренняя семья';
+
+  @override
+  String get practiceSecSupport => 'Поддержка';
+
+  @override
+  String get practiceSecParent => 'Путь любящего родителя';
+
+  @override
+  String get practiceSecTools => 'Инструменты шагов';
+
+  @override
+  String get practiceFeelingsCircle => 'Круг и список чувств';
+
+  @override
+  String get practicePartsHint => 'Диалог от лица любящего родителя';
+
+  @override
+  String get practiceSupportPlan => 'Мой план поддержки';
+
+  @override
+  String get practicePeers => 'Попутчики';
+
+  @override
+  String get practiceNotebookHint => 'Заметки с групп, теги и мысли в цитаты';
+
+  @override
+  String get practiceAllSteps => 'Все 12 шагов';
+
+  @override
+  String get practiceAllStepsHint => 'Упражнения и тексты по каждому шагу';
+
+  @override
+  String get practiceDailyInventory => 'Ежедневная инвентаризация';
+
+  @override
+  String get practiceDailyInventoryHint => 'Шаг 10 • короткий самоанализ';
+
+  @override
+  String get practiceFullInventoryHint => 'Шаг 10 • вопросы из вашего EPUB';
+
+  @override
+  String get practiceStep12Service => 'Шаг 12 • опыт и служение';
+
+  @override
+  String get practiceStep12ServiceHint =>
+      'Как делиться опытом и сохранять границы';
+
+  @override
+  String get practiceSteps89 => 'Шаги 8 и 9';
+
+  @override
+  String get parentStageQ1 => 'Где я могу выдохнуть?';
+
+  @override
+  String get parentStageQ2 => 'Что я могу изменить вокруг себя прямо сейчас?';
+
+  @override
+  String get parentStageQ3 => 'Какая часть меня сейчас говорит?';
+
+  @override
+  String get parentStageQ4 => 'Что она пытается защитить?';
+
+  @override
+  String get parentStageQ5 => 'Что меня огорчило или напугало?';
+
+  @override
+  String get parentStageQ6 => 'Что мне хотелось услышать от взрослого?';
+
+  @override
+  String get parentStageQ7 => 'Какого выбора мне не хватает?';
+
+  @override
+  String get parentStageQ8 => 'Как можно отстоять своё решение без нападения?';
+
+  @override
+  String get parentStageQ9 => 'Какая фраза звучит во мне?';
+
+  @override
+  String get parentStageQ10 => 'Как сказать то же самое с уважением к себе?';
+
+  @override
+  String get parentStageQ11 => 'Что я хочу сказать себе сейчас?';
+
+  @override
+  String get parentStageQ12 => 'Каким поступком я могу подтвердить эти слова?';
+
+  @override
+  String get parentStageQ13 => 'На что я не готов соглашаться?';
+
+  @override
+  String get parentStageQ14 => 'Моя короткая фраза для отказа';
+
+  @override
+  String get parentStageQ15 => 'Что сегодня помогло?';
+
+  @override
+  String get parentStageQ16 => 'Что я повторю завтра?';
+
+  @override
+  String get historySearchHint => 'Поиск по записям';
+
+  @override
+  String get historyChipAll => 'Все';
+
+  @override
+  String get historyChipCrisis => 'Кризисные';
+
+  @override
+  String get historyEmpty => 'Здесь появятся ваши записи';
+
+  @override
+  String get historyNoMatch => 'Нет подходящих записей';
+
+  @override
+  String get historyRemoved => 'Недавно убранные';
+
+  @override
+  String get historyRemovedSub => 'Вернуть запись, убранную из списка';
+
+  @override
+  String get removedEmpty =>
+      'Здесь появятся записи, которые вы убрали из списка.';
+
+  @override
+  String get removedNoText => 'Без текста';
+
+  @override
+  String get removedRestore => 'Вернуть';
+
+  @override
+  String get removedRestoredMsg => 'Запись возвращена';
+
+  @override
+  String get counterNew => 'Новый счётчик';
+
+  @override
+  String get counterEdit => 'Изменить счётчик';
+
+  @override
+  String get counterNameLabel => 'Подпись';
+
+  @override
+  String get counterNameHint => 'Например, трезвость';
+
+  @override
+  String get counterNameError => 'Укажите, что отслеживать';
+
+  @override
+  String get counterDateError => 'Введите дату не позже сегодня';
+
+  @override
+  String get counterDateLabel => 'Дата начала';
+
+  @override
+  String get counterDateHelper => 'ДД.ММ.ГГГГ';
+
+  @override
+  String get counterDelete => 'Удалить счётчик';
+
+  @override
+  String get counterDeleteConfirm => 'Удалить этот счётчик?';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get counterAdd => 'Добавить счётчик';
+
+  @override
+  String get counterNote =>
+      'Считаются календарные дни. В день начала счётчик показывает 0.';
+
+  @override
+  String counterSince(String date) {
+    return 'С $date';
+  }
+
+  @override
+  String get editOneActionHint => 'Одно конкретное действие';
+
+  @override
+  String get editAllFeelings => 'Все чувства';
+
+  @override
+  String get editTags => 'Теги';
+
+  @override
+  String get editSituationTags => 'Метки ситуации';
+
+  @override
+  String get editTagsSubNotebook => 'Необязательно • для поиска в блокноте';
+
+  @override
+  String get editTagsSubReview => 'Необязательно • для личного обзора';
+
+  @override
+  String get editOwnTag => 'Свой тег';
+
+  @override
+  String get editOwnLabel => 'Своя метка';
+
+  @override
+  String get editTagPrompt => 'Короткая метка';
+
+  @override
+  String get editMyWording => 'Моя формулировка';
+
+  @override
+  String get editRequestEmpty => 'Выберите слова или напишите свои.';
+
+  @override
+  String get editRequestNote =>
+      'Текст остаётся в журнале. Автоматической отправки нет.';
+
+  @override
+  String get editSaveClose => 'Сохранить и закрыть';
+
+  @override
+  String get editAppendPast => 'Дополнить прошлую запись';
+
+  @override
+  String get editHistoryTitle => 'История';
+
+  @override
+  String get editRestoreVersion => 'Вернуть эту версию?';
+
+  @override
+  String get editVersionHistory => 'История версий';
+
+  @override
+  String get editRemoveConfirm =>
+      'Убрать запись из списка? История сохранится.';
+
+  @override
+  String get editRemove => 'Убрать из списка';
+
+  @override
+  String get crisisHint1 => 'Кратко: что произошло.';
+
+  @override
+  String get crisisHint2 => 'Страх, обида, беспомощность, стыд, пустота.';
+
+  @override
+  String get crisisHint3 => 'Что именно промелькнуло в голове в этот момент.';
+
+  @override
+  String get crisisHint4 =>
+      'Как в этой ситуации проявляется критика к самому себе.';
+
+  @override
+  String get crisisHint5 =>
+      'Какая поддержка или ресурс могла бы помочь прямо сейчас.';
+
+  @override
+  String get crisisHint6 =>
+      'Конкретный шаг, фраза или мысль для снижения напряжения.';
+
+  @override
+  String get feeling1 => 'Страх';
+
+  @override
+  String get feeling2 => 'Обида';
+
+  @override
+  String get feeling3 => 'Беспомощность';
+
+  @override
+  String get feeling4 => 'Стыд';
+
+  @override
+  String get feeling5 => 'Пустота';
+
+  @override
+  String get feeling6 => 'Злость';
+
+  @override
+  String get feeling7 => 'Тревога';
+
+  @override
+  String get feeling8 => 'Грусть';
+
+  @override
+  String get feeling9 => 'Одиночество';
+
+  @override
+  String get feeling10 => 'Вина';
+
+  @override
+  String get feeling11 => 'Растерянность';
+
+  @override
+  String get feeling12 => 'Боль';
+
+  @override
+  String get feeling13 => 'Усталость';
+
+  @override
+  String get feeling14 => 'Недоверие';
+
+  @override
+  String get feeling15 => 'Зависть';
+
+  @override
+  String get feeling16 => 'Разочарование';
+
+  @override
+  String get feeling17 => 'Спокойствие';
+
+  @override
+  String get feeling18 => 'Облегчение';
+
+  @override
+  String get feeling19 => 'Радость';
+
+  @override
+  String get feeling20 => 'Нежность';
+
+  @override
+  String get feeling21 => 'Гордость';
+
+  @override
+  String get feeling22 => 'Интерес';
+
+  @override
+  String get feeling23 => 'Надежда';
+
+  @override
+  String get feeling24 => 'Благодарность';
+
+  @override
+  String get topic1 => 'Критика';
+
+  @override
+  String get topic2 => 'Конфликт';
+
+  @override
+  String get topic3 => 'Отказ';
+
+  @override
+  String get topic4 => 'Одиночество';
+
+  @override
+  String get topic5 => 'Спешка';
+
+  @override
+  String get topic6 => 'Усталость';
+
+  @override
+  String get topic7 => 'Границы';
+
+  @override
+  String get topic8 => 'Неопределённость';
+
+  @override
+  String get topic9 => 'Работа';
+
+  @override
+  String get topic10 => 'Семья';
+
+  @override
+  String get topic11 => 'Отношения';
+
+  @override
+  String get topic12 => 'Деньги';
+
+  @override
+  String get need1 => 'Безопасность';
+
+  @override
+  String get need2 => 'Отдых';
+
+  @override
+  String get need3 => 'Принятие';
+
+  @override
+  String get need4 => 'Ясность';
+
+  @override
+  String get need5 => 'Близость';
+
+  @override
+  String get need6 => 'Пространство';
+
+  @override
+  String get need7 => 'Уважение';
+
+  @override
+  String get need8 => 'Поддержка';
+
+  @override
+  String get need9 => 'Выбор';
+
+  @override
+  String get need10 => 'Тишина';
+
+  @override
+  String get need11 => 'Забота';
+
+  @override
+  String get need12 => 'Движение';
+
+  @override
+  String get requestPhrase1 => 'Можешь послушать меня пять минут без советов?';
+
+  @override
+  String get requestPhrase2 => 'Можем договориться о времени для разговора?';
+
+  @override
+  String get requestPhrase3 => 'Мне нужна пауза. Давай вернёмся к этому позже.';
+
+  @override
+  String get requestPhrase4 => 'Можешь просто побыть рядом?';
+
+  @override
+  String requestTextFeel(String v) {
+    return 'Сейчас я чувствую: $v.';
+  }
+
+  @override
+  String requestTextNeed(String v) {
+    return 'Мне важно: $v.';
+  }
+
+  @override
+  String get calendarTitle => 'Мои наблюдения';
+
+  @override
+  String get month1 => 'Январь';
+
+  @override
+  String get month2 => 'Февраль';
+
+  @override
+  String get month3 => 'Март';
+
+  @override
+  String get month4 => 'Апрель';
+
+  @override
+  String get month5 => 'Май';
+
+  @override
+  String get month6 => 'Июнь';
+
+  @override
+  String get month7 => 'Июль';
+
+  @override
+  String get month8 => 'Август';
+
+  @override
+  String get month9 => 'Сентябрь';
+
+  @override
+  String get month10 => 'Октябрь';
+
+  @override
+  String get month11 => 'Ноябрь';
+
+  @override
+  String get month12 => 'Декабрь';
+
+  @override
+  String get calendarPrevMonth => 'Прошлый месяц';
+
+  @override
+  String get calendarNextMonth => 'Следующий месяц';
+
+  @override
+  String get calendarReport => 'За месяц';
+
+  @override
+  String calendarDaySemantics(String date, int n) {
+    return '$date, записей: $n';
+  }
+
+  @override
+  String get calendarDotsTitle => 'Что означают точки';
+
+  @override
+  String get calendarDotsNote =>
+      'До трёх групп чувств за день. Однотонная метка означает запись без распознанной группы.';
+
+  @override
+  String get calendarToday => 'К сегодня';
+
+  @override
+  String get calendarDayEmpty => 'На этот день записей нет.';
+
+  @override
+  String get calendarMarkFeelings => 'Отметить чувства';
+
+  @override
+  String calendarStats(int entries, int days) {
+    return 'Записей: $entries • дней: $days';
+  }
+
+  @override
+  String get calendarReportNote =>
+      'Считаются только указанные вами слова и метки, один раз на запись. Это не оценка и не вывод о причинах. Нажмите строку, чтобы увидеть примеры.';
+
+  @override
+  String get calendarSituations => 'Ситуации и триггеры';
+
+  @override
+  String get calendarSituationsEmpty =>
+      'Добавьте метки в кризисной, самопроверке или дневнике Критика.';
+
+  @override
+  String get calendarFeelingsEmpty =>
+      'Заполните поле «Мои чувства», чтобы увидеть сводку.';
+
+  @override
+  String calendarCountOf(int n, int total) {
+    return '$n из $total';
+  }
+
+  @override
+  String get fieldWhatINeed => 'Что мне нужно';
+
+  @override
+  String get fieldWhatICanAskFor => 'О чём могу попросить';
+
+  @override
+  String get fieldKidAfraid => 'Чего я испугался?';
+
+  @override
+  String get fieldKidHear => 'Что я хочу услышать?';
+
+  @override
+  String get fieldKidCare => 'Как я позабочусь о себе?';
+
+  @override
+  String get fieldTeenFreedom => 'Где мне нужна свобода?';
+
+  @override
+  String get fieldTeenBoundary => 'Какую границу обозначить?';
+
+  @override
+  String get fieldTeenAlly => 'Кто на моей стороне?';
+
+  @override
+  String get fieldLoveWords => 'Тёплые слова себе';
+
+  @override
+  String get fieldLoveAction => 'Действие на сегодня';
+
+  @override
+  String get fieldCriticWhat => 'Что произошло';
+
+  @override
+  String get fieldCriticSaid => 'Что сказал Внутренний Критик';
+
+  @override
+  String get fieldCriticFacts => 'Что я знаю точно, без оценок';
+
+  @override
+  String get fieldCriticParent => 'Как ответит Любящий Родитель';
+
+  @override
+  String get fieldCriticNext => 'Мой следующий шаг';
+
+  @override
+  String get fieldNeedNow => 'Что мне сейчас нужно';
+
+  @override
+  String get fieldAskFor => 'О чём я хочу попросить';
+
+  @override
+  String get fieldHurtWho => 'Кто';
+
+  @override
+  String get fieldHurtConsequences => 'Последствия';
+
+  @override
+  String get fieldHurtNeeded => 'Что мне было нужно';
+
+  @override
+  String get fieldHurtBounds => 'Мои границы';
+
+  @override
+  String get fieldAmendsTo => 'Кому';
+
+  @override
+  String get fieldAmendsHarm => 'Какой ущерб причинил я';
+
+  @override
+  String get fieldAmendsReady => 'Готовность';
+
+  @override
+  String get fieldAmendsRisks => 'Риски для меня и других';
+
+  @override
+  String get fieldAmendsSafe => 'Безопасный способ или отказ от контакта';
+
+  @override
+  String get fieldAmendsDone => 'Что сделано';
+
+  @override
+  String get fieldAmendsResult => 'Результат';
+
+  @override
+  String get fieldPersonAlias => 'Псевдоним';
+
+  @override
+  String get fieldPersonGen => 'Поколение';
+
+  @override
+  String get fieldPersonRole => 'Роль';
+
+  @override
+  String get fieldPersonPatterns => 'Повторяющиеся модели';
+
+  @override
+  String get fieldPersonStrengths => 'Сильные стороны';
+
+  @override
+  String get fieldPersonNotes => 'Наблюдения';
+
+  @override
+  String get fieldEdgeKin => 'Родство';
+
+  @override
+  String get fieldEdgeContact => 'Близость, конфликт, контакт';
+
+  @override
+  String get fieldSupportNotice => 'Как я замечаю, что мне трудно';
+
+  @override
+  String get fieldSupportGround => 'Что помогает мне вернуться в настоящее';
+
+  @override
+  String get fieldSupportSafe =>
+      'Куда я могу перейти, чтобы быть в безопасности';
+
+  @override
+  String get fieldSupportWords => 'Какие слова мне важно услышать';
+
+  @override
+  String get fieldSupportStep => 'Мой следующий небольшой шаг';
+
+  @override
+  String get fieldPeerName => 'Имя или псевдоним';
+
+  @override
+  String get fieldPeerPhone => 'Телефон';
+
+  @override
+  String get fieldPeerWhen => 'Когда можно связаться';
+
+  @override
+  String get fieldPeerAsk => 'О чём можно попросить';
 }

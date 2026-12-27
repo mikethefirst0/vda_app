@@ -122,12 +122,12 @@ class _PracticeTabsState extends State<PracticeTabs> {
         trailing: end ?? const Icon(Icons.chevron_right),
       );
   Widget entry(String key) => line(
-    practiceNames[key]!,
+    practiceTitleLabel(practiceNames[key]!),
     () => journal(
       key,
-      practiceNames[key]!,
+      practiceTitleLabel(practiceNames[key]!),
       practiceFields[key]!,
-      tips: key == 'cr' ? hints : null,
+      tips: key == 'cr' ? crisisHints : null,
     ),
     end: key == 'cr'
         ? TextButton.icon(
@@ -141,77 +141,69 @@ class _PracticeTabsState extends State<PracticeTabs> {
     Card(
       child: ListTile(
         leading: const Icon(Icons.calendar_month_outlined),
-        title: const Text('Календарь чувств'),
-        subtitle: const Text('Дни, чувства и повторяющиеся ситуации'),
+        title: Text(L.reviewCalendar),
+        subtitle: Text(L.practiceCalendarSub),
         onTap: openCalendar,
       ),
     ),
-    section('Моё состояние', Icons.favorite_outline, [
+    section(L.practiceSecState, Icons.favorite_outline, [
       entry('cr'),
       entry('check'),
       entry('evening'),
-      line('Круг и список чувств', () => openFeelings()),
-      line('Карточки самоуспокоения', calmDeck),
-      line('Обзор недели', weekReview),
+      line(L.practiceFeelingsCircle, () => openFeelings()),
+      line(L.homeBlockCalm, calmDeck),
+      line(L.reviewTitle, weekReview),
     ]),
-    section('Внутренняя семья', Icons.people_outline, [
-      line(
-        'Карта внутренних частей',
-        innerMap,
-        hint: 'Диалог от лица любящего родителя',
-      ),
+    section(L.practiceSecFamily, Icons.people_outline, [
+      line(L.homeBlockParts, innerMap, hint: L.practicePartsHint),
       entry('kid'),
       entry('teen'),
       entry('love'),
       entry('critic'),
     ]),
-    section('Поддержка', Icons.volunteer_activism_outlined, [
-      line('Мой план поддержки', support),
-      line('Попутчики', peers),
-      line(
-        'Личный блокнот',
-        meetingNotes,
-        hint: 'Заметки с групп, теги и мысли в цитаты',
-      ),
-      line('От чувства к просьбе', () => composeRequest()),
-      line('Напоминания', reminders),
+    section(L.practiceSecSupport, Icons.volunteer_activism_outlined, [
+      line(L.practiceSupportPlan, support),
+      line(L.practicePeers, peers),
+      line(L.tooltipNotebook, meetingNotes, hint: L.practiceNotebookHint),
+      line(L.practiceRequestTitle, () => composeRequest()),
+      line(L.remindersTitle, reminders),
     ]),
-    section('Путь любящего родителя', Icons.spa_outlined, [
-      for (final (i, p) in parentStages.indexed)
+    section(L.practiceSecParent, Icons.spa_outlined, [
+      for (final (i, p) in parentStagesL.indexed)
         line(
-          pathLabels[i],
-          () => journal('parent:$i', p.first, p.skip(1).toList()),
+          p[0],
+          () => journal(
+            'parent:$i',
+            practiceTitleLabel(parentStages[i].first),
+            parentStages[i].skip(1).toList(),
+          ),
           hint: p[1],
         ),
     ]),
-    section('Инструменты шагов', Icons.route_outlined, [
+    section(L.practiceSecTools, Icons.route_outlined, [
+      line(L.practiceAllSteps, allKits, hint: L.practiceAllStepsHint),
+      line(L.prayersTitle, prayers),
       line(
-        'Все 12 шагов',
-        allKits,
-        hint: 'Упражнения и тексты по каждому шагу',
-      ),
-      line('Молитвы и медитации', prayers),
-      line(
-        'Ежедневная инвентаризация',
+        L.practiceDailyInventory,
         () => startExercise('review'),
-        hint: 'Шаг 10 • короткий самоанализ',
+        hint: L.practiceDailyInventoryHint,
       ),
       if (hasInventory)
         line(
-          'Инвентаризация по тетради',
+          L.practiceFullInventoryTitle,
           fullInventory,
-          hint: 'Шаг 10 • вопросы из вашего EPUB',
+          hint: L.practiceFullInventoryHint,
         ),
-      line('Список благодарностей', () => startExercise('thanks')),
-      line('Утреннее намерение', () => startExercise('morning')),
+      line(L.ritualThanks, () => startExercise('thanks')),
+      line(L.ritualMorning, () => startExercise('morning')),
       line(
-        'Шаг 12 • опыт и служение',
+        L.practiceStep12Service,
         () => stepKit(12),
-        hint: 'Как делиться опытом и сохранять границы',
+        hint: L.practiceStep12ServiceHint,
       ),
-      line('Семейное дерево', quickPerson),
-      line('Инвентаризация обид', () => inventory(quick: true)),
-      line('Шаги 8 и 9', () => amends(quick: true)),
+      line(L.stepFamilyTree, quickPerson),
+      line(L.stepResentments, () => inventory(quick: true)),
+      line(L.practiceSteps89, () => amends(quick: true)),
     ]),
   ]);
 
@@ -222,16 +214,16 @@ class _PracticeTabsState extends State<PracticeTabs> {
           (id) =>
               (filter == null || id.startsWith('$filter:')) &&
               (query.isEmpty ||
-                  '${entryTitle(id)} ${(v.get(id) as Map).values.join(" ")}'
+                  '${entryTitleLabel(id)} ${(v.get(id) as Map).values.join(" ")}'
                       .toLowerCase()
                       .contains(query)),
         )
         .toList();
     return list([
       TextField(
-        decoration: const InputDecoration(
-          hintText: 'Поиск по записям',
-          prefixIcon: Icon(Icons.search),
+        decoration: InputDecoration(
+          hintText: L.historySearchHint,
+          prefixIcon: const Icon(Icons.search),
         ),
         onChanged: (s) => setState(() => query = s.trim().toLowerCase()),
       ),
@@ -252,8 +244,10 @@ class _PracticeTabsState extends State<PracticeTabs> {
                 child: ChoiceChip(
                   label: Text(
                     key == null
-                        ? 'Все'
-                        : '${key == "cr" ? "Кризисные" : practiceNames[key]}',
+                        ? L.historyChipAll
+                        : key == 'cr'
+                        ? L.historyChipCrisis
+                        : practiceTitleLabel(practiceNames[key]!),
                   ),
                   selected: filter == key,
                   onSelected: (_) => setState(() => filter = key),
@@ -263,13 +257,11 @@ class _PracticeTabsState extends State<PracticeTabs> {
         ),
       ),
       if (hits.isEmpty)
-        head(
-          all.isEmpty ? 'Здесь появятся ваши записи' : 'Нет подходящих записей',
-        ),
+        head(all.isEmpty ? L.historyEmpty : L.historyNoMatch),
       for (final id in hits)
         Card(
           child: ListTile(
-            title: Text(entryTitle(id)),
+            title: Text(entryTitleLabel(id)),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -291,9 +283,9 @@ class _PracticeTabsState extends State<PracticeTabs> {
         ),
       if (removedIds().isNotEmpty)
         tile(
-          'Недавно убранные',
+          L.historyRemoved,
           removedRecords,
-          sub: 'Вернуть запись, убранную из списка',
+          sub: L.historyRemovedSub,
           icon: Icons.restore_from_trash_outlined,
         ),
     ]);
@@ -306,7 +298,11 @@ class _PracticeTabsState extends State<PracticeTabs> {
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
         child: Row(
           children: [
-            for (final (i, name) in ['Обзор', 'Журнал', 'Счётчики'].indexed)
+            for (final (i, name) in [
+              L.practiceTabOverview,
+              L.practiceTabJournal,
+              L.practiceTabCounters,
+            ].indexed)
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -430,7 +426,7 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
       context: context,
       builder: (c) => AlertDialog(
         scrollable: true,
-        title: Text(id == null ? 'Новый счётчик' : 'Изменить счётчик'),
+        title: Text(id == null ? L.counterNew : L.counterEdit),
         content: Form(
           key: formKey,
           child: Column(
@@ -439,26 +435,25 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
               TextFormField(
                 controller: name,
                 autofocus: id == null,
-                decoration: const InputDecoration(
-                  labelText: 'Подпись',
-                  hintText: 'Например, трезвость',
+                decoration: InputDecoration(
+                  labelText: L.counterNameLabel,
+                  hintText: L.counterNameHint,
                 ),
                 validator: (s) => s == null || s.trim().isEmpty
-                    ? 'Укажите, что отслеживать'
+                    ? L.counterNameError
                     : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: date,
                 keyboardType: TextInputType.datetime,
-                validator: (s) => enteredDate(s ?? '') == null
-                    ? 'Введите дату не позже сегодня'
-                    : null,
+                validator: (s) =>
+                    enteredDate(s ?? '') == null ? L.counterDateError : null,
                 decoration: InputDecoration(
-                  labelText: 'Дата начала',
-                  helperText: 'ДД.ММ.ГГГГ',
+                  labelText: L.counterDateLabel,
+                  helperText: L.counterDateHelper,
                   suffixIcon: IconButton(
-                    tooltip: 'Календарь',
+                    tooltip: L.quickCalendar,
                     icon: const Icon(Icons.calendar_month_outlined),
                     onPressed: () async {
                       final chosen = await showDatePicker(
@@ -480,9 +475,9 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
         actions: [
           if (id != null)
             IconButton(
-              tooltip: 'Удалить счётчик',
+              tooltip: L.counterDelete,
               onPressed: () async {
-                if (await confirm('Удалить этот счётчик?') && c.mounted) {
+                if (await confirm(L.counterDeleteConfirm) && c.mounted) {
                   v.put(id, null);
                   Navigator.pop(c);
                 }
@@ -491,7 +486,7 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
             ),
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: const Text('Отмена'),
+            child: Text(L.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -503,7 +498,7 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
                 Navigator.pop(c);
               }
             },
-            child: const Text('Сохранить'),
+            child: Text(L.save),
           ),
         ],
       ),
@@ -517,13 +512,11 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
       FilledButton.icon(
         onPressed: () => form(),
         icon: const Icon(Icons.add),
-        label: const Text('Добавить счётчик'),
+        label: Text(L.counterAdd),
       ),
-      const Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
-        child: Text(
-          'Считаются календарные дни. В день начала счётчик показывает 0.',
-        ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(L.counterNote),
       ),
       for (final id in v.ids('date:'))
         Builder(
@@ -545,14 +538,14 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '$days ${daysLabel(days)}',
+                      daysText(days),
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
                         color: Theme.of(c).colorScheme.primary,
                       ),
                     ),
-                    Text('С ${dayNumber(d)}'),
+                    Text(L.counterSince(dayNumber(d))),
                   ],
                 ),
                 trailing: const Icon(Icons.edit_outlined),
@@ -593,21 +586,20 @@ String removedPreview(String id) =>
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
         .firstOrNull ??
-    'Без текста';
+    L.removedNoText;
 
 void removedRecords() => page(
-  'Недавно убранные',
+  L.historyRemoved,
   () => ListenableBuilder(
     listenable: v,
     builder: (c, _) {
       final ids = removedIds();
       return list([
-        if (ids.isEmpty)
-          const Text('Здесь появятся записи, которые вы убрали из списка.'),
+        if (ids.isEmpty) Text(L.removedEmpty),
         for (final id in ids)
           Card(
             child: ListTile(
-              title: Text(entryTitle(id)),
+              title: Text(entryTitleLabel(id)),
               subtitle: Text(
                 '${stamp(v.rows[id]['t'] as int)}\n${removedPreview(id)}',
                 maxLines: 3,
@@ -616,9 +608,9 @@ void removedRecords() => page(
               trailing: TextButton(
                 onPressed: () {
                   restoreRecord(id);
-                  say('Запись возвращена');
+                  say(L.removedRestoredMsg);
                 },
-                child: const Text('Вернуть'),
+                child: Text(L.removedRestore),
               ),
             ),
           ),

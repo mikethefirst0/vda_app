@@ -184,6 +184,70 @@ String fieldLabel(String field) => switch (field) {
   'Что ей нужно от меня' => L.fieldPartNeeds,
   'Что откликнулось' => L.meetingAfterResonated,
   'Что хочу попробовать' => L.meetingAfterTry,
+  'Что мне нужно' => L.fieldWhatINeed,
+  'О чём могу попросить' => L.fieldWhatICanAskFor,
+  'Чего я испугался?' => L.fieldKidAfraid,
+  'Что я хочу услышать?' => L.fieldKidHear,
+  'Как я позабочусь о себе?' => L.fieldKidCare,
+  'Где мне нужна свобода?' => L.fieldTeenFreedom,
+  'Какую границу обозначить?' => L.fieldTeenBoundary,
+  'Кто на моей стороне?' => L.fieldTeenAlly,
+  'Тёплые слова себе' => L.fieldLoveWords,
+  'Действие на сегодня' => L.fieldLoveAction,
+  'За что я себе благодарен?' => L.stepEveningQ1,
+  'Где мне было трудно?' => L.stepEveningQ2,
+  'Что можно исправить завтра?' => L.stepEveningQ3,
+  'Что произошло' => L.fieldCriticWhat,
+  'Что сказал Внутренний Критик' => L.fieldCriticSaid,
+  'Что я знаю точно, без оценок' => L.fieldCriticFacts,
+  'Как ответит Любящий Родитель' => L.fieldCriticParent,
+  'Мой следующий шаг' => L.fieldCriticNext,
+  'Что мне сейчас нужно' => L.fieldNeedNow,
+  'О чём я хочу попросить' => L.fieldAskFor,
+  'Кто' => L.fieldHurtWho,
+  'Последствия' => L.fieldHurtConsequences,
+  'Что мне было нужно' => L.fieldHurtNeeded,
+  'Мои границы' => L.fieldHurtBounds,
+  'Кому' => L.fieldAmendsTo,
+  'Какой ущерб причинил я' => L.fieldAmendsHarm,
+  'Готовность' => L.fieldAmendsReady,
+  'Риски для меня и других' => L.fieldAmendsRisks,
+  'Безопасный способ или отказ от контакта' => L.fieldAmendsSafe,
+  'Что сделано' => L.fieldAmendsDone,
+  'Результат' => L.fieldAmendsResult,
+  'Псевдоним' => L.fieldPersonAlias,
+  'Поколение' => L.fieldPersonGen,
+  'Роль' => L.fieldPersonRole,
+  'Повторяющиеся модели' => L.fieldPersonPatterns,
+  'Сильные стороны' => L.fieldPersonStrengths,
+  'Наблюдения' => L.fieldPersonNotes,
+  'Родство' => L.fieldEdgeKin,
+  'Близость, конфликт, контакт' => L.fieldEdgeContact,
+  'Как я замечаю, что мне трудно' => L.fieldSupportNotice,
+  'Что помогает мне вернуться в настоящее' => L.fieldSupportGround,
+  'Куда я могу перейти, чтобы быть в безопасности' => L.fieldSupportSafe,
+  'Какие слова мне важно услышать' => L.fieldSupportWords,
+  'Мой следующий небольшой шаг' => L.fieldSupportStep,
+  'Имя или псевдоним' => L.fieldPeerName,
+  'Телефон' => L.fieldPeerPhone,
+  'Когда можно связаться' => L.fieldPeerWhen,
+  'О чём можно попросить' => L.fieldPeerAsk,
+  'Где я могу выдохнуть?' => L.parentStageQ1,
+  'Что я могу изменить вокруг себя прямо сейчас?' => L.parentStageQ2,
+  'Какая часть меня сейчас говорит?' => L.parentStageQ3,
+  'Что она пытается защитить?' => L.parentStageQ4,
+  'Что меня огорчило или напугало?' => L.parentStageQ5,
+  'Что мне хотелось услышать от взрослого?' => L.parentStageQ6,
+  'Какого выбора мне не хватает?' => L.parentStageQ7,
+  'Как можно отстоять своё решение без нападения?' => L.parentStageQ8,
+  'Какая фраза звучит во мне?' => L.parentStageQ9,
+  'Как сказать то же самое с уважением к себе?' => L.parentStageQ10,
+  'Что я хочу сказать себе сейчас?' => L.parentStageQ11,
+  'Каким поступком я могу подтвердить эти слова?' => L.parentStageQ12,
+  'На что я не готов соглашаться?' => L.parentStageQ13,
+  'Моя короткая фраза для отказа' => L.parentStageQ14,
+  'Что сегодня помогло?' => L.parentStageQ15,
+  'Что я повторю завтра?' => L.parentStageQ16,
   _ => field,
 };
 
@@ -238,3 +302,151 @@ String searchGroupLabel(String group) => switch (group) {
   'Книги' => L.searchGroupBooks,
   _ => group,
 };
+
+bool get _isEn => effectiveLocale().languageCode == 'en';
+
+/// Localized title of a loving-parent journey stage (0-based); stored path
+/// labels in [pathLabels] and [parentStages] stay Russian.
+String parentStageTitleL(int index) => switch (index) {
+  0 => L.parentStageTitle1,
+  1 => L.parentStageTitle2,
+  2 => L.parentStageTitle3,
+  3 => L.parentStageTitle4,
+  4 => L.parentStageTitle5,
+  5 => L.parentStageTitle6,
+  6 => L.parentStageTitle7,
+  7 => L.parentStageTitle8,
+  _ => pathLabels[index],
+};
+
+/// Localized [title, question 1, question 2] of each journey stage.
+List<List<String>> get parentStagesL => [
+  for (final (i, p) in parentStages.indexed)
+    [parentStageTitleL(i), fieldLabel(p[1]), fieldLabel(p[2])],
+];
+
+/// Days count for display: «5 дней» / «5 days».
+String daysText(int n) => _isEn ? (n == 1 ? '1 day' : '$n days') : '$n ${daysLabel(n)}';
+
+/// Localized month name (1–12); stored month titles stay Russian.
+String monthTitle(int month) => switch (month) {
+  1 => L.month1,
+  2 => L.month2,
+  3 => L.month3,
+  4 => L.month4,
+  5 => L.month5,
+  6 => L.month6,
+  7 => L.month7,
+  8 => L.month8,
+  9 => L.month9,
+  10 => L.month10,
+  11 => L.month11,
+  12 => L.month12,
+  _ => monthTitles[month - 1],
+};
+
+/// Short weekday name, Monday first (0 = Mon).
+String weekdayShort(int index) => switch (index) {
+  0 => L.weekdayMon,
+  1 => L.weekdayTue,
+  2 => L.weekdayWed,
+  3 => L.weekdayThu,
+  4 => L.weekdayFri,
+  5 => L.weekdaySat,
+  _ => L.weekdaySun,
+};
+
+/// Field tips for a crisis entry; RU keeps the canonical [hints] list.
+List<String> get crisisHints => _isEn
+    ? [
+        L.crisisHint1,
+        L.crisisHint2,
+        L.crisisHint3,
+        L.crisisHint4,
+        L.crisisHint5,
+        L.crisisHint6,
+      ]
+    : hints;
+
+/// Feeling words offered as chips in the journal editor.
+List<String> get feelingsUi => _isEn
+    ? [
+        L.feeling1,
+        L.feeling2,
+        L.feeling3,
+        L.feeling4,
+        L.feeling5,
+        L.feeling6,
+        L.feeling7,
+        L.feeling8,
+        L.feeling9,
+        L.feeling10,
+        L.feeling11,
+        L.feeling12,
+        L.feeling13,
+        L.feeling14,
+        L.feeling15,
+        L.feeling16,
+        L.feeling17,
+        L.feeling18,
+        L.feeling19,
+        L.feeling20,
+        L.feeling21,
+        L.feeling22,
+        L.feeling23,
+        L.feeling24,
+      ]
+    : feelings;
+
+/// Situation tag suggestions in the journal editor; stored tags are free-form.
+List<String> get topicOptionsUi => _isEn
+    ? [
+        L.topic1,
+        L.topic2,
+        L.topic3,
+        L.topic4,
+        L.topic5,
+        L.topic6,
+        L.topic7,
+        L.topic8,
+        L.topic9,
+        L.topic10,
+        L.topic11,
+        L.topic12,
+      ]
+    : topicOptions;
+
+/// Need words offered when composing a request.
+List<String> get needWords => _isEn
+    ? [
+        L.need1,
+        L.need2,
+        L.need3,
+        L.need4,
+        L.need5,
+        L.need6,
+        L.need7,
+        L.need8,
+        L.need9,
+        L.need10,
+        L.need11,
+        L.need12,
+      ]
+    : needs;
+
+/// Ready-made request phrases.
+List<String> get requestPhrases => _isEn
+    ? [L.requestPhrase1, L.requestPhrase2, L.requestPhrase3, L.requestPhrase4]
+    : requests;
+
+/// The composed request sentence for display; storage keeps the fields.
+String composeRequestText(Map data) {
+  final f = (data[requestFields[0]] ?? '').toString().trim();
+  final n = (data[requestFields[1]] ?? '').toString().trim();
+  final r = (data[requestFields[2]] ?? '').toString().trim();
+  return [
+    if (f.isNotEmpty) _isEn ? L.requestTextFeel(f) : 'Сейчас я чувствую: $f.',
+    if (n.isNotEmpty) _isEn ? L.requestTextNeed(n) : 'Мне важно: $n.',
+    if (r.isNotEmpty) r,
+  ].join(' ');
+}

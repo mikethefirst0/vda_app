@@ -480,7 +480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'The English version is being translated step by step: navigation, the welcome tour, Settings, Appearance, the Today tab, the Books tab (library, book transfer and reader) and the Steps tab (steps and week plan, tools, calming cards, week review, inner parts, search) are already in English; the other sections will follow.';
+      'The English version is being translated step by step: navigation, the welcome tour, Settings, Appearance, the Today, Books, Steps and Practices tabs (overview, journal, counters, the entry editor, the feelings calendar and the request composer) are already in English; the other sections will follow.';
 
   @override
   String get homeBuilderTitle => 'Home screen';
@@ -2539,4 +2539,676 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parentStageTitle8 => 'Daily care';
+
+  @override
+  String get practiceTabOverview => 'Overview';
+
+  @override
+  String get practiceTabJournal => 'Journal';
+
+  @override
+  String get practiceTabCounters => 'Counters';
+
+  @override
+  String get practiceCalendarSub => 'Days, feelings and recurring situations';
+
+  @override
+  String get practiceSecState => 'How I am';
+
+  @override
+  String get practiceSecFamily => 'Inner family';
+
+  @override
+  String get practiceSecSupport => 'Support';
+
+  @override
+  String get practiceSecParent => 'Loving parent journey';
+
+  @override
+  String get practiceSecTools => 'Step tools';
+
+  @override
+  String get practiceFeelingsCircle => 'Feelings circle and list';
+
+  @override
+  String get practicePartsHint => 'Dialogue from the loving parent';
+
+  @override
+  String get practiceSupportPlan => 'My support plan';
+
+  @override
+  String get practicePeers => 'Companions';
+
+  @override
+  String get practiceNotebookHint =>
+      'Meeting notes, tags and thoughts saved as quotes';
+
+  @override
+  String get practiceAllSteps => 'All 12 steps';
+
+  @override
+  String get practiceAllStepsHint => 'Exercises and texts for every step';
+
+  @override
+  String get practiceDailyInventory => 'Daily inventory';
+
+  @override
+  String get practiceDailyInventoryHint => 'Step 10 • a short self-check';
+
+  @override
+  String get practiceFullInventoryHint => 'Step 10 • questions from your EPUB';
+
+  @override
+  String get practiceStep12Service => 'Step 12 • experience and service';
+
+  @override
+  String get practiceStep12ServiceHint =>
+      'How to share experience and keep boundaries';
+
+  @override
+  String get practiceSteps89 => 'Steps 8 and 9';
+
+  @override
+  String get parentStageQ1 => 'Where can I breathe out?';
+
+  @override
+  String get parentStageQ2 => 'What can I change around me right now?';
+
+  @override
+  String get parentStageQ3 => 'Which part of me is speaking right now?';
+
+  @override
+  String get parentStageQ4 => 'What is it trying to protect?';
+
+  @override
+  String get parentStageQ5 => 'What upset or scared me?';
+
+  @override
+  String get parentStageQ6 => 'What did I long to hear from an adult?';
+
+  @override
+  String get parentStageQ7 => 'What choice am I missing?';
+
+  @override
+  String get parentStageQ8 =>
+      'How can I stand up for my decision without attacking?';
+
+  @override
+  String get parentStageQ9 => 'Which phrase is sounding inside me?';
+
+  @override
+  String get parentStageQ10 =>
+      'How can I say the same thing with respect for myself?';
+
+  @override
+  String get parentStageQ11 => 'What do I want to say to myself right now?';
+
+  @override
+  String get parentStageQ12 => 'What action can confirm these words?';
+
+  @override
+  String get parentStageQ13 => 'What am I not willing to agree to?';
+
+  @override
+  String get parentStageQ14 => 'My short phrase for saying no';
+
+  @override
+  String get parentStageQ15 => 'What helped today?';
+
+  @override
+  String get parentStageQ16 => 'What will I repeat tomorrow?';
+
+  @override
+  String get historySearchHint => 'Search entries';
+
+  @override
+  String get historyChipAll => 'All';
+
+  @override
+  String get historyChipCrisis => 'Crisis';
+
+  @override
+  String get historyEmpty => 'Your entries will appear here';
+
+  @override
+  String get historyNoMatch => 'No matching entries';
+
+  @override
+  String get historyRemoved => 'Recently removed';
+
+  @override
+  String get historyRemovedSub => 'Bring back an entry removed from the list';
+
+  @override
+  String get removedEmpty =>
+      'Entries you remove from the list will appear here.';
+
+  @override
+  String get removedNoText => 'No text';
+
+  @override
+  String get removedRestore => 'Restore';
+
+  @override
+  String get removedRestoredMsg => 'Entry restored';
+
+  @override
+  String get counterNew => 'New counter';
+
+  @override
+  String get counterEdit => 'Edit counter';
+
+  @override
+  String get counterNameLabel => 'Label';
+
+  @override
+  String get counterNameHint => 'For example, sobriety';
+
+  @override
+  String get counterNameError => 'Say what to track';
+
+  @override
+  String get counterDateError => 'Enter a date no later than today';
+
+  @override
+  String get counterDateLabel => 'Start date';
+
+  @override
+  String get counterDateHelper => 'DD.MM.YYYY';
+
+  @override
+  String get counterDelete => 'Delete counter';
+
+  @override
+  String get counterDeleteConfirm => 'Delete this counter?';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get counterAdd => 'Add a counter';
+
+  @override
+  String get counterNote =>
+      'Calendar days are counted. On the start date the counter shows 0.';
+
+  @override
+  String counterSince(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String get editOneActionHint => 'One concrete action';
+
+  @override
+  String get editAllFeelings => 'All feelings';
+
+  @override
+  String get editTags => 'Tags';
+
+  @override
+  String get editSituationTags => 'Situation tags';
+
+  @override
+  String get editTagsSubNotebook => 'Optional • for searching the notebook';
+
+  @override
+  String get editTagsSubReview => 'Optional • for your personal review';
+
+  @override
+  String get editOwnTag => 'My own tag';
+
+  @override
+  String get editOwnLabel => 'My own tag';
+
+  @override
+  String get editTagPrompt => 'Short tag';
+
+  @override
+  String get editMyWording => 'My wording';
+
+  @override
+  String get editRequestEmpty => 'Pick words or write your own.';
+
+  @override
+  String get editRequestNote =>
+      'The text stays in the journal. Nothing is sent automatically.';
+
+  @override
+  String get editSaveClose => 'Save and close';
+
+  @override
+  String get editAppendPast => 'Add to a previous entry';
+
+  @override
+  String get editHistoryTitle => 'History';
+
+  @override
+  String get editRestoreVersion => 'Restore this version?';
+
+  @override
+  String get editVersionHistory => 'Version history';
+
+  @override
+  String get editRemoveConfirm =>
+      'Remove the entry from the list? Its history is kept.';
+
+  @override
+  String get editRemove => 'Remove from list';
+
+  @override
+  String get crisisHint1 => 'Briefly: what happened.';
+
+  @override
+  String get crisisHint2 => 'Fear, resentment, helplessness, shame, emptiness.';
+
+  @override
+  String get crisisHint3 =>
+      'What exactly flashed through your mind at that moment.';
+
+  @override
+  String get crisisHint4 => 'How self-criticism shows up in this situation.';
+
+  @override
+  String get crisisHint5 => 'What support or resource could help right now.';
+
+  @override
+  String get crisisHint6 =>
+      'A concrete step, phrase or thought to ease the tension.';
+
+  @override
+  String get feeling1 => 'Fear';
+
+  @override
+  String get feeling2 => 'Resentment';
+
+  @override
+  String get feeling3 => 'Helplessness';
+
+  @override
+  String get feeling4 => 'Shame';
+
+  @override
+  String get feeling5 => 'Emptiness';
+
+  @override
+  String get feeling6 => 'Anger';
+
+  @override
+  String get feeling7 => 'Anxiety';
+
+  @override
+  String get feeling8 => 'Sadness';
+
+  @override
+  String get feeling9 => 'Loneliness';
+
+  @override
+  String get feeling10 => 'Guilt';
+
+  @override
+  String get feeling11 => 'Confusion';
+
+  @override
+  String get feeling12 => 'Pain';
+
+  @override
+  String get feeling13 => 'Fatigue';
+
+  @override
+  String get feeling14 => 'Distrust';
+
+  @override
+  String get feeling15 => 'Envy';
+
+  @override
+  String get feeling16 => 'Disappointment';
+
+  @override
+  String get feeling17 => 'Calm';
+
+  @override
+  String get feeling18 => 'Relief';
+
+  @override
+  String get feeling19 => 'Joy';
+
+  @override
+  String get feeling20 => 'Tenderness';
+
+  @override
+  String get feeling21 => 'Pride';
+
+  @override
+  String get feeling22 => 'Interest';
+
+  @override
+  String get feeling23 => 'Hope';
+
+  @override
+  String get feeling24 => 'Gratitude';
+
+  @override
+  String get topic1 => 'Criticism';
+
+  @override
+  String get topic2 => 'Conflict';
+
+  @override
+  String get topic3 => 'Refusal';
+
+  @override
+  String get topic4 => 'Loneliness';
+
+  @override
+  String get topic5 => 'Haste';
+
+  @override
+  String get topic6 => 'Fatigue';
+
+  @override
+  String get topic7 => 'Boundaries';
+
+  @override
+  String get topic8 => 'Uncertainty';
+
+  @override
+  String get topic9 => 'Work';
+
+  @override
+  String get topic10 => 'Family';
+
+  @override
+  String get topic11 => 'Relationships';
+
+  @override
+  String get topic12 => 'Money';
+
+  @override
+  String get need1 => 'Safety';
+
+  @override
+  String get need2 => 'Rest';
+
+  @override
+  String get need3 => 'Acceptance';
+
+  @override
+  String get need4 => 'Clarity';
+
+  @override
+  String get need5 => 'Closeness';
+
+  @override
+  String get need6 => 'Space';
+
+  @override
+  String get need7 => 'Respect';
+
+  @override
+  String get need8 => 'Support';
+
+  @override
+  String get need9 => 'Choice';
+
+  @override
+  String get need10 => 'Silence';
+
+  @override
+  String get need11 => 'Care';
+
+  @override
+  String get need12 => 'Movement';
+
+  @override
+  String get requestPhrase1 =>
+      'Can you listen to me for five minutes without advice?';
+
+  @override
+  String get requestPhrase2 => 'Can we agree on a time to talk?';
+
+  @override
+  String get requestPhrase3 =>
+      'I need a pause. Let\'s come back to this later.';
+
+  @override
+  String get requestPhrase4 => 'Can you just stay with me?';
+
+  @override
+  String requestTextFeel(String v) {
+    return 'Right now I feel: $v.';
+  }
+
+  @override
+  String requestTextNeed(String v) {
+    return 'What matters to me: $v.';
+  }
+
+  @override
+  String get calendarTitle => 'My observations';
+
+  @override
+  String get month1 => 'January';
+
+  @override
+  String get month2 => 'February';
+
+  @override
+  String get month3 => 'March';
+
+  @override
+  String get month4 => 'April';
+
+  @override
+  String get month5 => 'May';
+
+  @override
+  String get month6 => 'June';
+
+  @override
+  String get month7 => 'July';
+
+  @override
+  String get month8 => 'August';
+
+  @override
+  String get month9 => 'September';
+
+  @override
+  String get month10 => 'October';
+
+  @override
+  String get month11 => 'November';
+
+  @override
+  String get month12 => 'December';
+
+  @override
+  String get calendarPrevMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String get calendarReport => 'For the month';
+
+  @override
+  String calendarDaySemantics(String date, int n) {
+    return '$date, entries: $n';
+  }
+
+  @override
+  String get calendarDotsTitle => 'What the dots mean';
+
+  @override
+  String get calendarDotsNote =>
+      'Up to three feeling groups per day. A plain dot means an entry without a recognised group.';
+
+  @override
+  String get calendarToday => 'To today';
+
+  @override
+  String get calendarDayEmpty => 'No entries for this day.';
+
+  @override
+  String get calendarMarkFeelings => 'Mark feelings';
+
+  @override
+  String calendarStats(int entries, int days) {
+    return 'Entries: $entries • days: $days';
+  }
+
+  @override
+  String get calendarReportNote =>
+      'Only the words and tags you entered are counted, once per entry. This is not a judgement or a conclusion about causes. Tap a row to see examples.';
+
+  @override
+  String get calendarSituations => 'Situations and triggers';
+
+  @override
+  String get calendarSituationsEmpty =>
+      'Add tags in a crisis entry, the self-check or the Critic journal.';
+
+  @override
+  String get calendarFeelingsEmpty => 'Fill in “My feelings” to see a summary.';
+
+  @override
+  String calendarCountOf(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get fieldWhatINeed => 'What I need';
+
+  @override
+  String get fieldWhatICanAskFor => 'What I can ask for';
+
+  @override
+  String get fieldKidAfraid => 'What am I afraid of?';
+
+  @override
+  String get fieldKidHear => 'What do I want to hear?';
+
+  @override
+  String get fieldKidCare => 'How will I take care of myself?';
+
+  @override
+  String get fieldTeenFreedom => 'Where do I need freedom?';
+
+  @override
+  String get fieldTeenBoundary => 'Which boundary do I need to set?';
+
+  @override
+  String get fieldTeenAlly => 'Who is on my side?';
+
+  @override
+  String get fieldLoveWords => 'Kind words to myself';
+
+  @override
+  String get fieldLoveAction => 'One action for today';
+
+  @override
+  String get fieldCriticWhat => 'What happened';
+
+  @override
+  String get fieldCriticSaid => 'What the Inner Critic said';
+
+  @override
+  String get fieldCriticFacts => 'What I know for sure, without judgements';
+
+  @override
+  String get fieldCriticParent => 'How the Loving Parent would answer';
+
+  @override
+  String get fieldCriticNext => 'My next step';
+
+  @override
+  String get fieldNeedNow => 'What I need right now';
+
+  @override
+  String get fieldAskFor => 'What I want to ask for';
+
+  @override
+  String get fieldHurtWho => 'Who';
+
+  @override
+  String get fieldHurtConsequences => 'Consequences';
+
+  @override
+  String get fieldHurtNeeded => 'What I needed';
+
+  @override
+  String get fieldHurtBounds => 'My boundaries';
+
+  @override
+  String get fieldAmendsTo => 'To whom';
+
+  @override
+  String get fieldAmendsHarm => 'What harm I caused';
+
+  @override
+  String get fieldAmendsReady => 'Willingness';
+
+  @override
+  String get fieldAmendsRisks => 'Risks to me and others';
+
+  @override
+  String get fieldAmendsSafe => 'A safe way, or no contact';
+
+  @override
+  String get fieldAmendsDone => 'What was done';
+
+  @override
+  String get fieldAmendsResult => 'Result';
+
+  @override
+  String get fieldPersonAlias => 'Alias';
+
+  @override
+  String get fieldPersonGen => 'Generation';
+
+  @override
+  String get fieldPersonRole => 'Role';
+
+  @override
+  String get fieldPersonPatterns => 'Repeating patterns';
+
+  @override
+  String get fieldPersonStrengths => 'Strengths';
+
+  @override
+  String get fieldPersonNotes => 'Observations';
+
+  @override
+  String get fieldEdgeKin => 'Relationship';
+
+  @override
+  String get fieldEdgeContact => 'Closeness, conflict, contact';
+
+  @override
+  String get fieldSupportNotice => 'How I notice things are hard';
+
+  @override
+  String get fieldSupportGround => 'What helps me come back to the present';
+
+  @override
+  String get fieldSupportSafe => 'Where I can go to be safe';
+
+  @override
+  String get fieldSupportWords => 'What words I need to hear';
+
+  @override
+  String get fieldSupportStep => 'My next small step';
+
+  @override
+  String get fieldPeerName => 'Name or alias';
+
+  @override
+  String get fieldPeerPhone => 'Phone';
+
+  @override
+  String get fieldPeerWhen => 'When to reach out';
+
+  @override
+  String get fieldPeerAsk => 'What I can ask for';
 }

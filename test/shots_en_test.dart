@@ -210,4 +210,32 @@ void main() {
     await t.pumpAndSettle();
     await shot(t, 'en-17-search');
   }, skip: !shots);
+
+  testWidgets('en-18 Practices overview, entry editor and feelings calendar', (
+    t,
+  ) async {
+    final now = DateTime.now();
+    pref('date:1000', {
+      'name': 'Sobriety',
+      'date': now.subtract(const Duration(days: 5)).toIso8601String(),
+    });
+    pref('cr:${now.microsecondsSinceEpoch}', {
+      'Ситуация': 'Too many meetings before noon',
+      'Мои чувства': 'Fear, Anxiety',
+      'Мысли': 'I will not keep up with everything',
+      'Что можно сделать': 'Take a ten-minute walk and breathe',
+    });
+    await start(t);
+    await press(t, find.text('Practices'));
+    await shot(t, 'en-18-practices');
+    await press(t, find.text('Journal'));
+    // The card title is the last occurrence (search, chips, then cards).
+    await press(t, find.text('Crisis entry').last);
+    await shot(t, 'en-19-editor');
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    await press(t, find.text('Overview'));
+    await press(t, find.text('Feelings calendar'));
+    await shot(t, 'en-20-calendar');
+  }, skip: !shots);
 }

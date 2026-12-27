@@ -114,7 +114,7 @@ Widget crisisButtons() => LayoutBuilder(
     );
     final primary = FilledButton(
       style: shape,
-      onPressed: () => journal('cr', 'Кризисная', crisis, tips: hints),
+      onPressed: () => journal('cr', 'Кризисная', crisis, tips: crisisHints),
       child: Text(L.homeCrisisFill, textAlign: TextAlign.center),
     );
     final secondary = FilledButton.tonal(

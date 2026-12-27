@@ -57,10 +57,10 @@ void reopenEntry(String id) {
   }.toList();
   edit(
     id,
-    entryTitle(id),
+    entryTitleLabel(id),
     fields,
     request: kind == 'request',
-    tips: kind == 'cr' && fields.length == crisis.length ? hints : null,
+    tips: kind == 'cr' && fields.length == crisis.length ? crisisHints : null,
   );
 }
 
@@ -100,7 +100,7 @@ const criticFields = [
   'Как ответит Любящий Родитель',
   'Мой следующий шаг',
 ];
-void critic() => journal('critic', 'Внутренний Критик', criticFields);
+void critic() => journal('critic', L.fieldInnerCritic, criticFields);
 List<String> journalIds() => v
     .ids('')
     .where(
@@ -146,7 +146,7 @@ List<MapEntry<String, List<String>>> ranked(
   });
 }
 
-void openCalendar() => page('Мои наблюдения', () => EmotionCalendar());
+void openCalendar() => page(L.calendarTitle, () => EmotionCalendar());
 
 class EmotionCalendar extends StatefulWidget {
   const EmotionCalendar({super.key});
@@ -165,7 +165,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
   });
   Widget record(String id) => Card(
     child: ListTile(
-      title: Text(entryTitle(id)),
+      title: Text(entryTitleLabel(id)),
       subtitle: Text(
         [
           dayNumber(entryDay(id)),
@@ -201,7 +201,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              trailing: Text('${row.value.length} из ${ids.length}'),
+              trailing: Text(L.calendarCountOf(row.value.length, ids.length)),
               children: [for (final id in row.value) record(id)],
             ),
           ),
@@ -243,7 +243,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
         colors.add(here ? scheme.onPrimary : scheme.primary);
       }
       return Semantics(
-        label: '${dateLabel(date)}, записей: ${entries.length}',
+        label: L.calendarDaySemantics(dateText(date), entries.length),
         selected: here,
         child: InkWell(
           key: ValueKey('calendar-$day'),
@@ -308,19 +308,19 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
       Row(
         children: [
           IconButton(
-            tooltip: 'Прошлый месяц',
+            tooltip: L.calendarPrevMonth,
             onPressed: () => shift(-1),
             icon: const Icon(Icons.chevron_left),
           ),
           Expanded(
             child: Text(
-              '${monthTitles[first.month - 1]} ${first.year}',
+              '${monthTitle(first.month)} ${first.year}',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
           IconButton(
-            tooltip: 'Следующий месяц',
+            tooltip: L.calendarNextMonth,
             onPressed: DateUtils.isSameMonth(selected, today)
                 ? null
                 : () => shift(1),
@@ -331,9 +331,9 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
       Center(
         child: SegmentedButton<bool>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: false, label: Text('Календарь')),
-            ButtonSegment(value: true, label: Text('За месяц')),
+          segments: [
+            ButtonSegment(value: false, label: Text(L.quickCalendar)),
+            ButtonSegment(value: true, label: Text(L.calendarReport)),
           ],
           selected: {report},
           onSelectionChanged: (s) => setState(() => report = s.first),
@@ -343,8 +343,8 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
       if (!report) ...[
         Row(
           children: [
-            for (final s in ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'])
-              Expanded(child: Center(child: Text(s))),
+            for (var w = 0; w < 7; w++)
+              Expanded(child: Center(child: Text(weekdayShort(w)))),
           ],
         ),
         for (int i = 0; i < first.weekday - 1 + length; i += 7)
@@ -364,7 +364,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
             ),
           ),
         ExpansionTile(
-          title: const Text('Что означают точки'),
+          title: Text(L.calendarDotsTitle),
           children: [
             Wrap(
               spacing: 10,
@@ -384,45 +384,41 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
                   ),
               ],
             ),
-            const Text(
-              'До трёх групп чувств за день. Однотонная метка означает запись без распознанной группы.',
-            ),
+            Text(L.calendarDotsNote),
           ],
         ),
         Row(
           children: [
-            Expanded(child: head(dateLabel(selected))),
+            Expanded(child: head(dateText(selected))),
             TextButton(
               onPressed: () => setState(() => selected = today),
-              child: const Text('К сегодня'),
+              child: Text(L.calendarToday),
             ),
           ],
         ),
-        if (selectedIds.isEmpty) const Text('На этот день записей нет.'),
+        if (selectedIds.isEmpty) Text(L.calendarDayEmpty),
         for (final id in selectedIds) record(id),
         if (selected == today)
           FilledButton.icon(
             onPressed: () =>
-                journal('check', 'Как я сейчас?', practiceFields['check']!),
+                journal('check', L.checkTitle, practiceFields['check']!),
             icon: const Icon(Icons.add),
-            label: const Text('Отметить чувства'),
+            label: Text(L.calendarMarkFeelings),
           ),
       ] else ...[
-        head('Записей: ${ids.length} • дней: ${days.length}'),
-        const Text(
-          'Считаются только указанные вами слова и метки, один раз на запись. Это не оценка и не вывод о причинах. Нажмите строку, чтобы увидеть примеры.',
-        ),
+        head(L.calendarStats(ids.length, days.length)),
+        Text(L.calendarReportNote),
         ranking(
-          'Ситуации и триггеры',
+          L.calendarSituations,
           ids,
           topics,
-          'Добавьте метки в кризисной, самопроверке или дневнике Критика.',
+          L.calendarSituationsEmpty,
         ),
         ranking(
-          'Чувства',
+          L.reviewFeelings,
           ids,
           moods,
-          'Заполните поле «Мои чувства», чтобы увидеть сводку.',
+          L.calendarFeelingsEmpty,
         ),
       ],
     ]);

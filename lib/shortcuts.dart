@@ -19,7 +19,7 @@ Future<void> runShortcut(String? action, {required bool locked}) async {
   }
   switch (action) {
     case 'crisis':
-      edit('cr:${uid()}', 'Кризисная', crisis, tips: hints);
+      edit('cr:${uid()}', 'Кризисная', crisis, tips: crisisHints);
     case 'timer':
       openTimer();
     case 'quiet':

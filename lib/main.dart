@@ -361,9 +361,7 @@ void edit(
                 controller: controls[f],
                 minLines: answer && i == 0 ? 5 : 2,
                 decoration: request && f == requestFields[2]
-                    ? const InputDecoration(
-                        hintText: 'Одно конкретное действие',
-                      )
+                    ? InputDecoration(hintText: L.editOneActionHint)
                     : null,
                 maxLines: null,
                 onChanged: (x) {
@@ -375,7 +373,7 @@ void edit(
                 Wrap(
                   spacing: 5,
                   children: [
-                    for (final word in (i == 1 ? needs : requests))
+                    for (final word in (i == 1 ? needWords : requestPhrases))
                       ActionChip(
                         label: Text(word, maxLines: 3),
                         onPressed: () {
@@ -403,7 +401,7 @@ void edit(
                   children: [
                     ActionChip(
                       avatar: const Icon(Icons.donut_large, size: 17),
-                      label: const Text('Все чувства'),
+                      label: Text(L.editAllFeelings),
                       onPressed: () async {
                         final selected = await openFeelings(pick: true);
                         if (!c.mounted ||
@@ -422,7 +420,7 @@ void edit(
                         change();
                       },
                     ),
-                    for (final x in feelings.take(8))
+                    for (final x in feelingsUi.take(8))
                       ActionChip(
                         label: Text(x),
                         onPressed: () {
@@ -446,19 +444,19 @@ void edit(
             'meeting',
           ].contains(kind))
             ExpansionTile(
-              title: Text(meeting ? 'Теги' : 'Метки ситуации'),
+              title: Text(meeting ? L.editTags : L.editSituationTags),
               subtitle: Text(
                 (data['_topics'] as List?)?.join(' • ') ??
                     (meeting
-                        ? 'Необязательно • для поиска в блокноте'
-                        : 'Необязательно • для личного обзора'),
+                        ? L.editTagsSubNotebook
+                        : L.editTagsSubReview),
               ),
               children: [
                 Wrap(
                   spacing: 6,
                   children: [
                     for (final tag in <String>{
-                      ...(meeting ? meetingTagOptions : topicOptions),
+                      ...(meeting ? meetingTagOptions : topicOptionsUi),
                       ...List<String>.from(data['_topics'] ?? []),
                     })
                       FilterChip(
@@ -480,9 +478,9 @@ void edit(
                       ),
                     ActionChip(
                       avatar: const Icon(Icons.add, size: 17),
-                      label: Text(meeting ? 'Свой тег' : 'Своя метка'),
+                      label: Text(meeting ? L.editOwnTag : L.editOwnLabel),
                       onPressed: () async {
-                        final tag = await ask('Короткая метка');
+                        final tag = await ask(L.editTagPrompt);
                         if (tag == null || tag.isEmpty || !c.mounted) {
                           return;
                         }
@@ -500,18 +498,16 @@ void edit(
               ],
             ),
           if (request) ...[
-            head('Моя формулировка'),
+            head(L.editMyWording),
             ListenableBuilder(
               listenable: Listenable.merge(controls.values.toList()),
               builder: (_, _) => SelectableText(
-                requestText(data).isEmpty
-                    ? 'Выберите слова или напишите свои.'
-                    : requestText(data),
+                composeRequestText(data).isEmpty
+                    ? L.editRequestEmpty
+                    : composeRequestText(data),
               ),
             ),
-            const Text(
-              'Текст остаётся в журнале. Автоматической отправки нет.',
-            ),
+            Text(L.editRequestNote),
           ],
           const SizedBox(height: 16),
           FilledButton(
@@ -519,11 +515,11 @@ void edit(
               commit();
               Navigator.pop(c);
             },
-            child: const Text('Сохранить и закрыть'),
+            child: Text(L.editSaveClose),
           ),
           if (extra != null) ...extra(),
           if (past != null && v.ids('$past:').any((k) => k != id)) ...[
-            head('Дополнить прошлую запись'),
+            head(L.editAppendPast),
             for (final old in v.ids('$past:'))
               if (old != id)
                 tile(
@@ -539,14 +535,14 @@ void edit(
           if (v.rows[id] != null)
             TextButton(
               onPressed: () => page(
-                'История',
+                L.editHistoryTitle,
                 () => list([
                   for (final r in v.rows[id]['h'])
                     if (r['v'] is Map)
                       tile(
                         stamp(r['t']),
                         () async {
-                          if (await confirm('Вернуть эту версию?')) {
+                          if (await confirm(L.editRestoreVersion)) {
                             timer?.cancel();
                             dirty = false;
                             v.put(id, r['v']);
@@ -560,21 +556,19 @@ void edit(
                       ),
                 ]),
               ),
-              child: const Text('История версий'),
+              child: Text(L.editVersionHistory),
             ),
           if (v.get(id) != null)
             TextButton(
               onPressed: () async {
-                if (await confirm(
-                  'Убрать запись из списка? История сохранится.',
-                )) {
+                if (await confirm(L.editRemoveConfirm)) {
                   dirty = false;
                   timer?.cancel();
                   v.put(id, null);
                   nav.currentState!.pop();
                 }
               },
-              child: const Text('Убрать из списка'),
+              child: Text(L.editRemove),
             ),
         ]),
       ),
@@ -789,7 +783,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                         'cr:${uid()}',
                         L.crisisTitle,
                         crisis,
-                        tips: hints,
+                        tips: crisisHints,
                       ),
                     ),
                 ])

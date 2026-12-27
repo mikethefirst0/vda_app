@@ -38,22 +38,13 @@ const requests = [
   'Мне нужна пауза. Давай вернёмся к этому позже.',
   'Можешь просто побыть рядом?',
 ];
-String requestText(Map data) {
-  final f = (data[requestFields[0]] ?? '').toString().trim();
-  final n = (data[requestFields[1]] ?? '').toString().trim();
-  final r = (data[requestFields[2]] ?? '').toString().trim();
-  return [
-    if (f.isNotEmpty) 'Сейчас я чувствую: $f.',
-    if (n.isNotEmpty) 'Мне важно: $n.',
-    if (r.isNotEmpty) r,
-  ].join(' ');
-}
+String requestText(Map data) => composeRequestText(data);
 
 void composeRequest([List<String> initial = const []]) {
   final id = 'request:${uid()}';
   edit(
     id,
-    'От чувства к просьбе',
+    L.practiceRequestTitle,
     requestFields,
     past: 'request',
     seed: {'Мои чувства': initial.join(', ')},
@@ -152,7 +143,8 @@ List<Widget> peerCards() => [
                         label: const Text('Набрать'),
                       ),
                       TextButton.icon(
-                        onPressed: () => draftFor(number, requests.first),
+                        onPressed: () =>
+                            draftFor(number, requestPhrases.first),
                         icon: const Icon(Icons.sms_outlined),
                         label: const Text('Черновик SMS'),
                       ),

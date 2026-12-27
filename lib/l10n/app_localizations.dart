@@ -968,7 +968,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageNote.
   ///
   /// In ru, this message translates to:
-  /// **'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня», «Книги» (библиотека, перенос книг и читалка) и «Шаги» (шаги и план недель, инструменты, самоуспокоение, обзор недели, внутренние части, поиск) уже на английском, остальные разделы — следом.'**
+  /// **'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня», «Книги», «Шаги» и «Практики» (обзор, журнал, счётчики, редактор, календарь чувств, просьба) уже на английском, остальные разделы — следом.'**
   String get languageNote;
 
   /// No description provided for @homeBuilderTitle.
@@ -4708,6 +4708,1296 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ежедневная забота'**
   String get parentStageTitle8;
+
+  /// No description provided for @practiceTabOverview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обзор'**
+  String get practiceTabOverview;
+
+  /// No description provided for @practiceTabJournal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал'**
+  String get practiceTabJournal;
+
+  /// No description provided for @practiceTabCounters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счётчики'**
+  String get practiceTabCounters;
+
+  /// No description provided for @practiceCalendarSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дни, чувства и повторяющиеся ситуации'**
+  String get practiceCalendarSub;
+
+  /// No description provided for @practiceSecState.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моё состояние'**
+  String get practiceSecState;
+
+  /// No description provided for @practiceSecFamily.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внутренняя семья'**
+  String get practiceSecFamily;
+
+  /// No description provided for @practiceSecSupport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поддержка'**
+  String get practiceSecSupport;
+
+  /// No description provided for @practiceSecParent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Путь любящего родителя'**
+  String get practiceSecParent;
+
+  /// No description provided for @practiceSecTools.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инструменты шагов'**
+  String get practiceSecTools;
+
+  /// No description provided for @practiceFeelingsCircle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Круг и список чувств'**
+  String get practiceFeelingsCircle;
+
+  /// No description provided for @practicePartsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диалог от лица любящего родителя'**
+  String get practicePartsHint;
+
+  /// No description provided for @practiceSupportPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мой план поддержки'**
+  String get practiceSupportPlan;
+
+  /// No description provided for @practicePeers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попутчики'**
+  String get practicePeers;
+
+  /// No description provided for @practiceNotebookHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки с групп, теги и мысли в цитаты'**
+  String get practiceNotebookHint;
+
+  /// No description provided for @practiceAllSteps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все 12 шагов'**
+  String get practiceAllSteps;
+
+  /// No description provided for @practiceAllStepsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Упражнения и тексты по каждому шагу'**
+  String get practiceAllStepsHint;
+
+  /// No description provided for @practiceDailyInventory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневная инвентаризация'**
+  String get practiceDailyInventory;
+
+  /// No description provided for @practiceDailyInventoryHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг 10 • короткий самоанализ'**
+  String get practiceDailyInventoryHint;
+
+  /// No description provided for @practiceFullInventoryHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг 10 • вопросы из вашего EPUB'**
+  String get practiceFullInventoryHint;
+
+  /// No description provided for @practiceStep12Service.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг 12 • опыт и служение'**
+  String get practiceStep12Service;
+
+  /// No description provided for @practiceStep12ServiceHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как делиться опытом и сохранять границы'**
+  String get practiceStep12ServiceHint;
+
+  /// No description provided for @practiceSteps89.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаги 8 и 9'**
+  String get practiceSteps89;
+
+  /// No description provided for @parentStageQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где я могу выдохнуть?'**
+  String get parentStageQ1;
+
+  /// No description provided for @parentStageQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я могу изменить вокруг себя прямо сейчас?'**
+  String get parentStageQ2;
+
+  /// No description provided for @parentStageQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какая часть меня сейчас говорит?'**
+  String get parentStageQ3;
+
+  /// No description provided for @parentStageQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что она пытается защитить?'**
+  String get parentStageQ4;
+
+  /// No description provided for @parentStageQ5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что меня огорчило или напугало?'**
+  String get parentStageQ5;
+
+  /// No description provided for @parentStageQ6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что мне хотелось услышать от взрослого?'**
+  String get parentStageQ6;
+
+  /// No description provided for @parentStageQ7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какого выбора мне не хватает?'**
+  String get parentStageQ7;
+
+  /// No description provided for @parentStageQ8.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как можно отстоять своё решение без нападения?'**
+  String get parentStageQ8;
+
+  /// No description provided for @parentStageQ9.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какая фраза звучит во мне?'**
+  String get parentStageQ9;
+
+  /// No description provided for @parentStageQ10.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как сказать то же самое с уважением к себе?'**
+  String get parentStageQ10;
+
+  /// No description provided for @parentStageQ11.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я хочу сказать себе сейчас?'**
+  String get parentStageQ11;
+
+  /// No description provided for @parentStageQ12.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каким поступком я могу подтвердить эти слова?'**
+  String get parentStageQ12;
+
+  /// No description provided for @parentStageQ13.
+  ///
+  /// In ru, this message translates to:
+  /// **'На что я не готов соглашаться?'**
+  String get parentStageQ13;
+
+  /// No description provided for @parentStageQ14.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моя короткая фраза для отказа'**
+  String get parentStageQ14;
+
+  /// No description provided for @parentStageQ15.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сегодня помогло?'**
+  String get parentStageQ15;
+
+  /// No description provided for @parentStageQ16.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я повторю завтра?'**
+  String get parentStageQ16;
+
+  /// No description provided for @historySearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по записям'**
+  String get historySearchHint;
+
+  /// No description provided for @historyChipAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get historyChipAll;
+
+  /// No description provided for @historyChipCrisis.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кризисные'**
+  String get historyChipCrisis;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся ваши записи'**
+  String get historyEmpty;
+
+  /// No description provided for @historyNoMatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет подходящих записей'**
+  String get historyNoMatch;
+
+  /// No description provided for @historyRemoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недавно убранные'**
+  String get historyRemoved;
+
+  /// No description provided for @historyRemovedSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть запись, убранную из списка'**
+  String get historyRemovedSub;
+
+  /// No description provided for @removedEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся записи, которые вы убрали из списка.'**
+  String get removedEmpty;
+
+  /// No description provided for @removedNoText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без текста'**
+  String get removedNoText;
+
+  /// No description provided for @removedRestore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть'**
+  String get removedRestore;
+
+  /// No description provided for @removedRestoredMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запись возвращена'**
+  String get removedRestoredMsg;
+
+  /// No description provided for @counterNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый счётчик'**
+  String get counterNew;
+
+  /// No description provided for @counterEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить счётчик'**
+  String get counterEdit;
+
+  /// No description provided for @counterNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись'**
+  String get counterNameLabel;
+
+  /// No description provided for @counterNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, трезвость'**
+  String get counterNameHint;
+
+  /// No description provided for @counterNameError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите, что отслеживать'**
+  String get counterNameError;
+
+  /// No description provided for @counterDateError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите дату не позже сегодня'**
+  String get counterDateError;
+
+  /// No description provided for @counterDateLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата начала'**
+  String get counterDateLabel;
+
+  /// No description provided for @counterDateHelper.
+  ///
+  /// In ru, this message translates to:
+  /// **'ДД.ММ.ГГГГ'**
+  String get counterDateHelper;
+
+  /// No description provided for @counterDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить счётчик'**
+  String get counterDelete;
+
+  /// No description provided for @counterDeleteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить этот счётчик?'**
+  String get counterDeleteConfirm;
+
+  /// No description provided for @save.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get save;
+
+  /// No description provided for @counterAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить счётчик'**
+  String get counterAdd;
+
+  /// No description provided for @counterNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Считаются календарные дни. В день начала счётчик показывает 0.'**
+  String get counterNote;
+
+  /// No description provided for @counterSince.
+  ///
+  /// In ru, this message translates to:
+  /// **'С {date}'**
+  String counterSince(String date);
+
+  /// No description provided for @editOneActionHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одно конкретное действие'**
+  String get editOneActionHint;
+
+  /// No description provided for @editAllFeelings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все чувства'**
+  String get editAllFeelings;
+
+  /// No description provided for @editTags.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги'**
+  String get editTags;
+
+  /// No description provided for @editSituationTags.
+  ///
+  /// In ru, this message translates to:
+  /// **'Метки ситуации'**
+  String get editSituationTags;
+
+  /// No description provided for @editTagsSubNotebook.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно • для поиска в блокноте'**
+  String get editTagsSubNotebook;
+
+  /// No description provided for @editTagsSubReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно • для личного обзора'**
+  String get editTagsSubReview;
+
+  /// No description provided for @editOwnTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свой тег'**
+  String get editOwnTag;
+
+  /// No description provided for @editOwnLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Своя метка'**
+  String get editOwnLabel;
+
+  /// No description provided for @editTagPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Короткая метка'**
+  String get editTagPrompt;
+
+  /// No description provided for @editMyWording.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моя формулировка'**
+  String get editMyWording;
+
+  /// No description provided for @editRequestEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите слова или напишите свои.'**
+  String get editRequestEmpty;
+
+  /// No description provided for @editRequestNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст остаётся в журнале. Автоматической отправки нет.'**
+  String get editRequestNote;
+
+  /// No description provided for @editSaveClose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить и закрыть'**
+  String get editSaveClose;
+
+  /// No description provided for @editAppendPast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнить прошлую запись'**
+  String get editAppendPast;
+
+  /// No description provided for @editHistoryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get editHistoryTitle;
+
+  /// No description provided for @editRestoreVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть эту версию?'**
+  String get editRestoreVersion;
+
+  /// No description provided for @editVersionHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История версий'**
+  String get editVersionHistory;
+
+  /// No description provided for @editRemoveConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать запись из списка? История сохранится.'**
+  String get editRemoveConfirm;
+
+  /// No description provided for @editRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать из списка'**
+  String get editRemove;
+
+  /// No description provided for @crisisHint1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кратко: что произошло.'**
+  String get crisisHint1;
+
+  /// No description provided for @crisisHint2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страх, обида, беспомощность, стыд, пустота.'**
+  String get crisisHint2;
+
+  /// No description provided for @crisisHint3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что именно промелькнуло в голове в этот момент.'**
+  String get crisisHint3;
+
+  /// No description provided for @crisisHint4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как в этой ситуации проявляется критика к самому себе.'**
+  String get crisisHint4;
+
+  /// No description provided for @crisisHint5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какая поддержка или ресурс могла бы помочь прямо сейчас.'**
+  String get crisisHint5;
+
+  /// No description provided for @crisisHint6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конкретный шаг, фраза или мысль для снижения напряжения.'**
+  String get crisisHint6;
+
+  /// No description provided for @feeling1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страх'**
+  String get feeling1;
+
+  /// No description provided for @feeling2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обида'**
+  String get feeling2;
+
+  /// No description provided for @feeling3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Беспомощность'**
+  String get feeling3;
+
+  /// No description provided for @feeling4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стыд'**
+  String get feeling4;
+
+  /// No description provided for @feeling5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пустота'**
+  String get feeling5;
+
+  /// No description provided for @feeling6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Злость'**
+  String get feeling6;
+
+  /// No description provided for @feeling7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тревога'**
+  String get feeling7;
+
+  /// No description provided for @feeling8.
+  ///
+  /// In ru, this message translates to:
+  /// **'Грусть'**
+  String get feeling8;
+
+  /// No description provided for @feeling9.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одиночество'**
+  String get feeling9;
+
+  /// No description provided for @feeling10.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вина'**
+  String get feeling10;
+
+  /// No description provided for @feeling11.
+  ///
+  /// In ru, this message translates to:
+  /// **'Растерянность'**
+  String get feeling11;
+
+  /// No description provided for @feeling12.
+  ///
+  /// In ru, this message translates to:
+  /// **'Боль'**
+  String get feeling12;
+
+  /// No description provided for @feeling13.
+  ///
+  /// In ru, this message translates to:
+  /// **'Усталость'**
+  String get feeling13;
+
+  /// No description provided for @feeling14.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоверие'**
+  String get feeling14;
+
+  /// No description provided for @feeling15.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зависть'**
+  String get feeling15;
+
+  /// No description provided for @feeling16.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разочарование'**
+  String get feeling16;
+
+  /// No description provided for @feeling17.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спокойствие'**
+  String get feeling17;
+
+  /// No description provided for @feeling18.
+  ///
+  /// In ru, this message translates to:
+  /// **'Облегчение'**
+  String get feeling18;
+
+  /// No description provided for @feeling19.
+  ///
+  /// In ru, this message translates to:
+  /// **'Радость'**
+  String get feeling19;
+
+  /// No description provided for @feeling20.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нежность'**
+  String get feeling20;
+
+  /// No description provided for @feeling21.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гордость'**
+  String get feeling21;
+
+  /// No description provided for @feeling22.
+  ///
+  /// In ru, this message translates to:
+  /// **'Интерес'**
+  String get feeling22;
+
+  /// No description provided for @feeling23.
+  ///
+  /// In ru, this message translates to:
+  /// **'Надежда'**
+  String get feeling23;
+
+  /// No description provided for @feeling24.
+  ///
+  /// In ru, this message translates to:
+  /// **'Благодарность'**
+  String get feeling24;
+
+  /// No description provided for @topic1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Критика'**
+  String get topic1;
+
+  /// No description provided for @topic2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конфликт'**
+  String get topic2;
+
+  /// No description provided for @topic3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ'**
+  String get topic3;
+
+  /// No description provided for @topic4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одиночество'**
+  String get topic4;
+
+  /// No description provided for @topic5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спешка'**
+  String get topic5;
+
+  /// No description provided for @topic6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Усталость'**
+  String get topic6;
+
+  /// No description provided for @topic7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Границы'**
+  String get topic7;
+
+  /// No description provided for @topic8.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неопределённость'**
+  String get topic8;
+
+  /// No description provided for @topic9.
+  ///
+  /// In ru, this message translates to:
+  /// **'Работа'**
+  String get topic9;
+
+  /// No description provided for @topic10.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семья'**
+  String get topic10;
+
+  /// No description provided for @topic11.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отношения'**
+  String get topic11;
+
+  /// No description provided for @topic12.
+  ///
+  /// In ru, this message translates to:
+  /// **'Деньги'**
+  String get topic12;
+
+  /// No description provided for @need1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Безопасность'**
+  String get need1;
+
+  /// No description provided for @need2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отдых'**
+  String get need2;
+
+  /// No description provided for @need3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принятие'**
+  String get need3;
+
+  /// No description provided for @need4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ясность'**
+  String get need4;
+
+  /// No description provided for @need5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Близость'**
+  String get need5;
+
+  /// No description provided for @need6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пространство'**
+  String get need6;
+
+  /// No description provided for @need7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уважение'**
+  String get need7;
+
+  /// No description provided for @need8.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поддержка'**
+  String get need8;
+
+  /// No description provided for @need9.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбор'**
+  String get need9;
+
+  /// No description provided for @need10.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тишина'**
+  String get need10;
+
+  /// No description provided for @need11.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забота'**
+  String get need11;
+
+  /// No description provided for @need12.
+  ///
+  /// In ru, this message translates to:
+  /// **'Движение'**
+  String get need12;
+
+  /// No description provided for @requestPhrase1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можешь послушать меня пять минут без советов?'**
+  String get requestPhrase1;
+
+  /// No description provided for @requestPhrase2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можем договориться о времени для разговора?'**
+  String get requestPhrase2;
+
+  /// No description provided for @requestPhrase3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мне нужна пауза. Давай вернёмся к этому позже.'**
+  String get requestPhrase3;
+
+  /// No description provided for @requestPhrase4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можешь просто побыть рядом?'**
+  String get requestPhrase4;
+
+  /// No description provided for @requestTextFeel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас я чувствую: {v}.'**
+  String requestTextFeel(String v);
+
+  /// No description provided for @requestTextNeed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мне важно: {v}.'**
+  String requestTextNeed(String v);
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои наблюдения'**
+  String get calendarTitle;
+
+  /// No description provided for @month1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Январь'**
+  String get month1;
+
+  /// No description provided for @month2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Февраль'**
+  String get month2;
+
+  /// No description provided for @month3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Март'**
+  String get month3;
+
+  /// No description provided for @month4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Апрель'**
+  String get month4;
+
+  /// No description provided for @month5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Май'**
+  String get month5;
+
+  /// No description provided for @month6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июнь'**
+  String get month6;
+
+  /// No description provided for @month7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июль'**
+  String get month7;
+
+  /// No description provided for @month8.
+  ///
+  /// In ru, this message translates to:
+  /// **'Август'**
+  String get month8;
+
+  /// No description provided for @month9.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сентябрь'**
+  String get month9;
+
+  /// No description provided for @month10.
+  ///
+  /// In ru, this message translates to:
+  /// **'Октябрь'**
+  String get month10;
+
+  /// No description provided for @month11.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноябрь'**
+  String get month11;
+
+  /// No description provided for @month12.
+  ///
+  /// In ru, this message translates to:
+  /// **'Декабрь'**
+  String get month12;
+
+  /// No description provided for @calendarPrevMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прошлый месяц'**
+  String get calendarPrevMonth;
+
+  /// No description provided for @calendarNextMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий месяц'**
+  String get calendarNextMonth;
+
+  /// No description provided for @calendarReport.
+  ///
+  /// In ru, this message translates to:
+  /// **'За месяц'**
+  String get calendarReport;
+
+  /// No description provided for @calendarDaySemantics.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date}, записей: {n}'**
+  String calendarDaySemantics(String date, int n);
+
+  /// No description provided for @calendarDotsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что означают точки'**
+  String get calendarDotsTitle;
+
+  /// No description provided for @calendarDotsNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'До трёх групп чувств за день. Однотонная метка означает запись без распознанной группы.'**
+  String get calendarDotsNote;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'К сегодня'**
+  String get calendarToday;
+
+  /// No description provided for @calendarDayEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этот день записей нет.'**
+  String get calendarDayEmpty;
+
+  /// No description provided for @calendarMarkFeelings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить чувства'**
+  String get calendarMarkFeelings;
+
+  /// No description provided for @calendarStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей: {entries} • дней: {days}'**
+  String calendarStats(int entries, int days);
+
+  /// No description provided for @calendarReportNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Считаются только указанные вами слова и метки, один раз на запись. Это не оценка и не вывод о причинах. Нажмите строку, чтобы увидеть примеры.'**
+  String get calendarReportNote;
+
+  /// No description provided for @calendarSituations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ситуации и триггеры'**
+  String get calendarSituations;
+
+  /// No description provided for @calendarSituationsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте метки в кризисной, самопроверке или дневнике Критика.'**
+  String get calendarSituationsEmpty;
+
+  /// No description provided for @calendarFeelingsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните поле «Мои чувства», чтобы увидеть сводку.'**
+  String get calendarFeelingsEmpty;
+
+  /// No description provided for @calendarCountOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} из {total}'**
+  String calendarCountOf(int n, int total);
+
+  /// No description provided for @fieldWhatINeed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что мне нужно'**
+  String get fieldWhatINeed;
+
+  /// No description provided for @fieldWhatICanAskFor.
+  ///
+  /// In ru, this message translates to:
+  /// **'О чём могу попросить'**
+  String get fieldWhatICanAskFor;
+
+  /// No description provided for @fieldKidAfraid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чего я испугался?'**
+  String get fieldKidAfraid;
+
+  /// No description provided for @fieldKidHear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я хочу услышать?'**
+  String get fieldKidHear;
+
+  /// No description provided for @fieldKidCare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я позабочусь о себе?'**
+  String get fieldKidCare;
+
+  /// No description provided for @fieldTeenFreedom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где мне нужна свобода?'**
+  String get fieldTeenFreedom;
+
+  /// No description provided for @fieldTeenBoundary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какую границу обозначить?'**
+  String get fieldTeenBoundary;
+
+  /// No description provided for @fieldTeenAlly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто на моей стороне?'**
+  String get fieldTeenAlly;
+
+  /// No description provided for @fieldLoveWords.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёплые слова себе'**
+  String get fieldLoveWords;
+
+  /// No description provided for @fieldLoveAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действие на сегодня'**
+  String get fieldLoveAction;
+
+  /// No description provided for @fieldCriticWhat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что произошло'**
+  String get fieldCriticWhat;
+
+  /// No description provided for @fieldCriticSaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сказал Внутренний Критик'**
+  String get fieldCriticSaid;
+
+  /// No description provided for @fieldCriticFacts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я знаю точно, без оценок'**
+  String get fieldCriticFacts;
+
+  /// No description provided for @fieldCriticParent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как ответит Любящий Родитель'**
+  String get fieldCriticParent;
+
+  /// No description provided for @fieldCriticNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мой следующий шаг'**
+  String get fieldCriticNext;
+
+  /// No description provided for @fieldNeedNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что мне сейчас нужно'**
+  String get fieldNeedNow;
+
+  /// No description provided for @fieldAskFor.
+  ///
+  /// In ru, this message translates to:
+  /// **'О чём я хочу попросить'**
+  String get fieldAskFor;
+
+  /// No description provided for @fieldHurtWho.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто'**
+  String get fieldHurtWho;
+
+  /// No description provided for @fieldHurtConsequences.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последствия'**
+  String get fieldHurtConsequences;
+
+  /// No description provided for @fieldHurtNeeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что мне было нужно'**
+  String get fieldHurtNeeded;
+
+  /// No description provided for @fieldHurtBounds.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои границы'**
+  String get fieldHurtBounds;
+
+  /// No description provided for @fieldAmendsTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кому'**
+  String get fieldAmendsTo;
+
+  /// No description provided for @fieldAmendsHarm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какой ущерб причинил я'**
+  String get fieldAmendsHarm;
+
+  /// No description provided for @fieldAmendsReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готовность'**
+  String get fieldAmendsReady;
+
+  /// No description provided for @fieldAmendsRisks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Риски для меня и других'**
+  String get fieldAmendsRisks;
+
+  /// No description provided for @fieldAmendsSafe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Безопасный способ или отказ от контакта'**
+  String get fieldAmendsSafe;
+
+  /// No description provided for @fieldAmendsDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сделано'**
+  String get fieldAmendsDone;
+
+  /// No description provided for @fieldAmendsResult.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат'**
+  String get fieldAmendsResult;
+
+  /// No description provided for @fieldPersonAlias.
+  ///
+  /// In ru, this message translates to:
+  /// **'Псевдоним'**
+  String get fieldPersonAlias;
+
+  /// No description provided for @fieldPersonGen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поколение'**
+  String get fieldPersonGen;
+
+  /// No description provided for @fieldPersonRole.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль'**
+  String get fieldPersonRole;
+
+  /// No description provided for @fieldPersonPatterns.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторяющиеся модели'**
+  String get fieldPersonPatterns;
+
+  /// No description provided for @fieldPersonStrengths.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сильные стороны'**
+  String get fieldPersonStrengths;
+
+  /// No description provided for @fieldPersonNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наблюдения'**
+  String get fieldPersonNotes;
+
+  /// No description provided for @fieldEdgeKin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Родство'**
+  String get fieldEdgeKin;
+
+  /// No description provided for @fieldEdgeContact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Близость, конфликт, контакт'**
+  String get fieldEdgeContact;
+
+  /// No description provided for @fieldSupportNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я замечаю, что мне трудно'**
+  String get fieldSupportNotice;
+
+  /// No description provided for @fieldSupportGround.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что помогает мне вернуться в настоящее'**
+  String get fieldSupportGround;
+
+  /// No description provided for @fieldSupportSafe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда я могу перейти, чтобы быть в безопасности'**
+  String get fieldSupportSafe;
+
+  /// No description provided for @fieldSupportWords.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие слова мне важно услышать'**
+  String get fieldSupportWords;
+
+  /// No description provided for @fieldSupportStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мой следующий небольшой шаг'**
+  String get fieldSupportStep;
+
+  /// No description provided for @fieldPeerName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя или псевдоним'**
+  String get fieldPeerName;
+
+  /// No description provided for @fieldPeerPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон'**
+  String get fieldPeerPhone;
+
+  /// No description provided for @fieldPeerWhen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда можно связаться'**
+  String get fieldPeerWhen;
+
+  /// No description provided for @fieldPeerAsk.
+  ///
+  /// In ru, this message translates to:
+  /// **'О чём можно попросить'**
+  String get fieldPeerAsk;
 }
 
 class _AppLocalizationsDelegate
