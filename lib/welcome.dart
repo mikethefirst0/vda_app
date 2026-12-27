@@ -105,7 +105,7 @@ class _WelcomeState extends State<Welcome> {
                   ),
                   point(
                     Icons.person_off_outlined,
-                    'Без аккаунтов и рекламы. Обмен данными — только в вашей локальной сети.',
+                    'Без аккаунтов и рекламы. Перенести данные на другое устройство можно через вашу сеть Wi‑Fi, без интернета.',
                   ),
                   point(
                     Icons.info_outline,
