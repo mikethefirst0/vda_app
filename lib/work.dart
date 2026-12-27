@@ -819,7 +819,7 @@ String preview(String id) {
   }
   return data.values
           .whereType<String>()
-          .where((x) => x.isNotEmpty)
+          .where((x) => x.trim().isNotEmpty)
           .firstOrNull ??
       'Без названия';
 }
