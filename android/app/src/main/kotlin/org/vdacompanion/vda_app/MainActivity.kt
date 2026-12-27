@@ -13,6 +13,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
     private var timerPending: MethodChannel.Result? = null
+    private var bioPending: MethodChannel.Result? = null
     private var timerChannel: MethodChannel? = null
     private var timerOverlay: TimerOverlay? = null
     private var shortcutChannel: MethodChannel? = null
@@ -60,6 +61,26 @@ class MainActivity : FlutterActivity() {
                         result.success(true)
                     } catch (e: Exception) {
                         result.error("schedule", "Cannot schedule notification", null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(engine.dartExecutor.binaryMessenger, "opora/biometrics")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "available" -> result.success(BiometricAuth.available(this))
+                    "authenticate" -> {
+                        if (bioPending != null) {
+                            result.success(BiometricAuth.ERROR)
+                        } else {
+                            bioPending = result
+                            BiometricAuth.authenticate(this) { outcome ->
+                                val pending = bioPending
+                                bioPending = null
+                                pending?.success(outcome)
+                            }
+                        }
                     }
                     else -> result.notImplemented()
                 }

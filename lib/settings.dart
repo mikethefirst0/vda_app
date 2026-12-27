@@ -234,6 +234,7 @@ void settings({VoidCallback? onWiped}) {
               if (l != null) {
                 if (await password(p, l['salt']) == l['hash']) {
                   v.put('_lock', null, history: false);
+                  pref(biometricKey, null);
                 } else {
                   say('Неверный пароль');
                 }
@@ -244,6 +245,7 @@ void settings({VoidCallback? onWiped}) {
 
             sub: 'Блокировка интерфейса при запуске и паузе. На компьютере блокируйте вручную.',
           ),
+          const BiometricTile(),
           for (final e in {
             '_public': 'Группы до входа',
             '_quick': 'Новая кризисная до входа',

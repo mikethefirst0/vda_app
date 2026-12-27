@@ -18,6 +18,7 @@ import 'package:flutter/services.dart'
         ClipboardData,
         HapticFeedback,
         MethodChannel,
+        MissingPluginException,
         PlatformException,
         SystemChrome,
         SystemUiMode,
@@ -62,6 +63,7 @@ part 'search.dart';
 part 'welcome.dart';
 part 'host_mode.dart';
 part 'evening.dart';
+part 'biometrics.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -597,6 +599,8 @@ class App extends StatefulWidget {
 class _AppState extends State<App> with WidgetsBindingObserver {
   int index = 0;
   bool locked = v.get('_lock') != null;
+  bool bioBusy = false;
+  bool bioTried = false;
   @override
   void initState() {
     super.initState();
@@ -613,6 +617,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (!locked) {
       unawaited(refreshFeed());
     }
+    if (locked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => maybeBiometric());
+    }
   }
 
   @override
@@ -625,6 +632,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     unlockGate ??= Completer<void>();
     nav.currentState?.popUntil((r) => r.isFirst);
     msg.currentState?.clearSnackBars();
+    bioTried = false;
+    bioBusy = false;
     setState(() {
       index = 0;
       locked = true;
@@ -638,6 +647,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       setState(() {});
       unawaited(refreshFeed());
     }
+    if (state == AppLifecycleState.resumed && locked) {
+      // Coming back to the lock screen: offer the sensor again.
+      WidgetsBinding.instance.addPostFrameCallback((_) => maybeBiometric());
+    }
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
@@ -646,6 +659,65 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     }
     if (state == AppLifecycleState.paused && v.get('_lock') != null) {
       lock();
+    }
+  }
+
+  /// Asks the sensor once per lock, only while the lock screen is visible.
+  /// Later attempts happen when the person taps the fingerprint button.
+  Future<void> maybeBiometric() async {
+    if (!mounted || !locked || bioTried || bioBusy || !biometricEnabled()) {
+      return;
+    }
+    bioTried = true;
+    await runBiometric(announce: false);
+  }
+
+  Future<void> runBiometric({bool announce = true}) async {
+    if (!mounted || !locked || bioBusy) {
+      return;
+    }
+    setState(() => bioBusy = true);
+    final outcome = await biometricUnlock();
+    if (!mounted) {
+      return;
+    }
+    setState(() => bioBusy = false);
+    if (outcome == BiometricOutcome.success) {
+      if (locked) {
+        unlock();
+      }
+    } else if (outcome == BiometricOutcome.error && announce) {
+      say('Не удалось подтвердить. Введите пароль.');
+    }
+  }
+
+  /// Opens the app after either the password or a biometric confirmation.
+  void unlock() {
+    bioTried = false;
+    bioBusy = false;
+    setState(() {
+      locked = false;
+      index = 0;
+    });
+    unawaited(refreshFeed());
+    final gate = unlockGate;
+    unlockGate = null;
+    gate?.complete();
+  }
+
+  Future<void> unlockWithPassword() async {
+    final p = await ask('Пароль приложения', secret: true);
+    if (!mounted) {
+      return;
+    }
+    final l = v.get('_lock');
+    if (p != null && l is Map && await password(p, l['salt']) == l['hash']) {
+      if (!mounted) {
+        return;
+      }
+      unlock();
+    } else if (p != null) {
+      say('Неверный пароль');
     }
   }
 
@@ -780,22 +852,25 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               ? list([
                   head('Личное пространство'),
                   FilledButton(
-                    onPressed: () async {
-                      final p = await ask('Пароль приложения', secret: true);
-                      final l = v.get('_lock');
-                      if (p != null &&
-                          await password(p, l['salt']) == l['hash']) {
-                        setState(() => locked = false);
-                        unawaited(refreshFeed());
-                        final gate = unlockGate;
-                        unlockGate = null;
-                        gate?.complete();
-                      } else if (p != null) {
-                        say('Неверный пароль');
-                      }
-                    },
+                    onPressed: unlockWithPassword,
                     child: const Text('Открыть'),
                   ),
+                  if (biometricEnabled()) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      key: const ValueKey('biometric-unlock'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                      ),
+                      onPressed: bioBusy ? null : () => runBiometric(),
+                      icon: const Icon(Icons.fingerprint),
+                      label: Text(
+                        bioBusy
+                            ? 'Подтвердите отпечаток…'
+                            : 'Открыть по отпечатку',
+                      ),
+                    ),
+                  ],
                   if (v.get('_public') == true)
                     tile(
                       'Группы',
