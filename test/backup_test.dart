@@ -1,9 +1,32 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vda_app/main.dart';
+
+class _FailingSavePicker extends FilePickerPlatform {
+  int calls = 0;
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileSaving,
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    calls++;
+    throw Exception('disk full');
+  }
+}
 
 void main() {
   setUp(() {
@@ -156,6 +179,75 @@ void main() {
       find.text('Не удалось скопировать. Выделите ключ вручную.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Сохранение копии показывает занятость и предлагает повтор', (
+    t,
+  ) async {
+    final original = FilePickerPlatform.instance;
+    final picker = _FailingSavePicker();
+    FilePickerPlatform.instance = picker;
+    addTearDown(() => FilePickerPlatform.instance = original);
+    await pumpShell(t);
+    settings();
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.text('Создать защищённый файл'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Создать защищённый файл'));
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextFormField),
+      ),
+      'длинная фраза для копии',
+    );
+    await t.tap(find.text('Готово'));
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextFormField),
+      ),
+      'длинная фраза для копии',
+    );
+    await t.tap(find.text('Готово'));
+    await t.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Сохраняю копию…'), findsOneWidget);
+    await t.tap(find.text('Создать защищённый файл'), warnIfMissed: false);
+    await t.pump();
+    expect(find.text('Фраза для копии • от 12 символов'), findsNothing);
+
+    for (
+      var i = 0;
+      i < 100 && find.text('Копия не сохранена').evaluate().isEmpty;
+      i++
+    ) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await t.pump();
+    }
+    await t.pumpAndSettle();
+    expect(find.text('Копия не сохранена'), findsOneWidget);
+    expect(find.text('Повторить'), findsOneWidget);
+    expect(picker.calls, 1);
+    expect(find.text('Сохраняю копию…'), findsNothing);
+    expect(find.text('Копия ещё не создавалась'), findsOneWidget);
+
+    await t.tap(find.text('Повторить'));
+    await t.pumpAndSettle();
+    expect(find.text('Фраза для копии • от 12 символов'), findsOneWidget);
+    await t.tap(find.text('Отмена'));
+    await t.pumpAndSettle();
+    expect(find.text('Сохраняю копию…'), findsNothing);
+    expect(picker.calls, 1);
   });
 
   testWidgets('Экран ключа: доступность и крупный шрифт', (t) async {

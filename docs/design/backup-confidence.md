@@ -33,6 +33,10 @@ the key while moving text between apps.
    48 dp.
 7. The status describes the saved file only. It does not claim that the phrase or key was saved
    separately; the key screen reminds the user to keep them apart from the file.
+8. While a backup is being created the tile is disabled and shows «Сохраняю копию…» with an
+   hourglass icon, so a second tap cannot start a duplicate flow. If saving fails, the snackbar
+   «Копия не сохранена» offers a «Повторить» action that restarts the flow with the phrase
+   dialogs; cancelling the phrase dialogs resets the tile without changing the last-saved status.
 
 ## Privacy and lock
 
@@ -51,8 +55,8 @@ the key while moving text between apps.
 
 - `test/backup_test.dart`: date boundaries and time padding, cross-year output, corrupted,
   out-of-range and future values, exclusion from export, live settings subtitle, explicit
-  clipboard copy with warning, clipboard failure fallback, tap-target guidelines and large
-  text on a narrow screen.
+  clipboard copy with warning, clipboard failure fallback, busy state and retry action on save
+  failure, tap-target guidelines and large text on a narrow screen.
 
 ## Verification
 
