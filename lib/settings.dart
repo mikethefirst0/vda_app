@@ -80,8 +80,26 @@ void settings() {
           ),
         head('Резервная копия'),
         const Text(
-          'Включает книги, записи и историю, но не настройки. Храните файл отдельно от ключа. Восстановление объединяет данные.',
+          'Запасная копия записей, книг и истории. Настройки в неё не входят.',
         ),
+        _helpTile(settingsBackupHelpKey, const [
+          (
+            'Что такое файл копии',
+            'Это зашифрованный файл, в котором лежат ваши книги, записи и история. Настройки приложения в него не входят. Без фразы или ключа файл не открыть.',
+          ),
+          (
+            'Где хранить файл',
+            'Не держите копию только в телефоне. Сохраните её в другое место: например, на компьютер или на флешку.',
+          ),
+          (
+            'Фраза и ключ',
+            'Фразу придумываете вы сами — не короче 12 символов. Ключ программа создаёт сама и показывает один раз после сохранения файла. Копию открывает любой из них: и фраза, и ключ. Храните их отдельно от файла.',
+          ),
+          (
+            '«Восстановить» и «объединить»',
+            'При восстановлении записи из копии добавляются к вашим: ничего не удаляется. Если одна и та же запись есть и в телефоне, и в копии, остаётся более новая версия.',
+          ),
+        ]),
         tile('Создать защищённый файл', () async {
           try {
             final p = await ask(
@@ -156,16 +174,42 @@ void settings() {
             },
           ),
         head('Локальная сеть • экспериментально'),
-        Text(v.status),
         const Text(
-          'На первом устройстве оставьте IP пустым. На втором укажите IP первого и тот же случайный ключ. Не отправляйте ключ посторонним. Обмен каждые 45 секунд, пока обе программы работают. После перезапуска подключите заново.',
+          'Обмен записями между вашими устройствами в одной сети Wi‑Fi, без интернета.',
         ),
+        _helpTile(settingsLanHelpKey, const [
+          (
+            'Зачем доступ к сети',
+            'Приложение использует локальную сеть только для того, чтобы передавать записи между двумя вашими устройствами в одной сети Wi‑Fi. В интернет и разработчику ничего не отправляется. Доступ нужен, только пока включён обмен. Если Android попросит разрешение на поиск устройств в локальной сети — это именно для этого.',
+          ),
+          (
+            'Общий секретный ключ',
+            'На обоих устройствах должен быть один и тот же ключ: скопируйте ключ с первого устройства на второе. Ключ защищает обмен, поэтому не отправляйте его посторонним.',
+          ),
+          (
+            'IPv4 первого устройства',
+            'На первом устройстве оставьте поле пустым. На втором укажите IPv4 первого устройства — его адрес в сети Wi‑Fi. Первое устройство показывает свой адрес в строке состояния, когда обмен включён, например 192.168.1.5.',
+          ),
+          (
+            'Разрешаю обмен EPUB',
+            'Включите этот переключатель на обоих устройствах, если хотите передавать не только записи, но и книги EPUB.',
+          ),
+          (
+            'Как часто идёт обмен',
+            'Устройства обмениваются данными каждые 45 секунд через порт 47631, пока обе программы открыты. После перезапуска программы нажмите «Включить обмен» заново.',
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Text(v.status),
+        const SizedBox(height: 8),
         if (v.pairing == null) ...[
           TextFormField(
             initialValue: token,
             onChanged: (s) => token = s.trim(),
             decoration: const InputDecoration(
               labelText: 'Общий секретный ключ',
+              helperText: 'Один и тот же ключ на обоих устройствах',
+              helperMaxLines: 2,
             ),
           ),
           const SizedBox(height: 12),
@@ -174,6 +218,8 @@ void settings() {
             onChanged: (s) => host = s.trim(),
             decoration: const InputDecoration(
               labelText: 'IPv4 первого устройства',
+              helperText: 'На первом устройстве оставьте пустым: оно покажет свой адрес после включения обмена.',
+              helperMaxLines: 2,
             ),
           ),
           SwitchListTile(
@@ -207,3 +253,42 @@ void settings() {
     ),
   );
 }
+
+/// Keys of the expandable help blocks in Settings (also used by tests).
+const settingsBackupHelpKey = Key('settings-help-backup');
+const settingsLanHelpKey = Key('settings-help-lan');
+
+/// One numbered help step: a short heading and a plain-language paragraph.
+typedef _HelpStep = (String title, String text);
+
+/// Compact expandable explanation for inexperienced users.
+///
+/// Collapsed by default so the settings section stays short; the title row is
+/// a full-width 48dp+ tap target provided by [ExpansionTile].
+Widget _helpTile(Key key, List<_HelpStep> steps) => Card(
+  clipBehavior: Clip.antiAlias,
+  child: ExpansionTile(
+    key: key,
+    leading: const Icon(Icons.help_outline),
+    title: const Text('Как это работает?'),
+    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, step) in steps.indexed)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${i + 1}. ${step.$1}',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              Text(step.$2),
+            ],
+          ),
+        ),
+    ],
+  ),
+);
