@@ -180,7 +180,7 @@ void settings() {
         ],
         const SizedBox(height: 18),
         const Text(
-          'Моя опора $appVersion • независимое приложение, не издание РКО или ACA',
+          'Моя опора $appVersion • независимое приложение, не официальный материал ВДА (ACA)',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12.5),
         ),
