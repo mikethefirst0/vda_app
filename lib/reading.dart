@@ -53,12 +53,12 @@ Future<void> load(int slot) async {
     if (file == null) {
       return;
     }
+    await afterUnlock();
     if (!file.name.toLowerCase().endsWith('.epub')) {
       say('Выберите EPUB');
       return;
     }
     final b = await compute(parseBook, await file.readAsBytes());
-    await afterUnlock();
     final previous = v.get('book:$slot');
     if (previous != null &&
         !await confirm('Заменить книгу? Заметки привязаны к прежнему файлу.')) {

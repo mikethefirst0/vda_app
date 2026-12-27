@@ -126,6 +126,7 @@ void settings() {
                     !await confirm('Объединить записи с этой копией?')) {
                   return;
                 }
+                await afterUnlock();
                 await v.restore(utf8.decode(await f.readAsBytes()), p, code);
                 await v.queue;
                 say(

@@ -480,6 +480,8 @@ Future<void> addPreamble({required bool speaker}) => page<void>(
         if (draft == null) {
           return;
         }
+        await afterUnlock();
+        // The lock screen may have popped this page while the picker was open.
         if (c.mounted) {
           Navigator.of(c).pop();
         }
@@ -539,6 +541,7 @@ Future<({String title, String text, String source})?> pickPreambleFile() async {
   if (f == null) {
     return null;
   }
+  await afterUnlock();
   final name = f.name;
   final dot = name.lastIndexOf('.');
   final ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();

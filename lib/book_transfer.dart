@@ -511,6 +511,7 @@ Future<void> importSingleEpub() => _pickAndImport(multiple: false);
 Future<void> importEpubBatch() => _pickAndImport(multiple: true);
 
 Future<void> importEpubFiles(List<PlatformFile> files) async {
+  await afterUnlock();
   if (_bookImportActive || files.isEmpty) {
     return;
   }
@@ -539,6 +540,7 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
     };
     final eligible = eligibleEpubCandidates(candidates, existing, errors);
     final plan = EpubPlan();
+    await afterUnlock();
     if (eligible.isNotEmpty) {
       final proposed = proposeEpubDestinations(eligible, existing);
       var destinations = proposed;
@@ -547,6 +549,7 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
             matchBookSlot(candidate.filename, candidate.book) != null,
       );
       if (needsChoice) {
+        await afterUnlock();
         final chosen = await chooseEpubDestinations(eligible, proposed);
         if (chosen == null) {
           say('Импорт отменён');
@@ -563,6 +566,7 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
       plan.skipped.addAll(resolved.skipped);
     }
     final replacements = plan.items.where((item) => item.replaces).toList();
+    await afterUnlock();
     if (plan.items.isNotEmpty) {
       if (replacements.isNotEmpty &&
           !await confirmBookReplacements(replacements)) {
@@ -573,6 +577,7 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
     }
     final saved = plan.items;
     final problems = [...errors, ...plan.skipped];
+    await afterUnlock();
     if (saved.isNotEmpty && problems.isEmpty) {
       if (saved.length == 1) {
         say('Книга загружена');

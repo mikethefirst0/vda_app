@@ -588,6 +588,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // A cold start with a password is locked too: async flows must wait.
+    if (locked) {
+      unlockGate ??= Completer<void>();
+    }
     meetingTimer.init();
     listenShortcuts(() => locked);
     if (!locked && needsWelcome()) {
