@@ -193,6 +193,298 @@ void saveHostProgress(Set<int> done, int current, [DateTime? now]) {
 
 void clearHostProgress() => pref('_host', null);
 
+/// Vault prefix for per-group meeting templates. No leading underscore, so
+/// templates are encrypted and travel with backups and exports like preambles.
+const hostTemplatePrefix = 'hostTemplate:';
+
+/// Sharing time used by a template when its saved value is unknown or the
+/// current timer duration is not one of [hostSharePresets].
+const hostShareFallback = 180;
+
+/// A saved per-group preset for host mode: which preamble the host reads and
+/// how long each person may share.
+class HostTemplate {
+  const HostTemplate(this.id, this.name, this.preamble, this.share);
+
+  final String id, name, preamble;
+  final int share;
+}
+
+/// Saved templates sorted by name. Damaged records are skipped, an unknown or
+/// deleted preamble falls back to the official format, and a sharing time
+/// outside [hostSharePresets] falls back to [hostShareFallback].
+List<HostTemplate> hostTemplates() {
+  final choices = hostChoices();
+  final result = <HostTemplate>[];
+  for (final id in v.ids(hostTemplatePrefix)) {
+    final raw = v.get(id);
+    if (raw is! Map) {
+      continue;
+    }
+    final name = '${raw['name'] ?? ''}'.trim();
+    if (name.isEmpty) {
+      continue;
+    }
+    final preamble = raw['preamble'];
+    final share = raw['share'];
+    result.add(
+      HostTemplate(
+        id,
+        name,
+        preamble is String && choices.contains(preamble)
+            ? preamble
+            : hostOfficial,
+        share is int && hostSharePresets.contains(share)
+            ? share
+            : hostShareFallback,
+      ),
+    );
+  }
+  result.sort((a, b) {
+    final c = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    return c != 0 ? c : a.id.compareTo(b.id);
+  });
+  return result;
+}
+
+/// Saves a new template (or updates the one with [id]) and returns its key.
+/// The name is trimmed and must not be empty; the preamble and sharing time are
+/// normalized the same way [hostTemplates] reads them.
+String saveHostTemplate({
+  String? id,
+  required String name,
+  required String preamble,
+  required int share,
+}) {
+  final clean = name.trim();
+  if (clean.isEmpty) {
+    throw ArgumentError.value(name, 'name', 'Template name must not be empty');
+  }
+  final choices = hostChoices();
+  // Random ids avoid collisions when two templates are created in the same
+  // clock tick (`uid()` is time-based).
+  final key = id ?? '$hostTemplatePrefix${randomKey()}';
+  pref(key, {
+    'name': clean,
+    'preamble': choices.contains(preamble) ? preamble : hostOfficial,
+    'share': hostSharePresets.contains(share) ? share : hostShareFallback,
+  });
+  return key;
+}
+
+/// Removes a template and forgets it as the selected one. Keys outside the
+/// template prefix are never touched.
+void deleteHostTemplate(String id) {
+  if (!id.startsWith(hostTemplatePrefix)) {
+    return;
+  }
+  pref(id, null);
+  if (v.get('_host_template') == id) {
+    pref('_host_template', null);
+  }
+}
+
+/// The template last applied in host mode (`_host_template`), if it still
+/// exists. Device-only, like the checklist progress.
+HostTemplate? selectedHostTemplate() {
+  final saved = v.get('_host_template');
+  for (final t in hostTemplates()) {
+    if (t.id == saved) {
+      return t;
+    }
+  }
+  return null;
+}
+
+Future<HostTemplate?> hostTemplatesPage() => page<HostTemplate>(
+  'Шаблоны группы',
+  () => Builder(
+    builder: (context) {
+      final theme = Theme.of(context);
+      final templates = hostTemplates();
+      return list([
+        Text(
+          'Шаблон хранит преамбулу и время высказываний для одной группы. Примените его перед собранием — выбор подставится сразу.',
+          style: theme.textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: () => editHostTemplate(),
+          icon: const Icon(Icons.add),
+          label: const Text('Новый шаблон'),
+        ),
+        const SizedBox(height: 8),
+        if (templates.isEmpty)
+          head(
+            'Пока нет шаблонов. Создайте первый — например, для собрания во вторник.',
+          ),
+        for (final t in templates)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 8, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.groups_outlined),
+                    title: Text(t.name),
+                    subtitle: Text(
+                      '${hostChoiceLabel(t.preamble)} • ${durationLabel(t.share)}',
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        FilledButton.tonalIcon(
+                          onPressed: () => Navigator.pop(context, t),
+                          icon: const Icon(Icons.check, size: 18),
+                          label: const Text('Применить'),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => editHostTemplate(t),
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          label: const Text('Изменить'),
+                        ),
+                        TextButton.icon(
+                          onPressed: () async {
+                            if (await confirm('Удалить шаблон «${t.name}»?')) {
+                              deleteHostTemplate(t.id);
+                            }
+                          },
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          label: const Text('Удалить'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 10),
+        Text(
+          'Шаблоны хранятся в зашифрованном виде на устройстве и входят в резервную копию. В заблокированном приложении они не показываются.',
+          style: theme.textTheme.bodySmall,
+        ),
+      ]);
+    },
+  ),
+);
+
+Future<void> editHostTemplate([HostTemplate? template]) => page<void>(
+  template == null ? 'Новый шаблон' : 'Изменить шаблон',
+  () => _HostTemplateEditor(template: template),
+);
+
+class _HostTemplateEditor extends StatefulWidget {
+  const _HostTemplateEditor({this.template});
+
+  final HostTemplate? template;
+
+  @override
+  State<_HostTemplateEditor> createState() => _HostTemplateEditorState();
+}
+
+class _HostTemplateEditorState extends State<_HostTemplateEditor> {
+  late final nameCtrl = TextEditingController(
+    text: widget.template?.name ?? '',
+  );
+  late String preamble = widget.template?.preamble ?? hostChoice();
+  late int share =
+      widget.template?.share ??
+      (hostSharePresets.contains(meetingTimer.total)
+          ? meetingTimer.total
+          : hostShareFallback);
+  String? error;
+
+  @override
+  void dispose() {
+    nameCtrl.dispose();
+    super.dispose();
+  }
+
+  void finish() {
+    final name = nameCtrl.text.trim();
+    if (name.isEmpty) {
+      setState(() => error = 'Введите название группы');
+      return;
+    }
+    saveHostTemplate(
+      id: widget.template?.id,
+      name: name,
+      preamble: preamble,
+      share: share,
+    );
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return list([
+      TextField(
+        controller: nameCtrl,
+        autofocus: widget.template == null,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          labelText: 'Название группы',
+          hintText: 'Например, «Вторник» или «Спикерское»',
+          errorText: error,
+        ),
+        onChanged: (_) {
+          if (error != null) {
+            setState(() => error = null);
+          }
+        },
+      ),
+      const SizedBox(height: 16),
+      Text('Преамбула', style: theme.textTheme.titleMedium),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final c in hostChoices())
+            ChoiceChip(
+              label: Text(hostChoiceLabel(c)),
+              selected: preamble == c,
+              onSelected: (_) => setState(() => preamble = c),
+            ),
+        ],
+      ),
+      const SizedBox(height: 16),
+      Text('Время высказывания', style: theme.textTheme.titleMedium),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final n in hostSharePresets)
+            ChoiceChip(
+              label: Text(durationLabel(n)),
+              selected: share == n,
+              onSelected: (_) => setState(() => share = n),
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Text(
+        'Шаблон подставит выбранную преамбулу и время таймера, когда вы примените его в режиме ведущего.',
+        style: theme.textTheme.bodySmall,
+      ),
+      const SizedBox(height: 14),
+      FilledButton.icon(
+        onPressed: finish,
+        icon: const Icon(Icons.check),
+        label: const Text('Сохранить'),
+      ),
+    ]);
+  }
+}
+
 void hostMode({bool public = false}) =>
     page('Провести собрание', () => HostMode(public: public));
 
@@ -211,6 +503,10 @@ class _HostModeState extends State<HostMode> {
   int current = 0;
   late String choice = hostChoice(public: widget.public);
 
+  // The last template applied in the regular mode (`_host_template`). Public
+  // mode never shows or reads group templates.
+  HostTemplate? template;
+
   @override
   void initState() {
     super.initState();
@@ -220,7 +516,42 @@ class _HostModeState extends State<HostMode> {
         done.addAll(saved.done);
         current = saved.current;
       }
+      template = selectedHostTemplate();
     }
+  }
+
+  Future<void> openTemplates() async {
+    final picked = await hostTemplatesPage();
+    if (!mounted) {
+      return;
+    }
+    if (picked != null) {
+      applyTemplate(picked);
+    } else {
+      // The template could have been edited or removed on that page.
+      setState(() => template = selectedHostTemplate());
+    }
+  }
+
+  /// Applies a template: switches the preamble and sets the sharing time. A
+  /// countdown that is already running is never reset (same rule as chips).
+  void applyTemplate(HostTemplate t) {
+    final available = hostChoices(public: widget.public);
+    final next = available.contains(t.preamble) ? t.preamble : hostOfficial;
+    final timed = applyHostSharePreset(t.share);
+    setState(() {
+      choice = next;
+      template = t;
+    });
+    if (!widget.public) {
+      pref('_host_preamble', next);
+      pref('_host_template', t.id);
+    }
+    say(
+      timed
+          ? 'Шаблон «${t.name}» применён'
+          : 'Шаблон «${t.name}»: преамбула выбрана, таймер уже идёт',
+    );
   }
 
   void persist() {
@@ -273,7 +604,24 @@ class _HostModeState extends State<HostMode> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Преамбула собрания', style: theme.textTheme.titleMedium),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Преамбула собрания',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  if (!widget.public)
+                    IconButton(
+                      tooltip: template == null
+                          ? 'Шаблоны группы'
+                          : 'Шаблон: ${template!.name}',
+                      onPressed: openTemplates,
+                      icon: const Icon(Icons.groups_outlined),
+                    ),
+                ],
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,

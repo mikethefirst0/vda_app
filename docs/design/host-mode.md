@@ -100,3 +100,30 @@ Not taken: both test devices were behind a system screen lock during the spike. 
   screen so the first stage card keeps its place above the fold.
 - Tests: `test/host_mode_test.dart` — TTL boundary, corrupt records, export exclusion,
   restoration after leaving the screen, expired record, reset, and public-mode isolation.
+
+## Templates (implemented, option 3)
+
+A group template is a named pair of preamble choice and sharing-time preset. It is stored per
+device in the encrypted vault under `hostTemplate:<random id>` and, unlike `_` prefs, is included
+in export/backup like custom preambles.
+
+1. Fields: `name` (required, trimmed), `preamble` (normalized host choice, official or the id of
+   a custom preamble), `share` (one of `hostSharePresets`, otherwise the 180 s fallback).
+2. Ids come from `randomKey()` so two templates saved within the same clock tick never collide.
+3. The last applied template is remembered as the device-only `_host_template` pref so the screen
+   entry icon can show its name; a deleted or missing template clears it.
+4. Applying a template sets the preamble choice (and remembers `_host_preamble`) and resets the
+   sharing timer with `applyHostSharePreset(t.share)`. A running timer is never reset; the snag
+   says the preamble changed and the timer keeps going.
+5. Public (locked) mode hides the templates entry, ignores `_host_template` and never writes
+   template prefs; templates still apply preamble only through `hostChoices(public)`.
+6. Entry is an icon button (`Icons.groups_outlined`) in the «Преамбула собрания» header so the
+   first stage card stays above the fold on a 360×780 screen.
+
+- Implementation: `HostTemplate`, `hostTemplates()`, `saveHostTemplate(...)`,
+  `deleteHostTemplate(id)`, `selectedHostTemplate()`, `hostTemplatesPage()`, `editHostTemplate()`,
+  `hostShareFallback`, `hostTemplatePrefix`; `_HostModeState.template`, `openTemplates()`,
+  `applyTemplate(t)`.
+- Tests: `test/host_mode_test.dart` — normalization/corrupt records, empty name rejection,
+  update keeps id, delete clears the selected template, apply/restore, running timer untouched,
+  create/edit/delete through the screen, public-mode hiding, accessibility guidelines.

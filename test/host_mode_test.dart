@@ -370,4 +370,277 @@ void main() {
       expect(find.text('Пройдено 2 из 7'), findsOneWidget);
     });
   });
+
+  group('Шаблоны группы', () {
+    test('Сохранение, сортировка, экспорт и нормализация', () {
+      final first = saveHostTemplate(
+        name: '  Вторник ',
+        preamble: hostSpeaker,
+        share: 240,
+      );
+      final second = saveHostTemplate(
+        name: 'Анонимные',
+        preamble: hostOfficial,
+        share: 120,
+      );
+      final weird = saveHostTemplate(
+        name: 'Странный',
+        preamble: 'preamble:missing',
+        share: 999,
+      );
+      expect(first, startsWith(hostTemplatePrefix));
+      expect(second, isNot(first));
+      expect(v.get(first), {
+        'name': 'Вторник',
+        'preamble': hostSpeaker,
+        'share': 240,
+      });
+      expect(hostTemplates().map((t) => t.name), [
+        'Анонимные',
+        'Вторник',
+        'Странный',
+      ]);
+      final odd = hostTemplates().firstWhere((t) => t.id == weird);
+      expect(odd.preamble, hostOfficial);
+      expect(odd.share, hostShareFallback);
+      // No underscore prefix: templates are encrypted and travel with backups.
+      expect(v.export(false).containsKey(first), isTrue);
+    });
+
+    test('Битые записи пропускаются, удалённая преамбула даёт официальную', () {
+      pref('hostTemplate:bad', 'oops');
+      pref('hostTemplate:blank', {
+        'name': '   ',
+        'preamble': hostSpeaker,
+        'share': 240,
+      });
+      pref('hostTemplate:types', {'name': 'X', 'preamble': 5, 'share': '240'});
+      pref('preamble:g1', {'title': 'Наша группа', 'text': 'x'});
+      saveHostTemplate(name: 'Своя', preamble: 'preamble:g1', share: 300);
+      final templates = hostTemplates();
+      expect(templates.map((t) => t.name), ['X', 'Своя']);
+      expect(templates.first.preamble, hostOfficial);
+      expect(templates.first.share, hostShareFallback);
+      expect(templates.last.preamble, 'preamble:g1');
+      expect(templates.last.share, 300);
+      pref('preamble:g1', null);
+      expect(hostTemplates().last.preamble, hostOfficial);
+    });
+
+    test('Пустое имя отклоняется, обновление сохраняет ключ', () {
+      expect(
+        () => saveHostTemplate(name: '   ', preamble: hostOfficial, share: 180),
+        throwsArgumentError,
+      );
+      final id = saveHostTemplate(
+        name: 'Первый',
+        preamble: hostOfficial,
+        share: 120,
+      );
+      final again = saveHostTemplate(
+        id: id,
+        name: 'Второй',
+        preamble: hostSpeaker,
+        share: 300,
+      );
+      expect(again, id);
+      expect(hostTemplates(), hasLength(1));
+      expect(hostTemplates().single.name, 'Второй');
+      expect(hostTemplates().single.preamble, hostSpeaker);
+      expect(hostTemplates().single.share, 300);
+    });
+
+    test('Удаление забывает выбранный шаблон и не трогает чужие записи', () {
+      final id = saveHostTemplate(
+        name: 'Вторник',
+        preamble: hostSpeaker,
+        share: 240,
+      );
+      pref('_host_template', id);
+      expect(selectedHostTemplate()!.id, id);
+      pref('preamble:g1', {'title': 'Наша группа', 'text': 'x'});
+      deleteHostTemplate('preamble:g1');
+      expect(v.get('preamble:g1'), isNotNull);
+      deleteHostTemplate(id);
+      expect(v.get(id), isNull);
+      expect(v.get('_host_template'), isNull);
+      expect(selectedHostTemplate(), isNull);
+      pref('_host_template', 'hostTemplate:missing');
+      expect(selectedHostTemplate(), isNull);
+    });
+
+    testWidgets('Шаблон применяет преамбулу и время, выбор живёт после ухода', (
+      t,
+    ) async {
+      final id = saveHostTemplate(
+        name: 'Вторник',
+        preamble: hostSpeaker,
+        share: 240,
+      );
+      await openHost(t);
+      await press(t, find.byTooltip('Шаблоны группы'));
+      expect(find.text('Вторник'), findsOneWidget);
+      expect(find.text('Спикерская • 4 мин'), findsOneWidget);
+      await press(t, find.text('Применить'));
+
+      expect(hostChoice(), hostSpeaker);
+      expect(v.get('_host_preamble'), hostSpeaker);
+      expect(meetingTimer.total, 240);
+      expect(v.get('_timer'), 240);
+      expect(v.get('_host_template'), id);
+      expect(find.byTooltip('Шаблон: Вторник'), findsOneWidget);
+      expect(find.text('Шаблон «Вторник» применён'), findsOneWidget);
+
+      await t.pageBack();
+      await t.pumpAndSettle();
+      hostMode();
+      await t.pumpAndSettle();
+      expect(find.byTooltip('Шаблон: Вторник'), findsOneWidget);
+      expect(find.text('4 мин'), findsOneWidget);
+    });
+
+    testWidgets('Идущий таймер: шаблон меняет преамбулу, время не трогает', (
+      t,
+    ) async {
+      final id = saveHostTemplate(
+        name: 'Вторник',
+        preamble: hostSpeaker,
+        share: 240,
+      );
+      await openHost(t);
+      meetingTimer.toggle();
+      await t.pump();
+      expect(meetingTimer.running, isTrue);
+
+      await t.ensureVisible(find.byTooltip('Шаблоны группы'));
+      await t.pump();
+      await t.tap(find.byTooltip('Шаблоны группы'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      await t.ensureVisible(find.text('Применить'));
+      await t.pump();
+      await t.tap(find.text('Применить'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pump(const Duration(milliseconds: 100));
+
+      expect(meetingTimer.running, isTrue);
+      expect(meetingTimer.total, 180);
+      expect(v.get('_timer'), 180);
+      expect(hostChoice(), hostSpeaker);
+      expect(v.get('_host_preamble'), hostSpeaker);
+      expect(v.get('_host_template'), id);
+      expect(find.byTooltip('Шаблон: Вторник'), findsOneWidget);
+      expect(
+        find.text('Шаблон «Вторник»: преамбула выбрана, таймер уже идёт'),
+        findsOneWidget,
+      );
+
+      // Stop the countdown inside the test body: the widget-tree invariants
+      // run before tearDown and reject a still-pending ticker.
+      meetingTimer.toggle();
+      await t.pump();
+      expect(meetingTimer.running, isFalse);
+    });
+
+    testWidgets('Шаблон создаётся, изменяется и удаляется через экран', (
+      t,
+    ) async {
+      await openHost(t);
+      await press(t, find.byTooltip('Шаблоны группы'));
+      expect(find.textContaining('Пока нет шаблонов'), findsOneWidget);
+
+      await press(t, find.text('Новый шаблон'));
+      await press(t, find.text('Сохранить'));
+      expect(find.text('Введите название группы'), findsOneWidget);
+      expect(hostTemplates(), isEmpty);
+
+      await t.enterText(find.byType(TextField), '  Группа А  ');
+      await t.pump();
+      expect(find.text('Введите название группы'), findsNothing);
+      await press(t, find.text('Спикерская'));
+      await press(t, find.text('4 мин'));
+      await press(t, find.text('Сохранить'));
+
+      expect(find.text('Группа А'), findsOneWidget);
+      expect(find.text('Спикерская • 4 мин'), findsOneWidget);
+      final id = hostTemplates().single.id;
+      expect(hostTemplates().single.name, 'Группа А');
+      expect(hostTemplates().single.preamble, hostSpeaker);
+      expect(hostTemplates().single.share, 240);
+
+      await press(t, find.text('Изменить'));
+      expect(find.text('Группа А'), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'Группа Б');
+      await press(t, find.text('5 мин'));
+      await press(t, find.text('Сохранить'));
+      expect(find.text('Группа Б'), findsOneWidget);
+      expect(find.text('Спикерская • 5 мин'), findsOneWidget);
+      expect(hostTemplates().single.id, id);
+      expect(hostTemplates().single.name, 'Группа Б');
+      expect(hostTemplates().single.share, 300);
+
+      await press(t, find.text('Удалить'));
+      expect(find.text('Удалить шаблон «Группа Б»?'), findsOneWidget);
+      await press(t, find.text('Да'));
+      expect(find.textContaining('Пока нет шаблонов'), findsOneWidget);
+      expect(hostTemplates(), isEmpty);
+      expect(v.get(id), isNull);
+
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(find.byTooltip('Шаблоны группы'), findsOneWidget);
+      expect(find.byTooltip('Шаблон: Группа Б'), findsNothing);
+    });
+
+    testWidgets('Удаление выбранного шаблона сбрасывает подпись кнопки', (
+      t,
+    ) async {
+      final id = saveHostTemplate(
+        name: 'Вторник',
+        preamble: hostSpeaker,
+        share: 240,
+      );
+      pref('_host_template', id);
+      await openHost(t);
+      expect(find.byTooltip('Шаблон: Вторник'), findsOneWidget);
+      await press(t, find.byTooltip('Шаблон: Вторник'));
+      await press(t, find.text('Удалить'));
+      await press(t, find.text('Да'));
+      expect(find.textContaining('Пока нет шаблонов'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(find.byTooltip('Шаблоны группы'), findsOneWidget);
+      expect(find.byTooltip('Шаблон: Вторник'), findsNothing);
+      expect(v.get('_host_template'), isNull);
+    });
+
+    testWidgets('Публичный режим не показывает шаблоны группы', (t) async {
+      final id = saveHostTemplate(
+        name: 'Вторник',
+        preamble: hostSpeaker,
+        share: 240,
+      );
+      pref('_host_template', id);
+      await openHost(t, public: true);
+      expect(find.byTooltip('Шаблоны группы'), findsNothing);
+      expect(find.textContaining('Шаблон'), findsNothing);
+      expect(v.get('_host_template'), id);
+    });
+
+    testWidgets('Экран шаблонов и редактор проходят гайдлайны доступности', (
+      t,
+    ) async {
+      final handle = t.ensureSemantics();
+      saveHostTemplate(name: 'Вторник', preamble: hostSpeaker, share: 240);
+      await openHost(t, size: const Size(360, 4000));
+      await press(t, find.byTooltip('Шаблоны группы'));
+      await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+      await press(t, find.text('Новый шаблон'));
+      await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+      handle.dispose();
+    });
+  });
 }
