@@ -112,6 +112,7 @@ Widget annotated({
   String query = '',
   bool workbook = false,
   VoidCallback? onTap,
+  TextAlign textAlign = TextAlign.start,
 }) {
   final key = '$scope:$chapter:$index';
   final ids = [
@@ -187,6 +188,7 @@ Widget annotated({
         TextSpan(children: spans),
         key: ValueKey(key),
         style: style,
+        textAlign: textAlign,
         onTap: onTap,
         contextMenuBuilder: (ctx, state) {
           final sel = state.textEditingValue.selection;

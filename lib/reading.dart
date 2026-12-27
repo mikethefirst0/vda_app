@@ -206,7 +206,7 @@ void readBook(int slot, [int? at, int startLine = 0, String highlight = '']) {
   }
 }
 
-/// Экран книги: обычный вид с заголовком или чтение во весь экран.
+/// Экран книги: обычный вид с панелями или чтение во весь экран.
 class BookScreen extends StatefulWidget {
   const BookScreen(
     this.slot,
@@ -252,24 +252,37 @@ class _BookScreenState extends State<BookScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: full
-        ? null
-        : AppBar(title: Text(bookTitle(widget.slot, widget.book))),
-    body: SafeArea(
-      child: ListenableBuilder(
-        listenable: v,
-        builder: (_, _) => BookReader(
-          widget.slot,
-          widget.book,
-          widget.start,
-          startLine: widget.startLine,
-          highlight: widget.highlight,
-          full: full,
-          onFull: toggle,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: v,
+    builder: (context, _) {
+      final theme = readerTheme(Theme.of(context));
+      final dark = theme.colorScheme.brightness == Brightness.dark;
+      return Theme(
+        data: theme,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+              .copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: theme.colorScheme.surface,
+              ),
+          child: Scaffold(
+            backgroundColor: theme.colorScheme.surface,
+            body: SafeArea(
+              child: BookReader(
+                widget.slot,
+                widget.book,
+                widget.start,
+                startLine: widget.startLine,
+                highlight: widget.highlight,
+                full: full,
+                onFull: toggle,
+                title: bookTitle(widget.slot, widget.book),
+              ),
+            ),
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 
@@ -313,11 +326,12 @@ class BookReader extends StatefulWidget {
     this.highlight = '',
     this.full = false,
     this.onFull,
+    this.title = '',
   });
   final bool full;
   final VoidCallback? onFull;
   final int startLine;
-  final String highlight;
+  final String highlight, title;
   final int slot;
   final Data book;
   final int? start;
@@ -328,15 +342,32 @@ class BookReader extends StatefulWidget {
 class _BookReaderState extends State<BookReader> {
   List get chapters => widget.book['chapters'];
   String get id => widget.book['id'];
-  late int pos = widget.start ?? v.get('pos:$id') ?? 0;
-  late int anchor = widget.startLine;
+  late int pos = (widget.start ?? v.get('pos:$id') ?? 0).clamp(
+    0,
+    chapters.length - 1,
+  );
+  late int anchor = widget.start == null && widget.startLine == 0
+      ? _savedLine()
+      : widget.startLine;
   int serial = 0;
   late String query = widget.highlight;
   final scroll = ScrollController(keepScrollOffset: false);
+  final viewport = GlobalKey();
+  final shown = <int, BuildContext>{};
+  final within = ValueNotifier<double>(0);
+  final words = <int, int>{};
   double travel = 0;
+
+  int _savedLine() {
+    final saved = v.get('posline:$id');
+    final lines = (chapters[pos]['lines'] as List).length;
+    return saved is int && saved > 0 && saved < lines ? saved : 0;
+  }
+
   @override
   void dispose() {
     scroll.dispose();
+    within.dispose();
     super.dispose();
   }
 
@@ -349,8 +380,71 @@ class _BookReaderState extends State<BookReader> {
       anchor = line;
       query = term;
       serial++;
+      within.value = 0;
     });
     v.put('pos:$id', pos, history: false);
+    v.put('posline:$id', line, history: false);
+  }
+
+  /// Index of the first paragraph whose bottom is below the top edge.
+  int? firstVisible() {
+    final box = viewport.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached) {
+      return null;
+    }
+    final top = box.localToGlobal(Offset.zero).dy;
+    int? best;
+    for (final e in shown.entries) {
+      final r = e.value.findRenderObject() as RenderBox?;
+      if (r == null || !r.attached || !r.hasSize) {
+        continue;
+      }
+      final y = r.localToGlobal(Offset.zero).dy;
+      if (y + r.size.height > top + 4 && (best == null || e.key < best)) {
+        best = e.key;
+      }
+    }
+    return best;
+  }
+
+  void rememberPlace() {
+    final line = firstVisible();
+    if (line != null && line != v.get('posline:$id')) {
+      v.put('posline:$id', line, history: false);
+    }
+  }
+
+  void measure() {
+    if (WidgetsBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          measure();
+        }
+      });
+      return;
+    }
+    if (!scroll.hasClients || scroll.positions.length != 1) {
+      return;
+    }
+    final p = scroll.position;
+    final range = p.maxScrollExtent - p.minScrollExtent;
+    within.value = range <= 0
+        ? 1
+        : ((p.pixels - p.minScrollExtent) / range).clamp(0, 1).toDouble();
+  }
+
+  int chapterWords(int n) => words[n] ??= [
+    for (final l in chapters[n]['lines'] as List)
+      RegExp(r'\S+').allMatches('$l').length,
+  ].fold(0, (a, b) => a + b);
+
+  String remaining(double fraction) {
+    final minutes = (chapterWords(pos) * (1 - fraction) / 180).ceil();
+    if (fraction >= .995 || minutes <= 0) {
+      return 'конец раздела';
+    }
+    return minutes < 60 ? 'ещё $minutes мин' : 'ещё ${minutes ~/ 60} ч';
   }
 
   void flip(int delta) {
@@ -375,12 +469,57 @@ class _BookReaderState extends State<BookReader> {
 
   void contents() => page(
     'Оглавление',
-    () => ListView.builder(
-      itemCount: chapters.length,
-      itemBuilder: (_, i) => tile('${i + 1}. ${chapters[i]["title"]}', () {
-        nav.currentState!.pop();
-        go(i);
-      }),
+    () => Builder(
+      builder: (c) {
+        final scheme = Theme.of(c).colorScheme;
+        return ListView.builder(
+          controller: ScrollController(
+            initialScrollOffset: math.max(0, (pos - 3) * 64.0),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          itemExtent: 64,
+          itemCount: chapters.length,
+          itemBuilder: (_, i) {
+            final current = i == pos;
+            return ListTile(
+              selected: current,
+              selectedTileColor: scheme.secondaryContainer,
+              selectedColor: scheme.onSecondaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              leading: SizedBox(
+                width: 36,
+                child: Text(
+                  '${i + 1}',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: current
+                        ? scheme.onSecondaryContainer
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              title: Text(
+                '${chapters[i]["title"]}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: current ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+              trailing: current
+                  ? const Icon(Icons.auto_stories_outlined, size: 20)
+                  : null,
+              onTap: () {
+                nav.currentState!.pop();
+                go(i);
+              },
+            );
+          },
+        );
+      },
     ),
   );
   void marks() => openAnnotations(
@@ -443,39 +582,273 @@ class _BookReaderState extends State<BookReader> {
   Widget para(int i) {
     final line = chapters[pos]['lines'][i] as String;
     final image = widget.book['illustrations']?[line];
+    final Widget child;
     if (image != null) {
-      return GestureDetector(
-        onTap: () => page(
-          'Иллюстрация',
-          () => InteractiveViewer(
-            maxScale: 6,
-            child: Center(child: Image.memory(base64Decode(image))),
+      child = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: GestureDetector(
+          onTap: () => page(
+            'Иллюстрация',
+            () => InteractiveViewer(
+              maxScale: 6,
+              child: Center(child: Image.memory(base64Decode(image))),
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.memory(
+              base64Decode(image),
+              errorBuilder: (_, _, _) => Text(line),
+            ),
           ),
         ),
-        child: Image.memory(
-          base64Decode(image),
-          errorBuilder: (_, _, _) => Text(line),
+      );
+    } else if (RegExp(r'^[ _…\.\-]{5,}$').hasMatch(line)) {
+      child = const SizedBox.shrink();
+    } else {
+      final heading = i == 0;
+      final scheme = Theme.of(context).colorScheme;
+      child = Padding(
+        padding: heading
+            ? const EdgeInsets.only(top: 28, bottom: 20)
+            : const EdgeInsets.only(bottom: 3),
+        child: annotated(
+          scope: id,
+          chapter: pos,
+          index: i,
+          text: line,
+          title: chapters[pos]['title'],
+          query: query,
+          workbook: widget.slot == 1 || widget.slot == 3,
+          textAlign: heading
+              ? TextAlign.start
+              : readerJustify
+              ? TextAlign.justify
+              : TextAlign.start,
+          style: heading
+              ? TextStyle(
+                  fontSize: typeSize * 1.42,
+                  height: 1.22,
+                  letterSpacing: -.2,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurface,
+                )
+              : TextStyle(
+                  fontSize: typeSize,
+                  height: leading,
+                  color: scheme.onSurface,
+                ),
         ),
       );
     }
-    if (RegExp(r'^[ _…\.\-]{5,}$').hasMatch(line)) {
-      return const SizedBox.shrink();
-    }
+    return _ParaProbe(i, shown, child);
+  }
+
+  Widget chapterEnd() {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final last = pos + 1 >= chapters.length;
     return Padding(
-      padding: EdgeInsets.only(bottom: i == 0 ? 6 : 3),
-      child: annotated(
-        scope: id,
-        chapter: pos,
-        index: i,
-        text: line,
-        title: chapters[pos]['title'],
-        query: query,
-        workbook: widget.slot == 1 || widget.slot == 3,
-        style: TextStyle(
-          fontSize: typeSize,
-          height: leading,
-          fontWeight: i == 0 ? FontWeight.bold : FontWeight.normal,
-        ),
+      padding: const EdgeInsets.only(top: 36, bottom: 64),
+      child: Column(
+        children: [
+          Container(width: 48, height: 1, color: scheme.outlineVariant),
+          const SizedBox(height: 22),
+          if (last)
+            Text(
+              'Конец книги',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            )
+          else
+            FilledButton.tonalIcon(
+              onPressed: () => go(pos + 1),
+              iconAlignment: IconAlignment.end,
+              icon: const Icon(Icons.arrow_forward),
+              label: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 260),
+                child: Text(
+                  '${chapters[pos + 1]["title"]}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget topBar() {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      child: Row(
+        children: [
+          const BackButton(),
+          Expanded(
+            child: Text(
+              widget.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                height: 1.25,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Поиск',
+            onPressed: search,
+            icon: const Icon(Icons.search),
+          ),
+          IconButton(
+            tooltip: 'Оформление',
+            onPressed: () => readerAppearance(context),
+            icon: const Icon(Icons.format_size),
+          ),
+          IconButton(
+            tooltip: 'Закладки',
+            onPressed: marks,
+            icon: const Icon(Icons.bookmarks_outlined),
+          ),
+          if (widget.onFull != null)
+            IconButton(
+              tooltip: 'Во весь экран',
+              onPressed: widget.onFull,
+              icon: const Icon(Icons.fullscreen),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget progress(double fraction, {double height = 3}) {
+    final scheme = Theme.of(context).colorScheme;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: LinearProgressIndicator(
+        value: ((pos + fraction) / chapters.length).clamp(0, 1).toDouble(),
+        minHeight: height,
+        color: scheme.primary,
+        backgroundColor: scheme.outlineVariant.withValues(alpha: .6),
+      ),
+    );
+  }
+
+  Widget bottomBar() {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Предыдущий раздел',
+            onPressed: pos > 0 ? () => go(pos - 1) : null,
+            icon: const Icon(Icons.chevron_left),
+          ),
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: 'Оглавление',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: contents,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: within,
+                    builder: (_, f, _) => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.format_list_bulleted,
+                              size: 16,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                '${chapters[pos]["title"]}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelLarge,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Раздел ${pos + 1} из ${chapters.length} · ${remaining(f)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        progress(f),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Следующий раздел',
+            onPressed: pos + 1 < chapters.length ? () => go(pos + 1) : null,
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget fullFooter() {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(left: 20),
+      child: Row(
+        children: [
+          Expanded(
+            child: ValueListenableBuilder<double>(
+              valueListenable: within,
+              builder: (_, f, _) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${pos + 1} / ${chapters.length} • ${chapters[pos]["title"]}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  progress(f, height: 2),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Показать панель',
+            onPressed: widget.onFull,
+            icon: const Icon(Icons.fullscreen_exit, size: 20),
+          ),
+        ],
       ),
     );
   }
@@ -484,59 +857,28 @@ class _BookReaderState extends State<BookReader> {
   Widget build(BuildContext context) {
     final count = (chapters[pos]['lines'] as List).length;
     const center = ValueKey('anchor');
+    final margin = readerMargin;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        measure();
+      }
+    });
     return Column(
       children: [
-        if (!widget.full)
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.center,
-            children: [
-              IconButton(
-                tooltip: 'Предыдущий раздел',
-                onPressed: pos > 0 ? () => go(pos - 1) : null,
-                icon: const Icon(Icons.arrow_back),
-              ),
-              TextButton(
-                onPressed: contents,
-                child: Text('☰  ${pos + 1} / ${chapters.length}'),
-              ),
-              IconButton(
-                tooltip: 'Следующий раздел',
-                onPressed: pos + 1 < chapters.length ? () => go(pos + 1) : null,
-                icon: const Icon(Icons.arrow_forward),
-              ),
-              IconButton(
-                tooltip: 'Оформление',
-                onPressed: appearance,
-                icon: const Icon(Icons.text_fields),
-              ),
-              IconButton(
-                tooltip: 'Поиск',
-                onPressed: search,
-                icon: const Icon(Icons.search),
-              ),
-              IconButton(
-                tooltip: 'Закладки',
-                onPressed: marks,
-                icon: const Icon(Icons.bookmarks_outlined),
-              ),
-              if (widget.onFull != null)
-                IconButton(
-                  tooltip: 'Во весь экран',
-                  onPressed: widget.onFull,
-                  icon: const Icon(Icons.fullscreen),
-                ),
-            ],
-          ),
+        if (!widget.full) topBar(),
         if (query.isNotEmpty)
-          InputChip(
-            label: Text(query, maxLines: 1, overflow: TextOverflow.ellipsis),
-            onDeleted: () => setState(() => query = ''),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: InputChip(
+              avatar: const Icon(Icons.search, size: 18),
+              label: Text(query, maxLines: 1, overflow: TextOverflow.ellipsis),
+              onDeleted: () => setState(() => query = ''),
+            ),
           ),
         Expanded(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 780),
+              constraints: BoxConstraints(maxWidth: 640 + margin * 2),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onHorizontalDragStart: (_) => travel = 0,
@@ -547,56 +889,49 @@ class _BookReaderState extends State<BookReader> {
                     flip(travel < 0 ? 1 : -1);
                   }
                 },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: CustomScrollView(
-                    key: ValueKey(serial),
-                    controller: scroll,
-                    center: center,
-                    slivers: [
-                      if (anchor > 0)
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    if (n.depth == 0) {
+                      measure();
+                      if (n is ScrollEndNotification) {
+                        // Layout of the final scroll offset lands next frame.
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) {
+                            rememberPlace();
+                          }
+                        });
+                      }
+                    }
+                    return false;
+                  },
+                  child: Padding(
+                    key: viewport,
+                    padding: EdgeInsets.symmetric(horizontal: margin),
+                    child: CustomScrollView(
+                      key: ValueKey(serial),
+                      controller: scroll,
+                      center: center,
+                      slivers: [
+                        if (anchor > 0)
+                          SliverList.builder(
+                            itemCount: anchor,
+                            itemBuilder: (_, i) => para(anchor - i - 1),
+                          ),
                         SliverList.builder(
-                          itemCount: anchor,
-                          itemBuilder: (_, i) => para(anchor - i - 1),
+                          key: center,
+                          itemCount: count - anchor,
+                          itemBuilder: (_, i) => para(anchor + i),
                         ),
-                      SliverList.builder(
-                        key: center,
-                        itemCount: count - anchor,
-                        itemBuilder: (_, i) => para(anchor + i),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 52)),
-                    ],
+                        SliverToBoxAdapter(child: chapterEnd()),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-        if (widget.full)
-          Padding(
-            padding: const EdgeInsets.only(left: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${pos + 1} / ${chapters.length} • ${chapters[pos]["title"]}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: Theme.of(context).hintColor,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Показать панель',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: widget.onFull,
-                  icon: const Icon(Icons.fullscreen_exit, size: 20),
-                ),
-              ],
-            ),
-          ),
+        if (widget.full) fullFooter() else bottomBar(),
       ],
     );
   }
