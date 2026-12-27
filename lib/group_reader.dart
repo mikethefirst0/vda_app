@@ -273,33 +273,43 @@ class _GroupReaderState extends State<GroupReader> {
         children: [
           Row(
             children: [
-              InkWell(
-                borderRadius: BorderRadius.circular(17),
-                onTap: () => select(i),
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: active ? colors.primary : null,
-                    border: active
-                        ? null
-                        : Border.all(color: colors.outlineVariant, width: 1.5),
-                  ),
-                  child: Text(
-                    '${i + 1}',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: active ? colors.onPrimary : colors.onSurfaceVariant,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+              SizedBox(
+                width: 48,
+                height: 48,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => select(i),
+                  child: Center(
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: active ? colors.primary : null,
+                        border: active
+                            ? null
+                            : Border.all(
+                                color: colors.outlineVariant,
+                                width: 1.5,
+                              ),
+                      ),
+                      child: Text(
+                        '${i + 1}',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: active
+                              ? colors.onPrimary
+                              : colors.onSurfaceVariant,
+                          fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
               if (active)
-                Padding(
-                  padding: const EdgeInsets.only(left: 10),
+                Flexible(
                   child: Text(
                     L.grReadingNow,
                     style: theme.textTheme.labelLarge?.copyWith(

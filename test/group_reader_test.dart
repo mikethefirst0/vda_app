@@ -206,4 +206,24 @@ void main() {
     final right = find.widgetWithIcon(IconButton, Icons.chevron_right);
     expect(t.widget<IconButton>(right).onPressed, isNotNull);
   });
+
+  testWidgets('Номер пункта нажимается в области не меньше 48dp', (t) async {
+    await start(t);
+    openGroup('12steps');
+    await t.pumpAndSettle();
+    final badge = find
+        .ancestor(
+          of: find.descendant(
+            of: find.byType(GroupReader),
+            matching: find.text('2'),
+          ),
+          matching: find.byType(InkWell),
+        )
+        .first;
+    final size = t.getSize(badge);
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+    await tap(t, badge);
+    expect(find.text('2 / 12'), findsOneWidget);
+  });
 }
