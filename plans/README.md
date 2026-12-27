@@ -13,7 +13,7 @@ time and do not combine plans that share files.
 | [002](002-enforce-unlock-after-pickers.md) | Enforce the app lock after system file pickers before showing any UI | P1 | M | 001 | DONE |
 | [003](003-configure-release-signing.md) | Sign Android release builds with a persistent release key | P1 | M | none | TODO |
 | [004](004-bounded-picked-file-reads.md) | Bound memory when reading file-picker files before parsing | P2 | M | 002 | DONE |
-| [005](005-android-native-unit-tests.md) | Add Android JVM unit-test harness and cover timer/reminder logic | P2 | M | 003 | TODO |
+| [005](005-android-native-unit-tests.md) | Add Android JVM unit-test harness and cover timer/reminder logic | P2 | M | 003 | DONE |
 | [006](006-restore-removed-records.md) | Restore removed records; keep last version on removal (fixes 2-minute history loss) | P1 | M | none | DONE |
 | [007](007-undo-snackbar.md) | Undo snackbar for one-tap removals | P1 | S | none | DONE |
 | [008](008-emergency-call-button.md) | Tappable «Позвонить 112» on calm and support screens | P1 | S | none | DONE |

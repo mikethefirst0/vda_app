@@ -7,6 +7,19 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.WindowManager
 
+internal data class OverlayPoint(val x: Int, val y: Int)
+
+internal fun clampOverlayPosition(
+    x: Int,
+    y: Int,
+    size: Int,
+    width: Int,
+    height: Int,
+): OverlayPoint = OverlayPoint(
+    x = x.coerceIn(0, (width - size).coerceAtLeast(0)),
+    y = y.coerceIn(0, (height - size).coerceAtLeast(0)),
+)
+
 class TimerOverlay(
     private val context: Context,
     private val events: Events,
@@ -73,14 +86,15 @@ class TimerOverlay(
         val v = view ?: return
         val metrics = context.resources.displayMetrics
         val size = v.desiredSize()
-        p.x = (p.x + dx.toInt()).coerceIn(
-            0,
-            (metrics.widthPixels - size).coerceAtLeast(0)
+        val clamped = clampOverlayPosition(
+            p.x + dx.toInt(),
+            p.y + dy.toInt(),
+            size,
+            metrics.widthPixels,
+            metrics.heightPixels,
         )
-        p.y = (p.y + dy.toInt()).coerceIn(
-            0,
-            (metrics.heightPixels - size).coerceAtLeast(0)
-        )
+        p.x = clamped.x
+        p.y = clamped.y
         try {
             wm.updateViewLayout(v, p)
         } catch (_: Exception) {

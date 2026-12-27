@@ -165,7 +165,8 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 - Local-only spikes: spike/host-mode (`a117cdf`, `893cae7`: host mode under «Преамбулы» with preamble choice speaker/regular/custom), spike/evening-summary (`c84f9b9`). `stash@{0}` = memory note for spike branch.
 - Devices: phone EQUS8HAMWCINX8CM and tablet HA228AJF run the spike/host-mode build; system keyguard locked, do not unlock.
 - Uncommitted on purpose: deletion of tool/icons.cjs, plans/PR-*.md, tool/slim-epub.ps1, tool/ui.ps1 (tool/ is never committed).
-- Plans: 001, 002, 004, 006-013, 015 DONE; 014 DONE except screenshots; 003, 005 TODO.
+- Plans: 001, 002, 004, 005, 006-013, 015 DONE; 014 DONE except screenshots; 003 TODO (needs user keystore).
+- Plan 005 DONE before 003 (user asked): build.gradle.kts testOptions + junit 4.13.2 + robolectric 4.18.1; pure helpers nextReminderMillis (DailyReminder.kt) and clampOverlayPosition (TimerOverlay.kt); 5 test classes / 21 tests under android/app/src/test/kotlin; run `Push-Location android; .\gradlew.bat :app:testDebugUnitTest --no-daemon`; results land in build/app/test-results (Flutter build dir). check.yml: setup-java 17 + flutter build apk --debug + gradlew unit tests (gradlew is gitignored, Flutter regenerates it during build). Plan 003 must keep testOptions/dependencies when adding signing.
 - Plan 004 DONE: lib/file_limits.dart readPickedFile (lengthSync early reject + streamed cap), constants maxEpubBytes/maxPreambleDocumentBytes/maxBackupBytes (128 MiB), callers catch FileTooLargeException; test/file_limits_test.dart (6). 129 tests pass.
 - Next concrete step: plan 003 (release signing — ask user for keystore, do not invent); then 005 (Android JVM unit tests, depends on 003). Push ux/001-002 and open PR when the user asks.
 - Test tip: unlock in widget tests needs runAsync polling because `password()` runs via `compute`.
