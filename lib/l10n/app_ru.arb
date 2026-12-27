@@ -166,7 +166,7 @@
   "languageSystem": "Система",
   "languageRussian": "Русский",
   "languageEnglish": "English",
-  "languageNote": "Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид и вкладка «Сегодня» уже на английском, остальные разделы — следом.",
+  "languageNote": "Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня» и «Книги» (библиотека, перенос книг и читалка) уже на английском, остальные разделы — следом.",
   "homeBuilderTitle": "Главный экран",
   "homeBuilderIntro": "Включите нужные блоки. Порядок меняется перетаскиванием за значок справа. Настройка действует только на этом устройстве.",
   "homeBuilderReset": "Вернуть как было",
@@ -355,5 +355,280 @@
   "quietStopMotion": "Остановить движение",
   "quietResumeMotion": "Продолжить движение",
   "quietFinish": "Завершить",
-  "linkError": "Не удалось открыть ссылку"
+  "linkError": "Не удалось открыть ссылку",
+  "ok": "Понятно",
+  "replaceAction": "Заменить",
+  "loadAction": "Загрузить",
+  "bookSlot0": "Большая красная книга",
+  "bookSlot1": "Жёлтая тетрадь",
+  "bookSlot2": "Ежедневник",
+  "bookSlot3": "Путеводитель по любящему родителю",
+  "bookGeneric": "Книга",
+  "bookNumbered": "Книга {n}",
+  "@bookNumbered": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transferTitle": "Перенос книг",
+  "transferTileSub": "Инструкция, свои EPUB и пакетный импорт",
+  "libraryQuotesTile": "Мои цитаты и закладки",
+  "libraryDailyTile": "Ежедневники • читать по дате",
+  "libraryContinue": "Продолжить • раздел {section} из {total}",
+  "@libraryContinue": {
+    "placeholders": {
+      "section": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryBookActions": "Действия с книгой",
+  "libraryReplaceEpub": "Заменить EPUB",
+  "libraryOtherBooks": "Другие книги",
+  "libraryDeleteBook": "Удалить книгу",
+  "libraryParentMaterials": "Материалы любящего родителя",
+  "libraryNote": "Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.",
+  "dailyTitle": "Ежедневник",
+  "dailyManageSub": "Настроить порядок и видимость",
+  "dailyReadToday": "Читать сегодня • {date}",
+  "@dailyReadToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReadTodaySub": "Два текста группы «Весна» • загрузка с t.me по нажатию",
+  "dailyPickDate": "Выбрать день",
+  "dailyNote": "Групповые публикации, редакция перевода не подтверждена. Поиск по дню и месяцу, возможны публикации предыдущих лет.",
+  "dailyLoadEpub": "Загрузить своё издание EPUB",
+  "dailyRkoTitle": "Литература РКО",
+  "dailyRkoSub": "Каталог, не автоматическая проверка редакции",
+  "dailyEnglishTitle": "Ежедневное чтение ACA • английский",
+  "epubChoose": "Выберите EPUB",
+  "epubTooLarge": "EPUB больше 12 МБ",
+  "epubReplaceConfirm": "Заменить книгу? Заметки привязаны к прежнему файлу.",
+  "epubReadFailed": "Не удалось прочитать EPUB. Нужен текстовый файл без DRM до 12 МБ.",
+  "readerEndOfSection": "конец раздела",
+  "readerMinutesLeft": "ещё {n} мин",
+  "@readerMinutesLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readerHoursLeft": "ещё {n} ч",
+  "@readerHoursLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readerContents": "Оглавление",
+  "readerSearchTitle": "Найти в книге",
+  "readerSearchFound": "Найдено: {n}",
+  "@readerSearchFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readerSearchEmpty": "В книге нет такой фразы",
+  "readerIllustration": "Иллюстрация",
+  "readerEndOfBook": "Конец книги",
+  "readerAppearance": "Оформление",
+  "readerMarks": "Закладки",
+  "readerFullscreen": "Во весь экран",
+  "readerPrevSection": "Предыдущий раздел",
+  "readerNextSection": "Следующий раздел",
+  "readerSectionOf": "Раздел {n} из {total} · {remaining}",
+  "@readerSectionOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "readerShowBars": "Показать панель",
+  "readerFontSmaller": "Уменьшить шрифт",
+  "readerFontLarger": "Увеличить шрифт",
+  "readerPageTone": "Тема страницы",
+  "readerToneAuto": "Авто",
+  "readerToneWhite": "Белая",
+  "readerTonePaper": "Бумага",
+  "readerToneGray": "Серая",
+  "readerToneNight": "Ночь",
+  "readerToneLabel": "Тема страницы: {name}",
+  "@readerToneLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readerLineHeight": "Межстрочный интервал",
+  "readerSpacingTight": "Плотно",
+  "readerSpacingNormal": "Обычно",
+  "readerSpacingLoose": "Свободно",
+  "readerMarginsHead": "Поля",
+  "readerMarginNarrow": "Узкие",
+  "readerMarginNormal": "Обычные",
+  "readerMarginWide": "Широкие",
+  "readerJustifyTitle": "Выравнивание по ширине",
+  "readerSwipeSectionTitle": "Свайп листает раздел",
+  "readerSwipeScreenSub": "Иначе — экран",
+  "transferIntro": "Приложение не содержит книг и не скачивает их из сети. Сюда можно перенести свои файлы EPUB, купленные в официальных магазинах, например на ЛитРес.",
+  "transferImporting": "Импорт…",
+  "transferImportOne": "Импортировать EPUB",
+  "transferImportMany": "Импортировать несколько EPUB",
+  "transferHowHead": "Как перенести книгу",
+  "transferStep1": "1. Купите книгу в официальном магазине, например на ЛитРес.",
+  "transferStep2": "2. Скачайте свой файл EPUB без защиты DRM на устройство.",
+  "transferStep3": "3. Нажмите «Импортировать EPUB» или «Импортировать несколько EPUB» и выберите один или несколько файлов.",
+  "transferStep4": "4. Приложение предложит раздел для каждой знакомой книги; при совпадении лишние можно положить в «Другие книги». Незнакомые книги добавляются в «Другие книги» сразу.",
+  "transferNote": "Поддерживаются файлы EPUB до 12 МБ без DRM. Файлы читаются локально и не отправляются в сеть. Заметки привязаны к конкретному файлу; при замене книги они остаются у прежнего файла.",
+  "transferBuyHead": "Купить книги",
+  "transferLitresCatalog": "ЛитРес • каталог",
+  "transferLitresCatalogSub": "Официальный магазин электронных книг",
+  "transferLitresSearch": "ЛитРес • поиск книг ВДА",
+  "transferLitresSearchSub": "Поиск по названию или автору",
+  "transferNoneLoaded": "Книги не загружены",
+  "transferDone": "Импорт завершён",
+  "transferLoaded": "Загружено: {n}",
+  "@transferLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transferNotLoaded": "Не загружено: {n}",
+  "@transferNotLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transferBusy": "Импорт уже выполняется",
+  "transferPickerFailed": "Не удалось открыть выбор файлов",
+  "transferNeedEpub": "{file}: нужен файл EPUB",
+  "@transferNeedEpub": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFileTooLarge": "файл больше 12 МБ",
+  "transferFileUnreadable": "{file}: не удалось прочитать EPUB (нужен файл без DRM до 12 МБ)",
+  "@transferFileUnreadable": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "transferCancelled": "Импорт отменён",
+  "transferBookLoaded": "Книга загружена",
+  "transferBooksLoaded": "Загружено книг: {n}",
+  "@transferBooksLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transferAlreadyInLibrary": "{file}: книга уже в библиотеке",
+  "@transferAlreadyInLibrary": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDuplicateFile": "{file}: этот файл выбран дважды",
+  "@transferDuplicateFile": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "transferSlotTaken": "{file}: для «{slot}» уже выбран другой файл",
+  "@transferSlotTaken": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDeleteConfirm": "Удалить книгу из библиотеки? Заметки и цитаты сохранятся.",
+  "transferBookDeleted": "Книга удалена",
+  "transferReplaceTitle": "Заменить книги?",
+  "transferReplaceBody": "Новые файлы займут места уже загруженных книг. Заметки и цитаты останутся привязаны к прежним файлам.",
+  "transferWhereTitle": "Куда добавить книги?",
+  "transferWhereBody": "Выберите раздел для каждой книги. Если несколько книг претендуют на одно место, лишние можно положить в «Другие книги».",
+  "quotesTitle": "Мои цитаты",
+  "quotesFavorites": "Избранное",
+  "quotesBookmarks": "Закладки",
+  "quotesSearchHint": "Текст или источник",
+  "quotesNoMatches": "Совпадений нет",
+  "quotesEmptyFavorites": "Выделите слова в книге, ежедневнике или тексте группы. В меню выделения выберите «В избранное». Или отметьте заметку звёздочкой в «Личном блокноте».",
+  "quotesEmptyBookmarks": "Пока нет закладок. Их можно добавить через выделение текста.",
+  "quotesStar": "В избранное",
+  "quotesUnstar": "Убрать из избранного",
+  "quotesOpenInBook": "Открыть в книге",
+  "quotesOpenInGroup": "Открыть на группе",
+  "quotesOpenNote": "Открыть заметку",
+  "quotesOpenPreamble": "Открыть преамбулу",
+  "quotesSaved": "Сохранено в «Мои цитаты»",
+  "quotesUnstarred": "Убрано из избранного",
+  "sourceGroups": "Группы",
+  "sourceMeetingNotes": "Заметки с группы",
+  "sourcePreambles": "Преамбулы",
+  "sourceDaily": "Ежедневник",
+  "sourceBook": "Книга",
+  "annTitle": "Закладки и заметки",
+  "annEmpty": "Выделите фразу в тексте и выберите «Закладка», «Заметка» или «Маркер».",
+  "annBookmarks": "Закладки",
+  "annNotes": "Заметки",
+  "annMarks": "Маркер",
+  "annFragment": "Фрагмент",
+  "annNote": "Заметка",
+  "annToText": "К тексту",
+  "annRemove": "Убрать",
+  "annRemoved": "Отметка убрана",
+  "annAddBookmark": "Закладка",
+  "annRemoveBookmark": "Убрать закладку",
+  "annRemoveMark": "Снять маркер",
+  "annBookmarkAdded": "Закладка добавлена",
+  "annBookmarkRemoved": "Закладка убрана",
+  "annToTopicQuestions": "В вопросы темы",
+  "annToStep": "В шаг {n}",
+  "@annToStep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldComment": "Комментарий"
 }

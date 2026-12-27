@@ -10,6 +10,15 @@ import 'package:vda_app/main.dart';
 
 const shots = bool.fromEnvironment('SHOTS');
 
+/// Demo text written for these screenshots; not ACA literature.
+const demoParagraphs = [
+  'Утро начинается не с будильника, а с первого честного вопроса: как я себя чувствую? Иногда ответ приходит сразу, иногда приходится немного подождать, прислушаться к телу и дыханию.',
+  'Можно не торопиться. Чашка чая, окно, несколько спокойных вдохов. Ничего не нужно заслуживать, чтобы позволить себе эту паузу.',
+  'Когда внутри шумно, полезно записать три слова, которые описывают состояние. Не объяснять и не оценивать — только назвать.',
+  'Потом стоит выбрать одно маленькое дело на сегодня. Не план на всю жизнь, а один шаг, который действительно по силам.',
+  'Если день пойдёт не так, это не провал. Это просто день, в котором можно снова вернуться к себе и начать с того места, где вы сейчас.',
+];
+
 Future<void> fonts() async {
   final text = FontLoader('Roboto');
   for (final f in ['segoeui.ttf', 'segoeuib.ttf', 'seguisb.ttf']) {
@@ -85,6 +94,33 @@ void main() {
     await start(t);
     await press(t, find.text('Groups'));
     await shot(t, 'en-10-groups');
+  }, skip: !shots);
+
+  testWidgets('en-04 Books tab, transfer, reader and style', (t) async {
+    pref('book:0', {
+      'id': 'demo',
+      'chapters': [
+        for (final title in ['Вступление', 'Тихое утро', 'Один маленький шаг'])
+          {
+            'title': title,
+            'lines': [title, ...demoParagraphs],
+          },
+      ],
+    });
+    pref('pos:demo', 1);
+    pref('_rtheme', 'Бумага');
+    await start(t);
+    await t.tap(find.text('Books'));
+    await t.pumpAndSettle();
+    await shot(t, 'en-04-books');
+    await press(t, find.text('Transfer books'));
+    await shot(t, 'en-05-transfer');
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    await press(t, find.text('Big Red Book'));
+    await shot(t, 'en-06-reader');
+    await press(t, find.byTooltip('Appearance'));
+    await shot(t, 'en-07-reader-style');
   }, skip: !shots);
 
   testWidgets('en-12 Quiet pause and reminders', (t) async {

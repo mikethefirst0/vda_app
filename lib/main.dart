@@ -350,7 +350,7 @@ void edit(
             ),
           for (final (i, f) in fields.indexed)
             if (!answer || i == 0 || guided) ...[
-              head(f),
+              head(fieldLabel(f)),
               if (tips != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),

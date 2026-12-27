@@ -136,17 +136,21 @@ class _ReaderSheet extends StatelessWidget {
         ),
       ),
     );
-    Widget segments(String key, List<String> values, String current) =>
-        SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: [
-            for (final s in values) ButtonSegment(value: s, label: Text(s)),
-          ],
-          selected: {current},
-          onSelectionChanged: (s) => key == '_leading'
-              ? pref('_leading', readerSpacing[s.first])
-              : pref(key, s.first),
-        );
+    Widget segments(
+      String key,
+      List<String> values,
+      String current,
+      String Function(String) text,
+    ) => SegmentedButton<String>(
+      showSelectedIcon: false,
+      segments: [
+        for (final s in values) ButtonSegment(value: s, label: Text(text(s))),
+      ],
+      selected: {current},
+      onSelectionChanged: (s) => key == '_leading'
+          ? pref('_leading', readerSpacing[s.first])
+          : pref(key, s.first),
+    );
     return Material(
       color: scheme.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
@@ -184,7 +188,7 @@ class _ReaderSheet extends StatelessWidget {
                                 ? () => pref('_size', typeSize - 1)
                                 : null,
                             child: Tooltip(
-                              message: 'Уменьшить шрифт',
+                              message: L.readerFontSmaller,
                               child: Text(
                                 'А',
                                 style: TextStyle(
@@ -213,7 +217,7 @@ class _ReaderSheet extends StatelessWidget {
                                 ? () => pref('_size', typeSize + 1)
                                 : null,
                             child: Tooltip(
-                              message: 'Увеличить шрифт',
+                              message: L.readerFontLarger,
                               child: Text(
                                 'А',
                                 style: TextStyle(
@@ -226,44 +230,47 @@ class _ReaderSheet extends StatelessWidget {
                         ),
                       ],
                     ),
-                    label('Тема страницы'),
+                    label(L.readerPageTone),
                     Row(
                       children: [
                         for (final e in readerTones.entries)
                           Expanded(child: _ToneSwatch(e.key, e.value)),
                       ],
                     ),
-                    label('Шрифт'),
-                    segments('_font', const [
-                      'Системный',
-                      'Книжный',
-                      'Моно',
-                    ], v.get('_font') ?? 'Системный'),
-                    label('Межстрочный интервал'),
+                    label(L.appearanceFontHead),
+                    segments(
+                      '_font',
+                      const ['Системный', 'Книжный', 'Моно'],
+                      v.get('_font') ?? 'Системный',
+                      fontOptionLabel,
+                    ),
+                    label(L.readerLineHeight),
                     segments(
                       '_leading',
                       readerSpacing.keys.toList(),
                       readerSpacingName,
+                      spacingOptionLabel,
                     ),
-                    label('Поля'),
+                    label(L.readerMarginsHead),
                     segments(
                       '_margins',
                       readerMargins.keys.toList(),
                       readerMargins.containsKey(v.get('_margins'))
                           ? v.get('_margins')
                           : 'Обычные',
+                      marginOptionLabel,
                     ),
                     const SizedBox(height: 8),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Выравнивание по ширине'),
+                      title: Text(L.readerJustifyTitle),
                       value: readerJustify,
                       onChanged: (x) => pref('_justify', x),
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Свайп листает раздел'),
-                      subtitle: const Text('Иначе — экран'),
+                      title: Text(L.readerSwipeSectionTitle),
+                      subtitle: Text(L.readerSwipeScreenSub),
                       value: v.get('_swipe') == 'Раздел',
                       onChanged: (x) => pref('_swipe', x ? 'Раздел' : 'Экран'),
                     ),
@@ -293,7 +300,7 @@ class _ToneSwatch extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Тема страницы: $name',
+      label: L.readerToneLabel(readerToneLabel(name)),
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -327,7 +334,7 @@ class _ToneSwatch extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                name == 'Как в приложении' ? 'Авто' : name,
+                readerToneLabel(name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(

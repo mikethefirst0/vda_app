@@ -117,3 +117,52 @@ String lanStatusLabel(String status) {
   }
   return status;
 }
+
+/// Display name of a fixed library slot; stored slot numbers stay unchanged.
+String bookSlotLabel(int slot) => switch (slot) {
+  0 => L.bookSlot0,
+  1 => L.bookSlot1,
+  2 => L.bookSlot2,
+  3 => L.bookSlot3,
+  _ => bookTitle(slot),
+};
+
+/// Display name of a reader page tone; stored `_rtheme` values stay Russian.
+String readerToneLabel(String name) => switch (name) {
+  'Как в приложении' => L.readerToneAuto,
+  'Белая' => L.readerToneWhite,
+  'Бумага' => L.readerTonePaper,
+  'Серая' => L.readerToneGray,
+  'Ночь' => L.readerToneNight,
+  _ => name,
+};
+
+/// Display name of a reader font option; stored `_font` values stay Russian.
+String fontOptionLabel(String name) => switch (name) {
+  'Системный' => L.fontSystem,
+  'Книжный' => L.fontBook,
+  'Моно' => L.fontMono,
+  _ => name,
+};
+
+/// Display name of a line-spacing option; stored `_leading` keys stay Russian.
+String spacingOptionLabel(String name) => switch (name) {
+  'Плотно' => L.readerSpacingTight,
+  'Обычно' => L.readerSpacingNormal,
+  'Свободно' => L.readerSpacingLoose,
+  _ => name,
+};
+
+/// Display name of a margin option; stored `_margins` values stay Russian.
+String marginOptionLabel(String name) => switch (name) {
+  'Узкие' => L.readerMarginNarrow,
+  'Обычные' => L.readerMarginNormal,
+  'Широкие' => L.readerMarginWide,
+  _ => name,
+};
+
+/// Display name of a stored entry field; stored field names stay Russian.
+String fieldLabel(String field) => switch (field) {
+  'Комментарий' => L.fieldComment,
+  _ => field,
+};

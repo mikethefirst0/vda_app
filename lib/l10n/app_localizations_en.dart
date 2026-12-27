@@ -480,7 +480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'The English version is being translated step by step: navigation, the welcome tour, Settings, Appearance and the Today tab are already in English; the other sections will follow.';
+      'The English version is being translated step by step: navigation, the welcome tour, Settings, Appearance, the Today tab and the Books tab (library, book transfer and reader) are already in English; the other sections will follow.';
 
   @override
   String get homeBuilderTitle => 'Home screen';
@@ -837,4 +837,488 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkError => 'Could not open the link';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get replaceAction => 'Replace';
+
+  @override
+  String get loadAction => 'Load';
+
+  @override
+  String get bookSlot0 => 'Big Red Book';
+
+  @override
+  String get bookSlot1 => 'Yellow Workbook';
+
+  @override
+  String get bookSlot2 => 'Daily reader';
+
+  @override
+  String get bookSlot3 => 'Loving Parent Guide';
+
+  @override
+  String get bookGeneric => 'Book';
+
+  @override
+  String bookNumbered(int n) {
+    return 'Book $n';
+  }
+
+  @override
+  String get transferTitle => 'Transfer books';
+
+  @override
+  String get transferTileSub => 'How-to, your own EPUB files and batch import';
+
+  @override
+  String get libraryQuotesTile => 'My quotes and bookmarks';
+
+  @override
+  String get libraryDailyTile => 'Daily readers • read by date';
+
+  @override
+  String libraryContinue(int section, int total) {
+    return 'Continue • section $section of $total';
+  }
+
+  @override
+  String get libraryBookActions => 'Book actions';
+
+  @override
+  String get libraryReplaceEpub => 'Replace EPUB';
+
+  @override
+  String get libraryOtherBooks => 'Other books';
+
+  @override
+  String get libraryDeleteBook => 'Delete book';
+
+  @override
+  String get libraryParentMaterials => 'Loving parent materials';
+
+  @override
+  String get libraryNote =>
+      'Originals are not modified. Marks are kept for a specific file. The translation edition is not verified automatically.';
+
+  @override
+  String get dailyTitle => 'Daily reader';
+
+  @override
+  String get dailyManageSub => 'Change the order and visibility';
+
+  @override
+  String dailyReadToday(String date) {
+    return 'Read today • $date';
+  }
+
+  @override
+  String get dailyReadTodaySub =>
+      'Two texts from the Vesna group • loaded from t.me on tap';
+
+  @override
+  String get dailyPickDate => 'Choose a date';
+
+  @override
+  String get dailyNote =>
+      'Group reposts; the translation edition is not verified. Search by day and month; posts from earlier years may appear.';
+
+  @override
+  String get dailyLoadEpub => 'Load your own EPUB edition';
+
+  @override
+  String get dailyRkoTitle => 'RKO literature (Russian)';
+
+  @override
+  String get dailyRkoSub =>
+      'Catalogue; the edition is not checked automatically';
+
+  @override
+  String get dailyEnglishTitle => 'ACA daily reading • English';
+
+  @override
+  String get epubChoose => 'Choose an EPUB file';
+
+  @override
+  String get epubTooLarge => 'The EPUB is larger than 12 MB';
+
+  @override
+  String get epubReplaceConfirm =>
+      'Replace the book? Notes stay linked to the previous file.';
+
+  @override
+  String get epubReadFailed =>
+      'Could not read the EPUB. A text-based file without DRM up to 12 MB is required.';
+
+  @override
+  String get readerEndOfSection => 'end of section';
+
+  @override
+  String readerMinutesLeft(int n) {
+    return '$n min left';
+  }
+
+  @override
+  String readerHoursLeft(int n) {
+    return '$n h left';
+  }
+
+  @override
+  String get readerContents => 'Contents';
+
+  @override
+  String get readerSearchTitle => 'Search in the book';
+
+  @override
+  String readerSearchFound(int n) {
+    return 'Found: $n';
+  }
+
+  @override
+  String get readerSearchEmpty => 'No such phrase in the book';
+
+  @override
+  String get readerIllustration => 'Illustration';
+
+  @override
+  String get readerEndOfBook => 'End of the book';
+
+  @override
+  String get readerAppearance => 'Appearance';
+
+  @override
+  String get readerMarks => 'Bookmarks';
+
+  @override
+  String get readerFullscreen => 'Full screen';
+
+  @override
+  String get readerPrevSection => 'Previous section';
+
+  @override
+  String get readerNextSection => 'Next section';
+
+  @override
+  String readerSectionOf(int n, int total, String remaining) {
+    return 'Section $n of $total · $remaining';
+  }
+
+  @override
+  String get readerShowBars => 'Show controls';
+
+  @override
+  String get readerFontSmaller => 'Decrease font size';
+
+  @override
+  String get readerFontLarger => 'Increase font size';
+
+  @override
+  String get readerPageTone => 'Page tone';
+
+  @override
+  String get readerToneAuto => 'Auto';
+
+  @override
+  String get readerToneWhite => 'White';
+
+  @override
+  String get readerTonePaper => 'Paper';
+
+  @override
+  String get readerToneGray => 'Gray';
+
+  @override
+  String get readerToneNight => 'Night';
+
+  @override
+  String readerToneLabel(String name) {
+    return 'Page tone: $name';
+  }
+
+  @override
+  String get readerLineHeight => 'Line spacing';
+
+  @override
+  String get readerSpacingTight => 'Tight';
+
+  @override
+  String get readerSpacingNormal => 'Normal';
+
+  @override
+  String get readerSpacingLoose => 'Loose';
+
+  @override
+  String get readerMarginsHead => 'Margins';
+
+  @override
+  String get readerMarginNarrow => 'Narrow';
+
+  @override
+  String get readerMarginNormal => 'Normal';
+
+  @override
+  String get readerMarginWide => 'Wide';
+
+  @override
+  String get readerJustifyTitle => 'Justify text';
+
+  @override
+  String get readerSwipeSectionTitle => 'Swipe turns by section';
+
+  @override
+  String get readerSwipeScreenSub => 'Otherwise by screen';
+
+  @override
+  String get transferIntro =>
+      'The app contains no books and does not download them from the internet. You can transfer your own EPUB files bought in official stores, for example LitRes.';
+
+  @override
+  String get transferImporting => 'Importing…';
+
+  @override
+  String get transferImportOne => 'Import EPUB';
+
+  @override
+  String get transferImportMany => 'Import several EPUBs';
+
+  @override
+  String get transferHowHead => 'How to transfer a book';
+
+  @override
+  String get transferStep1 =>
+      '1. Buy the book in an official store, for example LitRes.';
+
+  @override
+  String get transferStep2 =>
+      '2. Download your own EPUB file without DRM to the device.';
+
+  @override
+  String get transferStep3 =>
+      '3. Tap “Import EPUB” or “Import several EPUBs” and choose one or more files.';
+
+  @override
+  String get transferStep4 =>
+      '4. The app suggests a section for each recognised book; if several match the same place, the extras can go to “Other books”. Unknown books go to “Other books” straight away.';
+
+  @override
+  String get transferNote =>
+      'EPUB files up to 12 MB without DRM are supported. Files are read locally and are not sent over the network. Notes belong to a specific file; when a book is replaced they stay with the previous file.';
+
+  @override
+  String get transferBuyHead => 'Buy books';
+
+  @override
+  String get transferLitresCatalog => 'LitRes • catalogue';
+
+  @override
+  String get transferLitresCatalogSub => 'Official e-book store';
+
+  @override
+  String get transferLitresSearch => 'LitRes • ACA book search';
+
+  @override
+  String get transferLitresSearchSub => 'Search by title or author';
+
+  @override
+  String get transferNoneLoaded => 'No books loaded';
+
+  @override
+  String get transferDone => 'Import finished';
+
+  @override
+  String transferLoaded(int n) {
+    return 'Loaded: $n';
+  }
+
+  @override
+  String transferNotLoaded(int n) {
+    return 'Not loaded: $n';
+  }
+
+  @override
+  String get transferBusy => 'An import is already running';
+
+  @override
+  String get transferPickerFailed => 'Could not open the file picker';
+
+  @override
+  String transferNeedEpub(String file) {
+    return '$file: an EPUB file is required';
+  }
+
+  @override
+  String get transferFileTooLarge => 'file is larger than 12 MB';
+
+  @override
+  String transferFileUnreadable(String file) {
+    return '$file: could not read the EPUB (a file without DRM up to 12 MB is required)';
+  }
+
+  @override
+  String get transferCancelled => 'Import cancelled';
+
+  @override
+  String get transferBookLoaded => 'Book loaded';
+
+  @override
+  String transferBooksLoaded(int n) {
+    return 'Books loaded: $n';
+  }
+
+  @override
+  String transferAlreadyInLibrary(String file) {
+    return '$file: the book is already in the library';
+  }
+
+  @override
+  String transferDuplicateFile(String file) {
+    return '$file: this file was selected twice';
+  }
+
+  @override
+  String transferSlotTaken(String file, String slot) {
+    return '$file: another file is already chosen for “$slot”';
+  }
+
+  @override
+  String get transferDeleteConfirm =>
+      'Delete the book from the library? Notes and quotes will be kept.';
+
+  @override
+  String get transferBookDeleted => 'Book deleted';
+
+  @override
+  String get transferReplaceTitle => 'Replace books?';
+
+  @override
+  String get transferReplaceBody =>
+      'The new files will take the places of books that are already loaded. Notes and quotes will stay linked to the previous files.';
+
+  @override
+  String get transferWhereTitle => 'Where should the books go?';
+
+  @override
+  String get transferWhereBody =>
+      'Choose a section for each book. If several books claim one place, the extras can go to “Other books”.';
+
+  @override
+  String get quotesTitle => 'My quotes';
+
+  @override
+  String get quotesFavorites => 'Favorites';
+
+  @override
+  String get quotesBookmarks => 'Bookmarks';
+
+  @override
+  String get quotesSearchHint => 'Text or source';
+
+  @override
+  String get quotesNoMatches => 'No matches';
+
+  @override
+  String get quotesEmptyFavorites =>
+      'Select words in a book, the daily reader or a group text. In the selection menu choose “Add to favorites”. Or star a note in the “Personal notebook”.';
+
+  @override
+  String get quotesEmptyBookmarks =>
+      'No bookmarks yet. You can add them by selecting text.';
+
+  @override
+  String get quotesStar => 'Add to favorites';
+
+  @override
+  String get quotesUnstar => 'Remove from favorites';
+
+  @override
+  String get quotesOpenInBook => 'Open in book';
+
+  @override
+  String get quotesOpenInGroup => 'Open in group';
+
+  @override
+  String get quotesOpenNote => 'Open note';
+
+  @override
+  String get quotesOpenPreamble => 'Open preamble';
+
+  @override
+  String get quotesSaved => 'Saved to “My quotes”';
+
+  @override
+  String get quotesUnstarred => 'Removed from favorites';
+
+  @override
+  String get sourceGroups => 'Groups';
+
+  @override
+  String get sourceMeetingNotes => 'Meeting notes';
+
+  @override
+  String get sourcePreambles => 'Preambles';
+
+  @override
+  String get sourceDaily => 'Daily reader';
+
+  @override
+  String get sourceBook => 'Book';
+
+  @override
+  String get annTitle => 'Bookmarks and notes';
+
+  @override
+  String get annEmpty =>
+      'Select a phrase in the text and choose “Bookmark”, “Note” or “Highlight”.';
+
+  @override
+  String get annBookmarks => 'Bookmarks';
+
+  @override
+  String get annNotes => 'Notes';
+
+  @override
+  String get annMarks => 'Highlight';
+
+  @override
+  String get annFragment => 'Excerpt';
+
+  @override
+  String get annNote => 'Note';
+
+  @override
+  String get annToText => 'Go to text';
+
+  @override
+  String get annRemove => 'Remove';
+
+  @override
+  String get annRemoved => 'Mark removed';
+
+  @override
+  String get annAddBookmark => 'Bookmark';
+
+  @override
+  String get annRemoveBookmark => 'Remove bookmark';
+
+  @override
+  String get annRemoveMark => 'Remove highlight';
+
+  @override
+  String get annBookmarkAdded => 'Bookmark added';
+
+  @override
+  String get annBookmarkRemoved => 'Bookmark removed';
+
+  @override
+  String get annToTopicQuestions => 'To topic questions';
+
+  @override
+  String annToStep(int n) {
+    return 'To step $n';
+  }
+
+  @override
+  String get fieldComment => 'Comment';
 }

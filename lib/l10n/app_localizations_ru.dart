@@ -478,7 +478,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид и вкладка «Сегодня» уже на английском, остальные разделы — следом.';
+      'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня» и «Книги» (библиотека, перенос книг и читалка) уже на английском, остальные разделы — следом.';
 
   @override
   String get homeBuilderTitle => 'Главный экран';
@@ -833,4 +833,487 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get linkError => 'Не удалось открыть ссылку';
+
+  @override
+  String get ok => 'Понятно';
+
+  @override
+  String get replaceAction => 'Заменить';
+
+  @override
+  String get loadAction => 'Загрузить';
+
+  @override
+  String get bookSlot0 => 'Большая красная книга';
+
+  @override
+  String get bookSlot1 => 'Жёлтая тетрадь';
+
+  @override
+  String get bookSlot2 => 'Ежедневник';
+
+  @override
+  String get bookSlot3 => 'Путеводитель по любящему родителю';
+
+  @override
+  String get bookGeneric => 'Книга';
+
+  @override
+  String bookNumbered(int n) {
+    return 'Книга $n';
+  }
+
+  @override
+  String get transferTitle => 'Перенос книг';
+
+  @override
+  String get transferTileSub => 'Инструкция, свои EPUB и пакетный импорт';
+
+  @override
+  String get libraryQuotesTile => 'Мои цитаты и закладки';
+
+  @override
+  String get libraryDailyTile => 'Ежедневники • читать по дате';
+
+  @override
+  String libraryContinue(int section, int total) {
+    return 'Продолжить • раздел $section из $total';
+  }
+
+  @override
+  String get libraryBookActions => 'Действия с книгой';
+
+  @override
+  String get libraryReplaceEpub => 'Заменить EPUB';
+
+  @override
+  String get libraryOtherBooks => 'Другие книги';
+
+  @override
+  String get libraryDeleteBook => 'Удалить книгу';
+
+  @override
+  String get libraryParentMaterials => 'Материалы любящего родителя';
+
+  @override
+  String get libraryNote =>
+      'Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.';
+
+  @override
+  String get dailyTitle => 'Ежедневник';
+
+  @override
+  String get dailyManageSub => 'Настроить порядок и видимость';
+
+  @override
+  String dailyReadToday(String date) {
+    return 'Читать сегодня • $date';
+  }
+
+  @override
+  String get dailyReadTodaySub =>
+      'Два текста группы «Весна» • загрузка с t.me по нажатию';
+
+  @override
+  String get dailyPickDate => 'Выбрать день';
+
+  @override
+  String get dailyNote =>
+      'Групповые публикации, редакция перевода не подтверждена. Поиск по дню и месяцу, возможны публикации предыдущих лет.';
+
+  @override
+  String get dailyLoadEpub => 'Загрузить своё издание EPUB';
+
+  @override
+  String get dailyRkoTitle => 'Литература РКО';
+
+  @override
+  String get dailyRkoSub => 'Каталог, не автоматическая проверка редакции';
+
+  @override
+  String get dailyEnglishTitle => 'Ежедневное чтение ACA • английский';
+
+  @override
+  String get epubChoose => 'Выберите EPUB';
+
+  @override
+  String get epubTooLarge => 'EPUB больше 12 МБ';
+
+  @override
+  String get epubReplaceConfirm =>
+      'Заменить книгу? Заметки привязаны к прежнему файлу.';
+
+  @override
+  String get epubReadFailed =>
+      'Не удалось прочитать EPUB. Нужен текстовый файл без DRM до 12 МБ.';
+
+  @override
+  String get readerEndOfSection => 'конец раздела';
+
+  @override
+  String readerMinutesLeft(int n) {
+    return 'ещё $n мин';
+  }
+
+  @override
+  String readerHoursLeft(int n) {
+    return 'ещё $n ч';
+  }
+
+  @override
+  String get readerContents => 'Оглавление';
+
+  @override
+  String get readerSearchTitle => 'Найти в книге';
+
+  @override
+  String readerSearchFound(int n) {
+    return 'Найдено: $n';
+  }
+
+  @override
+  String get readerSearchEmpty => 'В книге нет такой фразы';
+
+  @override
+  String get readerIllustration => 'Иллюстрация';
+
+  @override
+  String get readerEndOfBook => 'Конец книги';
+
+  @override
+  String get readerAppearance => 'Оформление';
+
+  @override
+  String get readerMarks => 'Закладки';
+
+  @override
+  String get readerFullscreen => 'Во весь экран';
+
+  @override
+  String get readerPrevSection => 'Предыдущий раздел';
+
+  @override
+  String get readerNextSection => 'Следующий раздел';
+
+  @override
+  String readerSectionOf(int n, int total, String remaining) {
+    return 'Раздел $n из $total · $remaining';
+  }
+
+  @override
+  String get readerShowBars => 'Показать панель';
+
+  @override
+  String get readerFontSmaller => 'Уменьшить шрифт';
+
+  @override
+  String get readerFontLarger => 'Увеличить шрифт';
+
+  @override
+  String get readerPageTone => 'Тема страницы';
+
+  @override
+  String get readerToneAuto => 'Авто';
+
+  @override
+  String get readerToneWhite => 'Белая';
+
+  @override
+  String get readerTonePaper => 'Бумага';
+
+  @override
+  String get readerToneGray => 'Серая';
+
+  @override
+  String get readerToneNight => 'Ночь';
+
+  @override
+  String readerToneLabel(String name) {
+    return 'Тема страницы: $name';
+  }
+
+  @override
+  String get readerLineHeight => 'Межстрочный интервал';
+
+  @override
+  String get readerSpacingTight => 'Плотно';
+
+  @override
+  String get readerSpacingNormal => 'Обычно';
+
+  @override
+  String get readerSpacingLoose => 'Свободно';
+
+  @override
+  String get readerMarginsHead => 'Поля';
+
+  @override
+  String get readerMarginNarrow => 'Узкие';
+
+  @override
+  String get readerMarginNormal => 'Обычные';
+
+  @override
+  String get readerMarginWide => 'Широкие';
+
+  @override
+  String get readerJustifyTitle => 'Выравнивание по ширине';
+
+  @override
+  String get readerSwipeSectionTitle => 'Свайп листает раздел';
+
+  @override
+  String get readerSwipeScreenSub => 'Иначе — экран';
+
+  @override
+  String get transferIntro =>
+      'Приложение не содержит книг и не скачивает их из сети. Сюда можно перенести свои файлы EPUB, купленные в официальных магазинах, например на ЛитРес.';
+
+  @override
+  String get transferImporting => 'Импорт…';
+
+  @override
+  String get transferImportOne => 'Импортировать EPUB';
+
+  @override
+  String get transferImportMany => 'Импортировать несколько EPUB';
+
+  @override
+  String get transferHowHead => 'Как перенести книгу';
+
+  @override
+  String get transferStep1 =>
+      '1. Купите книгу в официальном магазине, например на ЛитРес.';
+
+  @override
+  String get transferStep2 =>
+      '2. Скачайте свой файл EPUB без защиты DRM на устройство.';
+
+  @override
+  String get transferStep3 =>
+      '3. Нажмите «Импортировать EPUB» или «Импортировать несколько EPUB» и выберите один или несколько файлов.';
+
+  @override
+  String get transferStep4 =>
+      '4. Приложение предложит раздел для каждой знакомой книги; при совпадении лишние можно положить в «Другие книги». Незнакомые книги добавляются в «Другие книги» сразу.';
+
+  @override
+  String get transferNote =>
+      'Поддерживаются файлы EPUB до 12 МБ без DRM. Файлы читаются локально и не отправляются в сеть. Заметки привязаны к конкретному файлу; при замене книги они остаются у прежнего файла.';
+
+  @override
+  String get transferBuyHead => 'Купить книги';
+
+  @override
+  String get transferLitresCatalog => 'ЛитРес • каталог';
+
+  @override
+  String get transferLitresCatalogSub => 'Официальный магазин электронных книг';
+
+  @override
+  String get transferLitresSearch => 'ЛитРес • поиск книг ВДА';
+
+  @override
+  String get transferLitresSearchSub => 'Поиск по названию или автору';
+
+  @override
+  String get transferNoneLoaded => 'Книги не загружены';
+
+  @override
+  String get transferDone => 'Импорт завершён';
+
+  @override
+  String transferLoaded(int n) {
+    return 'Загружено: $n';
+  }
+
+  @override
+  String transferNotLoaded(int n) {
+    return 'Не загружено: $n';
+  }
+
+  @override
+  String get transferBusy => 'Импорт уже выполняется';
+
+  @override
+  String get transferPickerFailed => 'Не удалось открыть выбор файлов';
+
+  @override
+  String transferNeedEpub(String file) {
+    return '$file: нужен файл EPUB';
+  }
+
+  @override
+  String get transferFileTooLarge => 'файл больше 12 МБ';
+
+  @override
+  String transferFileUnreadable(String file) {
+    return '$file: не удалось прочитать EPUB (нужен файл без DRM до 12 МБ)';
+  }
+
+  @override
+  String get transferCancelled => 'Импорт отменён';
+
+  @override
+  String get transferBookLoaded => 'Книга загружена';
+
+  @override
+  String transferBooksLoaded(int n) {
+    return 'Загружено книг: $n';
+  }
+
+  @override
+  String transferAlreadyInLibrary(String file) {
+    return '$file: книга уже в библиотеке';
+  }
+
+  @override
+  String transferDuplicateFile(String file) {
+    return '$file: этот файл выбран дважды';
+  }
+
+  @override
+  String transferSlotTaken(String file, String slot) {
+    return '$file: для «$slot» уже выбран другой файл';
+  }
+
+  @override
+  String get transferDeleteConfirm =>
+      'Удалить книгу из библиотеки? Заметки и цитаты сохранятся.';
+
+  @override
+  String get transferBookDeleted => 'Книга удалена';
+
+  @override
+  String get transferReplaceTitle => 'Заменить книги?';
+
+  @override
+  String get transferReplaceBody =>
+      'Новые файлы займут места уже загруженных книг. Заметки и цитаты останутся привязаны к прежним файлам.';
+
+  @override
+  String get transferWhereTitle => 'Куда добавить книги?';
+
+  @override
+  String get transferWhereBody =>
+      'Выберите раздел для каждой книги. Если несколько книг претендуют на одно место, лишние можно положить в «Другие книги».';
+
+  @override
+  String get quotesTitle => 'Мои цитаты';
+
+  @override
+  String get quotesFavorites => 'Избранное';
+
+  @override
+  String get quotesBookmarks => 'Закладки';
+
+  @override
+  String get quotesSearchHint => 'Текст или источник';
+
+  @override
+  String get quotesNoMatches => 'Совпадений нет';
+
+  @override
+  String get quotesEmptyFavorites =>
+      'Выделите слова в книге, ежедневнике или тексте группы. В меню выделения выберите «В избранное». Или отметьте заметку звёздочкой в «Личном блокноте».';
+
+  @override
+  String get quotesEmptyBookmarks =>
+      'Пока нет закладок. Их можно добавить через выделение текста.';
+
+  @override
+  String get quotesStar => 'В избранное';
+
+  @override
+  String get quotesUnstar => 'Убрать из избранного';
+
+  @override
+  String get quotesOpenInBook => 'Открыть в книге';
+
+  @override
+  String get quotesOpenInGroup => 'Открыть на группе';
+
+  @override
+  String get quotesOpenNote => 'Открыть заметку';
+
+  @override
+  String get quotesOpenPreamble => 'Открыть преамбулу';
+
+  @override
+  String get quotesSaved => 'Сохранено в «Мои цитаты»';
+
+  @override
+  String get quotesUnstarred => 'Убрано из избранного';
+
+  @override
+  String get sourceGroups => 'Группы';
+
+  @override
+  String get sourceMeetingNotes => 'Заметки с группы';
+
+  @override
+  String get sourcePreambles => 'Преамбулы';
+
+  @override
+  String get sourceDaily => 'Ежедневник';
+
+  @override
+  String get sourceBook => 'Книга';
+
+  @override
+  String get annTitle => 'Закладки и заметки';
+
+  @override
+  String get annEmpty =>
+      'Выделите фразу в тексте и выберите «Закладка», «Заметка» или «Маркер».';
+
+  @override
+  String get annBookmarks => 'Закладки';
+
+  @override
+  String get annNotes => 'Заметки';
+
+  @override
+  String get annMarks => 'Маркер';
+
+  @override
+  String get annFragment => 'Фрагмент';
+
+  @override
+  String get annNote => 'Заметка';
+
+  @override
+  String get annToText => 'К тексту';
+
+  @override
+  String get annRemove => 'Убрать';
+
+  @override
+  String get annRemoved => 'Отметка убрана';
+
+  @override
+  String get annAddBookmark => 'Закладка';
+
+  @override
+  String get annRemoveBookmark => 'Убрать закладку';
+
+  @override
+  String get annRemoveMark => 'Снять маркер';
+
+  @override
+  String get annBookmarkAdded => 'Закладка добавлена';
+
+  @override
+  String get annBookmarkRemoved => 'Закладка убрана';
+
+  @override
+  String get annToTopicQuestions => 'В вопросы темы';
+
+  @override
+  String annToStep(int n) {
+    return 'В шаг $n';
+  }
+
+  @override
+  String get fieldComment => 'Комментарий';
 }

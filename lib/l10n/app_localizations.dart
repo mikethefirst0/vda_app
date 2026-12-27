@@ -968,7 +968,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageNote.
   ///
   /// In ru, this message translates to:
-  /// **'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид и вкладка «Сегодня» уже на английском, остальные разделы — следом.'**
+  /// **'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня» и «Книги» (библиотека, перенос книг и читалка) уже на английском, остальные разделы — следом.'**
   String get languageNote;
 
   /// No description provided for @homeBuilderTitle.
@@ -1612,6 +1612,870 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось открыть ссылку'**
   String get linkError;
+
+  /// No description provided for @ok.
+  ///
+  /// In ru, this message translates to:
+  /// **'Понятно'**
+  String get ok;
+
+  /// No description provided for @replaceAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить'**
+  String get replaceAction;
+
+  /// No description provided for @loadAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить'**
+  String get loadAction;
+
+  /// No description provided for @bookSlot0.
+  ///
+  /// In ru, this message translates to:
+  /// **'Большая красная книга'**
+  String get bookSlot0;
+
+  /// No description provided for @bookSlot1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жёлтая тетрадь'**
+  String get bookSlot1;
+
+  /// No description provided for @bookSlot2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневник'**
+  String get bookSlot2;
+
+  /// No description provided for @bookSlot3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Путеводитель по любящему родителю'**
+  String get bookSlot3;
+
+  /// No description provided for @bookGeneric.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книга'**
+  String get bookGeneric;
+
+  /// No description provided for @bookNumbered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книга {n}'**
+  String bookNumbered(int n);
+
+  /// No description provided for @transferTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенос книг'**
+  String get transferTitle;
+
+  /// No description provided for @transferTileSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инструкция, свои EPUB и пакетный импорт'**
+  String get transferTileSub;
+
+  /// No description provided for @libraryQuotesTile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои цитаты и закладки'**
+  String get libraryQuotesTile;
+
+  /// No description provided for @libraryDailyTile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневники • читать по дате'**
+  String get libraryDailyTile;
+
+  /// No description provided for @libraryContinue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить • раздел {section} из {total}'**
+  String libraryContinue(int section, int total);
+
+  /// No description provided for @libraryBookActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с книгой'**
+  String get libraryBookActions;
+
+  /// No description provided for @libraryReplaceEpub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить EPUB'**
+  String get libraryReplaceEpub;
+
+  /// No description provided for @libraryOtherBooks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другие книги'**
+  String get libraryOtherBooks;
+
+  /// No description provided for @libraryDeleteBook.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить книгу'**
+  String get libraryDeleteBook;
+
+  /// No description provided for @libraryParentMaterials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Материалы любящего родителя'**
+  String get libraryParentMaterials;
+
+  /// No description provided for @libraryNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.'**
+  String get libraryNote;
+
+  /// No description provided for @dailyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневник'**
+  String get dailyTitle;
+
+  /// No description provided for @dailyManageSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настроить порядок и видимость'**
+  String get dailyManageSub;
+
+  /// No description provided for @dailyReadToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Читать сегодня • {date}'**
+  String dailyReadToday(String date);
+
+  /// No description provided for @dailyReadTodaySub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Два текста группы «Весна» • загрузка с t.me по нажатию'**
+  String get dailyReadTodaySub;
+
+  /// No description provided for @dailyPickDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать день'**
+  String get dailyPickDate;
+
+  /// No description provided for @dailyNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Групповые публикации, редакция перевода не подтверждена. Поиск по дню и месяцу, возможны публикации предыдущих лет.'**
+  String get dailyNote;
+
+  /// No description provided for @dailyLoadEpub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить своё издание EPUB'**
+  String get dailyLoadEpub;
+
+  /// No description provided for @dailyRkoTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Литература РКО'**
+  String get dailyRkoTitle;
+
+  /// No description provided for @dailyRkoSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каталог, не автоматическая проверка редакции'**
+  String get dailyRkoSub;
+
+  /// No description provided for @dailyEnglishTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневное чтение ACA • английский'**
+  String get dailyEnglishTitle;
+
+  /// No description provided for @epubChoose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите EPUB'**
+  String get epubChoose;
+
+  /// No description provided for @epubTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'EPUB больше 12 МБ'**
+  String get epubTooLarge;
+
+  /// No description provided for @epubReplaceConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить книгу? Заметки привязаны к прежнему файлу.'**
+  String get epubReplaceConfirm;
+
+  /// No description provided for @epubReadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось прочитать EPUB. Нужен текстовый файл без DRM до 12 МБ.'**
+  String get epubReadFailed;
+
+  /// No description provided for @readerEndOfSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'конец раздела'**
+  String get readerEndOfSection;
+
+  /// No description provided for @readerMinutesLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'ещё {n} мин'**
+  String readerMinutesLeft(int n);
+
+  /// No description provided for @readerHoursLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'ещё {n} ч'**
+  String readerHoursLeft(int n);
+
+  /// No description provided for @readerContents.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оглавление'**
+  String get readerContents;
+
+  /// No description provided for @readerSearchTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти в книге'**
+  String get readerSearchTitle;
+
+  /// No description provided for @readerSearchFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено: {n}'**
+  String readerSearchFound(int n);
+
+  /// No description provided for @readerSearchEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'В книге нет такой фразы'**
+  String get readerSearchEmpty;
+
+  /// No description provided for @readerIllustration.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иллюстрация'**
+  String get readerIllustration;
+
+  /// No description provided for @readerEndOfBook.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конец книги'**
+  String get readerEndOfBook;
+
+  /// No description provided for @readerAppearance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформление'**
+  String get readerAppearance;
+
+  /// No description provided for @readerMarks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладки'**
+  String get readerMarks;
+
+  /// No description provided for @readerFullscreen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Во весь экран'**
+  String get readerFullscreen;
+
+  /// No description provided for @readerPrevSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий раздел'**
+  String get readerPrevSection;
+
+  /// No description provided for @readerNextSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий раздел'**
+  String get readerNextSection;
+
+  /// No description provided for @readerSectionOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел {n} из {total} · {remaining}'**
+  String readerSectionOf(int n, int total, String remaining);
+
+  /// No description provided for @readerShowBars.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать панель'**
+  String get readerShowBars;
+
+  /// No description provided for @readerFontSmaller.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уменьшить шрифт'**
+  String get readerFontSmaller;
+
+  /// No description provided for @readerFontLarger.
+  ///
+  /// In ru, this message translates to:
+  /// **'Увеличить шрифт'**
+  String get readerFontLarger;
+
+  /// No description provided for @readerPageTone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема страницы'**
+  String get readerPageTone;
+
+  /// No description provided for @readerToneAuto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авто'**
+  String get readerToneAuto;
+
+  /// No description provided for @readerToneWhite.
+  ///
+  /// In ru, this message translates to:
+  /// **'Белая'**
+  String get readerToneWhite;
+
+  /// No description provided for @readerTonePaper.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бумага'**
+  String get readerTonePaper;
+
+  /// No description provided for @readerToneGray.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серая'**
+  String get readerToneGray;
+
+  /// No description provided for @readerToneNight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ночь'**
+  String get readerToneNight;
+
+  /// No description provided for @readerToneLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема страницы: {name}'**
+  String readerToneLabel(String name);
+
+  /// No description provided for @readerLineHeight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Межстрочный интервал'**
+  String get readerLineHeight;
+
+  /// No description provided for @readerSpacingTight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плотно'**
+  String get readerSpacingTight;
+
+  /// No description provided for @readerSpacingNormal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычно'**
+  String get readerSpacingNormal;
+
+  /// No description provided for @readerSpacingLoose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно'**
+  String get readerSpacingLoose;
+
+  /// No description provided for @readerMarginsHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поля'**
+  String get readerMarginsHead;
+
+  /// No description provided for @readerMarginNarrow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Узкие'**
+  String get readerMarginNarrow;
+
+  /// No description provided for @readerMarginNormal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычные'**
+  String get readerMarginNormal;
+
+  /// No description provided for @readerMarginWide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Широкие'**
+  String get readerMarginWide;
+
+  /// No description provided for @readerJustifyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выравнивание по ширине'**
+  String get readerJustifyTitle;
+
+  /// No description provided for @readerSwipeSectionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свайп листает раздел'**
+  String get readerSwipeSectionTitle;
+
+  /// No description provided for @readerSwipeScreenSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иначе — экран'**
+  String get readerSwipeScreenSub;
+
+  /// No description provided for @transferIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение не содержит книг и не скачивает их из сети. Сюда можно перенести свои файлы EPUB, купленные в официальных магазинах, например на ЛитРес.'**
+  String get transferIntro;
+
+  /// No description provided for @transferImporting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт…'**
+  String get transferImporting;
+
+  /// No description provided for @transferImportOne.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировать EPUB'**
+  String get transferImportOne;
+
+  /// No description provided for @transferImportMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировать несколько EPUB'**
+  String get transferImportMany;
+
+  /// No description provided for @transferHowHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как перенести книгу'**
+  String get transferHowHead;
+
+  /// No description provided for @transferStep1.
+  ///
+  /// In ru, this message translates to:
+  /// **'1. Купите книгу в официальном магазине, например на ЛитРес.'**
+  String get transferStep1;
+
+  /// No description provided for @transferStep2.
+  ///
+  /// In ru, this message translates to:
+  /// **'2. Скачайте свой файл EPUB без защиты DRM на устройство.'**
+  String get transferStep2;
+
+  /// No description provided for @transferStep3.
+  ///
+  /// In ru, this message translates to:
+  /// **'3. Нажмите «Импортировать EPUB» или «Импортировать несколько EPUB» и выберите один или несколько файлов.'**
+  String get transferStep3;
+
+  /// No description provided for @transferStep4.
+  ///
+  /// In ru, this message translates to:
+  /// **'4. Приложение предложит раздел для каждой знакомой книги; при совпадении лишние можно положить в «Другие книги». Незнакомые книги добавляются в «Другие книги» сразу.'**
+  String get transferStep4;
+
+  /// No description provided for @transferNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поддерживаются файлы EPUB до 12 МБ без DRM. Файлы читаются локально и не отправляются в сеть. Заметки привязаны к конкретному файлу; при замене книги они остаются у прежнего файла.'**
+  String get transferNote;
+
+  /// No description provided for @transferBuyHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить книги'**
+  String get transferBuyHead;
+
+  /// No description provided for @transferLitresCatalog.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЛитРес • каталог'**
+  String get transferLitresCatalog;
+
+  /// No description provided for @transferLitresCatalogSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Официальный магазин электронных книг'**
+  String get transferLitresCatalogSub;
+
+  /// No description provided for @transferLitresSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЛитРес • поиск книг ВДА'**
+  String get transferLitresSearch;
+
+  /// No description provided for @transferLitresSearchSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по названию или автору'**
+  String get transferLitresSearchSub;
+
+  /// No description provided for @transferNoneLoaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книги не загружены'**
+  String get transferNoneLoaded;
+
+  /// No description provided for @transferDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт завершён'**
+  String get transferDone;
+
+  /// No description provided for @transferLoaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружено: {n}'**
+  String transferLoaded(int n);
+
+  /// No description provided for @transferNotLoaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не загружено: {n}'**
+  String transferNotLoaded(int n);
+
+  /// No description provided for @transferBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт уже выполняется'**
+  String get transferBusy;
+
+  /// No description provided for @transferPickerFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть выбор файлов'**
+  String get transferPickerFailed;
+
+  /// No description provided for @transferNeedEpub.
+  ///
+  /// In ru, this message translates to:
+  /// **'{file}: нужен файл EPUB'**
+  String transferNeedEpub(String file);
+
+  /// No description provided for @transferFileTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'файл больше 12 МБ'**
+  String get transferFileTooLarge;
+
+  /// No description provided for @transferFileUnreadable.
+  ///
+  /// In ru, this message translates to:
+  /// **'{file}: не удалось прочитать EPUB (нужен файл без DRM до 12 МБ)'**
+  String transferFileUnreadable(String file);
+
+  /// No description provided for @transferCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт отменён'**
+  String get transferCancelled;
+
+  /// No description provided for @transferBookLoaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книга загружена'**
+  String get transferBookLoaded;
+
+  /// No description provided for @transferBooksLoaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружено книг: {n}'**
+  String transferBooksLoaded(int n);
+
+  /// No description provided for @transferAlreadyInLibrary.
+  ///
+  /// In ru, this message translates to:
+  /// **'{file}: книга уже в библиотеке'**
+  String transferAlreadyInLibrary(String file);
+
+  /// No description provided for @transferDuplicateFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'{file}: этот файл выбран дважды'**
+  String transferDuplicateFile(String file);
+
+  /// No description provided for @transferSlotTaken.
+  ///
+  /// In ru, this message translates to:
+  /// **'{file}: для «{slot}» уже выбран другой файл'**
+  String transferSlotTaken(String file, String slot);
+
+  /// No description provided for @transferDeleteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить книгу из библиотеки? Заметки и цитаты сохранятся.'**
+  String get transferDeleteConfirm;
+
+  /// No description provided for @transferBookDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книга удалена'**
+  String get transferBookDeleted;
+
+  /// No description provided for @transferReplaceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить книги?'**
+  String get transferReplaceTitle;
+
+  /// No description provided for @transferReplaceBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые файлы займут места уже загруженных книг. Заметки и цитаты останутся привязаны к прежним файлам.'**
+  String get transferReplaceBody;
+
+  /// No description provided for @transferWhereTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда добавить книги?'**
+  String get transferWhereTitle;
+
+  /// No description provided for @transferWhereBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите раздел для каждой книги. Если несколько книг претендуют на одно место, лишние можно положить в «Другие книги».'**
+  String get transferWhereBody;
+
+  /// No description provided for @quotesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои цитаты'**
+  String get quotesTitle;
+
+  /// No description provided for @quotesFavorites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранное'**
+  String get quotesFavorites;
+
+  /// No description provided for @quotesBookmarks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладки'**
+  String get quotesBookmarks;
+
+  /// No description provided for @quotesSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст или источник'**
+  String get quotesSearchHint;
+
+  /// No description provided for @quotesNoMatches.
+  ///
+  /// In ru, this message translates to:
+  /// **'Совпадений нет'**
+  String get quotesNoMatches;
+
+  /// No description provided for @quotesEmptyFavorites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выделите слова в книге, ежедневнике или тексте группы. В меню выделения выберите «В избранное». Или отметьте заметку звёздочкой в «Личном блокноте».'**
+  String get quotesEmptyFavorites;
+
+  /// No description provided for @quotesEmptyBookmarks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет закладок. Их можно добавить через выделение текста.'**
+  String get quotesEmptyBookmarks;
+
+  /// No description provided for @quotesStar.
+  ///
+  /// In ru, this message translates to:
+  /// **'В избранное'**
+  String get quotesStar;
+
+  /// No description provided for @quotesUnstar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать из избранного'**
+  String get quotesUnstar;
+
+  /// No description provided for @quotesOpenInBook.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть в книге'**
+  String get quotesOpenInBook;
+
+  /// No description provided for @quotesOpenInGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть на группе'**
+  String get quotesOpenInGroup;
+
+  /// No description provided for @quotesOpenNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть заметку'**
+  String get quotesOpenNote;
+
+  /// No description provided for @quotesOpenPreamble.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть преамбулу'**
+  String get quotesOpenPreamble;
+
+  /// No description provided for @quotesSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранено в «Мои цитаты»'**
+  String get quotesSaved;
+
+  /// No description provided for @quotesUnstarred.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрано из избранного'**
+  String get quotesUnstarred;
+
+  /// No description provided for @sourceGroups.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группы'**
+  String get sourceGroups;
+
+  /// No description provided for @sourceMeetingNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки с группы'**
+  String get sourceMeetingNotes;
+
+  /// No description provided for @sourcePreambles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Преамбулы'**
+  String get sourcePreambles;
+
+  /// No description provided for @sourceDaily.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневник'**
+  String get sourceDaily;
+
+  /// No description provided for @sourceBook.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книга'**
+  String get sourceBook;
+
+  /// No description provided for @annTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладки и заметки'**
+  String get annTitle;
+
+  /// No description provided for @annEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выделите фразу в тексте и выберите «Закладка», «Заметка» или «Маркер».'**
+  String get annEmpty;
+
+  /// No description provided for @annBookmarks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладки'**
+  String get annBookmarks;
+
+  /// No description provided for @annNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки'**
+  String get annNotes;
+
+  /// No description provided for @annMarks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Маркер'**
+  String get annMarks;
+
+  /// No description provided for @annFragment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фрагмент'**
+  String get annFragment;
+
+  /// No description provided for @annNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get annNote;
+
+  /// No description provided for @annToText.
+  ///
+  /// In ru, this message translates to:
+  /// **'К тексту'**
+  String get annToText;
+
+  /// No description provided for @annRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать'**
+  String get annRemove;
+
+  /// No description provided for @annRemoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка убрана'**
+  String get annRemoved;
+
+  /// No description provided for @annAddBookmark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладка'**
+  String get annAddBookmark;
+
+  /// No description provided for @annRemoveBookmark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать закладку'**
+  String get annRemoveBookmark;
+
+  /// No description provided for @annRemoveMark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять маркер'**
+  String get annRemoveMark;
+
+  /// No description provided for @annBookmarkAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладка добавлена'**
+  String get annBookmarkAdded;
+
+  /// No description provided for @annBookmarkRemoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладка убрана'**
+  String get annBookmarkRemoved;
+
+  /// No description provided for @annToTopicQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'В вопросы темы'**
+  String get annToTopicQuestions;
+
+  /// No description provided for @annToStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'В шаг {n}'**
+  String annToStep(int n);
+
+  /// No description provided for @fieldComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий'**
+  String get fieldComment;
 }
 
 class _AppLocalizationsDelegate

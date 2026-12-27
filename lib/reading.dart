@@ -11,15 +11,15 @@ Future<void> link(String url) async {
 
 const base = 'https://adultchildren.ru/';
 void daily() => page(
-  'Ежедневник',
+  L.dailyTitle,
   () => list([
-    tile('Мои ежедневники', manageFeeds, sub: 'Настроить порядок и видимость'),
+    tile(L.feedsTitle, manageFeeds, sub: L.dailyManageSub),
     tile(
-      'Читать сегодня • ${dateLabel(DateTime.now())}',
+      L.dailyReadToday(dateText(DateTime.now())),
       () => dayReading(DateTime.now()),
-      sub: 'Два текста группы «Весна» • загрузка с t.me по нажатию',
+      sub: L.dailyReadTodaySub,
     ),
-    tile('Выбрать день', () async {
+    tile(L.dailyPickDate, () async {
       final now = DateTime.now();
       final d = await showDatePicker(
         context: nav.currentContext!,
@@ -31,18 +31,11 @@ void daily() => page(
         dayReading(d);
       }
     }),
-    const Text(
-      'Групповые публикации, редакция перевода не подтверждена. Поиск по дню и месяцу, возможны публикации предыдущих лет.',
-    ),
-    if (v.get('book:2') == null)
-      tile('Загрузить своё издание EPUB', () => load(2)),
+    Text(L.dailyNote),
+    if (v.get('book:2') == null) tile(L.dailyLoadEpub, () => load(2)),
+    tile(L.dailyRkoTitle, () => link('${base}lit/'), sub: L.dailyRkoSub),
     tile(
-      'Литература РКО',
-      () => link('${base}lit/'),
-      sub: 'Каталог, не автоматическая проверка редакции',
-    ),
-    tile(
-      'Ежедневное чтение ACA • английский',
+      L.dailyEnglishTitle,
       () => link('https://adultchildren.org/literature/meditation/'),
     ),
   ]),
@@ -55,18 +48,17 @@ Future<void> load(int slot) async {
     }
     await afterUnlock();
     if (!file.name.toLowerCase().endsWith('.epub')) {
-      say('Выберите EPUB');
+      say(L.epubChoose);
       return;
     }
     final bytes = await readPickedFile(
       file,
       maxBytes: maxEpubBytes,
-      tooLargeMessage: 'EPUB больше 12 МБ',
+      tooLargeMessage: L.epubTooLarge,
     );
     final b = await compute(parseBook, bytes);
     final previous = v.get('book:$slot');
-    if (previous != null &&
-        !await confirm('Заменить книгу? Заметки привязаны к прежнему файлу.')) {
+    if (previous != null && !await confirm(L.epubReplaceConfirm)) {
       return;
     }
     await afterUnlock();
@@ -84,7 +76,7 @@ Future<void> load(int slot) async {
   } on FileTooLargeException catch (e) {
     say(e.message);
   } catch (_) {
-    say('Не удалось прочитать EPUB. Нужен текстовый файл без DRM до 12 МБ.');
+    say(L.epubReadFailed);
   }
 }
 
@@ -92,14 +84,14 @@ Widget library() {
   final extra = extraBookSlots();
   return list([
     tile(
-      'Перенос книг',
+      L.transferTitle,
       bookTransfer,
-      sub: 'Инструкция, свои EPUB и пакетный импорт',
+      sub: L.transferTileSub,
       icon: Icons.upload_file,
     ),
-    tile('Мои цитаты и закладки', quoteShelf, icon: Icons.format_quote_rounded),
-    tile('Ежедневники • читать по дате', daily),
-    for (final (i, name) in books.indexed)
+    tile(L.libraryQuotesTile, quoteShelf, icon: Icons.format_quote_rounded),
+    tile(L.libraryDailyTile, daily),
+    for (final (i, _) in books.indexed)
       Builder(
         builder: (context) {
           final book = v.get('book:$i');
@@ -112,13 +104,16 @@ Widget library() {
                 bottom: 5,
               ),
               title: Text(
-                name,
+                bookSlotLabel(i),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: book == null
                   ? null
                   : Text(
-                      'Продолжить • раздел ${(v.get("pos:${book["id"]}") ?? 0) + 1} из ${book["chapters"].length}',
+                      L.libraryContinue(
+                        (v.get("pos:${book["id"]}") ?? 0) + 1,
+                        book["chapters"].length,
+                      ),
                     ),
               onTap: () => book == null ? load(i) : readBook(i),
               trailing: book == null
@@ -128,12 +123,12 @@ Widget library() {
                       label: const Text('EPUB', style: TextStyle(fontSize: 13)),
                     )
                   : PopupMenuButton<String>(
-                      tooltip: 'Действия с книгой',
+                      tooltip: L.libraryBookActions,
                       onSelected: (_) => load(i),
                       itemBuilder: (_) => [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'replace',
-                          child: Text('Заменить EPUB'),
+                          child: Text(L.libraryReplaceEpub),
                         ),
                       ],
                     ),
@@ -142,7 +137,7 @@ Widget library() {
         },
       ),
     if (extra.isNotEmpty) ...[
-      head('Другие книги'),
+      head(L.libraryOtherBooks),
       for (final i in extra)
         Builder(
           builder: (context) {
@@ -160,11 +155,14 @@ Widget library() {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(
-                  'Продолжить • раздел ${(v.get("pos:${book?["id"]}") ?? 0) + 1} из ${(book?["chapters"] as List?)?.length ?? 0}',
+                  L.libraryContinue(
+                    (v.get("pos:${book?["id"]}") ?? 0) + 1,
+                    (book?["chapters"] as List?)?.length ?? 0,
+                  ),
                 ),
                 onTap: () => readBook(i),
                 trailing: PopupMenuButton<String>(
-                  tooltip: 'Действия с книгой',
+                  tooltip: L.libraryBookActions,
                   onSelected: (action) {
                     if (action == 'replace') {
                       load(i);
@@ -172,14 +170,14 @@ Widget library() {
                       deleteBook(i);
                     }
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (_) => [
                     PopupMenuItem(
                       value: 'replace',
-                      child: Text('Заменить EPUB'),
+                      child: Text(L.libraryReplaceEpub),
                     ),
                     PopupMenuItem(
                       value: 'delete',
-                      child: Text('Удалить книгу'),
+                      child: Text(L.libraryDeleteBook),
                     ),
                   ],
                 ),
@@ -188,10 +186,8 @@ Widget library() {
           },
         ),
     ],
-    tile('Материалы любящего родителя', parentPath),
-    const Text(
-      'Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.',
-    ),
+    tile(L.libraryParentMaterials, parentPath),
+    Text(L.libraryNote),
   ]);
 }
 
@@ -442,9 +438,11 @@ class _BookReaderState extends State<BookReader> {
   String remaining(double fraction) {
     final minutes = (chapterWords(pos) * (1 - fraction) / 180).ceil();
     if (fraction >= .995 || minutes <= 0) {
-      return 'конец раздела';
+      return L.readerEndOfSection;
     }
-    return minutes < 60 ? 'ещё $minutes мин' : 'ещё ${minutes ~/ 60} ч';
+    return minutes < 60
+        ? L.readerMinutesLeft(minutes)
+        : L.readerHoursLeft(minutes ~/ 60);
   }
 
   void flip(int delta) {
@@ -468,7 +466,7 @@ class _BookReaderState extends State<BookReader> {
   }
 
   void contents() => page(
-    'Оглавление',
+    L.readerContents,
     () => Builder(
       builder: (c) {
         final scheme = Theme.of(c).colorScheme;
@@ -528,7 +526,7 @@ class _BookReaderState extends State<BookReader> {
     jump: (c, i, text) => go(c, i, text),
   );
   Future<void> search() async {
-    final q = await ask('Найти в книге', initial: query);
+    final q = await ask(L.readerSearchTitle, initial: query);
     if (!mounted || q == null || q.isEmpty) {
       return;
     }
@@ -549,9 +547,9 @@ class _BookReaderState extends State<BookReader> {
       }
     }
     page(
-      'Найдено: ${hits.length}',
+      L.readerSearchFound(hits.length),
       () => hits.isEmpty
-          ? const Center(child: Text('В книге нет такой фразы'))
+          ? Center(child: Text(L.readerSearchEmpty))
           : ListView.builder(
               itemCount: hits.length,
               itemBuilder: (c, i) {
@@ -588,7 +586,7 @@ class _BookReaderState extends State<BookReader> {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: GestureDetector(
           onTap: () => page(
-            'Иллюстрация',
+            L.readerIllustration,
             () => InteractiveViewer(
               maxScale: 6,
               child: Center(child: Image.memory(base64Decode(image))),
@@ -656,7 +654,7 @@ class _BookReaderState extends State<BookReader> {
           const SizedBox(height: 22),
           if (last)
             Text(
-              'Конец книги',
+              L.readerEndOfBook,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -700,23 +698,23 @@ class _BookReaderState extends State<BookReader> {
             ),
           ),
           IconButton(
-            tooltip: 'Поиск',
+            tooltip: L.tooltipSearch,
             onPressed: search,
             icon: const Icon(Icons.search),
           ),
           IconButton(
-            tooltip: 'Оформление',
+            tooltip: L.readerAppearance,
             onPressed: () => readerAppearance(context),
             icon: const Icon(Icons.format_size),
           ),
           IconButton(
-            tooltip: 'Закладки',
+            tooltip: L.readerMarks,
             onPressed: marks,
             icon: const Icon(Icons.bookmarks_outlined),
           ),
           if (widget.onFull != null)
             IconButton(
-              tooltip: 'Во весь экран',
+              tooltip: L.readerFullscreen,
               onPressed: widget.onFull,
               icon: const Icon(Icons.fullscreen),
             ),
@@ -746,14 +744,14 @@ class _BookReaderState extends State<BookReader> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Предыдущий раздел',
+            tooltip: L.readerPrevSection,
             onPressed: pos > 0 ? () => go(pos - 1) : null,
             icon: const Icon(Icons.chevron_left),
           ),
           Expanded(
             child: Semantics(
               button: true,
-              label: 'Оглавление',
+              label: L.readerContents,
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: contents,
@@ -788,7 +786,11 @@ class _BookReaderState extends State<BookReader> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Раздел ${pos + 1} из ${chapters.length} · ${remaining(f)}',
+                          L.readerSectionOf(
+                            pos + 1,
+                            chapters.length,
+                            remaining(f),
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelMedium?.copyWith(
@@ -806,7 +808,7 @@ class _BookReaderState extends State<BookReader> {
             ),
           ),
           IconButton(
-            tooltip: 'Следующий раздел',
+            tooltip: L.readerNextSection,
             onPressed: pos + 1 < chapters.length ? () => go(pos + 1) : null,
             icon: const Icon(Icons.chevron_right),
           ),
@@ -844,7 +846,7 @@ class _BookReaderState extends State<BookReader> {
             ),
           ),
           IconButton(
-            tooltip: 'Показать панель',
+            tooltip: L.readerShowBars,
             onPressed: widget.onFull,
             icon: const Icon(Icons.fullscreen_exit, size: 20),
           ),

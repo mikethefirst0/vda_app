@@ -18,7 +18,7 @@ Data _annotation(String key, List? chapters) {
   return {
     'c': c,
     'i': i,
-    'title': chapters?[c]['title'] ?? 'Фрагмент',
+    'title': chapters?[c]['title'] ?? L.annFragment,
     'preview': chapters?[c]['lines'][i] ?? '',
     ...saved,
   };
@@ -30,20 +30,17 @@ void openAnnotations(
   void Function(int, int, String)? jump,
 }) {
   page(
-    'Закладки и заметки',
+    L.annTitle,
     () => list([
-      if (_records(scope).isEmpty)
-        const Text(
-          'Выделите фразу в тексте и выберите «Закладка», «Заметка» или «Маркер».',
-        ),
+      if (_records(scope).isEmpty) Text(L.annEmpty),
       for (final kind in _kinds)
         if (v.ids('$kind:$scope:').any((k) => v.get(k) != false)) ...[
           head(
-            {
-              'bookmark': 'Закладки',
-              'note': 'Заметки',
-              'mark': 'Маркер',
-            }[kind]!,
+            kind == 'bookmark'
+                ? L.annBookmarks
+                : kind == 'note'
+                ? L.annNotes
+                : L.annMarks,
           ),
           for (final k
               in v.ids('$kind:$scope:').where((k) => v.get(k) != false))
@@ -58,7 +55,7 @@ void openAnnotations(
                 }
 
                 void change() =>
-                    edit(k, 'Заметка', ['Комментарий'], intro: quote);
+                    edit(k, L.annNote, ['Комментарий'], intro: quote);
                 return Card(
                   child: ListTile(
                     title: Text(
@@ -76,21 +73,20 @@ void openAnnotations(
                         : jump != null
                         ? open
                         : () => page(
-                            'Фрагмент',
+                            L.annFragment,
                             () => list([SelectableText(quote)]),
                           ),
                     trailing: note && jump != null
                         ? IconButton(
-                            tooltip: 'К тексту',
+                            tooltip: L.annToText,
                             onPressed: open,
                             icon: const Icon(Icons.arrow_forward),
                           )
                         : note
                         ? null
                         : IconButton(
-                            tooltip: 'Убрать',
-                            onPressed: () =>
-                                removeWithUndo(k, 'Отметка убрана'),
+                            tooltip: L.annRemove,
+                            onPressed: () => removeWithUndo(k, L.annRemoved),
                             icon: const Icon(Icons.close),
                           ),
                   ),
@@ -229,38 +225,41 @@ Widget annotated({
             final bookmark = existing('bookmark'),
                 note = existing('note'),
                 mark = existing('mark');
-            action(bookmark == null ? 'Закладка' : 'Убрать закладку', () {
-              v.put(
-                bookmark ?? 'bookmark:$suffix',
-                bookmark == null ? meta : null,
-              );
-              say(bookmark == null ? 'Закладка добавлена' : 'Закладка убрана');
-            });
             action(
-              note == null ? 'Заметка' : 'Открыть заметку',
+              bookmark == null ? L.annAddBookmark : L.annRemoveBookmark,
+              () {
+                v.put(
+                  bookmark ?? 'bookmark:$suffix',
+                  bookmark == null ? meta : null,
+                );
+                say(
+                  bookmark == null ? L.annBookmarkAdded : L.annBookmarkRemoved,
+                );
+              },
+            );
+            action(
+              note == null ? L.annNote : L.quotesOpenNote,
               () => edit(
                 note ?? 'note:$suffix',
-                'Заметка',
+                L.annNote,
                 ['Комментарий'],
                 intro: note == null ? quote : v.get(note)['preview'] ?? text,
                 seed: meta,
               ),
             );
             action(
-              mark == null ? 'Маркер' : 'Снять маркер',
+              mark == null ? L.annMarks : L.annRemoveMark,
               () => v.put(mark ?? 'mark:$suffix', mark == null ? meta : null),
             );
             final favorite = 'favorite:$suffix';
             final already = v.get(favorite) != null;
-            action(already ? 'Убрать из избранного' : 'В избранное', () {
+            action(already ? L.quotesUnstar : L.quotesStar, () {
               v.put(favorite, already ? null : meta);
-              say(
-                already ? 'Убрано из избранного' : 'Сохранено в «Мои цитаты»',
-              );
+              say(already ? L.quotesUnstarred : L.quotesSaved);
             });
             if (workbook) {
               final guide = v.get('book:3')?['id'] == scope;
-              action(guide ? 'В вопросы темы' : 'В шаг ${step()}', () {
+              action(guide ? L.annToTopicQuestions : L.annToStep(step()), () {
                 if (guide != parentTrack) {
                   pref('_track', guide ? 'parent' : 'yellow');
                 }
