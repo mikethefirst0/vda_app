@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vda_app/main.dart';
@@ -394,5 +395,195 @@ void main() {
     expect(find.text('Проблема'), findsOneWidget);
     expect(find.textContaining('Или 14'), findsNothing);
     expect(find.text('14 характерных особенностей'), findsOneWidget);
+  });
+
+  testWidgets('План: пустой план, свой вопрос и отмена', (t) async {
+    pref('pool:first:1', []);
+    await start(t);
+    weekPlan();
+    await t.pumpAndSettle();
+    expect(
+      find.text('Вопросов пока нет. Добавьте свой или выберите из книги.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('week-new')), findsNothing);
+    await press(t, find.text('Вопрос'));
+    expect(find.text('Текст вопроса'), findsOneWidget);
+    await press(t, find.text('Отмена'));
+    expect(planOf('first:1'), isEmpty);
+    await press(t, find.text('Вопрос'));
+    await t.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextFormField),
+      ),
+      'Свой вопрос',
+    );
+    await press(t, find.text('Готово'));
+    expect(planOf('first:1').single.single['text'], 'Свой вопрос');
+    expect(planOf('first:1').single.single['key'], isNot(startsWith('q')));
+    expect(find.text('Свой вопрос'), findsOneWidget);
+    expect(find.byKey(const ValueKey('week-new')), findsOneWidget);
+    await press(t, find.text('Отменить'));
+    expect(planOf('first:1'), isEmpty);
+    expect(
+      find.text('Вопросов пока нет. Добавьте свой или выберите из книги.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('План: перемешать, порядок, правка, стрелки, перенос и убрать', (
+    t,
+  ) async {
+    seed(7);
+    await start(t);
+    await press(t, find.text('Шаги'));
+    await press(t, find.text('План'));
+    Future<void> planPress(Finder f) async {
+      if (f.evaluate().isEmpty) {
+        await t.drag(find.byType(ReorderableListView), const Offset(0, 3000));
+        await t.pumpAndSettle();
+        if (f.evaluate().isEmpty) {
+          await t.scrollUntilVisible(
+            f,
+            150,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await t.pumpAndSettle();
+        }
+      }
+      await press(t, f);
+    }
+
+    await press(t, find.text('Перемешать'));
+    expect(find.text('Вопросы без ответа перемешаны'), findsOneWidget);
+    expect(keys().map((w) => w.length), [3, 3, 1]);
+    expect(keys().expand((w) => w).toSet(), {
+      'q1',
+      'q2',
+      'q3',
+      'q4',
+      'q5',
+      'q6',
+      'q7',
+    });
+    final mixed = keys().expand((w) => w).toList();
+    await planPress(find.text('По порядку'));
+    expect(keys(), [
+      mixed.sublist(0, 3),
+      mixed.sublist(3, 6),
+      mixed.sublist(6),
+    ]);
+    await planPress(find.byKey(const ValueKey('menu-2-0')));
+    await press(t, find.text('Убрать').last);
+    expect(keys(), [mixed.sublist(0, 3), mixed.sublist(3, 6)]);
+    for (final text in ['Свой вопрос', 'Ещё вопрос']) {
+      await planPress(find.text('Вопрос'));
+      await t.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextFormField),
+        ),
+        text,
+      );
+      await press(t, find.text('Готово'));
+    }
+    expect(keys().map((w) => w.length), [3, 3, 2]);
+    await planPress(find.byKey(const ValueKey('menu-0-0')));
+    await press(t, find.text('Изменить текст'));
+    await t.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextFormField),
+      ),
+      'Новый текст',
+    );
+    await press(t, find.text('Готово'));
+    expect(planOf('first:1')[0][0]['text'], 'Новый текст');
+    expect(find.text('Новый текст'), findsOneWidget);
+    await planPress(find.byKey(const ValueKey('menu-0-1')));
+    await press(t, find.text('В новую неделю'));
+    expect(keys().map((w) => w.length), [2, 3, 2, 1]);
+    expect(keys().last, [mixed[1]]);
+    await planPress(find.byKey(const ValueKey('down-0-0')));
+    expect(keys()[0], [mixed[2], mixed[0]]);
+    await planPress(find.byKey(const ValueKey('up-0-1')));
+    expect(keys()[0], [mixed[0], mixed[2]]);
+    await planPress(find.byKey(const ValueKey('up-1-0')));
+    expect(keys().take(2), [
+      [mixed[0], mixed[2], mixed[3]],
+      [mixed[4], mixed[5]],
+    ]);
+    await planPress(find.byKey(const ValueKey('down-0-2')));
+    expect(keys().take(2), [
+      [mixed[0], mixed[2]],
+      [mixed[3], mixed[4], mixed[5]],
+    ]);
+  });
+  testWidgets('План: отвеченный вопрос убирается с подтверждением', (t) async {
+    seed(3);
+    final id = materialize('first:1', 0);
+    v.put('a:$id:0', {'Ответ': 'Мой ответ'});
+    await start(t);
+    await press(t, find.text('Шаги'));
+    await press(t, find.text('План'));
+    await press(t, find.byKey(const ValueKey('menu-0-0')));
+    await press(t, find.text('Убрать').last);
+    expect(find.text('Убрать вопрос вместе с ответом?'), findsOneWidget);
+    await press(t, find.text('Отмена'));
+    expect(keys(), [
+      ['q1', 'q2', 'q3'],
+    ]);
+    await press(t, find.byKey(const ValueKey('menu-0-0')));
+    await press(t, find.text('Убрать').last);
+    await press(t, find.text('Да'));
+    expect(keys(), [
+      ['q2', 'q3'],
+    ]);
+    expect(v.get('a:$id:0'), isNull);
+  });
+
+  testWidgets('План: «Открыть» переключает текущую неделю', (t) async {
+    seed(6);
+    await start(t);
+    await press(t, find.text('Шаги'));
+    await press(t, find.text('План'));
+    expect(find.text('Неделя 1 • текущая'), findsOneWidget);
+    await press(t, find.text('Открыть'));
+    expect(v.get('_week:first:1'), 1);
+    expect(find.text('Неделя 2 из 2'), findsOneWidget);
+  });
+
+  testWidgets('Мои ответы: «Без ответа» и копирование в буфер', (t) async {
+    seed(4);
+    final id = materialize('first:1', 0);
+    v.put('a:$id:0', {'Ответ': 'Мой ответ'});
+    String? copied;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await start(t);
+    await press(t, find.text('Шаги'));
+    await reach(t, find.textContaining('Мои ответы'));
+    expect(find.text('Мой ответ'), findsOneWidget);
+    expect(find.text('Без ответа'), findsNWidgets(2));
+    await press(t, find.text('Скопировать ответы'));
+    expect(copied, answersText('first:1'));
+    expect(
+      find.text('Ответы скопированы. Буфер обмена виден другим приложениям.'),
+      findsOneWidget,
+    );
   });
 }

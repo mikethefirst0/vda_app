@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vda_app/main.dart';
+import 'package:vda_app/vault.dart';
 
 class _FailingSavePicker extends FilePickerPlatform {
   int calls = 0;
@@ -25,6 +28,55 @@ class _FailingSavePicker extends FilePickerPlatform {
   }) async {
     calls++;
     throw Exception('disk full');
+  }
+}
+
+base class _MemoryFile extends PlatformFile {
+  _MemoryFile(this.name, this.bytes) : uri = Uri.file('/fake/$name');
+
+  @override
+  final String name;
+  final Uint8List bytes;
+
+  @override
+  final Uri uri;
+
+  @override
+  Never get xFile => throw UnimplementedError();
+
+  @override
+  int? lengthSync() => bytes.length;
+
+  @override
+  Future<int?> length() async => bytes.length;
+
+  @override
+  Future<Uint8List> readAsBytes() async => bytes;
+
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(bytes);
+}
+
+class _PickFilePicker extends FilePickerPlatform {
+  PlatformFile? file;
+  int calls = 0;
+
+  @override
+  Future<PlatformFile?> pickFile({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus status)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    calls++;
+    return file;
   }
 }
 
@@ -248,6 +300,100 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Сохраняю копию…'), findsNothing);
     expect(picker.calls, 1);
+  });
+
+  testWidgets('Восстановление по ключу: отмена, ошибка и успех', (t) async {
+    final dir = Directory.systemTemp.createTempSync('opora_restore');
+    addTearDown(() {
+      v.queue = Completer<void>().future;
+      try {
+        dir.deleteSync(recursive: true);
+      } catch (_) {}
+    });
+    final picker = _PickFilePicker();
+    final original = FilePickerPlatform.instance;
+    FilePickerPlatform.instance = picker;
+    addTearDown(() => FilePickerPlatform.instance = original);
+    final key = randomKey();
+    final raw = jsonEncode({
+      'salt': 's',
+      'pass': 'p',
+      'code': await seal(key, key),
+      'data': await seal(key, {
+        'note:1': {
+          'v': {'Текст': 'Из копии'},
+          't': 1000,
+          'u': 'dev',
+          'h': <dynamic>[],
+        },
+      }),
+    });
+    final file = _MemoryFile('copy.txt', utf8.encode(raw));
+    await pumpShell(t);
+    settings();
+    await t.pumpAndSettle();
+    Future<void> press(String label) async {
+      final f = find.text(label).first;
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+
+    Future<void> enterKey(String text) async {
+      await t.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextFormField),
+        ),
+        text,
+      );
+      await press('Готово');
+    }
+
+    await t.scrollUntilVisible(
+      find.text('Восстановить по ключу'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pumpAndSettle();
+    picker.file = null;
+    await press('Восстановить по ключу');
+    expect(picker.calls, 1);
+    expect(find.byType(AlertDialog), findsNothing);
+    picker.file = file;
+    await press('Восстановить по ключу');
+    expect(find.text('Резервный ключ'), findsOneWidget);
+    await enterKey('чужой ключ');
+    expect(find.text('Объединить записи с этой копией?'), findsOneWidget);
+    await press('Отмена');
+    await press('Восстановить по ключу');
+    await enterKey('чужой ключ');
+    await press('Да');
+    expect(
+      find.text('Не удалось открыть копию. Проверьте файл и ключ.'),
+      findsOneWidget,
+    );
+    await press('Восстановить по ключу');
+    await enterKey(key);
+    expect(find.text('Объединить записи с этой копией?'), findsOneWidget);
+    v.key = randomKey();
+    v.file = File('${dir.path}/journal.v1');
+    v.queue = Future<void>.value();
+    await press('Да');
+    for (
+      var i = 0;
+      i < 50 && find.text('Копия прочитана').evaluate().isEmpty;
+      i++
+    ) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await t.pump();
+    }
+    await t.pumpAndSettle();
+    expect(find.text('Копия прочитана'), findsOneWidget);
+    expect(v.get('note:1')['Текст'], 'Из копии');
   });
 
   testWidgets('Экран ключа: доступность и крупный шрифт', (t) async {
