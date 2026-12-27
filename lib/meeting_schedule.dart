@@ -285,6 +285,36 @@ Future<void> removeMeetingPlan(String id) async {
   }
 }
 
+/// Shows [message] with a «Повторить» action that retries arming the reminder
+/// for the already saved [plan], keeping the same record id so no duplicate
+/// meeting appears in the schedule.
+void meetingReminderNotice(String message, MeetingPlan plan) {
+  msg.currentState
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: SnackBarAction(
+          label: 'Повторить',
+          onPressed: () => retryMeetingReminder(plan),
+        ),
+      ),
+    );
+}
+
+/// Retries the reminder that failed to arm after the plan itself was saved.
+Future<void> retryMeetingReminder(MeetingPlan plan) async {
+  if (plan.id == null || plan.lead < 0) {
+    return;
+  }
+  final error = await saveMeetingPlan(plan);
+  if (error != null) {
+    meetingReminderNotice(error, plan);
+  } else {
+    say('Напоминание включено');
+  }
+}
+
 String meetingLeadLabel(int minutes) =>
     minutes == 60 ? '1 час' : '$minutes минут';
 
@@ -330,7 +360,7 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
     return Card(
       color: scheme.primaryContainer,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -600,7 +630,9 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
       return;
     }
     final plan = MeetingPlan(
-      id: widget.initial?.id,
+      // The id is fixed before the first save so a «Повторить» retry updates
+      // the same record instead of adding a duplicate meeting.
+      id: widget.initial?.id ?? '$meetingPlanPrefix${uid()}',
       title: name,
       day: day,
       minute: minute,
@@ -618,7 +650,7 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
     setState(() => saving = false);
     Navigator.pop(context);
     if (error != null) {
-      say(error);
+      meetingReminderNotice(error, plan);
     }
   }
 

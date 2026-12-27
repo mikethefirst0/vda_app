@@ -686,6 +686,54 @@ void main() {
     );
 
     testWidgets(
+      'Ошибка напоминания: «Повторить» включает его без дубля собрания',
+      (t) async {
+        final calls = <MethodCall>[];
+        await mockMeetings(t, failSet: true, calls: calls);
+        await pumpShell(t);
+        meetingPlanPage();
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('meeting-add-empty')));
+        await t.pumpAndSettle();
+        await t.enterText(
+          find.byKey(const ValueKey('meeting-title')),
+          'Группа шага',
+        );
+        final toggle = find.byKey(const ValueKey('meeting-remind'));
+        await reveal(t, toggle);
+        await t.tap(toggle);
+        await t.pumpAndSettle();
+        final save = find.byKey(const ValueKey('meeting-save'));
+        await reveal(t, save);
+        await t.tap(save);
+        await t.pumpAndSettle();
+        expect(find.text(meetingReminderFailedMessage), findsOneWidget);
+        expect(find.text('Повторить'), findsOneWidget);
+        expect(meetingPlans().single.lead, -1);
+
+        // Повтор при той же ошибке снова предлагает выход.
+        await t.tap(find.text('Повторить'));
+        await t.pumpAndSettle();
+        expect(find.text(meetingReminderFailedMessage), findsOneWidget);
+        expect(meetingPlans(), hasLength(1));
+
+        // Канал починился — повтор включает напоминание у того же собрания.
+        await mockMeetings(t, calls: calls);
+        await t.tap(find.text('Повторить'));
+        await t.pumpAndSettle();
+        expect(find.text('Напоминание включено'), findsOneWidget);
+        final saved = meetingPlans().single;
+        expect(saved.lead, 30);
+        final set = calls.lastWhere((c) => c.method == 'set');
+        expect(set.arguments['id'], saved.id);
+        expect(
+          find.byIcon(Icons.notifications_active_outlined),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
       'Без напоминаний на платформе — пояснение вместо переключателя',
       (t) async {
         await mockMeetings(t, available: false);

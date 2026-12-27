@@ -78,6 +78,11 @@ The «Группы» tile subtitle is `meetingPlanSummary()`:
     «Разрешите уведомления в настройках Android. Собрание сохранено без напоминания.»;
   - channel errors → the record is rewritten with `lead = -1` and the snackbar says
     «Собрание сохранено, но напоминание не включилось. Попробуйте ещё раз.».
+  - both snackbars carry a «Повторить» action (`meetingReminderNotice` /
+    `retryMeetingReminder`): it re-arms the reminder for the same saved record and confirms
+    with «Напоминание включено». The record id is fixed before the first save, so a retry
+    updates the same meeting instead of adding a duplicate; if the retry fails again, the
+    snackbar returns with the same action.
 - Native `MeetingReminder` (mirrors `DailyReminder`):
   - stores `{day, minute, lead, title}` JSON per record id in app-private prefs
     `opora_meetings` (not backed up: `allowBackup="false"`; the vault stays the source
