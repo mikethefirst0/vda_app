@@ -56,6 +56,20 @@ const tooLargeStatus =
     'Данные больше 64 МБ • выключите обмен EPUB на обоих устройствах';
 
 class Vault extends ChangeNotifier {
+  /// Book records whose volumes could not be read at startup. They stay out of
+  /// the loaded rows so the rest of the journal opens; the banner asks to
+  /// re-import them.
+  final List<String> _unreadable = [];
+  List<String> get unreadableBooks => List.unmodifiable(_unreadable);
+
+  void dismissUnreadableBooks() {
+    if (_unreadable.isEmpty) {
+      return;
+    }
+    _unreadable.clear();
+    notifyListeners();
+  }
+
   File _volume(String id) {
     if (!RegExp(r'^[a-zA-Z0-9_=-]{40,50}$').hasMatch(id)) {
       throw const FormatException();
@@ -65,21 +79,36 @@ class Vault extends ChangeNotifier {
 
   Future<Data> readJournal() async {
     final root = await openBox(key, await file.readAsString()) as Data;
+    final broken = <String>[];
     for (final e in root.entries) {
-      if (!e.key.startsWith('book:') || e.value['volume'] == null) {
+      if (!e.key.startsWith('book:')) {
         continue;
       }
-      final record = await openBox(
-        key,
-        await _volume(e.value['volume']).readAsString(),
-      );
-      if (record['u'] != e.value['volume']) {
-        throw const FormatException();
+      try {
+        final value = e.value as Map;
+        if (value['volume'] == null) {
+          continue;
+        }
+        final record = await openBox(
+          key,
+          await _volume(value['volume']).readAsString(),
+        );
+        if (record['u'] != value['volume']) {
+          throw const FormatException();
+        }
+        if (record['v'] is Map) {
+          (record['v'] as Map).remove('raw');
+        }
+        root[e.key] = record;
+      } catch (_) {
+        broken.add(e.key);
       }
-      if (record['v'] is Map) {
-        (record['v'] as Map).remove('raw');
+    }
+    for (final id in broken) {
+      root.remove(id);
+      if (!_unreadable.contains(id)) {
+        _unreadable.add(id);
       }
-      root[e.key] = record;
     }
     return root;
   }
@@ -145,6 +174,7 @@ class Vault extends ChangeNotifier {
     if (saved == null) {
       await secure.write(key: 'local.v1', value: key);
     }
+    _unreadable.clear();
     if (file.existsSync()) {
       rows = await readJournal();
     }
@@ -156,6 +186,7 @@ class Vault extends ChangeNotifier {
         ..sort((a, b) => rows[b]['t'].compareTo(rows[a]['t']));
   void put(String id, dynamic value, {bool history = true}) {
     final prev = rows[id];
+    _unreadable.remove(id);
     rows[id] = {
       'v': value,
       't': max(

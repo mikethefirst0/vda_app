@@ -94,6 +94,10 @@ void removeWithUndo(String id, String message) {
     );
 }
 
+String booksNotOpened(int n) => n == 1
+    ? 'Одна книга не открылась и скрыта из библиотеки. Остальные записи на месте — её можно добавить заново.'
+    : 'Не открылось книг: $n. Они скрыты из библиотеки, остальные записи на месте — книги можно добавить заново.';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
@@ -669,6 +673,32 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                 child: SafeArea(
                   child: Text(
                     'Ошибка записи на диск. Не закрывайте приложение.',
+                  ),
+                ),
+              ),
+            if (v.unreadableBooks.isNotEmpty)
+              Material(
+                color: Colors.amber,
+                child: SafeArea(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                          child: Text(
+                            booksNotOpened(v.unreadableBooks.length),
+                            style: const TextStyle(color: Colors.black87),
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.black87,
+                        ),
+                        onPressed: v.dismissUnreadableBooks,
+                        child: const Text('Понятно'),
+                      ),
+                    ],
                   ),
                 ),
               ),
