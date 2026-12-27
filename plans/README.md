@@ -9,7 +9,7 @@ time and do not combine plans that share files.
 
 | Plan | Title | Priority | Effort | Depends on | Status |
 |------|-------|----------|--------|------------|--------|
-| [001](001-prefill-preamble-editor.md) | Prefill the preamble editor and preserve existing metadata on edit | P1 | S | none | TODO |
+| [001](001-prefill-preamble-editor.md) | Prefill the preamble editor and preserve existing metadata on edit | P1 | S | none | DONE |
 | [002](002-enforce-unlock-after-pickers.md) | Enforce the app lock after system file pickers before showing any UI | P1 | M | 001 | TODO |
 | [003](003-configure-release-signing.md) | Sign Android release builds with a persistent release key | P1 | M | none | TODO |
 | [004](004-bounded-picked-file-reads.md) | Bound memory when reading file-picker files before parsing | P2 | M | 002 | TODO |

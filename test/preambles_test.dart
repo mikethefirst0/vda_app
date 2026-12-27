@@ -180,12 +180,26 @@ void main() {
     );
     await press('Изменить');
     final editFields = find.byType(TextField);
+    expect(editFields, findsNWidgets(2));
+    expect(
+      t.widget<TextField>(editFields.at(0)).controller!.text,
+      'Наша спикерская',
+    );
+    expect(
+      t.widget<TextField>(editFields.at(1)).controller!.text,
+      'Первая строка\nВторая строка',
+    );
     await t.enterText(editFields.at(1), 'Обновлённый текст');
     await press('Сохранить');
     expect(
       find.textContaining('Обновлённый текст', findRichText: true),
       findsWidgets,
     );
+    final updated = v.get(id);
+    expect(updated['title'], 'Наша спикерская');
+    expect(updated['source'], 'clipboard');
+    expect(updated['text'], 'Обновлённый текст');
+    expect(updated['speaker'], true);
 
     await press('Удалить');
     await press('Да');

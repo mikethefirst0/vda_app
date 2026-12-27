@@ -161,7 +161,13 @@ void openPreamble(String key) {
       title: '${live['title'] ?? 'Преамбула'}',
       lines: preambleLines('${live['text'] ?? ''}'),
       speaker: speaker,
-      onEdit: () => editPreamble(key, speaker: speaker),
+      onEdit: () => editPreamble(
+        key,
+        speaker: speaker,
+        title: '${live['title'] ?? ''}',
+        text: '${live['text'] ?? ''}',
+        source: '${live['source'] ?? 'manual'}',
+      ),
       onExport: () => exportPreamble(id),
       onDelete: () async {
         if (!await confirm('Удалить преамбулу?')) {
