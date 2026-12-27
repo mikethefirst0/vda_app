@@ -145,6 +145,34 @@ void eveningSettings() => page(
     Text(
       'Сейчас: после ${eveningHourLabel(eveningHour())}. Настройка действует только на этом устройстве.',
     ),
+    Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+        onPressed: reminders,
+        icon: const Icon(Icons.notifications_none, size: 18),
+        label: const Text('Настроить напоминание'),
+      ),
+    ),
+  ]),
+);
+
+/// Focused page opened from the «Итог дня» reminder prompt. Shows the same
+/// summary regardless of the evening hour or whether the home block is on.
+void eveningPage() => page(
+  'Итог дня',
+  () => list([
+    EveningCard(summary: daySummary(DateTime.now()), showHeader: false),
+    const SizedBox(height: 8),
+    Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+        onPressed: eveningSettings,
+        icon: const Icon(Icons.schedule_outlined, size: 18),
+        label: const Text('Когда показывать на главной'),
+      ),
+    ),
   ]),
 );
 
@@ -201,6 +229,27 @@ class _EveningSummaryState extends State<EveningSummary>
     if (!visible) {
       return const SizedBox.shrink();
     }
+    return EveningCard(summary: daySummary(now), onHide: _hide);
+  }
+}
+
+/// Visual card with the day's summary. Shared by the home block and the
+/// reminder destination page. [onHide] adds «Скрыть до завтра», [showHeader]
+/// the «Итог дня» heading (the destination page has it in its AppBar).
+class EveningCard extends StatelessWidget {
+  const EveningCard({
+    super.key,
+    required this.summary,
+    this.onHide,
+    this.showHeader = true,
+  });
+
+  final DaySummary summary;
+  final VoidCallback? onHide;
+  final bool showHeader;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final small = theme.textTheme.bodySmall?.copyWith(
@@ -210,38 +259,39 @@ class _EveningSummaryState extends State<EveningSummary>
       minimumSize: const Size(48, 48),
       padding: const EdgeInsets.symmetric(horizontal: 12),
     );
-    final summary = daySummary(now);
     final feelings = summary.feelings.take(6).join(', ');
     final topics = summary.topics.take(6).join(' • ');
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+        padding: EdgeInsets.fromLTRB(4, showHeader ? 12 : 4, 4, 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.nights_stay_outlined,
-                    size: 20,
-                    color: scheme.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        'Итог дня',
-                        style: theme.textTheme.titleMedium,
+            if (showHeader) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.nights_stay_outlined,
+                      size: 20,
+                      color: scheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          'Итог дня',
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
+            ],
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Column(
@@ -295,11 +345,12 @@ class _EveningSummaryState extends State<EveningSummary>
                     ),
                     label: const Text('Что сегодня помогло?'),
                   ),
-                  TextButton(
-                    style: action,
-                    onPressed: _hide,
-                    child: const Text('Скрыть до завтра'),
-                  ),
+                  if (onHide != null)
+                    TextButton(
+                      style: action,
+                      onPressed: onHide,
+                      child: const Text('Скрыть до завтра'),
+                    ),
                 ],
               ),
             ),

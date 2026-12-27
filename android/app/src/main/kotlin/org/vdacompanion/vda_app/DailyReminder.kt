@@ -29,6 +29,9 @@ class DailyReminder : BroadcastReceiver() {
     companion object {
         private const val CHANNEL = "personal_time"
         private const val ACTION = "org.vdacompanion.vda_app.DAILY"
+        // Slots: 0 — daily reading, 1 — evening inventory, 2 — evening summary.
+        // Must match `_slots` in lib/reminders.dart.
+        private const val SLOT_COUNT = 3
         private fun prefs(c: Context) = c.getSharedPreferences("opora_times", Context.MODE_PRIVATE)
         private fun manager(c: Context) = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
@@ -41,7 +44,7 @@ class DailyReminder : BroadcastReceiver() {
             return true
         }
         fun configure(c: Context, slot: Int, minute: Int) {
-            require(slot in 0..1 && minute in -1..1439)
+            require(slot in 0 until SLOT_COUNT && minute in -1..1439)
             val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val intent = Intent(c, DailyReminder::class.java).setAction(ACTION).putExtra("slot",slot)
             val token = PendingIntent.getBroadcast(c,slot,intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -55,7 +58,7 @@ class DailyReminder : BroadcastReceiver() {
             prefs(c).edit().putInt("slot$slot",minute).apply()
         }
         fun restore(c: Context){
-            for(slot in 0..1){
+            for(slot in 0 until SLOT_COUNT){
                 val minute=prefs(c).getInt("slot$slot",-1)
                 if(minute>=0)configure(c,slot,minute)
             }
@@ -64,7 +67,7 @@ class DailyReminder : BroadcastReceiver() {
     override fun onReceive(c:Context,intent:Intent){
         if(intent.action!=ACTION){ restore(c);return }
         val slot=intent.getIntExtra("slot",-1)
-        if(slot !in 0..1)return
+        if(slot !in 0 until SLOT_COUNT)return
         val minute=prefs(c).getInt("slot$slot",-1)
         if(minute<0)return
         configure(c,slot,minute)

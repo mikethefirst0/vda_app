@@ -1,7 +1,20 @@
 part of 'main.dart';
 
 const _reminderChannel = MethodChannel('opora/reminders');
-const _slots = ['Чтение дня', 'Вечерняя инвентаризация'];
+
+/// Labels of daily reminder slots; the index is the slot id stored in
+/// `_reminder:<slot>`. Android `DailyReminder` supports the same 0..2 range.
+const _slots = ['Чтение дня', 'Вечерняя инвентаризация', 'Итог дня'];
+
+/// Minute of day offered in the time picker when a slot is switched on.
+/// Slots 0 and 1 keep their fixed defaults; «Итог дня» starts at the hour
+/// configured for the evening card (`_evening_hour`, 19:00 by default).
+int reminderDefaultMinute(int slot) => switch (slot) {
+  0 => 540,
+  1 => 1260,
+  2 => eveningHour() * 60,
+  _ => 540,
+};
 String timeLabel(int minute) =>
     '${(minute ~/ 60).toString().padLeft(2, "0")}:${(minute % 60).toString().padLeft(2, "0")}';
 bool isDue(int slot, DateTime date) {
@@ -38,7 +51,7 @@ Future<void> setReminder(int slot, int minute) async {
 
 Future<void> pickReminder(int slot) async {
   final old = v.get('_reminder:$slot');
-  final n = old is int && old >= 0 ? old : (slot == 0 ? 540 : 1260);
+  final n = old is int && old >= 0 ? old : reminderDefaultMinute(slot);
   final t = await showTimePicker(
     context: nav.currentContext!,
     initialTime: TimeOfDay(hour: n ~/ 60, minute: n % 60),
@@ -141,6 +154,8 @@ class _TodayPromptsState extends State<TodayPrompts>
                   pref('_seen:$i', dayNumber(d));
                   if (i == 1) {
                     startExercise('review');
+                  } else if (i == 2) {
+                    eveningPage();
                   } else if (enabledFeeds().firstOrNull == 'Мой EPUB') {
                     readBook(2, v.get('book:2')?['dates']?[dateLabel(d)]);
                   } else if (enabledFeeds().isEmpty) {

@@ -23,7 +23,9 @@ Spike settings (private prefs, never exported):
 
 - Only if the user adds the home block «Итог дня» in «Настроить главный экран» (block id `evening`, not in `homeDefault`). Opt-in by design.
 - Only after `_evening_hour`, and not after it was hidden today.
-- An optional reminder slot (`lib/reminders.dart`) can be added later; not in the spike.
+- A daily reminder slot «Итог дня» (slot 2 in `lib/reminders.dart`, off by default) can
+  bring the user to a focused summary page; it is independent of the home card's hour and
+  hide state (see «Reminder slot» below).
 
 ## Tone rules
 
@@ -70,11 +72,34 @@ Spike settings (private prefs, never exported):
 4. «Что сегодня помогло?» opens the gratitude exercise (`startExercise('thanks')`).
 5. Quote only from favorites (`favorite:`), sorted ids, picked by day index so it is
    stable during the day. Broken or empty favorites are skipped.
+6. Reminder slot: «Итог дня» is the third daily reminder (`_slots` index 2 in
+   `lib/reminders.dart`), off by default like the other two. When switched on, the time
+   picker starts at `eveningHour()`:00 (the card's hour at that moment); later changes of
+   `_evening_hour` do not move an already configured reminder. Android `DailyReminder`
+   supports slots 0..2 (alarm request code = slot, notification id = 320 + slot) with
+   the same neutral private notification text.
+
+## Reminder slot (implemented)
+
+- `lib/reminders.dart`: `_slots = ['Чтение дня', 'Вечерняя инвентаризация', 'Итог дня']`,
+  `reminderDefaultMinute(slot)` (540 / 1260 / `eveningHour() * 60`), `isDue` and
+  `setReminder` work unchanged on `_reminder:2` / `_seen:2` (private, not exported).
+- Tapping the «Итог дня» prompt in `TodayPrompts` marks `_seen:2` and opens `eveningPage()`.
+  The prompt appears only on the unlocked Today tab, like the other reminders.
+- `eveningPage()` (AppBar «Итог дня»): the same `EveningCard` without heading and without
+  «Скрыть до завтра», a «Что сегодня помогло?» action and a link «Когда показывать на
+  главной» to `eveningSettings()`. Works regardless of `_evening_hour` or `_evening_seen`,
+  so a reminder set earlier in the day still opens the summary.
+- `eveningSettings()` has a «Настроить напоминание» link to the reminders list.
+- Android: `DailyReminder.SLOT_COUNT = 3`; `configure` rejects slots outside 0..2,
+  `restore` reschedules all three slots, `onReceive` ignores unknown slots.
 
 ## Implementation notes (`lib/evening.dart`)
 
 - `DaySummary` / `daySummary(day)`: entries of the day in chronological order, feelings
   de-duplicated case-insensitively, tags sorted; empty or corrupted records are skipped.
+- `EveningCard`: stateless presentation shared by the home block and `eveningPage()`;
+  `onHide` adds «Скрыть до завтра», `showHeader` the «Итог дня» heading.
 - `EveningSummary`: stateful home card. Hidden state renders `SizedBox.shrink()`; refresh
   on resume and every 30 s so the card appears when the hour arrives; «Скрыть до завтра»
   writes `_evening_seen` and removes the card immediately.
@@ -85,4 +110,8 @@ Spike settings (private prefs, never exported):
   4/8 spacing scale, buttons wrap on narrow screens and large font scales.
 - Tests: `test/evening_test.dart` (day filtering, empty/corrupted data, quote stability,
   time window and hide, card states, gratitude flow, a11y guidelines, large text,
-  settings page and home builder opt-in).
+  settings page and home builder opt-in) and `test/reminders_test.dart` (slot 2 defaults
+  and privacy, prompt → summary page, empty evening, a11y of the page, reminders settings
+  toggle, link from the evening settings). Native Android tests in
+  `DailyReminderTest.kt` cover slot 2 scheduling, restore, notification and rejection of
+  unknown slots.
