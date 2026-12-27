@@ -25,24 +25,24 @@ void traitHub({bool public = false}) {
       ? traitSources.take(2).toList()
       : List<String>.from(v.get('_parts') ?? traitSources.take(2).toList());
   page(
-    '14 характерных особенностей',
+    L.kitTraits,
     () => StatefulBuilder(
       builder: (c, set) => list([
         tile(
-          '14 черт попарно',
+          L.grPairs,
           () => openGroup('pairs', public: public),
-          sub: 'Черта и её оборотная сторона. Вторую пару можно раскрыть.',
+          sub: L.grPairsSub,
           icon: Icons.compare_arrows,
         ),
         for (final key in traitSources)
-          tile(groupTitles[key]!, () => openGroup(key, public: public)),
+          tile(groupTitleLabel(key), () => openGroup(key, public: public)),
         ExpansionTile(
-          title: const Text('Конструктор чтения'),
-          subtitle: const Text('Выберите варианты для каждого номера'),
+          title: Text(L.grBuilder),
+          subtitle: Text(L.grBuilderSub),
           children: [
             for (final key in traitSources)
               CheckboxListTile(
-                title: Text(groupTitles[key]!),
+                title: Text(groupTitleLabel(key)),
                 value: parts.contains(key),
                 onChanged: parts.length == 1 && parts.contains(key)
                     ? null
@@ -60,17 +60,17 @@ void traitHub({bool public = false}) {
               ),
             FilledButton(
               onPressed: () => page(
-                'Мой список',
+                L.grMyList,
                 () => GroupReader('custom', public: public, parts: parts),
                 annotations: public ? null : 'group-custom',
               ),
-              child: const Text('Читать выбранное'),
+              child: Text(L.grReadChosen),
             ),
           ],
         ),
-        tile('Авторские подсказки', traits),
+        tile(L.grTraitHints, traits),
         tile(
-          'Сводная таблица РКО',
+          L.grSummaryTable,
           () => link(
             '${base}lit/wso/comline/2019-q2/#:~:text=Сводная%20таблица%20Списков',
           ),
@@ -106,11 +106,11 @@ Route<void> groupRoute(
 }) => MaterialPageRoute(
   builder: (c) => Scaffold(
     appBar: AppBar(
-      title: Text(groupTitles[id] ?? '14 черт попарно'),
+      title: Text(groupTitleLabel(id)),
       actions: [
         if (!public)
           IconButton(
-            tooltip: 'Закладки и заметки',
+            tooltip: L.tooltipBookmarks,
             onPressed: () => openAnnotations('group-$id'),
             icon: const Icon(Icons.bookmarks_outlined),
           ),
@@ -228,7 +228,7 @@ class _GroupReaderState extends State<GroupReader> {
       chapter: groupTitles.keys.toList().indexOf(source),
       index: i,
       text: text,
-      title: '${groupTitles[source]} • ${i + 1}',
+      title: '${groupTitleLabel(source)} • ${i + 1}',
       style: style,
       onTap: () => select(i),
     );
@@ -279,7 +279,7 @@ class _GroupReaderState extends State<GroupReader> {
                     Padding(
                       padding: const EdgeInsets.only(left: 10),
                       child: Text(
-                        'Читаем сейчас',
+                        L.grReadingNow,
                         style: TextStyle(
                           color: colors.primary,
                           fontWeight: FontWeight.w600,
@@ -293,13 +293,13 @@ class _GroupReaderState extends State<GroupReader> {
                 paragraph(lines[i], i, paired ? 'laundry_list' : widget.id)
               else
                 for (final source in widget.parts)
-                  section(groupTitles[source]!, source, i),
+                  section(groupTitleLabel(source), source, i),
               if (paired) ...[
-                section('Оборотная сторона', 'flip-side-luandry-list', i),
+                section(L.grFlipLaundry, 'flip-side-luandry-list', i),
                 if (expanded.contains(i)) ...[
-                  section('Другой список', 'other-list', i),
+                  section(L.grOtherList, 'other-list', i),
                   section(
-                    'Оборотная сторона Другого списка',
+                    L.grFlipOther,
                     'flip-side-other-list',
                     i,
                   ),
@@ -311,9 +311,7 @@ class _GroupReaderState extends State<GroupReader> {
                     }
                   }),
                   child: Text(
-                    expanded.contains(i)
-                        ? 'Скрыть вторую пару'
-                        : 'Показать вторую пару',
+                    expanded.contains(i) ? L.grHidePair : L.grShowPair,
                   ),
                 ),
               ],
@@ -345,7 +343,7 @@ class _GroupReaderState extends State<GroupReader> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                tooltip: 'Уменьшить шрифт',
+                tooltip: L.readerFontSmaller,
                 onPressed: size <= 15
                     ? null
                     : () {
@@ -356,7 +354,7 @@ class _GroupReaderState extends State<GroupReader> {
               ),
               Text('${size.toInt()}'),
               IconButton(
-                tooltip: 'Увеличить шрифт',
+                tooltip: L.readerFontLarger,
                 onPressed: size >= 35
                     ? null
                     : () {
@@ -371,11 +369,11 @@ class _GroupReaderState extends State<GroupReader> {
                     focus = !focus;
                     select(current);
                   },
-                  child: Text(focus ? 'Весь список' : 'По одному'),
+                  child: Text(focus ? L.grWholeList : L.grOneByOne),
                 ),
               ),
               IconButton(
-                tooltip: 'В начало',
+                tooltip: L.grToStart,
                 onPressed: () => select(0),
                 icon: const Icon(Icons.first_page),
               ),
@@ -402,7 +400,7 @@ class _GroupReaderState extends State<GroupReader> {
                         TextButton.icon(
                           onPressed: () => groupSource(id),
                           icon: const Icon(Icons.open_in_new, size: 17),
-                          label: Text('РКО • ${groupTitles[id]}'),
+                          label: Text(L.grSource(groupTitleLabel(id))),
                         ),
                       ],
                     ],
@@ -418,22 +416,20 @@ class _GroupReaderState extends State<GroupReader> {
                 children: [
                   Expanded(
                     child: Tooltip(
-                      message: prev == null
-                          ? 'Предыдущего текста нет'
-                          : groupTitles[prev] ?? prev,
+                      message: prev == null ? L.grNoPrev : groupTitleLabel(prev),
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                         ),
                         onPressed: prev == null ? null : () => openText(prev),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.chevron_left, size: 18),
-                            SizedBox(width: 2),
+                            const Icon(Icons.chevron_left, size: 18),
+                            const SizedBox(width: 2),
                             Flexible(
                               child: Text(
-                                'Предыдущий текст',
+                                L.grPrevText,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 softWrap: false,
@@ -447,27 +443,25 @@ class _GroupReaderState extends State<GroupReader> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Tooltip(
-                      message: next == null
-                          ? 'Следующего текста нет'
-                          : groupTitles[next] ?? next,
+                      message: next == null ? L.grNoNext : groupTitleLabel(next),
                       child: FilledButton.tonal(
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                         ),
                         onPressed: next == null ? null : () => openText(next),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Flexible(
                               child: Text(
-                                'Следующий текст',
+                                L.grNextText,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 softWrap: false,
                               ),
                             ),
-                            SizedBox(width: 2),
-                            Icon(Icons.chevron_right, size: 18),
+                            const SizedBox(width: 2),
+                            const Icon(Icons.chevron_right, size: 18),
                           ],
                         ),
                       ),
@@ -494,7 +488,7 @@ class _GroupReaderState extends State<GroupReader> {
                                   start: readings[prev]!.length - 1,
                                 )
                               : select(current - 1),
-                    child: const Text('Назад'),
+                    child: Text(L.backAction),
                   ),
                 ),
                 Expanded(
@@ -521,7 +515,7 @@ class _GroupReaderState extends State<GroupReader> {
                         : () => current == lines.length - 1
                               ? openText(next!)
                               : select(current + 1),
-                    child: const Text('Далее'),
+                    child: Text(L.nextAction),
                   ),
                 ),
               ],

@@ -478,7 +478,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня», «Книги», «Шаги» и «Практики» (обзор, журнал, счётчики, редактор, календарь чувств, просьба) уже на английском, остальные разделы — следом.';
+      'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, все вкладки, журнал, инструменты групп (чувства, блокнот, преамбулы, таймер, тексты), формы, путеводитель и поддержка уже на английском, остальное — следом.';
 
   @override
   String get homeBuilderTitle => 'Главный экран';
@@ -3182,6 +3182,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fieldEdgeContact => 'Близость, конфликт, контакт';
 
   @override
+  String get fieldGroup => 'Группа';
+
+  @override
   String get fieldSupportNotice => 'Как я замечаю, что мне трудно';
 
   @override
@@ -3208,4 +3211,851 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fieldPeerAsk => 'О чём можно попросить';
+
+  @override
+  String get editAction => 'Изменить';
+
+  @override
+  String get exportAction => 'Экспортировать';
+
+  @override
+  String get deleteAction => 'Удалить';
+
+  @override
+  String get backAction => 'Назад';
+
+  @override
+  String get nextAction => 'Далее';
+
+  @override
+  String get feelSelectHint =>
+      'Отмечайте чувства — они появятся крупными буквами сверху и сохранятся.';
+
+  @override
+  String get feelOwn => 'Своё чувство';
+
+  @override
+  String feelDetails(String name) {
+    return '$name: подробнее';
+  }
+
+  @override
+  String get feelChosen => 'Выбранные чувства';
+
+  @override
+  String get feelClear => 'Очистить выбранные';
+
+  @override
+  String get feelTabWheel => 'Круг';
+
+  @override
+  String get feelTabBranches => 'Ветви';
+
+  @override
+  String get feelTabSearch => 'Поиск';
+
+  @override
+  String get feelWheelHint => 'Нажмите на лепесток: откроются его чувства.';
+
+  @override
+  String get feelSearchHint => 'Найти чувство';
+
+  @override
+  String get feelNoMatches => 'Нет совпадений';
+
+  @override
+  String get feelTip =>
+      'Это подсказки, а не оценка. Можно испытывать несколько чувств одновременно.';
+
+  @override
+  String get feelCompose => 'Подобрать потребность и просьбу';
+
+  @override
+  String feelAddToEntry(int n) {
+    return 'Добавить в запись • $n';
+  }
+
+  @override
+  String get feelFamilyDislike => 'Неприязнь';
+
+  @override
+  String get feelFamilyCalm => 'Покой';
+
+  @override
+  String get feelFamilyWarmth => 'Тепло';
+
+  @override
+  String get feelW1 => 'Настороженность';
+
+  @override
+  String get feelW2 => 'Беспокойство';
+
+  @override
+  String get feelW3 => 'Испуг';
+
+  @override
+  String get feelW4 => 'Ужас';
+
+  @override
+  String get feelW5 => 'Паника';
+
+  @override
+  String get feelW6 => 'Недовольство';
+
+  @override
+  String get feelW7 => 'Досада';
+
+  @override
+  String get feelW8 => 'Раздражение';
+
+  @override
+  String get feelW9 => 'Возмущение';
+
+  @override
+  String get feelW10 => 'Гнев';
+
+  @override
+  String get feelW11 => 'Ярость';
+
+  @override
+  String get feelW12 => 'Сожаление';
+
+  @override
+  String get feelW13 => 'Печаль';
+
+  @override
+  String get feelW14 => 'Тоска';
+
+  @override
+  String get feelW15 => 'Горе';
+
+  @override
+  String get feelW16 => 'Неловкость';
+
+  @override
+  String get feelW17 => 'Смущение';
+
+  @override
+  String get feelW18 => 'Замешательство';
+
+  @override
+  String get feelW19 => 'Уязвимость';
+
+  @override
+  String get feelW20 => 'Раскаяние';
+
+  @override
+  String get feelW21 => 'Унижение';
+
+  @override
+  String get feelW22 => 'Стыд за себя';
+
+  @override
+  String get feelW23 => 'Скованность';
+
+  @override
+  String get feelW24 => 'Сомнение';
+
+  @override
+  String get feelW25 => 'Отстранённость';
+
+  @override
+  String get feelW26 => 'Раздосадованность';
+
+  @override
+  String get feelW27 => 'Отторжение';
+
+  @override
+  String get feelW28 => 'Брезгливость';
+
+  @override
+  String get feelW29 => 'Отвращение';
+
+  @override
+  String get feelW30 => 'Умиротворение';
+
+  @override
+  String get feelW31 => 'Расслабленность';
+
+  @override
+  String get feelW32 => 'Безопасность';
+
+  @override
+  String get feelW33 => 'Уверенность';
+
+  @override
+  String get feelW34 => 'Принятие';
+
+  @override
+  String get feelW35 => 'Безмятежность';
+
+  @override
+  String get feelW36 => 'Симпатия';
+
+  @override
+  String get feelW37 => 'Доверие';
+
+  @override
+  String get feelW38 => 'Сочувствие';
+
+  @override
+  String get feelW39 => 'Близость';
+
+  @override
+  String get feelW40 => 'Признательность';
+
+  @override
+  String get feelW41 => 'Любовь';
+
+  @override
+  String get feelW42 => 'Удовольствие';
+
+  @override
+  String get feelW43 => 'Воодушевление';
+
+  @override
+  String get feelW44 => 'Вдохновение';
+
+  @override
+  String get feelW45 => 'Восторг';
+
+  @override
+  String get feelW46 => 'Ликование';
+
+  @override
+  String get feelX1 => 'Оцепенение';
+
+  @override
+  String get feelX2 => 'Опустошённость';
+
+  @override
+  String get feelX3 => 'Не знаю, что чувствую';
+
+  @override
+  String get noteWriteFirst => 'Сначала напишите мысль';
+
+  @override
+  String get noteQuoteRemoved => 'Убрано из «Моих цитат»';
+
+  @override
+  String notePlace(String date) {
+    return 'Группы • $date';
+  }
+
+  @override
+  String get noteQuoteAdd => 'В цитаты';
+
+  @override
+  String get noteQuoteAddedBtn => 'В цитатах';
+
+  @override
+  String get noteNew => 'Новая заметка';
+
+  @override
+  String get noteSearchHint => 'Поиск по заметкам и тегам';
+
+  @override
+  String get noteEmpty =>
+      'Здесь появятся заметки с групп. Нажмите «Новая заметка», чтобы записать мысль.';
+
+  @override
+  String get noteFooter =>
+      'Заметки хранятся только на устройстве. Их можно дополнить или убрать. Звёздочка переносит мысль в «Мои цитаты».';
+
+  @override
+  String get tagStep => 'Шаг';
+
+  @override
+  String get tagTradition => 'Традиция';
+
+  @override
+  String get tagExperience => 'Опыт';
+
+  @override
+  String get tagFeelings => 'Чувства';
+
+  @override
+  String get tagQuestion => 'Вопрос';
+
+  @override
+  String get tagGratitude => 'Благодарность';
+
+  @override
+  String get tagService => 'Служение';
+
+  @override
+  String get tagSponsor => 'Спонсор';
+
+  @override
+  String get traitsTitle => '14 черт';
+
+  @override
+  String get traitsIntro =>
+      'Авторские ориентиры для размышления, не официальный перевод. Полный текст доступен в таблице РКО.';
+
+  @override
+  String traitsFlip(String v) {
+    return 'Оборотная сторона: $v';
+  }
+
+  @override
+  String traitsOther(String v) {
+    return 'Другой список: $v';
+  }
+
+  @override
+  String get famOpenMap => 'Открыть схему и связи';
+
+  @override
+  String get famPersonTitle => 'Человек';
+
+  @override
+  String get famIntro =>
+      'Используйте псевдонимы. Поколение: 0 для себя, 1 для родителей, 2 для бабушек и дедушек, −1 для детей.';
+
+  @override
+  String get famNoName => 'Без имени';
+
+  @override
+  String get famAdd => 'Добавить человека';
+
+  @override
+  String get famFilter => 'Фильтр по семейной модели';
+
+  @override
+  String famGeneration(int n) {
+    return 'Поколение $n';
+  }
+
+  @override
+  String get famLinkTwo => 'Связать двух людей';
+
+  @override
+  String get famWho => 'Кто?';
+
+  @override
+  String get famWithWhom => 'С кем?';
+
+  @override
+  String get famEdgeTitle => 'Связь';
+
+  @override
+  String get invAll => 'Все ситуации и таблица';
+
+  @override
+  String get invNew => 'Новая ситуация';
+
+  @override
+  String get invTable => 'Таблица';
+
+  @override
+  String get invAddColumn => 'Добавить колонку';
+
+  @override
+  String get invColumnName => 'Название';
+
+  @override
+  String get invRowTitle => 'Инвентаризация';
+
+  @override
+  String get invPageTitle => 'Шаг 4 • обиды';
+
+  @override
+  String get amendQuickIntro => 'Если есть риск вреда, можно отложить контакт.';
+
+  @override
+  String get amendList => 'Список и выбор имени';
+
+  @override
+  String get amendIntro =>
+      'Это не требование связаться с человеком. Если есть риск вреда, можно отложить действие и обсудить альтернативы.';
+
+  @override
+  String get amendFresh => 'С чистого листа';
+
+  @override
+  String get amendOnlyName => 'Выбрать только имя';
+
+  @override
+  String get amendNoBlame => 'Без переноса обиды';
+
+  @override
+  String get wbTitle => 'Шаг 4 • упражнения';
+
+  @override
+  String get wbOpenInBook => 'Открыть в тетради';
+
+  @override
+  String wbFillTable(int n) {
+    return 'Заполнить таблицу $n';
+  }
+
+  @override
+  String get wbMyEntries => 'Мои записи';
+
+  @override
+  String get fieldWhatINoticed => 'Что я заметил';
+
+  @override
+  String get fieldTryToday => 'Что попробую сегодня';
+
+  @override
+  String get pathIntro =>
+      'Авторский маршрут для самостоятельной работы, не текст и не перевод книги ACA. Можно выбрать любую практику, прерваться или вернуться позже.';
+
+  @override
+  String get pathOpenGuide => 'Открыть мой путеводитель';
+
+  @override
+  String get pathImportGuide => 'Импортировать путеводитель • EPUB';
+
+  @override
+  String get pathGuideQuestions => 'Вопросы по главам путеводителя';
+
+  @override
+  String get pathGuideQuestionsSub =>
+      'Выключено — авторские темы. Ответы обоих вариантов хранятся отдельно и не пропадают при переключении.';
+
+  @override
+  String get pathWorksheets => 'Рабочие листы и аудио ACA';
+
+  @override
+  String get pathWorksheetsSub =>
+      'Официальные дополнительные материалы на английском';
+
+  @override
+  String dayTitle(String date) {
+    return 'Чтение • $date';
+  }
+
+  @override
+  String get dayLoadError =>
+      'Не удалось получить чтение на эту дату. Проверьте подключение или откройте канал.';
+
+  @override
+  String dayChannelPost(String published) {
+    return 'Группа «Весна» • $published';
+  }
+
+  @override
+  String get dayMyThoughts => 'Мои мысли';
+
+  @override
+  String get dayRefresh => 'Обновить с t.me';
+
+  @override
+  String get dayOpenChannel => 'Посмотреть публикации в канале';
+
+  @override
+  String get dayOfficial => 'Официальное чтение ACA • английский';
+
+  @override
+  String get supCall112 => 'Позвонить 112';
+
+  @override
+  String get supBadNumber => 'Проверьте номер в карточке контакта';
+
+  @override
+  String get supNoApp =>
+      'Нет подходящего приложения. Номер можно скопировать из карточки.';
+
+  @override
+  String get supPeerTitle => 'Контакт поддержки';
+
+  @override
+  String get supPeerIntro =>
+      'Указывайте только согласованные контакты. Данные остаются на этом устройстве и не входят в резервную копию.';
+
+  @override
+  String get supDraftTitle => 'Черновик SMS • проверьте текст';
+
+  @override
+  String get supFallbackContact => 'Контакт';
+
+  @override
+  String get supEditContact => 'Изменить контакт';
+
+  @override
+  String get supDial => 'Набрать';
+
+  @override
+  String get supSms => 'Черновик SMS';
+
+  @override
+  String get supAddContact => 'Добавить контакт';
+
+  @override
+  String get supPeersIntro =>
+      'Только на этом устройстве. Звонок и отправка сообщения требуют вашего действия в приложении связи.';
+
+  @override
+  String get supEmptyHint =>
+      'Если удобно, почувствуйте опору под ногами. Назовите три предмета вокруг. Что могло бы помочь прямо сейчас?';
+
+  @override
+  String get supPlanCreate => 'Составить план поддержки';
+
+  @override
+  String get supPlanEdit => 'Изменить план поддержки';
+
+  @override
+  String get supFooter =>
+      'При угрозе жизни или здоровью звоните 112. Кнопка открывает телефон, приложение само помощь не вызывает.';
+
+  @override
+  String get tmrSilentVibrate => 'Без звука • вибрация, когда время вышло.';
+
+  @override
+  String get tmrSilent => 'Без звука и вибрации.';
+
+  @override
+  String tmrSeconds(int n) {
+    return '$n с';
+  }
+
+  @override
+  String tmrMinutes(int n) {
+    return '$n мин';
+  }
+
+  @override
+  String get tmrTimeUp => 'Время вышло';
+
+  @override
+  String tmrRemaining(int n) {
+    return 'Осталось не больше $n секунд';
+  }
+
+  @override
+  String get tmrMinuteSilence => 'Минута молчания';
+
+  @override
+  String tmrSharing(int n) {
+    return 'Высказывание $n';
+  }
+
+  @override
+  String get tmrTimeToShare => 'Время для высказывания';
+
+  @override
+  String get tmrPause => 'Пауза';
+
+  @override
+  String get tmrAgain => 'Ещё раз';
+
+  @override
+  String get tmrResume => 'Продолжить';
+
+  @override
+  String get tmrStart => 'Начать';
+
+  @override
+  String get tmrNextSpeaker => 'Следующий выступающий';
+
+  @override
+  String get tmrReset => 'Сбросить';
+
+  @override
+  String get tmrBubble => 'Плавающий кружок';
+
+  @override
+  String get tmrBubbleBoth => 'Внутри приложения и поверх других приложений';
+
+  @override
+  String get tmrBubbleAllow =>
+      'Внутри приложения • разрешите показ поверх других приложений';
+
+  @override
+  String get tmrBubbleInApp =>
+      'Внутри приложения • остаётся после выхода с экрана таймера';
+
+  @override
+  String get tmrVibrate => 'Вибрация в конце';
+
+  @override
+  String get tmrVibrateSub => 'Только на этом устройстве, без звука';
+
+  @override
+  String get tmrBubbleControls => 'Управление кружком';
+
+  @override
+  String get tmrBubbleControlsSub =>
+      'Одно нажатие ставит таймер на паузу, ещё одно — возобновляет. Двойное нажатие сбрасывает время и переключает на следующего выступающего. Долгое нажатие открывает таймер.';
+
+  @override
+  String get tmrOverlay => 'Разрешить поверх других приложений';
+
+  @override
+  String get tmrOverlaySub => 'Нужно, чтобы кружок был виден вне приложения';
+
+  @override
+  String get tmrNotify => 'Уведомления';
+
+  @override
+  String get tmrNotifySub =>
+      'Отсчёт и сигнал «Время вышло» в шторке, без звука';
+
+  @override
+  String get tmrDesktopNote =>
+      'Системные уведомления и кружок поверх других приложений доступны на Android. Кружок внутри приложения работает везде.';
+
+  @override
+  String get prepIntro =>
+      'Отметьте только нужные абзацы. Ничего не отправляется. Выбор действует до закрытия этого экрана.';
+
+  @override
+  String get prepEmpty => 'В подборке пока нет ответов.';
+
+  @override
+  String get prepReadingTitle => 'Для чтения';
+
+  @override
+  String prepReadChosen(int n) {
+    return 'Читать выбранное • $n';
+  }
+
+  @override
+  String get tmrNotifyDenied => 'Разрешите уведомления в настройках Android';
+
+  @override
+  String get tmrSemPause => 'Нажмите, чтобы поставить на паузу.';
+
+  @override
+  String get tmrSemResume => 'Нажмите, чтобы возобновить.';
+
+  @override
+  String tmrSemantics(String label, int speaker, String state) {
+    return 'Таймер $label, высказывание $speaker. $state Двойное нажатие сбрасывает время и переключает на следующего выступающего. Долгое нажатие открывает таймер.';
+  }
+
+  @override
+  String get preSpeakerTitle => 'Преамбула спикерского собрания';
+
+  @override
+  String get preHintSpeaker =>
+      'Шаблон ведущего спикерского собрания, а не официальный текст сообщества. Свою версию можно добавить в разделе «Преамбулы».';
+
+  @override
+  String get preSpeakerBadge => 'Спикерское собрание';
+
+  @override
+  String get preFallback => 'Преамбула';
+
+  @override
+  String get preSourceDocx => 'из DOCX';
+
+  @override
+  String get preSourceOdt => 'из ODT';
+
+  @override
+  String get preSourceClipboard => 'из буфера обмена';
+
+  @override
+  String get preSourceOwn => 'своя';
+
+  @override
+  String get preTileSpeaker => 'Своя спикерская';
+
+  @override
+  String get preTileOwn => 'Своя';
+
+  @override
+  String get preExportNotFound => 'Преамбула не найдена';
+
+  @override
+  String get preExportSaved => 'Преамбула сохранена';
+
+  @override
+  String get preExportFailed => 'Преамбула не сохранена';
+
+  @override
+  String get preNoneYet => 'Своих преамбул пока нет';
+
+  @override
+  String get preChooseExport => 'Какую преамбулу экспортировать?';
+
+  @override
+  String get preDeleteConfirm => 'Удалить преамбулу?';
+
+  @override
+  String get preDeleted => 'Преамбула удалена';
+
+  @override
+  String get preEmptyReader => 'Текст преамбулы пока пуст. Нажмите «Изменить».';
+
+  @override
+  String get preNewSpeakerTitle => 'Новая спикерская преамбула';
+
+  @override
+  String get preNewOwnTitle => 'Новая преамбула';
+
+  @override
+  String get preEditTitle => 'Изменить преамбулу';
+
+  @override
+  String get preNeedText => 'Добавьте текст преамбулы';
+
+  @override
+  String get preDefaultSpeakerTitle => 'Моя спикерская преамбула';
+
+  @override
+  String get preDefaultOwnTitle => 'Моя преамбула';
+
+  @override
+  String get preSpeakerEditorNote =>
+      'Спикерская преамбула • для собрания со спикером';
+
+  @override
+  String get preTitleLabel => 'Название';
+
+  @override
+  String get preTitleHint => 'Например, преамбула нашей группы';
+
+  @override
+  String get preTextLabel => 'Текст преамбулы';
+
+  @override
+  String get preTextHint => 'Каждый абзац — с новой строки';
+
+  @override
+  String get preDeleteBtn => 'Удалить преамбулу';
+
+  @override
+  String get preAddSpeakerTitle => 'Своя спикерская преамбула';
+
+  @override
+  String get preAddOwnTitle => 'Своя преамбула';
+
+  @override
+  String get preErrReadDoc => 'Не удалось прочитать документ';
+
+  @override
+  String get preWhereFrom => 'Откуда взять текст';
+
+  @override
+  String get preFromFile => 'Из файла DOCX или ODT';
+
+  @override
+  String get preFromFileSub => 'Текст документа станет абзацами преамбулы';
+
+  @override
+  String get preFromClipboard => 'Из буфера обмена';
+
+  @override
+  String get preFromClipboardSub => 'Вставьте скопированный текст';
+
+  @override
+  String get preWrite => 'Написать текстом';
+
+  @override
+  String get preWriteSub => 'Пустая преамбула с нуля';
+
+  @override
+  String get preStorageNote =>
+      'Файлы читаются на устройстве. Преамбула хранится только в зашифрованном журнале и попадает в резервную копию.';
+
+  @override
+  String get preErrType => 'Поддерживаются файлы DOCX и ODT';
+
+  @override
+  String get preErrTooLarge => 'Файл больше 5 МБ';
+
+  @override
+  String get preErrNoText => 'В документе не найден текст';
+
+  @override
+  String get preErrClipboardEmpty => 'В буфере обмена нет текста';
+
+  @override
+  String get preErrOpenFile => 'Не удалось открыть файл';
+
+  @override
+  String get preErrArchiveBig => 'Слишком большой архив';
+
+  @override
+  String get preErrOpenDoc => 'Не удалось открыть документ';
+
+  @override
+  String get preErrTextBig => 'Текст документа слишком большой';
+
+  @override
+  String get grTraditions => '12 Традиций';
+
+  @override
+  String get grPromises => '12 Обещаний';
+
+  @override
+  String get grSolution => 'Решение • любящий родитель';
+
+  @override
+  String get grFlipLaundry => 'Оборотная сторона';
+
+  @override
+  String get grOtherList => 'Другой список';
+
+  @override
+  String get grFlipOther => 'Оборотная сторона Другого списка';
+
+  @override
+  String get grFormat => 'Официальная преамбула';
+
+  @override
+  String get grPairs => '14 черт попарно';
+
+  @override
+  String get grPairsSub =>
+      'Черта и её оборотная сторона. Вторую пару можно раскрыть.';
+
+  @override
+  String get grBuilder => 'Конструктор чтения';
+
+  @override
+  String get grBuilderSub => 'Выберите варианты для каждого номера';
+
+  @override
+  String get grMyList => 'Мой список';
+
+  @override
+  String get grReadChosen => 'Читать выбранное';
+
+  @override
+  String get grTraitHints => 'Авторские подсказки';
+
+  @override
+  String get grSummaryTable => 'Сводная таблица РКО';
+
+  @override
+  String get grReadingNow => 'Читаем сейчас';
+
+  @override
+  String get grHidePair => 'Скрыть вторую пару';
+
+  @override
+  String get grShowPair => 'Показать вторую пару';
+
+  @override
+  String get grWholeList => 'Весь список';
+
+  @override
+  String get grOneByOne => 'По одному';
+
+  @override
+  String get grToStart => 'В начало';
+
+  @override
+  String get grNoPrev => 'Предыдущего текста нет';
+
+  @override
+  String get grNoNext => 'Следующего текста нет';
+
+  @override
+  String get grPrevText => 'Предыдущий текст';
+
+  @override
+  String get grNextText => 'Следующий текст';
+
+  @override
+  String grSource(String title) {
+    return 'РКО • $title';
+  }
 }

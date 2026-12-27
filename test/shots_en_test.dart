@@ -238,4 +238,105 @@ void main() {
     await press(t, find.text('Feelings calendar'));
     await shot(t, 'en-20-calendar');
   }, skip: !shots);
+
+  testWidgets('en-21 Groups timer and feelings', (t) async {
+    await start(t);
+    await press(t, find.text('Groups'));
+    await t.scrollUntilVisible(
+      find.text('Timer'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await press(t, find.text('Timer'));
+    await shot(t, 'en-21-timer');
+    await t.tap(find.byType(BackButton).last);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.text('Feelings list'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await press(t, find.text('Feelings list'));
+    await shot(t, 'en-22-feelings');
+  }, skip: !shots);
+
+  testWidgets('en-23 Personal notebook', (t) async {
+    await start(t);
+    await press(t, find.text('Groups'));
+    await t.scrollUntilVisible(
+      find.text('Personal notebook'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await press(t, find.text('Personal notebook'));
+    await shot(t, 'en-23-notebook');
+    await press(t, find.text('New note'));
+    await t.enterText(
+      find.byType(TextField).at(0),
+      'Accepted what I heard today',
+    );
+    await t.enterText(find.byType(TextField).at(1), 'Online group');
+    await t.pump(const Duration(seconds: 1));
+    await press(t, find.text('Save and close'));
+    await shot(t, 'en-24-notebook-note');
+  }, skip: !shots);
+
+  testWidgets('en-25 Group texts, trait hub and speaker preamble', (t) async {
+    await start(t);
+    openGroup('12steps');
+    await t.pumpAndSettle();
+    await shot(t, 'en-25-steps');
+    await t.tap(find.byType(BackButton).last);
+    await t.pumpAndSettle();
+    traitHub();
+    await t.pumpAndSettle();
+    await shot(t, 'en-26-traits');
+    await t.tap(find.byType(BackButton).last);
+    await t.pumpAndSettle();
+    openSpeakerPreamble();
+    await t.pumpAndSettle();
+    await shot(t, 'en-27-speaker');
+  }, skip: !shots);
+
+  testWidgets('en-28 Forms, support and request composer', (t) async {
+    pref('person:me', {'Псевдоним': 'Me', 'Поколение': '0'});
+    pref('person:mom', {
+      'Псевдоним': 'Mom',
+      'Поколение': '1',
+      'Роль': 'Mother',
+    });
+    pref('person:dad', {
+      'Псевдоним': 'Dad',
+      'Поколение': '1',
+      'Роль': 'Father',
+    });
+    await start(t);
+    family();
+    await t.pumpAndSettle();
+    await shot(t, 'en-28-family');
+    await t.tap(find.byType(BackButton).last);
+    await t.pumpAndSettle();
+    inventory();
+    await t.pumpAndSettle();
+    await shot(t, 'en-29-inventory');
+    await press(t, find.text('Table'));
+    await shot(t, 'en-30-inventory-table');
+    await t.tap(find.byType(BackButton).last);
+    await t.pumpAndSettle();
+    amends();
+    await t.pumpAndSettle();
+    await shot(t, 'en-31-amends');
+    await t.tap(find.byType(BackButton).last);
+    await t.pumpAndSettle();
+    support();
+    await t.pumpAndSettle();
+    await shot(t, 'en-32-support');
+    await t.tap(find.byType(BackButton).last);
+    await t.pumpAndSettle();
+    composeRequest(const ['Fear', 'Shame']);
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView).last, const Offset(0, -420));
+    await t.pumpAndSettle();
+    await shot(t, 'en-33-request');
+  }, skip: !shots);
 }

@@ -480,7 +480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'The English version is being translated step by step: navigation, the welcome tour, Settings, Appearance, the Today, Books, Steps and Practices tabs (overview, journal, counters, the entry editor, the feelings calendar and the request composer) are already in English; the other sections will follow.';
+      'The English version is being translated step by step: navigation, the welcome tour, Settings, Appearance, all tabs, the journal, group tools (feelings, notebook, preambles, timer, readings), forms, the workbook and support are in English; the rest will follow.';
 
   @override
   String get homeBuilderTitle => 'Home screen';
@@ -3186,6 +3186,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldEdgeContact => 'Closeness, conflict, contact';
 
   @override
+  String get fieldGroup => 'Group';
+
+  @override
   String get fieldSupportNotice => 'How I notice things are hard';
 
   @override
@@ -3211,4 +3214,850 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldPeerAsk => 'What I can ask for';
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get exportAction => 'Export';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get backAction => 'Back';
+
+  @override
+  String get nextAction => 'Next';
+
+  @override
+  String get feelSelectHint =>
+      'Tick feelings — they will appear in large letters at the top and be saved.';
+
+  @override
+  String get feelOwn => 'My own feeling';
+
+  @override
+  String feelDetails(String name) {
+    return '$name: details';
+  }
+
+  @override
+  String get feelChosen => 'Selected feelings';
+
+  @override
+  String get feelClear => 'Clear selected';
+
+  @override
+  String get feelTabWheel => 'Wheel';
+
+  @override
+  String get feelTabBranches => 'Branches';
+
+  @override
+  String get feelTabSearch => 'Search';
+
+  @override
+  String get feelWheelHint => 'Tap a petal to open its feelings.';
+
+  @override
+  String get feelSearchHint => 'Find a feeling';
+
+  @override
+  String get feelNoMatches => 'No matches';
+
+  @override
+  String get feelTip =>
+      'These are hints, not a rating. You can feel several things at once.';
+
+  @override
+  String get feelCompose => 'Find a need and a request';
+
+  @override
+  String feelAddToEntry(int n) {
+    return 'Add to entry • $n';
+  }
+
+  @override
+  String get feelFamilyDislike => 'Dislike';
+
+  @override
+  String get feelFamilyCalm => 'Peace';
+
+  @override
+  String get feelFamilyWarmth => 'Warmth';
+
+  @override
+  String get feelW1 => 'Wariness';
+
+  @override
+  String get feelW2 => 'Worry';
+
+  @override
+  String get feelW3 => 'Fright';
+
+  @override
+  String get feelW4 => 'Terror';
+
+  @override
+  String get feelW5 => 'Panic';
+
+  @override
+  String get feelW6 => 'Dissatisfaction';
+
+  @override
+  String get feelW7 => 'Annoyance';
+
+  @override
+  String get feelW8 => 'Irritation';
+
+  @override
+  String get feelW9 => 'Indignation';
+
+  @override
+  String get feelW10 => 'Fury';
+
+  @override
+  String get feelW11 => 'Rage';
+
+  @override
+  String get feelW12 => 'Regret';
+
+  @override
+  String get feelW13 => 'Sorrow';
+
+  @override
+  String get feelW14 => 'Longing';
+
+  @override
+  String get feelW15 => 'Grief';
+
+  @override
+  String get feelW16 => 'Awkwardness';
+
+  @override
+  String get feelW17 => 'Embarrassment';
+
+  @override
+  String get feelW18 => 'Bewilderment';
+
+  @override
+  String get feelW19 => 'Vulnerability';
+
+  @override
+  String get feelW20 => 'Remorse';
+
+  @override
+  String get feelW21 => 'Humiliation';
+
+  @override
+  String get feelW22 => 'Shame at myself';
+
+  @override
+  String get feelW23 => 'Tension';
+
+  @override
+  String get feelW24 => 'Doubt';
+
+  @override
+  String get feelW25 => 'Detachment';
+
+  @override
+  String get feelW26 => 'Exasperation';
+
+  @override
+  String get feelW27 => 'Rejection';
+
+  @override
+  String get feelW28 => 'Distaste';
+
+  @override
+  String get feelW29 => 'Disgust';
+
+  @override
+  String get feelW30 => 'Serenity';
+
+  @override
+  String get feelW31 => 'Relaxation';
+
+  @override
+  String get feelW32 => 'Safety';
+
+  @override
+  String get feelW33 => 'Confidence';
+
+  @override
+  String get feelW34 => 'Acceptance';
+
+  @override
+  String get feelW35 => 'Tranquillity';
+
+  @override
+  String get feelW36 => 'Fondness';
+
+  @override
+  String get feelW37 => 'Trust';
+
+  @override
+  String get feelW38 => 'Compassion';
+
+  @override
+  String get feelW39 => 'Closeness';
+
+  @override
+  String get feelW40 => 'Appreciation';
+
+  @override
+  String get feelW41 => 'Love';
+
+  @override
+  String get feelW42 => 'Pleasure';
+
+  @override
+  String get feelW43 => 'Uplift';
+
+  @override
+  String get feelW44 => 'Inspiration';
+
+  @override
+  String get feelW45 => 'Delight';
+
+  @override
+  String get feelW46 => 'Elation';
+
+  @override
+  String get feelX1 => 'Numbness';
+
+  @override
+  String get feelX2 => 'Hollowed out';
+
+  @override
+  String get feelX3 => 'I don\'t know what I feel';
+
+  @override
+  String get noteWriteFirst => 'Write the thought first';
+
+  @override
+  String get noteQuoteRemoved => 'Removed from “My quotes”';
+
+  @override
+  String notePlace(String date) {
+    return 'Groups • $date';
+  }
+
+  @override
+  String get noteQuoteAdd => 'Add to quotes';
+
+  @override
+  String get noteQuoteAddedBtn => 'In quotes';
+
+  @override
+  String get noteNew => 'New note';
+
+  @override
+  String get noteSearchHint => 'Search notes and tags';
+
+  @override
+  String get noteEmpty =>
+      'Meeting notes will appear here. Tap “New note” to write down a thought.';
+
+  @override
+  String get noteFooter =>
+      'Notes are stored only on this device. You can add to them or remove them. The star moves a thought to “My quotes”.';
+
+  @override
+  String get tagStep => 'Step';
+
+  @override
+  String get tagTradition => 'Tradition';
+
+  @override
+  String get tagExperience => 'Experience';
+
+  @override
+  String get tagFeelings => 'Feelings';
+
+  @override
+  String get tagQuestion => 'Question';
+
+  @override
+  String get tagGratitude => 'Gratitude';
+
+  @override
+  String get tagService => 'Service';
+
+  @override
+  String get tagSponsor => 'Sponsor';
+
+  @override
+  String get traitsTitle => '14 traits';
+
+  @override
+  String get traitsIntro =>
+      'App-authored prompts for reflection, not an official translation. The full list is available on the official ACA website.';
+
+  @override
+  String traitsFlip(String v) {
+    return 'Flip side: $v';
+  }
+
+  @override
+  String traitsOther(String v) {
+    return 'The other list: $v';
+  }
+
+  @override
+  String get famOpenMap => 'Open the map and links';
+
+  @override
+  String get famPersonTitle => 'Person';
+
+  @override
+  String get famIntro =>
+      'Use aliases. Generation: 0 for yourself, 1 for parents, 2 for grandparents, −1 for children.';
+
+  @override
+  String get famNoName => 'No name';
+
+  @override
+  String get famAdd => 'Add a person';
+
+  @override
+  String get famFilter => 'Filter by family pattern';
+
+  @override
+  String famGeneration(int n) {
+    return 'Generation $n';
+  }
+
+  @override
+  String get famLinkTwo => 'Link two people';
+
+  @override
+  String get famWho => 'Who?';
+
+  @override
+  String get famWithWhom => 'With whom?';
+
+  @override
+  String get famEdgeTitle => 'Link';
+
+  @override
+  String get invAll => 'All situations and the table';
+
+  @override
+  String get invNew => 'New situation';
+
+  @override
+  String get invTable => 'Table';
+
+  @override
+  String get invAddColumn => 'Add a column';
+
+  @override
+  String get invColumnName => 'Name';
+
+  @override
+  String get invRowTitle => 'Inventory';
+
+  @override
+  String get invPageTitle => 'Step 4 • resentments';
+
+  @override
+  String get amendQuickIntro =>
+      'If there is a risk of harm, you can postpone the contact.';
+
+  @override
+  String get amendList => 'The list and picking a name';
+
+  @override
+  String get amendIntro =>
+      'This is not a demand to contact the person. If there is a risk of harm, you can postpone the action and discuss alternatives.';
+
+  @override
+  String get amendFresh => 'From a clean slate';
+
+  @override
+  String get amendOnlyName => 'Pick just a name';
+
+  @override
+  String get amendNoBlame => 'Without carrying the resentment over';
+
+  @override
+  String get wbTitle => 'Step 4 • exercises';
+
+  @override
+  String get wbOpenInBook => 'Open in the workbook';
+
+  @override
+  String wbFillTable(int n) {
+    return 'Fill in table $n';
+  }
+
+  @override
+  String get wbMyEntries => 'My notes';
+
+  @override
+  String get fieldWhatINoticed => 'What I noticed';
+
+  @override
+  String get fieldTryToday => 'What I will try today';
+
+  @override
+  String get pathIntro =>
+      'An app-authored route for your own work, not the text or a translation of an ACA book. You can pick any practice, pause or come back later.';
+
+  @override
+  String get pathOpenGuide => 'Open my guide';
+
+  @override
+  String get pathImportGuide => 'Import the guide • EPUB';
+
+  @override
+  String get pathGuideQuestions => 'Questions from the guide chapters';
+
+  @override
+  String get pathGuideQuestionsSub =>
+      'Off — app-authored topics. Answers for both options are kept separately and survive switching.';
+
+  @override
+  String get pathWorksheets => 'ACA worksheets and audio';
+
+  @override
+  String get pathWorksheetsSub => 'Official extra materials in English';
+
+  @override
+  String dayTitle(String date) {
+    return 'Reading • $date';
+  }
+
+  @override
+  String get dayLoadError =>
+      'Could not load the reading for this date. Check your connection or open the channel.';
+
+  @override
+  String dayChannelPost(String published) {
+    return '“Vesna” group • $published';
+  }
+
+  @override
+  String get dayMyThoughts => 'My thoughts';
+
+  @override
+  String get dayRefresh => 'Refresh from t.me';
+
+  @override
+  String get dayOpenChannel => 'View posts in the channel';
+
+  @override
+  String get dayOfficial => 'Official ACA daily reading • English';
+
+  @override
+  String get supCall112 => 'Call 112';
+
+  @override
+  String get supBadNumber => 'Check the number in the contact card';
+
+  @override
+  String get supNoApp =>
+      'No suitable app found. You can copy the number from the card.';
+
+  @override
+  String get supPeerTitle => 'Support contact';
+
+  @override
+  String get supPeerIntro =>
+      'Add only contacts who agreed. The data stays on this device and is not included in backups.';
+
+  @override
+  String get supDraftTitle => 'SMS draft • check the text';
+
+  @override
+  String get supFallbackContact => 'Contact';
+
+  @override
+  String get supEditContact => 'Edit contact';
+
+  @override
+  String get supDial => 'Call';
+
+  @override
+  String get supSms => 'SMS draft';
+
+  @override
+  String get supAddContact => 'Add contact';
+
+  @override
+  String get supPeersIntro =>
+      'Only on this device. Calling and sending a message require your action in a calling or messaging app.';
+
+  @override
+  String get supEmptyHint =>
+      'If it feels right, notice the ground under your feet. Name three things you can see. What might help right now?';
+
+  @override
+  String get supPlanCreate => 'Create a support plan';
+
+  @override
+  String get supPlanEdit => 'Edit the support plan';
+
+  @override
+  String get supFooter =>
+      'If life or health is at risk, call 112. The button opens the phone app; the app itself does not call for help.';
+
+  @override
+  String get tmrSilentVibrate => 'Silent • vibration when time is up.';
+
+  @override
+  String get tmrSilent => 'Silent, no vibration.';
+
+  @override
+  String tmrSeconds(int n) {
+    return '$n s';
+  }
+
+  @override
+  String tmrMinutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get tmrTimeUp => 'Time\'s up';
+
+  @override
+  String tmrRemaining(int n) {
+    return 'No more than $n seconds left';
+  }
+
+  @override
+  String get tmrMinuteSilence => 'Minute of silence';
+
+  @override
+  String tmrSharing(int n) {
+    return 'Sharing $n';
+  }
+
+  @override
+  String get tmrTimeToShare => 'Time to share';
+
+  @override
+  String get tmrPause => 'Pause';
+
+  @override
+  String get tmrAgain => 'Again';
+
+  @override
+  String get tmrResume => 'Resume';
+
+  @override
+  String get tmrStart => 'Start';
+
+  @override
+  String get tmrNextSpeaker => 'Next speaker';
+
+  @override
+  String get tmrReset => 'Reset';
+
+  @override
+  String get tmrBubble => 'Floating bubble';
+
+  @override
+  String get tmrBubbleBoth => 'In the app and over other apps';
+
+  @override
+  String get tmrBubbleAllow => 'In the app • allow display over other apps';
+
+  @override
+  String get tmrBubbleInApp =>
+      'In the app • stays after leaving the timer screen';
+
+  @override
+  String get tmrVibrate => 'Vibrate at the end';
+
+  @override
+  String get tmrVibrateSub => 'Only on this device, no sound';
+
+  @override
+  String get tmrBubbleControls => 'Bubble controls';
+
+  @override
+  String get tmrBubbleControlsSub =>
+      'One tap pauses the timer, another resumes it. A double tap resets the time and moves to the next speaker. A long press opens the timer.';
+
+  @override
+  String get tmrOverlay => 'Allow display over other apps';
+
+  @override
+  String get tmrOverlaySub => 'Needed so the bubble is visible outside the app';
+
+  @override
+  String get tmrNotify => 'Notifications';
+
+  @override
+  String get tmrNotifySub =>
+      'Countdown and a “Time\'s up” signal in the notification shade, silent';
+
+  @override
+  String get tmrDesktopNote =>
+      'System notifications and the floating bubble are available on Android. The in-app bubble works everywhere.';
+
+  @override
+  String get prepIntro =>
+      'Tick only the paragraphs you need. Nothing is sent. The selection lasts until you close this screen.';
+
+  @override
+  String get prepEmpty => 'There are no answers to choose from yet.';
+
+  @override
+  String get prepReadingTitle => 'For reading';
+
+  @override
+  String prepReadChosen(int n) {
+    return 'Read selected • $n';
+  }
+
+  @override
+  String get tmrNotifyDenied => 'Allow notifications in Android settings';
+
+  @override
+  String get tmrSemPause => 'Tap to pause.';
+
+  @override
+  String get tmrSemResume => 'Tap to resume.';
+
+  @override
+  String tmrSemantics(String label, int speaker, String state) {
+    return 'Timer $label, speaker $speaker. $state A double tap resets the time and moves to the next speaker. A long press opens the timer.';
+  }
+
+  @override
+  String get preSpeakerTitle => 'Speaker meeting preamble';
+
+  @override
+  String get preHintSpeaker =>
+      'A template for the host of a speaker meeting, not an official fellowship text. You can add your own version in the Preambles section.';
+
+  @override
+  String get preSpeakerBadge => 'Speaker meeting';
+
+  @override
+  String get preFallback => 'Preamble';
+
+  @override
+  String get preSourceDocx => 'from DOCX';
+
+  @override
+  String get preSourceOdt => 'from ODT';
+
+  @override
+  String get preSourceClipboard => 'from the clipboard';
+
+  @override
+  String get preSourceOwn => 'own';
+
+  @override
+  String get preTileSpeaker => 'My speaker preamble';
+
+  @override
+  String get preTileOwn => 'My own';
+
+  @override
+  String get preExportNotFound => 'Preamble not found';
+
+  @override
+  String get preExportSaved => 'Preamble saved';
+
+  @override
+  String get preExportFailed => 'Preamble not saved';
+
+  @override
+  String get preNoneYet => 'You have no preambles of your own yet';
+
+  @override
+  String get preChooseExport => 'Which preamble should be exported?';
+
+  @override
+  String get preDeleteConfirm => 'Delete the preamble?';
+
+  @override
+  String get preDeleted => 'Preamble deleted';
+
+  @override
+  String get preEmptyReader => 'The preamble text is empty so far. Tap “Edit”.';
+
+  @override
+  String get preNewSpeakerTitle => 'New speaker preamble';
+
+  @override
+  String get preNewOwnTitle => 'New preamble';
+
+  @override
+  String get preEditTitle => 'Edit preamble';
+
+  @override
+  String get preNeedText => 'Add the preamble text';
+
+  @override
+  String get preDefaultSpeakerTitle => 'My speaker preamble';
+
+  @override
+  String get preDefaultOwnTitle => 'My preamble';
+
+  @override
+  String get preSpeakerEditorNote => 'Speaker preamble • for a speaker meeting';
+
+  @override
+  String get preTitleLabel => 'Title';
+
+  @override
+  String get preTitleHint => 'For example, our group preamble';
+
+  @override
+  String get preTextLabel => 'Preamble text';
+
+  @override
+  String get preTextHint => 'One paragraph per line';
+
+  @override
+  String get preDeleteBtn => 'Delete preamble';
+
+  @override
+  String get preAddSpeakerTitle => 'My own speaker preamble';
+
+  @override
+  String get preAddOwnTitle => 'My own preamble';
+
+  @override
+  String get preErrReadDoc => 'Could not read the document';
+
+  @override
+  String get preWhereFrom => 'Where to take the text from';
+
+  @override
+  String get preFromFile => 'From a DOCX or ODT file';
+
+  @override
+  String get preFromFileSub =>
+      'The document text becomes the preamble paragraphs';
+
+  @override
+  String get preFromClipboard => 'From the clipboard';
+
+  @override
+  String get preFromClipboardSub => 'Paste the copied text';
+
+  @override
+  String get preWrite => 'Write the text';
+
+  @override
+  String get preWriteSub => 'An empty preamble from scratch';
+
+  @override
+  String get preStorageNote =>
+      'Files are read on the device. The preamble is stored only in the encrypted journal and is included in backups.';
+
+  @override
+  String get preErrType => 'Only DOCX and ODT files are supported';
+
+  @override
+  String get preErrTooLarge => 'The file is larger than 5 MB';
+
+  @override
+  String get preErrNoText => 'No text found in the document';
+
+  @override
+  String get preErrClipboardEmpty => 'There is no text on the clipboard';
+
+  @override
+  String get preErrOpenFile => 'Could not open the file';
+
+  @override
+  String get preErrArchiveBig => 'The archive is too large';
+
+  @override
+  String get preErrOpenDoc => 'Could not open the document';
+
+  @override
+  String get preErrTextBig => 'The document text is too long';
+
+  @override
+  String get grTraditions => '12 Traditions';
+
+  @override
+  String get grPromises => '12 Promises';
+
+  @override
+  String get grSolution => 'The Solution • loving parent';
+
+  @override
+  String get grFlipLaundry => 'The flip side';
+
+  @override
+  String get grOtherList => 'The other list';
+
+  @override
+  String get grFlipOther => 'Flip side of the other list';
+
+  @override
+  String get grFormat => 'Official preamble';
+
+  @override
+  String get grPairs => '14 traits in pairs';
+
+  @override
+  String get grPairsSub =>
+      'A trait and its flip side. You can open the second pair.';
+
+  @override
+  String get grBuilder => 'Reading builder';
+
+  @override
+  String get grBuilderSub => 'Choose the versions for each number';
+
+  @override
+  String get grMyList => 'My list';
+
+  @override
+  String get grReadChosen => 'Read the selection';
+
+  @override
+  String get grTraitHints => 'App-authored prompts';
+
+  @override
+  String get grSummaryTable => 'Comparison table on the RKO site';
+
+  @override
+  String get grReadingNow => 'Reading now';
+
+  @override
+  String get grHidePair => 'Hide the second pair';
+
+  @override
+  String get grShowPair => 'Show the second pair';
+
+  @override
+  String get grWholeList => 'Whole list';
+
+  @override
+  String get grOneByOne => 'One by one';
+
+  @override
+  String get grToStart => 'To the start';
+
+  @override
+  String get grNoPrev => 'No previous text';
+
+  @override
+  String get grNoNext => 'No next text';
+
+  @override
+  String get grPrevText => 'Previous text';
+
+  @override
+  String get grNextText => 'Next text';
+
+  @override
+  String grSource(String title) {
+    return 'RKO (RU) • $title';
+  }
 }

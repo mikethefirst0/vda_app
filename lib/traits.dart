@@ -180,22 +180,21 @@ const traitRowsEn = [
 List<String> traitWords(int i) =>
     effectiveLocale().languageCode == 'en' ? traitRowsEn[i] : traitRows[i];
 void traits() {
-  const rows = traitRows;
   page(
-    '14 черт',
+    L.traitsTitle,
     () => list([
-      const Text(
-        'Авторские ориентиры для размышления, не официальный перевод. Полный текст доступен в таблице РКО.',
-      ),
-      for (final (i, r) in rows.indexed)
+      Text(L.traitsIntro),
+      for (final (i, r) in [
+        for (var i = 0; i < traitRows.length; i++) (i, traitWords(i)),
+      ])
         Card(
           child: ExpansionTile(
             title: Text('${i + 1}. ${r[0]}'),
-            subtitle: Text('Оборотная сторона: ${r[1]}'),
+            subtitle: Text(L.traitsFlip(r[1])),
             children: [
               ListTile(
-                title: Text('Другой список: ${r[2]}'),
-                subtitle: Text('Оборотная сторона: ${r[3]}'),
+                title: Text(L.traitsOther(r[2])),
+                subtitle: Text(L.traitsFlip(r[3])),
               ),
             ],
           ),

@@ -61,7 +61,7 @@ String cleanEpubName(String filename, Data book) {
   if (title.isNotEmpty && title != 'EPUB') {
     return title;
   }
-  return 'Книга';
+  return L.bookGeneric;
 }
 
 int? matchBookSlot(String filename, Data book) {

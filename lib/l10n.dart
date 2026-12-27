@@ -223,6 +223,7 @@ String fieldLabel(String field) => switch (field) {
   'Наблюдения' => L.fieldPersonNotes,
   'Родство' => L.fieldEdgeKin,
   'Близость, конфликт, контакт' => L.fieldEdgeContact,
+  'Группа' => L.fieldGroup,
   'Как я замечаю, что мне трудно' => L.fieldSupportNotice,
   'Что помогает мне вернуться в настоящее' => L.fieldSupportGround,
   'Куда я могу перейти, чтобы быть в безопасности' => L.fieldSupportSafe,
@@ -248,6 +249,8 @@ String fieldLabel(String field) => switch (field) {
   'Моя короткая фраза для отказа' => L.parentStageQ14,
   'Что сегодня помогло?' => L.parentStageQ15,
   'Что я повторю завтра?' => L.parentStageQ16,
+  'Что я заметил' => L.fieldWhatINoticed,
+  'Что попробую сегодня' => L.fieldTryToday,
   _ => field,
 };
 
@@ -438,6 +441,124 @@ List<String> get needWords => _isEn
 List<String> get requestPhrases => _isEn
     ? [L.requestPhrase1, L.requestPhrase2, L.requestPhrase3, L.requestPhrase4]
     : requests;
+
+/// Meeting note tag suggestions; tags are free-form and stored as shown.
+List<String> get meetingTagOptionsUi => _isEn
+    ? [
+        L.tagStep,
+        L.tagTradition,
+        L.tagExperience,
+        L.tagFeelings,
+        L.tagQuestion,
+        L.tagGratitude,
+        L.tagService,
+        L.tagSponsor,
+      ]
+    : meetingTagOptions;
+
+/// Display label of a feeling word from the wheel and the feelings list;
+/// canonical words stay Russian in storage, custom words come back as typed.
+String feelingWordLabel(String word) {
+  if (!_isEn) {
+    return word;
+  }
+  return switch (word) {
+    'Страх' => L.feeling1,
+    'Обида' => L.feeling2,
+    'Беспомощность' => L.feeling3,
+    'Стыд' => L.feeling4,
+    'Пустота' => L.feeling5,
+    'Злость' => L.feeling6,
+    'Тревога' => L.feeling7,
+    'Грусть' => L.feeling8,
+    'Одиночество' => L.feeling9,
+    'Вина' => L.feeling10,
+    'Растерянность' => L.feeling11,
+    'Боль' => L.feeling12,
+    'Усталость' => L.feeling13,
+    'Недоверие' => L.feeling14,
+    'Зависть' => L.feeling15,
+    'Разочарование' => L.feeling16,
+    'Спокойствие' => L.feeling17,
+    'Облегчение' => L.feeling18,
+    'Радость' => L.feeling19,
+    'Нежность' => L.feeling20,
+    'Гордость' => L.feeling21,
+    'Интерес' => L.feeling22,
+    'Надежда' => L.feeling23,
+    'Благодарность' => L.feeling24,
+    'Неприязнь' => L.feelFamilyDislike,
+    'Покой' => L.feelFamilyCalm,
+    'Тепло' => L.feelFamilyWarmth,
+    'Настороженность' => L.feelW1,
+    'Беспокойство' => L.feelW2,
+    'Испуг' => L.feelW3,
+    'Ужас' => L.feelW4,
+    'Паника' => L.feelW5,
+    'Недовольство' => L.feelW6,
+    'Досада' => L.feelW7,
+    'Раздражение' => L.feelW8,
+    'Возмущение' => L.feelW9,
+    'Гнев' => L.feelW10,
+    'Ярость' => L.feelW11,
+    'Сожаление' => L.feelW12,
+    'Печаль' => L.feelW13,
+    'Тоска' => L.feelW14,
+    'Горе' => L.feelW15,
+    'Неловкость' => L.feelW16,
+    'Смущение' => L.feelW17,
+    'Замешательство' => L.feelW18,
+    'Уязвимость' => L.feelW19,
+    'Раскаяние' => L.feelW20,
+    'Унижение' => L.feelW21,
+    'Стыд за себя' => L.feelW22,
+    'Скованность' => L.feelW23,
+    'Сомнение' => L.feelW24,
+    'Отстранённость' => L.feelW25,
+    'Раздосадованность' => L.feelW26,
+    'Отторжение' => L.feelW27,
+    'Брезгливость' => L.feelW28,
+    'Отвращение' => L.feelW29,
+    'Умиротворение' => L.feelW30,
+    'Расслабленность' => L.feelW31,
+    'Безопасность' => L.feelW32,
+    'Уверенность' => L.feelW33,
+    'Принятие' => L.feelW34,
+    'Безмятежность' => L.feelW35,
+    'Симпатия' => L.feelW36,
+    'Доверие' => L.feelW37,
+    'Сочувствие' => L.feelW38,
+    'Близость' => L.feelW39,
+    'Признательность' => L.feelW40,
+    'Любовь' => L.feelW41,
+    'Удовольствие' => L.feelW42,
+    'Воодушевление' => L.feelW43,
+    'Вдохновение' => L.feelW44,
+    'Восторг' => L.feelW45,
+    'Ликование' => L.feelW46,
+    'Оцепенение' => L.feelX1,
+    'Опустошённость' => L.feelX2,
+    'Не знаю, что чувствую' => L.feelX3,
+    _ => word,
+  };
+}
+
+/// Display title of a built-in group text; stored ids and the Russian ACA
+/// text bodies stay unchanged.
+String groupTitleLabel(String id) => switch (id) {
+  '12steps' => L.kitTwelveSteps,
+  '12traditions' => L.grTraditions,
+  'promises' => L.grPromises,
+  'the_solution' => L.grSolution,
+  'laundry_list' => L.kitTraits,
+  'flip-side-luandry-list' => L.grFlipLaundry,
+  'other-list' => L.grOtherList,
+  'flip-side-other-list' => L.grFlipOther,
+  'the_problem' => L.acaProblemTitle,
+  'aca-serenity-prayer' => L.acaSerenityTitle,
+  'sample-meeting-format' => L.grFormat,
+  _ => L.grPairs,
+};
 
 /// The composed request sentence for display; storage keeps the fields.
 String composeRequestText(Map data) {

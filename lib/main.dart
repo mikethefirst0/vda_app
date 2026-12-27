@@ -323,6 +323,23 @@ void edit(
     timer = Timer(const Duration(milliseconds: 600), commit);
   }
 
+  void addWord(String field, bool need, String word) {
+    final ctrl = controls[field]!;
+    data[field] = ctrl.text = need
+        ? {
+            ...ctrl.text
+                .split(',')
+                .map((x) => x.trim())
+                .where((x) => x.isNotEmpty),
+            word,
+          }.join(', ')
+        : [
+            if (ctrl.text.isNotEmpty) ctrl.text,
+            word,
+          ].join(' ');
+    change();
+  }
+
   page<void>(
     title,
     () => StatefulBuilder(
@@ -372,27 +389,28 @@ void edit(
               if (request && i > 0)
                 Wrap(
                   spacing: 5,
+                  runSpacing: 5,
                   children: [
                     for (final word in (i == 1 ? needWords : requestPhrases))
-                      ActionChip(
-                        label: Text(word, maxLines: 3),
-                        onPressed: () {
-                          final ctrl = controls[f]!;
-                          data[f] = ctrl.text = i == 1
-                              ? {
-                                  ...ctrl.text
-                                      .split(',')
-                                      .map((x) => x.trim())
-                                      .where((x) => x.isNotEmpty),
-                                  word,
-                                }.join(', ')
-                              : [
-                                  if (ctrl.text.isNotEmpty) ctrl.text,
-                                  word,
-                                ].join(' ');
-                          change();
-                        },
-                      ),
+                      if (i == 1)
+                        ActionChip(
+                          label: Text(word),
+                          onPressed: () => addWord(f, true, word),
+                        )
+                      else
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            shape: const StadiumBorder(),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: () => addWord(f, false, word),
+                          child: Text(word, textAlign: TextAlign.left),
+                        ),
                   ],
                 ),
               if (f == 'Мои чувства')
@@ -456,7 +474,7 @@ void edit(
                   spacing: 6,
                   children: [
                     for (final tag in <String>{
-                      ...(meeting ? meetingTagOptions : topicOptionsUi),
+                      ...(meeting ? meetingTagOptionsUi : topicOptionsUi),
                       ...List<String>.from(data['_topics'] ?? []),
                     })
                       FilterChip(

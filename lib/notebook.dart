@@ -37,7 +37,7 @@ String meetingNoteText(String id) {
 String meetingNotePlace(String id) {
   final date = dayNumber(entryDay(id));
   final group = meetingNoteGroup(id);
-  return group.isEmpty ? 'Группы • $date' : '$group • $date';
+  return group.isEmpty ? L.notePlace(date) : '$group • $date';
 }
 
 String meetingTime(String id) {
@@ -55,7 +55,7 @@ void editMeetingNote([String? id]) {
   final key = id ?? 'meeting:${uid()}';
   edit(
     key,
-    'Заметка с группы',
+    L.entryMeetingNote,
     meetingNoteFields,
     focusFirst: v.get(key) == null,
   );
@@ -67,13 +67,13 @@ void toggleMeetingQuote(String id) {
   }
   final text = meetingNoteText(id);
   if (text.isEmpty) {
-    say('Сначала напишите мысль');
+    say(L.noteWriteFirst);
     return;
   }
   final star = meetingQuoteKey(id);
   final has = v.get(star) != null;
   v.put(star, has ? null : {'preview': text, 'title': meetingNotePlace(id)});
-  say(has ? 'Убрано из «Моих цитат»' : 'Сохранено в «Мои цитаты»');
+  say(has ? L.noteQuoteRemoved : L.quotesSaved);
 }
 
 Widget noteCard(BuildContext context, String id) {
@@ -92,7 +92,7 @@ Widget noteCard(BuildContext context, String id) {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: SelectableText(
-              text.isEmpty ? 'Без текста' : text,
+              text.isEmpty ? L.removedNoText : text,
               style: const TextStyle(fontSize: 17, height: 1.4),
             ),
           ),
@@ -143,7 +143,7 @@ Widget noteCard(BuildContext context, String id) {
                 style: compactAction,
                 onPressed: () => editMeetingNote(id),
                 icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Изменить'),
+                label: Text(L.editAction),
               ),
               TextButton.icon(
                 style: compactAction,
@@ -152,7 +152,7 @@ Widget noteCard(BuildContext context, String id) {
                   starred ? Icons.star_rounded : Icons.star_border_rounded,
                   size: 20,
                 ),
-                label: Text(starred ? 'В цитатах' : 'В цитаты'),
+                label: Text(starred ? L.noteQuoteAddedBtn : L.noteQuoteAdd),
               ),
             ],
           ),
@@ -166,7 +166,7 @@ void meetingNotes() {
   String query = '';
   String? tag;
   page(
-    'Личный блокнот',
+    L.groupsNotebook,
     () => StatefulBuilder(
       builder: (c, set) {
         final notes = v.ids('meeting:').where((id) => v.get(id) is Map).toList()
@@ -197,13 +197,13 @@ void meetingNotes() {
           FilledButton.icon(
             onPressed: () => editMeetingNote(),
             icon: const Icon(Icons.edit_note_rounded),
-            label: const Text('Новая заметка'),
+            label: Text(L.noteNew),
           ),
           const SizedBox(height: 10),
           TextField(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              hintText: 'Поиск по заметкам и тегам',
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: L.noteSearchHint,
             ),
             onChanged: (s) => set(() => query = s.trim().toLowerCase()),
           ),
@@ -214,7 +214,7 @@ void meetingNotes() {
               runSpacing: 4,
               children: [
                 ChoiceChip(
-                  label: const Text('Все'),
+                  label: Text(L.historyChipAll),
                   selected: active == null,
                   onSelected: (_) => set(() => tag = null),
                 ),
@@ -229,19 +229,15 @@ void meetingNotes() {
           ],
           const SizedBox(height: 6),
           if (notes.isEmpty)
-            head(
-              'Здесь появятся заметки с групп. Нажмите «Новая заметка», чтобы записать мысль.',
-            )
+            head(L.noteEmpty)
           else if (order.isEmpty)
-            head('Ничего не найдено'),
+            head(L.searchEmpty),
           for (final day in order) ...[
             head(dayNumber(day)),
             for (final id in days[day]!) noteCard(c, id),
           ],
           const SizedBox(height: 10),
-          const Text(
-            'Заметки хранятся только на устройстве. Их можно дополнить или убрать. Звёздочка переносит мысль в «Мои цитаты».',
-          ),
+          Text(L.noteFooter),
         ]);
       },
     ),
