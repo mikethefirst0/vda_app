@@ -47,6 +47,8 @@ void main() {
   setUp(() {
     v.rows = {};
     v.queue = Completer<void>().future;
+    // The demo vault is already backed up, so the reminder stays out of shots.
+    pref('_backup_at', DateTime.now().microsecondsSinceEpoch);
     pref('pool:first:1', [
       for (int i = 0; i < demo.length; i++) {'key': 'q$i', 'text': demo[i]},
     ]);

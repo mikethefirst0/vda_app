@@ -323,6 +323,24 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось открыть копию. Проверьте файл и ключ.';
 
   @override
+  String get backupReminderTitle => 'Сделайте резервную копию';
+
+  @override
+  String get backupReminderNever =>
+      'Записи пока хранятся только на этом устройстве. Сохраните зашифрованную копию на компьютер или флешку.';
+
+  @override
+  String backupReminderLast(String date) {
+    return 'Последняя копия: $date. Сохраните новую копию на компьютер или флешку.';
+  }
+
+  @override
+  String get backupReminderLater => 'Позже';
+
+  @override
+  String get backupReminderAction => 'Создать копию';
+
+  @override
   String get settingsLanHead => 'Локальная сеть • экспериментально';
 
   @override

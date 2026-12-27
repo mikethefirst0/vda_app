@@ -325,6 +325,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open the backup. Check the file and the key.';
 
   @override
+  String get backupReminderTitle => 'Back up your records';
+
+  @override
+  String get backupReminderNever =>
+      'So far your records are stored only on this device. Save an encrypted copy to a computer or USB drive.';
+
+  @override
+  String backupReminderLast(String date) {
+    return 'Last backup: $date. Save a new copy to a computer or USB drive.';
+  }
+
+  @override
+  String get backupReminderLater => 'Later';
+
+  @override
+  String get backupReminderAction => 'Create backup';
+
+  @override
   String get settingsLanHead => 'Local network • experimental';
 
   @override

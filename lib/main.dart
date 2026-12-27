@@ -61,6 +61,7 @@ part 'shortcuts.dart';
 part 'search.dart';
 part 'welcome.dart';
 part 'privacy.dart';
+part 'backup_reminder.dart';
 part 'l10n.dart';
 
 final v = Vault();

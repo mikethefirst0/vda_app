@@ -677,6 +677,36 @@ abstract class AppLocalizations {
   /// **'Не удалось открыть копию. Проверьте файл и ключ.'**
   String get backupOpenFailed;
 
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сделайте резервную копию'**
+  String get backupReminderTitle;
+
+  /// No description provided for @backupReminderNever.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записи пока хранятся только на этом устройстве. Сохраните зашифрованную копию на компьютер или флешку.'**
+  String get backupReminderNever;
+
+  /// No description provided for @backupReminderLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя копия: {date}. Сохраните новую копию на компьютер или флешку.'**
+  String backupReminderLast(String date);
+
+  /// No description provided for @backupReminderLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позже'**
+  String get backupReminderLater;
+
+  /// No description provided for @backupReminderAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать копию'**
+  String get backupReminderAction;
+
   /// No description provided for @settingsLanHead.
   ///
   /// In ru, this message translates to:

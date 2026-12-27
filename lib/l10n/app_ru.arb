@@ -104,6 +104,18 @@
   "backupWriteFailed": "Не удалось записать на диск",
   "backupRead": "Копия прочитана",
   "backupOpenFailed": "Не удалось открыть копию. Проверьте файл и ключ.",
+  "backupReminderTitle": "Сделайте резервную копию",
+  "backupReminderNever": "Записи пока хранятся только на этом устройстве. Сохраните зашифрованную копию на компьютер или флешку.",
+  "backupReminderLast": "Последняя копия: {date}. Сохраните новую копию на компьютер или флешку.",
+  "@backupReminderLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReminderLater": "Позже",
+  "backupReminderAction": "Создать копию",
   "settingsLanHead": "Локальная сеть • экспериментально",
   "settingsLanSummary": "Обмен записями между вашими устройствами в одной сети Wi‑Fi, без интернета.",
   "helpLanWhyTitle": "Зачем доступ к сети",

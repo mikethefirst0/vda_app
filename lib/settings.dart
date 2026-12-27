@@ -18,6 +18,48 @@ Future<bool> setupLock({String? first}) async {
   return true;
 }
 
+/// Asks for a backup phrase, saves the encrypted backup file where the user
+/// chooses, remembers the date and shows the one-time recovery key.
+/// Returns true when the file was saved.
+Future<bool> createBackup() async {
+  try {
+    final p = await ask(
+      L.askBackupPhrase,
+      secret: true,
+    );
+    if (p == null) {
+      return false;
+    }
+    if (p.length < 12 || await ask(L.askRepeatPhrase, secret: true) != p) {
+      say(L.errorBackupPhrase);
+      return false;
+    }
+    final code = randomKey();
+    final raw = await v.backup(p, code);
+    await afterUnlock();
+    final uri = await FilePicker.saveFile(
+      fileName: 'opora-${uid()}.vda',
+      bytes: utf8.encode(raw),
+    );
+    if (uri == null) {
+      return false;
+    }
+    await afterUnlock();
+    recordBackup();
+    page(
+      L.backupKeyTitle,
+      () => list([
+        Text(L.backupKeyNote),
+        SelectableText(code),
+      ]),
+    );
+    return true;
+  } catch (_) {
+    say(L.backupNotSaved);
+    return false;
+  }
+}
+
 void settings() {
   bool booksToo = false;
   String token = randomKey(), host = '';
@@ -86,41 +128,7 @@ void settings() {
           (L.helpBackupKeyTitle, L.helpBackupKeyText),
           (L.helpBackupMergeTitle, L.helpBackupMergeText),
         ]),
-        tile(L.settingsCreateBackup, () async {
-          try {
-            final p = await ask(
-              L.askBackupPhrase,
-              secret: true,
-            );
-            if (p == null) {
-              return;
-            }
-            if (p.length < 12 ||
-                await ask(L.askRepeatPhrase, secret: true) != p) {
-              say(L.errorBackupPhrase);
-              return;
-            }
-            final code = randomKey();
-            final raw = await v.backup(p, code);
-            await afterUnlock();
-            final uri = await FilePicker.saveFile(
-              fileName: 'opora-${uid()}.vda',
-              bytes: utf8.encode(raw),
-            );
-            if (uri != null) {
-              await afterUnlock();
-              page(
-                L.backupKeyTitle,
-                () => list([
-                  Text(L.backupKeyNote),
-                  SelectableText(code),
-                ]),
-              );
-            }
-          } catch (_) {
-            say(L.backupNotSaved);
-          }
-        }),
+        tile(L.settingsCreateBackup, createBackup),
         for (final code in [false, true])
           tile(
             code ? L.settingsRestoreByKey : L.settingsRestoreByPhrase,

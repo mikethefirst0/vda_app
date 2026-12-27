@@ -139,7 +139,7 @@ Widget crisisButtons() => LayoutBuilder(
 
 Widget home(VoidCallback toSteps) {
   final order = homeOrder();
-  final out = <Widget>[];
+  final out = <Widget>[if (backupReminderDueNow()) const BackupReminderCard()];
   var tiles = <Widget>[];
   void flush() {
     if (tiles.isEmpty) {
