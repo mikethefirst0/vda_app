@@ -78,3 +78,10 @@ for themed icons on Android 13+.
 
 All raster sizes (assets, Android mipmaps, iOS AppIcon, Windows `.ico`) are
 regenerated from the SVG; the SVG is the single source of truth.
+
+The adaptive foreground (`opora_foreground.png`) is the mark group scaled into the
+108 dp layer as `translate(143.36 147.32) scale(.72)` (SVG viewBox units), which
+keeps it inside the 66 dp safe zone while filling the mask. `drawable/opora_monochrome.xml`
+uses the same placement in the 108 viewport (`translate(15.12 15.54) scale(0.0759375)`).
+`tool/icons.cjs` is not modified in this pass (changes under `tool/` are not
+committed); when re-running it, use that transform for the adaptive foreground.

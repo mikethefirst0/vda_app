@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Same mark as assets/opora.svg, single colour for themed icons (API 33+). -->
+    <group
+        android:translateX="15.12"
+        android:translateY="15.54"
+        android:scaleX="0.0759375"
+        android:scaleY="0.0759375">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M423,280a89,89 0,1 0,178 0a89,89 0,1 0,-178 0z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M512,647C498,515 352,474 321,309Q446,345 512,446Q578,345 703,309C672,474 526,515 512,647Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M176,414C381,478 476,620 492,822C304,796 169,656 176,414Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M848,414C643,478 548,620 532,822C720,796 855,656 848,414Z" />
+    </group>
+</vector>
