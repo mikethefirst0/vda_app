@@ -6,6 +6,24 @@ import android.content.*
 import android.content.pm.PackageManager
 import android.os.Build
 import java.util.Calendar
+import java.util.TimeZone
+
+internal fun nextReminderMillis(
+    nowMillis: Long,
+    minute: Int,
+    timeZone: TimeZone = TimeZone.getDefault(),
+): Long {
+    require(minute in 0..1439)
+    val cal = Calendar.getInstance(timeZone).apply {
+        timeInMillis = nowMillis
+        set(Calendar.HOUR_OF_DAY, minute / 60)
+        set(Calendar.MINUTE, minute % 60)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+        if (timeInMillis <= nowMillis) add(Calendar.DATE, 1)
+    }
+    return cal.timeInMillis
+}
 
 class DailyReminder : BroadcastReceiver() {
     companion object {
@@ -31,14 +49,8 @@ class DailyReminder : BroadcastReceiver() {
                 am.cancel(token)
                 manager(c).cancel(320+slot)
             } else {
-                val next = Calendar.getInstance().apply {
-                    set(Calendar.HOUR_OF_DAY,minute/60)
-                    set(Calendar.MINUTE,minute%60)
-                    set(Calendar.SECOND,0)
-                    set(Calendar.MILLISECOND,0)
-                    if(timeInMillis<=System.currentTimeMillis()) add(Calendar.DATE,1)
-                }
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,next.timeInMillis,token)
+                val next = nextReminderMillis(System.currentTimeMillis(), minute)
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, token)
             }
             prefs(c).edit().putInt("slot$slot",minute).apply()
         }

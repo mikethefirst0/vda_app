@@ -16,7 +16,7 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 
 ## Status
 - Current version: 2.1.0 (switcher guide, LAN-only sharing, CI checks).
-- Last commit: `5401370` README: styled screenshots.
+- Last commit: `e727e12` (branch ux/001-002, not pushed; later commits on top). See «Current state - 2026-12-27» at the end.
 
 ## Features
 - Личный блокнот (meeting notes), in progress, uncommitted:
@@ -89,6 +89,7 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 - Release notes for the release body: `awk 'NR>1 && /^---$/{exit} {print}' RELEASE.md` (text before the first `---` after the heading).
 
 ## Next step
+- Current: see «Current state - 2026-12-27» at the end (older items below).
 - Review and commit the «Личный блокнот», «Преамбулы», reader text-sequence, quiet timer, feelings-circle/manual-pick and book-transfer features; bump `appVersion` and `RELEASE.md` if they ship in a release.
 - Book transfer remains checked on phone (single/batch import, DOCX/ODT preambles, destination dialog, deletion); remaining optional checks are opening the two LitRes links and confirming replacement with a real second EPUB file.
 - Quiet timer on phone: notification and overlay permissions verified; remaining checks are starting/stopping a timer with notification and floating bubble, drag/tap/double-tap/long-press on the system bubble, and returning from background after process kill.
@@ -154,3 +155,20 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 - 2026-12-27: ACA wording variant B applied (branch copy/aca-wording): welcome «Независимое приложение, не официальный материал ВДА (ACA).», settings about line and README aligned. Other welcome lines unchanged.
 - 2026-12-27: PR #3 (copy/aca-wording) also has welcome Wi‑Fi line («Перенести данные на другое устройство можно через вашу сеть Wi‑Fi, без интернета.», without «только» because backup files exist) and short password line («Пароль будет спрашиваться при запуске и при возвращении в приложение. Его можно задать или выключить в настройках.»). No password reset exists in the app; warning variant was offered but user chose the short one.
 - 2026-12-27: welcome password line now includes warning «Запомните его: восстановить пароль нельзя.» (PR #3).
+
+- 2026-12-27: plan 002 DONE (branch ux/001-002): afterUnlock() after pickers in preambles.dart, book_transfer.dart importEpubFiles, reading.dart load, settings.dart restore; main.dart initState creates unlockGate on cold locked start. test/lock_gate_test.dart (fake FilePickerPlatform, 2 tests). 123 tests pass. Next: plan 004 (bounded reads), then 003 (needs user keystore), 005.
+
+## Current state - 2026-12-27
+- main includes PR #1 (companion tools), PR #2 `1e2308c` (UX 006-013 + design docs), PR #3 `b24d9a5` (ACA wording, welcome texts, README password line).
+- PR #4 OPEN: https://github.com/mikethefirst0/vda_app/pull/4 (branch docs/host-mode-preamble: host-mode doc `07f511d` + plans 006-015 `72b8133`).
+- Branch ux/001-002 (local, not pushed): plan 001 `ea95a4b`, plan 002 `e727e12`. 123 tests pass, analyze clean.
+- Local-only spikes: spike/host-mode (`a117cdf`, `893cae7`: host mode under «Преамбулы» with preamble choice speaker/regular/custom), spike/evening-summary (`c84f9b9`). `stash@{0}` = memory note for spike branch.
+- Devices: phone EQUS8HAMWCINX8CM and tablet HA228AJF run the spike/host-mode build; system keyguard locked, do not unlock.
+- Uncommitted on purpose: deletion of tool/icons.cjs, plans/PR-*.md, tool/slim-epub.ps1, tool/ui.ps1 (tool/ is never committed).
+- Plans: 001, 002, 004, 005, 006-013, 015 DONE; 014 DONE except screenshots; 003 DONE (code only, no real key yet).
+- Plan 005 DONE before 003 (user asked): build.gradle.kts testOptions + junit 4.13.2 + robolectric 4.18.1; pure helpers nextReminderMillis (DailyReminder.kt) and clampOverlayPosition (TimerOverlay.kt); 5 test classes / 21 tests under android/app/src/test/kotlin; run `Push-Location android; .\gradlew.bat :app:testDebugUnitTest --no-daemon`; results land in build/app/test-results (Flutter build dir). check.yml: setup-java 17 + flutter build apk --debug + gradlew unit tests (gradlew is gitignored, Flutter regenerates it during build). Plan 003 must keep testOptions/dependencies when adding signing.
+- Plan 004 DONE: lib/file_limits.dart readPickedFile (lengthSync early reject + streamed cap), constants maxEpubBytes/maxPreambleDocumentBytes/maxBackupBytes (128 MiB), callers catch FileTooLargeException; test/file_limits_test.dart (6). 129 tests pass.
+- Next concrete step: plan 003 (release signing — ask user for keystore, do not invent); then 005 (Android JVM unit tests, depends on 003). Push ux/001-002 and open PR when the user asks.
+- Test tip: unlock in widget tests needs runAsync polling because `password()` runs via `compute`.
+- 2026-12-27: plan 003 DONE without real key: build.gradle.kts reads android/key.properties, release signingConfig, and FAILS any release task without it (debug/unit tests unaffected). release.yml writes signing material from secrets ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD, rejects CN=Android Debug APKs, cleans up. Doc docs/android-release-signing.md. Verified with throwaway key (CN=Release Test). IMPORTANT: local 'flutter build apk --release' for device installs now needs key.properties; switching devices from debug-signed to release-signed requires backup -> uninstall -> install -> restore. keytool/apksigner: Android Studio jbr + %LOCALAPPDATA%\Android\Sdk\build-tools.
+- 2026-12-27: plan 014 screenshots taken on phone (spike build 893cae7 installed on phone; tablet still keyguard-locked) and pushed to PR #4 (docs/host-mode-preamble `cbb3c48` PNGs + `1a1f956` doc section and README mark; PR comment posted). PR #5 open for ux/001-002 (plans 001-005), CI green.

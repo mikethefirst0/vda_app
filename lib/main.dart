@@ -25,6 +25,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'vault.dart';
 import 'book.dart';
+import 'file_limits.dart';
 import 'group_texts.dart';
 part 'group_reader.dart';
 part 'work.dart';
@@ -588,6 +589,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // A cold start with a password is locked too: async flows must wait.
+    if (locked) {
+      unlockGate ??= Completer<void>();
+    }
     meetingTimer.init();
     listenShortcuts(() => locked);
     if (!locked && needsWelcome()) {

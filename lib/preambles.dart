@@ -161,7 +161,13 @@ void openPreamble(String key) {
       title: '${live['title'] ?? 'Преамбула'}',
       lines: preambleLines('${live['text'] ?? ''}'),
       speaker: speaker,
-      onEdit: () => editPreamble(key, speaker: speaker),
+      onEdit: () => editPreamble(
+        key,
+        speaker: speaker,
+        title: '${live['title'] ?? ''}',
+        text: '${live['text'] ?? ''}',
+        source: '${live['source'] ?? 'manual'}',
+      ),
       onExport: () => exportPreamble(id),
       onDelete: () async {
         if (!await confirm('Удалить преамбулу?')) {
@@ -464,6 +470,9 @@ Future<void> addPreamble({required bool speaker}) => page<void>(
         ({String title, String text, String source})? draft;
         try {
           draft = await prepare();
+        } on FileTooLargeException catch (e) {
+          say(e.message);
+          return;
         } on FormatException catch (e) {
           say(e.message);
           return;
@@ -474,6 +483,8 @@ Future<void> addPreamble({required bool speaker}) => page<void>(
         if (draft == null) {
           return;
         }
+        await afterUnlock();
+        // The lock screen may have popped this page while the picker was open.
         if (c.mounted) {
           Navigator.of(c).pop();
         }
@@ -533,13 +544,19 @@ Future<({String title, String text, String source})?> pickPreambleFile() async {
   if (f == null) {
     return null;
   }
+  await afterUnlock();
   final name = f.name;
   final dot = name.lastIndexOf('.');
   final ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
   if (ext != 'docx' && ext != 'odt') {
     throw const FormatException('Поддерживаются файлы DOCX и ODT');
   }
-  final lines = parsePreambleDocument(ext, await f.readAsBytes());
+  final bytes = await readPickedFile(
+    f,
+    maxBytes: maxPreambleDocumentBytes,
+    tooLargeMessage: 'Файл больше 5 МБ',
+  );
+  final lines = parsePreambleDocument(ext, bytes);
   if (lines.isEmpty) {
     throw const FormatException('В документе не найден текст');
   }
@@ -574,8 +591,10 @@ String _cleanPreambleLine(String s) =>
     s.replaceAll('\u00a0', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 /// Extracts paragraph lines from a DOCX or ODT file without external services.
+const maxPreambleDocumentBytes = 5000000;
+
 List<String> parsePreambleDocument(String ext, Uint8List bytes) {
-  if (bytes.length > 5000000) {
+  if (bytes.length > maxPreambleDocumentBytes) {
     throw const FormatException('Файл больше 5 МБ');
   }
   final Archive zip;
