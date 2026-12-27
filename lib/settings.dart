@@ -183,7 +183,19 @@ void settings({VoidCallback? onWiped}) {
           }
           set(() => wiping = false);
           if (!ok) {
-            say('Не удалось стереть данные. Записи не изменены.');
+            msg.currentState
+              ?..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: const Text(
+                    'Не удалось стереть данные. Записи не изменены.',
+                  ),
+                  action: SnackBarAction(
+                    label: 'Повторить',
+                    onPressed: startWipe,
+                  ),
+                ),
+              );
             return;
           }
           nav.currentState?.popUntil((r) => r.isFirst);

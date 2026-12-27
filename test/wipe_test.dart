@@ -339,6 +339,13 @@ void main() {
       await t.tap(button);
       await waitFor(t, find.text('Стираю данные…'));
       expect(find.text('Стираю данные…'), findsOneWidget);
+      expect(
+        t
+            .widget<Semantics>(find.byKey(const ValueKey('wipe-busy')))
+            .properties
+            .liveRegion,
+        isTrue,
+      );
       expect(find.text('Стереть все данные?'), findsNothing);
       await t.tap(find.text('Стереть все данные'), warnIfMissed: false);
       await t.pump();
@@ -362,6 +369,76 @@ void main() {
       expect(secureValues['local.v1'], v.key);
       final disk = await t.runAsync(() => v.readJournal());
       expect(disk, isEmpty);
+    });
+
+    testWidgets('ошибка стирания предлагает повтор и не теряет данные', (
+      t,
+    ) async {
+      final oldKey = v.key;
+      final blocking = Directory('${v.file.path}.tmp')..createSync();
+      var wiped = false;
+
+      await pumpShell(t);
+      settings(onWiped: () => wiped = true);
+      await t.pumpAndSettle();
+      await t.scrollUntilVisible(
+        find.text('Стереть все данные'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
+
+      await t.tap(find.text('Стереть все данные'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Продолжить'));
+      await t.pumpAndSettle();
+      await t.enterText(
+        find.byKey(const ValueKey('wipe-confirm-field')),
+        wipeConfirmWord,
+      );
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('wipe-confirm-button')));
+      await waitFor(
+        t,
+        find.text('Не удалось стереть данные. Записи не изменены.'),
+      );
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+
+      expect(
+        find.text('Не удалось стереть данные. Записи не изменены.'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(SnackBarAction, 'Повторить'), findsOneWidget);
+      expect(find.text('Стираю данные…'), findsNothing);
+      expect(wiped, isFalse);
+      expect(v.get('note:1'), 'Секрет');
+      expect(v.key, oldKey);
+      expect(secureValues['local.v1'], oldKey);
+
+      blocking.deleteSync();
+      await t.tap(find.widgetWithText(SnackBarAction, 'Повторить'));
+      await t.pumpAndSettle();
+      expect(find.text('Стереть все данные?'), findsOneWidget);
+      await t.tap(find.text('Продолжить'));
+      await t.pumpAndSettle();
+      await t.enterText(
+        find.byKey(const ValueKey('wipe-confirm-field')),
+        wipeConfirmWord,
+      );
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('wipe-confirm-button')));
+      await waitFor(t, find.text('Все данные на этом устройстве стёрты'));
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+
+      expect(find.text('Все данные на этом устройстве стёрты'), findsWidgets);
+      expect(wiped, isTrue);
+      expect(v.rows, isEmpty);
+      expect(v.key, isNot(oldKey));
+      expect(secureValues['local.v1'], v.key);
     });
 
     testWidgets('большой шрифт: плитка и диалоги без переполнения', (t) async {

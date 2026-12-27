@@ -134,11 +134,15 @@ Widget _wipeTile(BuildContext context, bool wiping, VoidCallback startWipe) {
       enabled: !wiping,
       leading: Icon(Icons.delete_forever_outlined, color: error),
       title: Text('Стереть все данные', style: TextStyle(color: error)),
-      subtitle: Text(
-        wiping
-            ? 'Стираю данные…'
-            : 'Удалить записи, книги, пароль и настройки на этом устройстве',
-      ),
+      subtitle: wiping
+          ? Semantics(
+              key: const ValueKey('wipe-busy'),
+              liveRegion: true,
+              child: const Text('Стираю данные…'),
+            )
+          : const Text(
+              'Удалить записи, книги, пароль и настройки на этом устройстве',
+            ),
       trailing: wiping
           ? const SizedBox(
               width: 20,
