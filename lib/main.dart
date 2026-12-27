@@ -64,6 +64,7 @@ part 'welcome.dart';
 part 'host_mode.dart';
 part 'evening.dart';
 part 'biometrics.dart';
+part 'meeting_schedule.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;

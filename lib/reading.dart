@@ -957,6 +957,13 @@ Widget resources({bool public = false}) => list([
     sub: 'Этапы по официальному формату: тексты ведущего и таймер',
     icon: Icons.playlist_play_rounded,
   ),
+  if (!public)
+    tile(
+      'Мои собрания',
+      meetingPlanPage,
+      sub: meetingPlanSummary(),
+      icon: Icons.event_note_outlined,
+    ),
   const Divider(height: 28, thickness: 1.5),
   head('В начале собрания'),
   meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),

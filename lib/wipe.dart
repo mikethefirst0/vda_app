@@ -108,6 +108,11 @@ Future<void> _cancelScheduledReminders() async {
       // A missed alarm carries no personal data; the wipe still succeeded.
     }
   }
+  try {
+    await meetingReminderChannel.invokeMethod<bool>('cancelAll');
+  } catch (_) {
+    // Same reasoning: the vault is already empty, stale alarms stay harmless.
+  }
 }
 
 /// Wipes the vault and stops runtime helpers tied to the old data. Returns

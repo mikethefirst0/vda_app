@@ -14,6 +14,7 @@ class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
     private var timerPending: MethodChannel.Result? = null
     private var bioPending: MethodChannel.Result? = null
+    private var meetingPending: MethodChannel.Result? = null
     private var timerChannel: MethodChannel? = null
     private var timerOverlay: TimerOverlay? = null
     private var shortcutChannel: MethodChannel? = null
@@ -61,6 +62,57 @@ class MainActivity : FlutterActivity() {
                         result.success(true)
                     } catch (e: Exception) {
                         result.error("schedule", "Cannot schedule notification", null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(engine.dartExecutor.binaryMessenger, "opora/meetings")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "available" -> result.success(true)
+                    "allow" -> {
+                        if (Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            if (meetingPending != null) {
+                                result.success(false)
+                            } else {
+                                meetingPending = result
+                                requestPermissions(
+                                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                    705
+                                )
+                            }
+                        } else {
+                            result.success(MeetingReminder.allowed(this))
+                        }
+                    }
+                    "set" -> try {
+                        MeetingReminder.configure(
+                            this,
+                            call.argument<String>("id")!!,
+                            call.argument<Int>("day")!!,
+                            call.argument<Int>("minute")!!,
+                            call.argument<Int>("lead")!!,
+                            call.argument<String>("title") ?: ""
+                        )
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("schedule", "Cannot schedule meeting reminder", null)
+                    }
+                    "cancel" -> try {
+                        val id = call.argument<String>("id")
+                        if (id != null) MeetingReminder.cancel(this, id)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("schedule", "Cannot cancel meeting reminder", null)
+                    }
+                    "cancelAll" -> try {
+                        MeetingReminder.cancelAll(this)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("schedule", "Cannot cancel meeting reminders", null)
                     }
                     else -> result.notImplemented()
                 }
@@ -249,6 +301,10 @@ class MainActivity : FlutterActivity() {
         if (code == 704) {
             timerPending?.success(TimerNotifier.allowed(this))
             timerPending = null
+        }
+        if (code == 705) {
+            meetingPending?.success(MeetingReminder.allowed(this))
+            meetingPending = null
         }
     }
 
