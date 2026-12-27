@@ -1847,6 +1847,8 @@
   "grNoNext": "Следующего текста нет",
   "grPrevText": "Предыдущий текст",
   "grNextText": "Следующий текст",
+  "grPrevItem": "Предыдущий пункт",
+  "grNextItem": "Следующий пункт",
   "grSource": "РКО • {title}",
   "@grSource": {
     "placeholders": {

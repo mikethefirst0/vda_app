@@ -1243,10 +1243,11 @@ void main() {
     openGroup('pairs');
     await t.pumpAndSettle();
     expect(find.text('14 traits in pairs'), findsWidgets);
-    expect(find.byTooltip('Decrease font size'), findsOneWidget);
-    expect(find.byTooltip('Increase font size'), findsOneWidget);
+    expect(find.byTooltip('Appearance'), findsOneWidget);
     expect(find.byTooltip('To the start'), findsOneWidget);
     expect(find.byTooltip('Bookmarks and notes'), findsOneWidget);
+    expect(find.byTooltip('Previous item'), findsOneWidget);
+    expect(find.byTooltip('Next item'), findsOneWidget);
     expect(find.text('One by one'), findsOneWidget);
     expect(find.text('Whole list'), findsNothing);
     expect(find.text('Reading now'), findsOneWidget);
@@ -1264,8 +1265,16 @@ void main() {
     expect(find.text('RKO (RU) • The flip side'), findsOneWidget);
     expect(find.text('RKO (RU) • The other list'), findsOneWidget);
     expect(find.text('RKO (RU) • Flip side of the other list'), findsOneWidget);
-    expect(find.text('Back'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
+
+    // The appearance sheet replaces the old inline font buttons.
+    await press(t, find.byTooltip('Appearance'));
+    expect(find.byTooltip('Decrease font size'), findsOneWidget);
+    expect(find.byTooltip('Increase font size'), findsOneWidget);
+    expect(find.text('Уменьшить шрифт'), findsNothing);
+    expect(find.text('Увеличить шрифт'), findsNothing);
+    await t.tapAt(const Offset(200, 60));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Decrease font size'), findsNothing);
     noText([
       'Читаем сейчас',
       'Показать вторую пару',
@@ -1273,12 +1282,15 @@ void main() {
       'Весь список',
       'По одному',
       'В начало',
+      'Оформление',
       'Уменьшить шрифт',
       'Увеличить шрифт',
       'Предыдущий текст',
       'Следующий текст',
       'Назад',
       'Далее',
+      'Предыдущий пункт',
+      'Следующий пункт',
       'Закладки и заметки',
       'РКО • 14 характерных особенностей',
     ]);
@@ -1292,7 +1304,7 @@ void main() {
     expect(find.text('Скрыть вторую пару'), findsNothing);
 
     // Bottom navigation walks to the next trait.
-    await press(t, find.text('Next'));
+    await press(t, find.byTooltip('Next item'));
     expect(find.text('2 / 14'), findsOneWidget);
     expect(find.text('1 / 14'), findsNothing);
     expect(find.text('Reading now'), findsOneWidget);
@@ -1309,18 +1321,25 @@ void main() {
     expect(find.text('The other list'), findsNothing);
     expect(find.text('Весь список'), findsNothing);
 
-    // Public readers hide bookmarks and notes.
+    // Public readers hide bookmarks, notes and appearance settings.
     openGroup('the_problem', public: true);
     await t.pumpAndSettle();
     expect(find.text('The Problem'), findsWidgets);
     expect(find.byTooltip('Bookmarks and notes'), findsNothing);
+    expect(find.byTooltip('Appearance'), findsNothing);
     expect(find.text('Previous text'), findsOneWidget);
     expect(find.text('Next text'), findsOneWidget);
+    expect(find.byTooltip('Previous item'), findsOneWidget);
+    expect(find.byTooltip('Next item'), findsOneWidget);
     expect(find.byTooltip('The Serenity Prayer'), findsOneWidget);
     expect(find.byTooltip('14 traits in pairs'), findsOneWidget);
-    expect(find.text('Back'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
-    noText(['Предыдущий текст', 'Следующий текст']);
+    noText([
+      'Предыдущий текст',
+      'Следующий текст',
+      'Оформление',
+      'Предыдущий пункт',
+      'Следующий пункт',
+    ]);
   });
 
   testWidgets('Russian groups screens keep their text', (t) async {

@@ -59,11 +59,7 @@ void traitHub({bool public = false}) {
                       },
               ),
             FilledButton(
-              onPressed: () => page(
-                L.grMyList,
-                () => GroupReader('custom', public: public, parts: parts),
-                annotations: public ? null : 'group-custom',
-              ),
+              onPressed: () => openGroup('custom', public: public, parts: parts),
               child: Text(L.grReadChosen),
             ),
           ],
@@ -101,36 +97,48 @@ Route<void> groupRoute(
   String id, {
   int start = 0,
   bool public = false,
-  double? size,
   bool? focus,
+  List<String> parts = const [],
 }) => MaterialPageRoute(
-  builder: (c) => Scaffold(
-    appBar: AppBar(
-      title: Text(groupTitleLabel(id)),
-      actions: [
-        if (!public)
-          IconButton(
-            tooltip: L.tooltipBookmarks,
-            onPressed: () => openAnnotations('group-$id'),
-            icon: const Icon(Icons.bookmarks_outlined),
+  builder: (_) => ListenableBuilder(
+    listenable: v,
+    builder: (context, _) {
+      final theme = readerTheme(Theme.of(context));
+      final dark = theme.colorScheme.brightness == Brightness.dark;
+      return Theme(
+        data: theme,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+              .copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: theme.colorScheme.surface,
+              ),
+          child: Scaffold(
+            backgroundColor: theme.colorScheme.surface,
+            body: SafeArea(
+              child: GroupReader(
+                id,
+                start: start,
+                public: public,
+                parts: parts,
+                initialFocus: focus,
+              ),
+            ),
           ),
-      ],
-    ),
-    body: ListenableBuilder(
-      listenable: v,
-      builder: (_, _) => GroupReader(
-        id,
-        start: start,
-        public: public,
-        initialSize: size,
-        initialFocus: focus,
-      ),
-    ),
+        ),
+      );
+    },
   ),
 );
 
-void openGroup(String id, {int start = 0, bool public = false}) =>
-    nav.currentState!.push(groupRoute(id, start: start, public: public));
+void openGroup(
+  String id, {
+  int start = 0,
+  bool public = false,
+  List<String> parts = const [],
+}) => nav.currentState!.push(
+  groupRoute(id, start: start, public: public, parts: parts),
+);
 
 class GroupReader extends StatefulWidget {
   const GroupReader(
@@ -139,14 +147,12 @@ class GroupReader extends StatefulWidget {
     this.start = 0,
     this.public = false,
     this.parts = const [],
-    this.initialSize,
     this.initialFocus,
   });
   final List<String> parts;
   final bool public;
   final int start;
   final String id;
-  final double? initialSize;
   final bool? initialFocus;
   @override
   State<GroupReader> createState() => _GroupReaderState();
@@ -154,18 +160,19 @@ class GroupReader extends StatefulWidget {
 
 class _GroupReaderState extends State<GroupReader> {
   bool get paired => widget.id == 'pairs';
+  bool get custom => widget.id == 'custom';
+  String get title => custom ? L.grMyList : groupTitleLabel(widget.id);
   List<String> get lines =>
       readings[widget.parts.firstOrNull ??
           (paired ? 'laundry_list' : widget.id)]!;
   late final anchors = List.generate(lines.length, (_) => GlobalKey());
   late int current = widget.start;
-  late double size = widget.initialSize ?? typeSize;
   late bool focus = widget.initialFocus ?? widget.start != 0;
   ColorScheme get colors => Theme.of(context).colorScheme;
   final expanded = <int>{};
   final scroll = ScrollController();
 
-  List<String> get sequence => widget.parts.isNotEmpty || widget.id == 'custom'
+  List<String> get sequence => widget.parts.isNotEmpty || custom
       ? const <String>[]
       : groupTextSequence;
   String? get previousText {
@@ -180,13 +187,7 @@ class _GroupReaderState extends State<GroupReader> {
 
   void openText(String id, {int start = 0}) {
     Navigator.of(context).pushReplacement(
-      groupRoute(
-        id,
-        start: start,
-        public: widget.public,
-        size: size,
-        focus: focus,
-      ),
+      groupRoute(id, start: start, public: widget.public, focus: focus),
     );
   }
 
@@ -219,9 +220,14 @@ class _GroupReaderState extends State<GroupReader> {
   }
 
   Widget paragraph(String text, int i, String source) {
-    final style = TextStyle(fontSize: size, height: leading);
+    final style = TextStyle(
+      fontSize: typeSize,
+      height: leading,
+      color: colors.onSurface,
+    );
+    final align = readerJustify ? TextAlign.justify : TextAlign.start;
     if (widget.public) {
-      return Text(text, style: style);
+      return Text(text, style: style, textAlign: align);
     }
     return annotated(
       scope: 'group-${widget.id}',
@@ -230,94 +236,239 @@ class _GroupReaderState extends State<GroupReader> {
       text: text,
       title: '${groupTitleLabel(source)} • ${i + 1}',
       style: style,
+      textAlign: align,
       onTap: () => select(i),
     );
   }
 
-  Widget section(String label, String id, int i) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Divider(height: 12),
-      Text(
-        label,
-        style: TextStyle(fontWeight: FontWeight.bold, color: colors.primary),
-      ),
-      const SizedBox(height: 2),
-      paragraph(readings[id]![i], i, id),
-    ],
-  );
+  Widget section(String label, String id, int i) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 14),
+        Divider(height: 1, color: colors.outlineVariant),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: colors.primary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        paragraph(readings[id]![i], i, id),
+      ],
+    );
+  }
+
   Widget item(int i) {
     final active = i == current;
-    return Card(
+    final theme = Theme.of(context);
+    return Padding(
       key: anchors[i],
-      margin: const EdgeInsets.only(bottom: 4),
-      color: active ? colors.primaryContainer : colors.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: active ? colors.primary : colors.outlineVariant,
-          width: active ? 2 : 1,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => select(i),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: active ? colors.primary : colors.surface,
-                    foregroundColor: active ? colors.onPrimary : colors.primary,
-                    child: Text('${i + 1}'),
+              InkWell(
+                borderRadius: BorderRadius.circular(17),
+                onTap: () => select(i),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: active ? colors.primary : null,
+                    border: active
+                        ? null
+                        : Border.all(color: colors.outlineVariant, width: 1.5),
                   ),
-                  if (active)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 10),
-                      child: Text(
-                        L.grReadingNow,
-                        style: TextStyle(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                  child: Text(
+                    '${i + 1}',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: active ? colors.onPrimary : colors.onSurfaceVariant,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
+                  ),
+                ),
+              ),
+              if (active)
+                Padding(
+                  padding: const EdgeInsets.only(left: 10),
+                  child: Text(
+                    L.grReadingNow,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (widget.parts.isEmpty)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.public ? () => select(i) : null,
+              child: paragraph(lines[i], i, paired ? 'laundry_list' : widget.id),
+            )
+          else
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => select(i),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final source in widget.parts)
+                    section(groupTitleLabel(source), source, i),
                 ],
               ),
-              const SizedBox(height: 3),
-              if (widget.parts.isEmpty)
-                paragraph(lines[i], i, paired ? 'laundry_list' : widget.id)
-              else
-                for (final source in widget.parts)
-                  section(groupTitleLabel(source), source, i),
-              if (paired) ...[
-                section(L.grFlipLaundry, 'flip-side-luandry-list', i),
-                if (expanded.contains(i)) ...[
-                  section(L.grOtherList, 'other-list', i),
-                  section(
-                    L.grFlipOther,
-                    'flip-side-other-list',
-                    i,
+            ),
+          if (paired) ...[
+            section(L.grFlipLaundry, 'flip-side-luandry-list', i),
+            if (expanded.contains(i)) ...[
+              section(L.grOtherList, 'other-list', i),
+              section(L.grFlipOther, 'flip-side-other-list', i),
+            ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => setState(() {
+                  if (!expanded.remove(i)) {
+                    expanded.add(i);
+                  }
+                }),
+                child: Text(expanded.contains(i) ? L.grHidePair : L.grShowPair),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget topBar() {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      child: Row(
+        children: [
+          const BackButton(),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                height: 1.25,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          if (!widget.public)
+            IconButton(
+              tooltip: L.readerAppearance,
+              onPressed: () => readerAppearance(context),
+              icon: const Icon(Icons.format_size),
+            ),
+          if (!widget.public)
+            IconButton(
+              tooltip: L.tooltipBookmarks,
+              onPressed: () =>
+                  openAnnotations('group-${widget.id}', reader: true),
+              icon: const Icon(Icons.bookmarks_outlined),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget controls() => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 0, 4, 0),
+    child: Row(
+      children: [
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          onPressed: () {
+            focus = !focus;
+            select(current);
+          },
+          child: Text(focus ? L.grWholeList : L.grOneByOne),
+        ),
+        const Spacer(),
+        IconButton(
+          tooltip: L.grToStart,
+          onPressed: current == 0 ? null : () => select(0),
+          icon: const Icon(Icons.first_page),
+        ),
+      ],
+    ),
+  );
+
+  Widget bottomBar() {
+    final theme = Theme.of(context);
+    final prev = previousText;
+    final next = nextText;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: L.grPrevItem,
+            onPressed: current == 0 && prev == null
+                ? null
+                : () => current == 0
+                      ? openText(prev!, start: readings[prev]!.length - 1)
+                      : select(current - 1),
+            icon: const Icon(Icons.chevron_left),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${current + 1} / ${lines.length}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                ],
-                TextButton(
-                  onPressed: () => setState(() {
-                    if (!expanded.remove(i)) {
-                      expanded.add(i);
-                    }
-                  }),
-                  child: Text(
-                    expanded.contains(i) ? L.grHidePair : L.grShowPair,
+                ),
+                const SizedBox(height: 7),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(
+                      value: (current + 1) / lines.length,
+                      minHeight: 3,
+                      color: colors.primary,
+                      backgroundColor: colors.outlineVariant.withValues(
+                        alpha: .6,
+                      ),
+                    ),
                   ),
                 ),
               ],
-            ],
+            ),
           ),
-        ),
+          IconButton(
+            tooltip: L.grNextItem,
+            onPressed: current == lines.length - 1 && next == null
+                ? null
+                : () => current == lines.length - 1
+                      ? openText(next!)
+                      : select(current + 1),
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
       ),
     );
   }
@@ -336,193 +487,115 @@ class _GroupReaderState extends State<GroupReader> {
         : [widget.id];
     final prev = previousText;
     final next = nextText;
-    return SafeArea(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                tooltip: L.readerFontSmaller,
-                onPressed: size <= 15
-                    ? null
-                    : () {
-                        size -= 2;
-                        select(current);
-                      },
-                icon: const Icon(Icons.text_decrease),
-              ),
-              Text('${size.toInt()}'),
-              IconButton(
-                tooltip: L.readerFontLarger,
-                onPressed: size >= 35
-                    ? null
-                    : () {
-                        size += 2;
-                        select(current);
-                      },
-                icon: const Icon(Icons.text_increase),
-              ),
-              Flexible(
-                child: TextButton(
-                  onPressed: () {
-                    focus = !focus;
-                    select(current);
-                  },
-                  child: Text(focus ? L.grWholeList : L.grOneByOne),
-                ),
-              ),
-              IconButton(
-                tooltip: L.grToStart,
-                onPressed: () => select(0),
-                icon: const Icon(Icons.first_page),
-              ),
-            ],
-          ),
-          LinearProgressIndicator(value: (current + 1) / lines.length),
-          Expanded(
-            child: SingleChildScrollView(
-              controller: scroll,
-              padding: const EdgeInsets.fromLTRB(12, 14, 12, 26),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 790),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (focus)
-                        item(current)
-                      else
-                        for (int i = 0; i < lines.length; i++) item(i),
-                      for (final id in sources) ...[
-                        for (final note in credits[id] ?? const <String>[])
-                          Text(note),
-                        TextButton.icon(
+    final theme = Theme.of(context);
+    final margin = readerMargin;
+    return Column(
+      children: [
+        topBar(),
+        controls(),
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 640 + margin * 2),
+              child: SingleChildScrollView(
+                controller: scroll,
+                padding: EdgeInsets.fromLTRB(margin, 8, margin, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (focus)
+                      item(current)
+                    else
+                      for (int i = 0; i < lines.length; i++) item(i),
+                    for (final id in sources) ...[
+                      for (final note in credits[id] ?? const <String>[])
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            note,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
                           onPressed: () => groupSource(id),
                           icon: const Icon(Icons.open_in_new, size: 17),
                           label: Text(L.grSource(groupTitleLabel(id))),
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
-          if (prev != null || next != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Tooltip(
-                      message: prev == null ? L.grNoPrev : groupTitleLabel(prev),
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                        ),
-                        onPressed: prev == null ? null : () => openText(prev),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.chevron_left, size: 18),
-                            const SizedBox(width: 2),
-                            Flexible(
-                              child: Text(
-                                L.grPrevText,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                softWrap: false,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Tooltip(
-                      message: next == null ? L.grNoNext : groupTitleLabel(next),
-                      child: FilledButton.tonal(
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                        ),
-                        onPressed: next == null ? null : () => openText(next),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                L.grNextText,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                softWrap: false,
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            const Icon(Icons.chevron_right, size: 18),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+        ),
+        if (prev != null || next != null)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                    ),
-                    onPressed: current == 0 && prev == null
-                        ? null
-                        : () => current == 0
-                              ? openText(
-                                  prev!,
-                                  start: readings[prev]!.length - 1,
-                                )
-                              : select(current - 1),
-                    child: Text(L.backAction),
-                  ),
-                ),
-                Expanded(
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '${current + 1} / ${lines.length}',
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
+                  child: Tooltip(
+                    message: prev == null ? L.grNoPrev : groupTitleLabel(prev),
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      onPressed: prev == null ? null : () => openText(prev),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.chevron_left, size: 18),
+                          const SizedBox(width: 2),
+                          Flexible(
+                            child: Text(
+                              L.grPrevText,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              softWrap: false,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Tooltip(
+                    message: next == null ? L.grNoNext : groupTitleLabel(next),
+                    child: FilledButton.tonal(
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      onPressed: next == null ? null : () => openText(next),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              L.grNextText,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              softWrap: false,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const Icon(Icons.chevron_right, size: 18),
+                        ],
+                      ),
                     ),
-                    onPressed: current == lines.length - 1 && next == null
-                        ? null
-                        : () => current == lines.length - 1
-                              ? openText(next!)
-                              : select(current + 1),
-                    child: Text(L.nextAction),
                   ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
+        bottomBar(),
+      ],
     );
   }
 }

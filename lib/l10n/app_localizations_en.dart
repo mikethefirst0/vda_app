@@ -4086,6 +4086,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grNextText => 'Next text';
 
   @override
+  String get grPrevItem => 'Previous item';
+
+  @override
+  String get grNextItem => 'Next item';
+
+  @override
   String grSource(String title) {
     return 'RKO (RU) • $title';
   }

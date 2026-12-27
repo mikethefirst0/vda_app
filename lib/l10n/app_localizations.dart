@@ -7625,6 +7625,18 @@ abstract class AppLocalizations {
   /// **'Следующий текст'**
   String get grNextText;
 
+  /// No description provided for @grPrevItem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий пункт'**
+  String get grPrevItem;
+
+  /// No description provided for @grNextItem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий пункт'**
+  String get grNextItem;
+
   /// No description provided for @grSource.
   ///
   /// In ru, this message translates to:

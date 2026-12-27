@@ -39,10 +39,15 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    Future<void> step(String tooltip) async {
+      await t.tap(find.byTooltip(tooltip));
+      await t.pumpAndSettle();
+    }
+
     await tap('Группы');
     await tap('12 Шагов');
     expect(find.text('1 / 12'), findsOneWidget);
-    await tap('Далее');
+    await step('Следующий пункт');
     await tap('По одному');
     expect(
       find.text(readings['12steps']![1], findRichText: true),
@@ -53,7 +58,7 @@ void main() {
       findsNothing,
     );
     await tap('Весь список');
-    await tap('Назад');
+    await step('Предыдущий пункт');
     expect(find.text('1 / 12'), findsOneWidget);
     await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
@@ -74,7 +79,7 @@ void main() {
     ]) {
       expect(find.text(readings[id]![0], findRichText: true), findsWidgets);
     }
-    await tap('Далее');
+    await step('Следующий пункт');
     expect(find.text('2 / 14'), findsOneWidget);
   });
   testWidgets('Читалка: переход к предыдущему и следующему тексту', (t) async {
@@ -89,6 +94,11 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    Future<void> step(String tooltip) async {
+      await t.tap(find.byTooltip(tooltip));
+      await t.pumpAndSettle();
+    }
+
     await tap('Группы');
     await tap('12 Шагов');
     expect(find.text('1 / 12'), findsOneWidget);
@@ -98,11 +108,11 @@ void main() {
     await tap('Предыдущий текст');
     expect(find.text('12 Шагов'), findsOneWidget);
     await tap('По одному');
-    await tap('Назад');
+    await step('Предыдущий пункт');
     expect(find.text('Решение • любящий родитель'), findsOneWidget);
     final tail = readings['the_solution']!.length;
     expect(find.text('$tail / $tail'), findsOneWidget);
-    await tap('Далее');
+    await step('Следующий пункт');
     expect(find.text('12 Шагов'), findsOneWidget);
     expect(find.text('1 / 12'), findsOneWidget);
     await t.tap(find.byType(BackButton));

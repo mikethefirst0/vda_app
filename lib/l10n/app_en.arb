@@ -1255,5 +1255,7 @@
   "grNoNext": "No next text",
   "grPrevText": "Previous text",
   "grNextText": "Next text",
+  "grPrevItem": "Previous item",
+  "grNextItem": "Next item",
   "grSource": "RKO (RU) • {title}"
 }
