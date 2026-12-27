@@ -16,7 +16,7 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 
 ## Status
 - Current version: 2.1.0 (switcher guide, LAN-only sharing, CI checks).
-- Last commit: `5401370` README: styled screenshots.
+- Last commit: `e727e12` (branch ux/001-002, not pushed). See «Current state - 2026-12-27» at the end.
 
 ## Features
 - Личный блокнот (meeting notes), in progress, uncommitted:
@@ -89,6 +89,7 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 - Release notes for the release body: `awk 'NR>1 && /^---$/{exit} {print}' RELEASE.md` (text before the first `---` after the heading).
 
 ## Next step
+- Current: see «Current state - 2026-12-27» at the end (older items below).
 - Review and commit the «Личный блокнот», «Преамбулы», reader text-sequence, quiet timer, feelings-circle/manual-pick and book-transfer features; bump `appVersion` and `RELEASE.md` if they ship in a release.
 - Book transfer remains checked on phone (single/batch import, DOCX/ODT preambles, destination dialog, deletion); remaining optional checks are opening the two LitRes links and confirming replacement with a real second EPUB file.
 - Quiet timer on phone: notification and overlay permissions verified; remaining checks are starting/stopping a timer with notification and floating bubble, drag/tap/double-tap/long-press on the system bubble, and returning from background after process kill.
@@ -156,3 +157,14 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 - 2026-12-27: welcome password line now includes warning «Запомните его: восстановить пароль нельзя.» (PR #3).
 
 - 2026-12-27: plan 002 DONE (branch ux/001-002): afterUnlock() after pickers in preambles.dart, book_transfer.dart importEpubFiles, reading.dart load, settings.dart restore; main.dart initState creates unlockGate on cold locked start. test/lock_gate_test.dart (fake FilePickerPlatform, 2 tests). 123 tests pass. Next: plan 004 (bounded reads), then 003 (needs user keystore), 005.
+
+## Current state - 2026-12-27
+- main includes PR #1 (companion tools), PR #2 `1e2308c` (UX 006-013 + design docs), PR #3 `b24d9a5` (ACA wording, welcome texts, README password line).
+- PR #4 OPEN: https://github.com/mikethefirst0/vda_app/pull/4 (branch docs/host-mode-preamble: host-mode doc `07f511d` + plans 006-015 `72b8133`).
+- Branch ux/001-002 (local, not pushed): plan 001 `ea95a4b`, plan 002 `e727e12`. 123 tests pass, analyze clean.
+- Local-only spikes: spike/host-mode (`a117cdf`, `893cae7`: host mode under «Преамбулы» with preamble choice speaker/regular/custom), spike/evening-summary (`c84f9b9`). `stash@{0}` = memory note for spike branch.
+- Devices: phone EQUS8HAMWCINX8CM and tablet HA228AJF run the spike/host-mode build; system keyguard locked, do not unlock.
+- Uncommitted on purpose: deletion of tool/icons.cjs, plans/PR-*.md, tool/slim-epub.ps1, tool/ui.ps1 (tool/ is never committed).
+- Plans: 001, 002, 006-013, 015 DONE; 014 DONE except screenshots; 003, 004, 005 TODO.
+- Next concrete step: plan 004 (bounded picked-file reads) on ux/001-002; then 003 (release signing — ask user for keystore, do not invent); then 005 (Android JVM unit tests, depends on 003). Push ux/001-002 and open PR when the user asks.
+- Test tip: unlock in widget tests needs runAsync polling because `password()` runs via `compute`.
