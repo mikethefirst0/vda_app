@@ -459,82 +459,190 @@ class _PreambleEditorState extends State<PreambleEditor> {
   );
 }
 
+typedef _PreambleDraft = ({String title, String text, String source});
+
 Future<void> addPreamble({required bool speaker}) => page<void>(
   speaker ? 'Своя спикерская преамбула' : 'Своя преамбула',
-  () => Builder(
-    builder: (c) {
-      Future<void> start(
-        Future<({String title, String text, String source})?> Function()
-        prepare,
-      ) async {
-        ({String title, String text, String source})? draft;
-        try {
-          draft = await prepare();
-        } on FileTooLargeException catch (e) {
-          say(e.message);
-          return;
-        } on FormatException catch (e) {
-          say(e.message);
-          return;
-        } catch (_) {
-          say('Не удалось прочитать документ');
-          return;
-        }
-        if (draft == null) {
-          return;
-        }
-        await afterUnlock();
-        // The lock screen may have popped this page while the picker was open.
-        if (c.mounted) {
-          Navigator.of(c).pop();
-        }
-        await editPreamble(
-          null,
-          speaker: speaker,
-          title: draft.title,
-          text: draft.text,
-          source: draft.source,
-          focusFirst: false,
-        );
-      }
+  () => _PreambleSourcePage(speaker: speaker),
+);
 
-      return list([
-        head('Откуда взять текст'),
-        tile(
-          'Из файла DOCX или ODT',
-          () => start(pickPreambleFile),
-          sub: 'Текст документа станет абзацами преамбулы',
-          icon: Icons.upload_file_outlined,
-        ),
-        tile(
-          'Из буфера обмена',
-          () => start(() => preambleClipboardDraft(speaker: speaker)),
-          sub: 'Вставьте скопированный текст',
-          icon: Icons.content_paste_rounded,
-        ),
-        tile(
-          'Написать текстом',
-          () => start(
-            () async => (
-              title: speaker ? 'Моя спикерская преамбула' : 'Моя преамбула',
-              text: '',
-              source: 'manual',
+class _PreambleSourcePage extends StatefulWidget {
+  const _PreambleSourcePage({required this.speaker});
+
+  final bool speaker;
+
+  @override
+  State<_PreambleSourcePage> createState() => _PreambleSourcePageState();
+}
+
+class _PreambleSourcePageState extends State<_PreambleSourcePage> {
+  bool _busy = false;
+  String _busyLabel = 'Подготавливаю текст…';
+  String? _error;
+  Future<_PreambleDraft?> Function()? _lastPrepare;
+  String _lastLabel = 'Подготавливаю текст…';
+
+  Future<void> _start(
+    Future<_PreambleDraft?> Function() prepare, {
+    required String label,
+  }) async {
+    if (_busy) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _busyLabel = label;
+      _lastLabel = label;
+      _lastPrepare = prepare;
+      _error = null;
+    });
+    _PreambleDraft? draft;
+    String? failure;
+    try {
+      draft = await prepare();
+    } on FileTooLargeException catch (e) {
+      failure = e.message;
+    } on FormatException catch (e) {
+      failure = e.message;
+    } catch (_) {
+      failure = 'Не удалось прочитать документ';
+    }
+    if (failure != null) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = failure;
+        });
+      }
+      return;
+    }
+    if (draft == null) {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+      return;
+    }
+    await afterUnlock();
+    // The lock screen may have popped this page while the picker was open.
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+    await editPreamble(
+      null,
+      speaker: widget.speaker,
+      title: draft.title,
+      text: draft.text,
+      source: draft.source,
+      focusFirst: false,
+    );
+  }
+
+  void _retry() {
+    final prepare = _lastPrepare;
+    if (prepare != null && !_busy) {
+      _start(prepare, label: _lastLabel);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return list([
+      head('Откуда взять текст'),
+      if (_busy)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+          child: Semantics(
+            liveRegion: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LinearProgressIndicator(semanticsLabel: _busyLabel),
+                const SizedBox(height: 8),
+                Text(
+                  _busyLabel,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          sub: 'Пустая преамбула с нуля',
-          icon: Icons.edit_outlined,
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text(
-            'Файлы читаются на устройстве. Преамбула хранится только в '
-            'зашифрованном журнале и попадает в резервную копию.',
+      if (_error != null)
+        Card(
+          color: scheme.errorContainer,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _error!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onErrorContainer,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _busy ? null : _retry,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: scheme.onErrorContainer,
+                    ),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Повторить'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ]);
-    },
-  ),
-);
+      tile(
+        'Из файла DOCX или ODT',
+        () => _start(pickPreambleFile, label: 'Читаю документ…'),
+        sub: 'Текст документа станет абзацами преамбулы',
+        icon: Icons.upload_file_outlined,
+        enabled: !_busy,
+      ),
+      tile(
+        'Из буфера обмена',
+        () => _start(
+          () => preambleClipboardDraft(speaker: widget.speaker),
+          label: 'Читаю буфер обмена…',
+        ),
+        sub: 'Вставьте скопированный текст',
+        icon: Icons.content_paste_rounded,
+        enabled: !_busy,
+      ),
+      tile(
+        'Написать текстом',
+        () => _start(
+          () async => (
+            title: widget.speaker
+                ? 'Моя спикерская преамбула'
+                : 'Моя преамбула',
+            text: '',
+            source: 'manual',
+          ),
+          label: 'Готовлю текст…',
+        ),
+        sub: 'Пустая преамбула с нуля',
+        icon: Icons.edit_outlined,
+        enabled: !_busy,
+      ),
+      const Padding(
+        padding: EdgeInsets.only(top: 8),
+        child: Text(
+          'Файлы читаются на устройстве. Преамбула хранится только в '
+          'зашифрованном журнале и попадает в резервную копию.',
+        ),
+      ),
+    ]);
+  }
+}
 
 Future<({String title, String text, String source})?> pickPreambleFile() async {
   final f = await FilePicker.pickFile(
@@ -556,7 +664,7 @@ Future<({String title, String text, String source})?> pickPreambleFile() async {
     maxBytes: maxPreambleDocumentBytes,
     tooLargeMessage: 'Файл больше 5 МБ',
   );
-  final lines = parsePreambleDocument(ext, bytes);
+  final lines = await preambleDocumentParser(ext, bytes);
   if (lines.isEmpty) {
     throw const FormatException('В документе не найден текст');
   }
@@ -592,6 +700,42 @@ String _cleanPreambleLine(String s) =>
 
 /// Extracts paragraph lines from a DOCX or ODT file without external services.
 const maxPreambleDocumentBytes = 5000000;
+
+typedef PreambleDocumentParser = Future<List<String>> Function(
+  String ext,
+  Uint8List bytes,
+);
+
+/// The parser used by [pickPreambleFile]. The app runs it on a background
+/// isolate; tests replace it to control timing and failures.
+@visibleForTesting
+PreambleDocumentParser preambleDocumentParser =
+    parsePreambleDocumentInBackground;
+
+/// Parses a DOCX or ODT preamble on a background isolate so large documents
+/// never freeze the interface. Validation and user-facing messages match
+/// [parsePreambleDocument].
+Future<List<String>> parsePreambleDocumentInBackground(
+  String ext,
+  Uint8List bytes,
+) async {
+  final result = await compute(_parsePreambleDocumentTask, [ext, bytes]);
+  final error = result[0];
+  if (error != null) {
+    throw FormatException(error.toString());
+  }
+  return (result[1] as List).cast<String>();
+}
+
+List<Object?> _parsePreambleDocumentTask(List<Object?> input) {
+  final ext = input[0] as String;
+  final bytes = input[1] as Uint8List;
+  try {
+    return [null, parsePreambleDocument(ext, bytes)];
+  } on FormatException catch (e) {
+    return [e.message, null];
+  }
+}
 
 List<String> parsePreambleDocument(String ext, Uint8List bytes) {
   if (bytes.length > maxPreambleDocumentBytes) {

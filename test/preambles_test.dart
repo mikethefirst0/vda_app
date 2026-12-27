@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:archive/archive.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,51 @@ import 'package:vda_app/main.dart';
 Uint8List zipOf(String path, String xml) {
   final archive = Archive()..addFile(ArchiveFile.bytes(path, utf8.encode(xml)));
   return ZipEncoder().encodeBytes(archive);
+}
+
+base class _FakePlatformFile extends PlatformFile {
+  _FakePlatformFile(this.name, this.bytes) : uri = Uri.file('/fake/$name');
+
+  @override
+  final String name;
+  final Uint8List bytes;
+
+  @override
+  final Uri uri;
+
+  @override
+  Never get xFile => throw UnimplementedError();
+
+  @override
+  int? lengthSync() => bytes.length;
+
+  @override
+  Future<int?> length() async => bytes.length;
+
+  @override
+  Future<Uint8List> readAsBytes() async => bytes;
+
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(bytes);
+}
+
+class _FakePicker extends FilePickerPlatform {
+  Completer<PlatformFile?> next = Completer<PlatformFile?>();
+
+  @override
+  Future<PlatformFile?> pickFile({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus status)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) => next.future;
 }
 
 void main() {
@@ -205,5 +251,140 @@ void main() {
     await press('Да');
     expect(v.ids('preamble:'), isEmpty);
     expect(find.text('Наша спикерская'), findsNothing);
+  });
+
+  test('Фоновый разбор DOCX сохраняет строки и сообщения об ошибках', () async {
+    const xml = '''<?xml version="1.0" encoding="UTF-8"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body><w:p><w:r><w:t>Фоновый абзац</w:t></w:r></w:p></w:body>
+</w:document>''';
+    expect(
+      await parsePreambleDocumentInBackground(
+        'docx',
+        zipOf('word/document.xml', xml),
+      ),
+      ['Фоновый абзац'],
+    );
+    await expectLater(
+      parsePreambleDocumentInBackground('docx', zipOf('content.xml', '<a/>')),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          'Не удалось открыть документ',
+        ),
+      ),
+    );
+  });
+
+  testWidgets('Импорт DOCX: загрузка, ошибка с повтором и редактор', (t) async {
+    t.view.physicalSize = const Size(360, 820);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+
+    final originalPicker = FilePickerPlatform.instance;
+    final picker = _FakePicker();
+    FilePickerPlatform.instance = picker;
+    addTearDown(() => FilePickerPlatform.instance = originalPicker);
+
+    final originalParser = preambleDocumentParser;
+    addTearDown(() => preambleDocumentParser = originalParser);
+    final parses = <Completer<List<String>>>[];
+    preambleDocumentParser = (ext, bytes) {
+      final gate = Completer<List<String>>();
+      parses.add(gate);
+      return gate.future;
+    };
+
+    const xml = '''<?xml version="1.0" encoding="UTF-8"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body><w:p><w:r><w:t>Первый абзац</w:t></w:r></w:p></w:body>
+</w:document>''';
+    final file = _FakePlatformFile(
+      'group.docx',
+      zipOf('word/document.xml', xml),
+    );
+
+    await t.pumpWidget(const App());
+    await t.pumpAndSettle();
+
+    Future<void> press(String label) async {
+      final f = find.text(label).first;
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+
+    Future<void> scrollTo(Finder f) async {
+      await t.scrollUntilVisible(
+        f,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
+    }
+
+    ListTile sourceTile(String label) => t.widget<ListTile>(
+      find.ancestor(of: find.text(label), matching: find.byType(ListTile)),
+    );
+
+    await press('Группы');
+    await scrollTo(find.text('Добавить свою спикерскую преамбулу'));
+    await press('Добавить свою спикерскую преамбулу');
+    expect(find.text('Из файла DOCX или ODT'), findsOneWidget);
+
+    // Cancel: the busy state clears, no error, tiles are available again.
+    await t.tap(find.text('Из файла DOCX или ODT'));
+    await t.pump();
+    expect(find.text('Читаю документ…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(sourceTile('Из файла DOCX или ODT').enabled, isFalse);
+    picker.next.complete(null);
+    await t.pumpAndSettle();
+    expect(find.text('Читаю документ…'), findsNothing);
+    expect(find.text('Повторить'), findsNothing);
+    expect(sourceTile('Из файла DOCX или ODT').enabled, isTrue);
+
+    // A picked file keeps the page responsive and shows progress.
+    picker.next = Completer<PlatformFile?>();
+    await t.tap(find.text('Из файла DOCX или ODT'));
+    await t.pump();
+    picker.next.complete(file);
+    await t.pump();
+    expect(parses, hasLength(1));
+    expect(find.text('Читаю документ…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(sourceTile('Из файла DOCX или ODT').enabled, isFalse);
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+
+    // Failure: inline message with a retry button, tiles enabled again.
+    parses.last.completeError(const FormatException('Файл больше 5 МБ'));
+    await t.pumpAndSettle();
+    expect(find.text('Файл больше 5 МБ'), findsOneWidget);
+    expect(find.text('Повторить'), findsOneWidget);
+    expect(find.text('Читаю документ…'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(sourceTile('Из файла DOCX или ODT').enabled, isTrue);
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+
+    // Retry picks the file again and opens the editor on success.
+    picker.next = Completer<PlatformFile?>()..complete(file);
+    await t.tap(find.text('Повторить'));
+    await t.pump();
+    expect(parses, hasLength(2));
+    expect(find.text('Файл больше 5 МБ'), findsNothing);
+    expect(find.text('Читаю документ…'), findsOneWidget);
+    parses.last.complete(['Первый абзац', 'Второй абзац']);
+    await t.pumpAndSettle();
+    expect(find.text('Название'), findsOneWidget);
+    final fields = find.byType(TextField);
+    expect(t.widget<TextField>(fields.at(0)).controller!.text, 'group');
+    expect(
+      t.widget<TextField>(fields.at(1)).controller!.text,
+      'Первый абзац\nВторой абзац',
+    );
   });
 }

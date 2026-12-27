@@ -184,12 +184,14 @@ Widget tile(
   VoidCallback tap, {
   String? sub,
   IconData icon = Icons.chevron_right,
+  bool enabled = true,
 }) => Card(
   child: ListTile(
+    enabled: enabled,
     title: Text(title),
     subtitle: sub == null ? null : Text(sub),
     trailing: Icon(icon),
-    onTap: tap,
+    onTap: enabled ? tap : null,
   ),
 );
 Widget list(List<Widget> items) => Align(
