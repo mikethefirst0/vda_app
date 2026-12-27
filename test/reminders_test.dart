@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vda_app/main.dart';
+import 'package:vda_app/book.dart';
 
 void main() {
   setUp(() {
@@ -188,5 +190,133 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Вечерняя инвентаризация'), findsOneWidget);
     expect(find.text('Итог дня'), findsOneWidget);
+  });
+
+  test('setReminder сохраняет время и отмечает уже прошедший слот', () async {
+    if (Platform.isAndroid) {
+      return;
+    }
+    await setReminder(0, 0);
+    expect(v.get('_reminder:0'), 0);
+    expect(v.get('_seen:0'), dayNumber(DateTime.now()));
+
+    await setReminder(0, 1439);
+    expect(v.get('_reminder:0'), 1439);
+    final now = DateTime.now();
+    if (now.hour * 60 + now.minute < 1439) {
+      expect(v.get('_seen:0'), isNull);
+    }
+  });
+
+  testWidgets('Подсказка «Чтение дня» скрывается до завтра', (t) async {
+    pref('_reminder:0', 0);
+    await pumpPrompts(t);
+    expect(find.text('Чтение дня'), findsOneWidget);
+    expect(find.text('Вечерняя инвентаризация'), findsNothing);
+    expect(find.text('Итог дня'), findsNothing);
+
+    await t.tap(find.byTooltip('Скрыть до завтра'));
+    await t.pumpAndSettle();
+    expect(find.text('Чтение дня'), findsNothing);
+    expect(v.get('_seen:0'), dayNumber(DateTime.now()));
+  });
+
+  testWidgets('Напоминание вечерней инвентаризации открывает упражнение', (
+    t,
+  ) async {
+    pref('_reminder:1', 0);
+    await pumpPrompts(t);
+    expect(find.text('Вечерняя инвентаризация'), findsOneWidget);
+    await t.tap(find.text('Вечерняя инвентаризация'));
+    await t.pumpAndSettle();
+    expect(v.get('_seen:1'), dayNumber(DateTime.now()));
+    expect(find.byType(TextField), findsWidgets);
+  });
+
+  testWidgets('Напоминание «Чтение дня» открывает свой EPUB', (t) async {
+    pref('_order', ['Мой EPUB']);
+    pref('_hide:ВДА', true);
+    pref('_hide:Внутренний ребёнок', true);
+    pref('_reminder:0', 0);
+    v.put('book:2', {
+      'id': 'daily-book',
+      'chapters': [
+        {
+          'title': 'Глава дня',
+          'lines': ['Глава дня', 'Текст дня'],
+        },
+      ],
+      'dates': <String, int>{},
+    });
+    await pumpPrompts(t);
+    expect(find.text('Чтение дня'), findsOneWidget);
+    await t.tap(find.text('Чтение дня'));
+    await t.pumpAndSettle();
+    expect(v.get('_seen:0'), dayNumber(DateTime.now()));
+    expect(find.text('Глава дня'), findsWidgets);
+  });
+
+  testWidgets('Напоминание без включённых источников открывает настройку', (
+    t,
+  ) async {
+    pref('_hide:ВДА', true);
+    pref('_hide:Внутренний ребёнок', true);
+    pref('_reminder:0', 0);
+    await pumpPrompts(t);
+    await t.tap(find.text('Чтение дня'));
+    await t.pumpAndSettle();
+    expect(v.get('_seen:0'), dayNumber(DateTime.now()));
+    expect(find.text('Порядок чтения'), findsOneWidget);
+  });
+
+  testWidgets('Напоминание «Чтение дня» открывает кэшированный ежедневник', (
+    t,
+  ) async {
+    final now = DateTime.now();
+    pref('_hide:Внутренний ребёнок', true);
+    pref('_reminder:0', 0);
+    v.put('_reading:${dateLabel(now)}', {
+      'ВДА': {
+        'text': 'Текст дня',
+        'published': '28 декабря',
+        'url': 'https://t.me/vesta/1',
+      },
+    }, history: false);
+    await pumpPrompts(t);
+    await t.tap(find.text('Чтение дня'));
+    await t.pumpAndSettle();
+    expect(v.get('_seen:0'), dayNumber(now));
+    expect(find.text('Чтение • ${dateLabel(now)}'), findsOneWidget);
+    expect(find.text('ВДА'), findsOneWidget);
+  });
+
+  testWidgets('Настройка слота в списке напоминаний меняет время', (t) async {
+    pref('_reminder:0', 540);
+    t.view.physicalSize = const Size(360, 820);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const App());
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Настройки'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Напоминания'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ежедневно в 09:00 • изменить'));
+    await t.pumpAndSettle();
+    expect(find.text('OK'), findsOneWidget);
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    expect(v.get('_reminder:0'), 540);
+  });
+
+  testWidgets('Подсказка напоминания остаётся после обновления по таймеру', (
+    t,
+  ) async {
+    pref('_reminder:0', 0);
+    await pumpPrompts(t);
+    expect(find.text('Чтение дня'), findsOneWidget);
+    await t.pump(const Duration(seconds: 31));
+    expect(find.text('Чтение дня'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
   });
 }
