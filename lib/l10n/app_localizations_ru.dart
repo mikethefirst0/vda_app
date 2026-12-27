@@ -36,6 +36,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'Хранилище не открыто. Проверьте системную связку ключей. Данные не перезаписаны.';
 
   @override
+  String get storageRetry => 'Повторить';
+
+  @override
+  String get storageOpenRetryHint =>
+      'Данные на устройстве не изменены. Повторите попытку или перезапустите приложение.';
+
+  @override
+  String get storageOpenRetryFailed =>
+      'Хранилище всё ещё не открывается. Попробуйте ещё раз.';
+
+  @override
   String aboutLine(String version) {
     return 'Моя опора $version • независимое приложение, не официальный материал ВДА (ACA)';
   }

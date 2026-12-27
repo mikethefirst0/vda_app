@@ -95,23 +95,169 @@ void removeWithUndo(String id, String message) {
     );
 }
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+/// Opens the encrypted vault and prepares the bundled data. Returns false when
+/// the vault could not be opened, so the user can retry instead of restarting.
+Future<bool> openVault() async {
   try {
     await v.init();
-    try {
-      await importPersonalBooks();
-    } catch (_) {
-      debugPrint('Personal import postponed');
-    }
-    runApp(const App());
   } catch (_) {
-    runApp(
-      MaterialApp(
-        home: Scaffold(body: Center(child: Text(L.storageOpenError))),
-      ),
-    );
+    return false;
   }
+  try {
+    await importPersonalBooks();
+  } catch (_) {
+    debugPrint('Personal import postponed');
+  }
+  return true;
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (await openVault()) {
+    runApp(const App());
+  } else {
+    runApp(StorageErrorApp(onRetry: openVault));
+  }
+}
+
+/// Shown when the vault could not be opened at start. Offers a retry so the
+/// error screen is not a dead end.
+class StorageErrorApp extends StatefulWidget {
+  const StorageErrorApp({super.key, required this.onRetry, this.onOpened});
+
+  /// Tries to open the vault again; true means the app can be shown.
+  final Future<bool> Function() onRetry;
+
+  /// Called after a successful retry; defaults to starting the real app.
+  final VoidCallback? onOpened;
+
+  @override
+  State<StorageErrorApp> createState() => _StorageErrorAppState();
+}
+
+class _StorageErrorAppState extends State<StorageErrorApp> {
+  bool retrying = false;
+  bool failed = false;
+
+  Future<void> retry() async {
+    if (retrying) {
+      return;
+    }
+    setState(() {
+      retrying = true;
+      failed = false;
+    });
+    var ok = false;
+    try {
+      ok = await widget.onRetry();
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
+      (widget.onOpened ?? () => runApp(const App()))();
+      return;
+    }
+    setState(() {
+      retrying = false;
+      failed = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    locale: effectiveLocale(),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: appTheme(Brightness.light),
+    darkTheme: appTheme(Brightness.dark),
+    home: Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        final c = theme.colorScheme;
+        return Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.asset(
+                            'assets/opora.png',
+                            width: 72,
+                            height: 72,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        L.storageOpenError,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        L.storageOpenRetryHint,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: c.onSurfaceVariant,
+                        ),
+                      ),
+                      if (failed) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.errorContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            L.storageOpenRetryFailed,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: c.onErrorContainer),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: retrying ? null : retry,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                        icon: retrying
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.refresh),
+                        label: Text(L.storageRetry),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 const appVersion = '2.1.0';
@@ -688,7 +834,33 @@ class _AppState extends State<App> with WidgetsBindingObserver {
             if (v.failed)
               Material(
                 color: Colors.amber,
-                child: SafeArea(child: Text(L.diskWriteError)),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.error_outline, color: Colors.black87),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            L.diskWriteError,
+                            style: const TextStyle(color: Colors.black87),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: v.save,
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.black87,
+                            minimumSize: const Size(48, 48),
+                          ),
+                          child: Text(L.storageRetry),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             Expanded(
               child: MediaQuery(

@@ -143,6 +143,24 @@ abstract class AppLocalizations {
   /// **'Хранилище не открыто. Проверьте системную связку ключей. Данные не перезаписаны.'**
   String get storageOpenError;
 
+  /// No description provided for @storageRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get storageRetry;
+
+  /// No description provided for @storageOpenRetryHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные на устройстве не изменены. Повторите попытку или перезапустите приложение.'**
+  String get storageOpenRetryHint;
+
+  /// No description provided for @storageOpenRetryFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хранилище всё ещё не открывается. Попробуйте ещё раз.'**
+  String get storageOpenRetryFailed;
+
   /// No description provided for @aboutLine.
   ///
   /// In ru, this message translates to:

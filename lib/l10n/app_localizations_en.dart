@@ -36,6 +36,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The storage could not be opened. Check the system keychain. Your data was not overwritten.';
 
   @override
+  String get storageRetry => 'Try again';
+
+  @override
+  String get storageOpenRetryHint =>
+      'Your data on this device is unchanged. Try again or restart the app.';
+
+  @override
+  String get storageOpenRetryFailed =>
+      'The storage still could not be opened. Please try again.';
+
+  @override
   String aboutLine(String version) {
     return 'My Support $version • an independent app, not official ACA (ВДА) material';
   }
