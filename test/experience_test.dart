@@ -355,6 +355,15 @@ void main() {
     pref('_public', true);
     await start(t);
     await press(t, find.text('Группы'));
+    if (find.text('12 Шагов').evaluate().isEmpty) {
+      await t.scrollUntilVisible(
+        find.text('12 Шагов'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
+    await t.ensureVisible(find.text('12 Шагов'));
+    await t.pumpAndSettle();
     await press(t, find.text('12 Шагов'));
     expect(find.text('1 / 12'), findsOneWidget);
     expect(find.byTooltip('Закладки и заметки'), findsNothing);

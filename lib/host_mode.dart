@@ -1,0 +1,364 @@
+part of 'main.dart';
+
+// Host mode: a guided checklist for the meeting host. The seven stages follow
+// the official meeting format (`sample-meeting-format` in lib/group_texts.dart);
+// each stage opens the right text or tool in one tap.
+// Design notes: docs/design/host-mode.md.
+
+class HostStage {
+  const HostStage(this.title, this.hint, this.formatLine, this.actions);
+
+  final String title, hint;
+
+  /// Index of the first item of this stage in the official meeting format
+  /// (`sample-meeting-format` in lib/group_texts.dart).
+  final int formatLine;
+
+  /// Extra tools of the stage: label, icon and an opener that receives the
+  /// public-mode flag (public keeps only built-in texts and the timer).
+  final List<(String, IconData, void Function(bool))> actions;
+}
+
+final hostStages = <HostStage>[
+  HostStage(
+    'Открытие',
+    'Приветствие, телефоны, цель встречи, минута молчания',
+    0,
+    [
+      (
+        'Молитва о душевном покое',
+        Icons.self_improvement,
+        (p) => openGroup('aca-serenity-prayer', public: p),
+      ),
+    ],
+  ),
+  HostStage('Чтения', 'Кого попросить прочитать', 4, [
+    (
+      'Проблема',
+      Icons.menu_book_outlined,
+      (p) => openGroup('the_problem', public: p),
+    ),
+    (
+      '14 характерных особенностей',
+      Icons.menu_book_outlined,
+      (p) => traitHub(public: p),
+    ),
+    (
+      'Решение',
+      Icons.menu_book_outlined,
+      (p) => openGroup('the_solution', public: p),
+    ),
+    (
+      '12 Шагов',
+      Icons.menu_book_outlined,
+      (p) => openGroup('12steps', public: p),
+    ),
+  ]),
+  HostStage(
+    'Новичкам и правила',
+    'Приветствие новичков, анонимность, без перекрёстных высказываний',
+    5,
+    [],
+  ),
+  HostStage('Высказывания', 'Тема собрания и порядок высказываний', 11, [
+    ('Таймер', Icons.timer_outlined, (_) => openTimer()),
+    (
+      'Личный блокнот',
+      Icons.edit_note_rounded,
+      (p) => p ? null : meetingNotes(),
+    ),
+  ]),
+  HostStage('Седьмая Традиция', 'Корзинка и чтение 12 Традиций', 15, [
+    (
+      '12 Традиций',
+      Icons.menu_book_outlined,
+      (p) => openGroup('12traditions', public: p),
+    ),
+  ]),
+  HostStage('Объявления', 'Секретарь, казначей, интергруппа', 17, []),
+  HostStage('Завершение', 'Обещания и заключительная молитва', 22, [
+    (
+      '12 Обещаний',
+      Icons.menu_book_outlined,
+      (p) => openGroup('promises', public: p),
+    ),
+    (
+      'Заключительная молитва',
+      Icons.self_improvement,
+      (p) => openGroup('aca-serenity-prayer', public: p),
+    ),
+  ]),
+];
+
+/// Which preamble the host reads: the official meeting format, the built-in
+/// speaker preamble, or a custom preamble (`preamble:<uid>`).
+const hostOfficial = 'official', hostSpeaker = 'speaker';
+
+/// Preamble choices in host mode. Public (locked) mode keeps only built-in
+/// texts, so custom preambles never show there.
+List<String> hostChoices({bool public = false}) => [
+  hostOfficial,
+  hostSpeaker,
+  if (!public) ...[
+    ...preambleIds(speaker: true),
+    ...preambleIds(speaker: false),
+  ],
+];
+
+String hostChoiceLabel(String choice) => switch (choice) {
+  hostOfficial => 'Официальная',
+  hostSpeaker => 'Спикерская',
+  _ => '${((v.get(choice) as Map?)?['title'] ?? 'Своя преамбула')}',
+};
+
+/// The saved choice (`_host_preamble`), falling back to the official format
+/// when it is missing or not available in the current mode.
+String hostChoice({bool public = false}) {
+  final saved = v.get('_host_preamble');
+  return saved is String && hostChoices(public: public).contains(saved)
+      ? saved
+      : hostOfficial;
+}
+
+void openHostText(String choice, int formatLine, {bool public = false}) {
+  if (choice == hostOfficial) {
+    openGroup('sample-meeting-format', start: formatLine, public: public);
+  } else if (choice == hostSpeaker) {
+    openSpeakerPreamble(public: public);
+  } else {
+    openPreamble(choice.substring('preamble:'.length));
+  }
+}
+
+/// Sharing-time presets offered in host mode. Applying one resets the shared
+/// timer (it also remembers the duration as `_timer`), unless a countdown is
+/// already running — the same rule as on the timer page.
+const hostSharePresets = [120, 180, 240, 300];
+
+bool applyHostSharePreset(int seconds) {
+  if (meetingTimer.running) {
+    return false;
+  }
+  meetingTimer.reset(seconds);
+  return true;
+}
+
+void hostMode({bool public = false}) =>
+    page('Провести собрание', () => HostMode(public: public));
+
+class HostMode extends StatefulWidget {
+  const HostMode({super.key, this.public = false});
+  final bool public;
+  @override
+  State<HostMode> createState() => _HostModeState();
+}
+
+class _HostModeState extends State<HostMode> {
+  // Session-only progress: nothing is stored in the vault, the marks live
+  // until the host leaves the screen.
+  final done = <int>{};
+  int current = 0;
+  late String choice = hostChoice(public: widget.public);
+
+  void choose(String value) {
+    setState(() => choice = value);
+    if (!widget.public) {
+      pref('_host_preamble', value);
+    }
+  }
+
+  void toggleDone(int i) {
+    setState(() {
+      if (!done.remove(i)) {
+        done.add(i);
+        current = (i + 1).clamp(0, hostStages.length - 1);
+      }
+    });
+  }
+
+  void resetProgress() => setState(() {
+    done.clear();
+    current = 0;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final allDone = done.length == hostStages.length;
+    return list([
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Преамбула собрания', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final c in hostChoices(public: widget.public))
+                    ChoiceChip(
+                      label: Text(hostChoiceLabel(c)),
+                      selected: choice == c,
+                      onSelected: (_) => choose(c),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                choice == hostOfficial
+                    ? 'Текст ведущего на каждом этапе открывается с нужного места официального формата.'
+                    : 'Кнопка «Преамбула» на каждом этапе открывает выбранный текст целиком.',
+                style: theme.textTheme.bodySmall,
+              ),
+              const Divider(height: 28),
+              ListenableBuilder(
+                listenable: meetingTimer,
+                builder: (context, _) {
+                  final t = meetingTimer;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Время высказывания',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final n in hostSharePresets)
+                            ChoiceChip(
+                              label: Text(durationLabel(n)),
+                              selected: n == t.total,
+                              onSelected: t.running
+                                  ? null
+                                  : (_) => applyHostSharePreset(n),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        t.running
+                            ? 'Таймер уже идёт. Другое время можно выбрать, когда он остановится.'
+                            : 'Кнопка «Таймер» на этапе высказываний начнёт отсчёт с этого времени.',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(6, 14, 0, 0),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Пройдено ${done.length} из ${hostStages.length}',
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            TextButton(
+              onPressed: done.isEmpty ? null : resetProgress,
+              child: const Text('Сбросить отметки'),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(left: 6),
+        child: Text(
+          'Отметки этапов живут только до выхода с экрана.',
+          style: theme.textTheme.bodySmall,
+        ),
+      ),
+      const SizedBox(height: 8),
+      for (final (i, s) in hostStages.indexed)
+        Card(
+          color: i == current ? scheme.secondaryContainer : null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 8, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ListTile(
+                  leading: IconButton(
+                    tooltip: done.contains(i)
+                        ? 'Отметить не пройденным'
+                        : 'Отметить пройденным',
+                    onPressed: () => toggleDone(i),
+                    icon: Icon(
+                      done.contains(i)
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                      color: done.contains(i) ? scheme.primary : null,
+                    ),
+                  ),
+                  title: Text('${i + 1}. ${s.title}'),
+                  subtitle: Text(s.hint),
+                  onTap: () => setState(() => current = i),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed: () => openHostText(
+                          choice,
+                          s.formatLine,
+                          public: widget.public,
+                        ),
+                        icon: const Icon(
+                          Icons.record_voice_over_outlined,
+                          size: 18,
+                        ),
+                        label: Text(
+                          choice == hostOfficial
+                              ? 'Текст ведущего'
+                              : 'Преамбула',
+                        ),
+                      ),
+                      for (final (label, icon, open) in s.actions)
+                        if (!(widget.public && label == 'Личный блокнот'))
+                          OutlinedButton.icon(
+                            onPressed: () => open(widget.public),
+                            icon: Icon(icon, size: 18),
+                            label: Text(label),
+                          ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      if (allDone)
+        Card(
+          color: scheme.primaryContainer,
+          child: const Padding(
+            padding: EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Text('Все этапы пройдены.', textAlign: TextAlign.center),
+                SizedBox(height: 4),
+                Text(
+                  'Возвращайтесь! Программа работает!',
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+    ]);
+  }
+}

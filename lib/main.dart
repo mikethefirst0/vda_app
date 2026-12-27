@@ -59,6 +59,7 @@ part 'book_transfer.dart';
 part 'shortcuts.dart';
 part 'search.dart';
 part 'welcome.dart';
+part 'host_mode.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;

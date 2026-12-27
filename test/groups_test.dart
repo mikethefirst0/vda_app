@@ -35,6 +35,18 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     await t.pumpAndSettle();
     Future<void> tap(String s) async {
+      if (find.text(s).evaluate().isEmpty) {
+        // Lazily built list: jump back to the top and search downwards.
+        await t.drag(find.byType(ListView).first, const Offset(0, 2000));
+        await t.pumpAndSettle();
+        await t.scrollUntilVisible(
+          find.text(s),
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+      await t.ensureVisible(find.text(s));
+      await t.pumpAndSettle();
       await t.tap(find.text(s));
       await t.pumpAndSettle();
     }
@@ -85,6 +97,18 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     await t.pumpAndSettle();
     Future<void> tap(String s) async {
+      if (find.text(s).evaluate().isEmpty) {
+        // Lazily built list: jump back to the top and search downwards.
+        await t.drag(find.byType(ListView).first, const Offset(0, 2000));
+        await t.pumpAndSettle();
+        await t.scrollUntilVisible(
+          find.text(s),
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+      await t.ensureVisible(find.text(s));
+      await t.pumpAndSettle();
       await t.tap(find.text(s));
       await t.pumpAndSettle();
     }

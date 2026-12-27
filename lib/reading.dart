@@ -951,6 +951,13 @@ Widget meetingText(String key, bool public, {String? label, String? hint}) =>
       ),
     );
 Widget resources({bool public = false}) => list([
+  tile(
+    'Провести собрание',
+    () => hostMode(public: public),
+    sub: 'Этапы по официальному формату: тексты ведущего и таймер',
+    icon: Icons.playlist_play_rounded,
+  ),
+  const Divider(height: 28, thickness: 1.5),
   head('В начале собрания'),
   meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
   meetingText('the_problem', public),
