@@ -62,7 +62,7 @@ class WeekStats {
   List<MapEntry<String, List<String>>> get feelings => ranked(entries, moods);
   List<MapEntry<String, List<String>>> get themes => ranked(entries, topics);
   List<MapEntry<String, List<String>>> get kinds =>
-      ranked(entries, (id) => [entryTitleLabel(id)]);
+      ranked(entries, (id) => [entryTitleLabel(id)], keepCase: true);
   bool get empty => entries.isEmpty && answers == 0 && notes.isEmpty;
 }
 
@@ -83,14 +83,17 @@ class _WeekReviewState extends State<WeekReview> {
     final peak = stats.perDay.fold<int>(1, math.max);
     final current = start == weekStart(DateTime.now());
     final record = 'review:${start.microsecondsSinceEpoch}';
-    Widget chips(List<MapEntry<String, List<String>>> items) => Wrap(
+    Widget chips(
+      List<MapEntry<String, List<String>>> items, {
+      String Function(String)? label,
+    }) => Wrap(
       spacing: 6,
       runSpacing: 2,
       children: [
         for (final e in items.take(8))
           Chip(
             visualDensity: VisualDensity.compact,
-            label: Text('${e.key} • ${e.value.length}'),
+            label: Text('${label?.call(e.key) ?? e.key} • ${e.value.length}'),
           ),
       ],
     );
@@ -164,11 +167,11 @@ class _WeekReviewState extends State<WeekReview> {
         ),
         if (stats.feelings.isNotEmpty) ...[
           head(L.reviewFeelings),
-          chips(stats.feelings),
+          chips(stats.feelings, label: feelingWordLabel),
         ],
         if (stats.themes.isNotEmpty) ...[
           head(L.reviewThemes),
-          chips(stats.themes),
+          chips(stats.themes, label: topicLabel),
         ],
         if (stats.kinds.isNotEmpty) ...[
           head(L.titlePractices),

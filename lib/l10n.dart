@@ -543,6 +543,17 @@ String feelingWordLabel(String word) {
   };
 }
 
+/// Display label of a situation tag picked in the journal editor; canonical
+/// tags stay Russian in storage, custom tags come back as typed.
+String topicLabel(String word) {
+  if (!_isEn) {
+    return word;
+  }
+  final lower = word.toLowerCase();
+  final i = topicOptions.indexWhere((t) => t.toLowerCase() == lower);
+  return i < 0 ? word : topicOptionsUi[i];
+}
+
 /// Display title of a built-in group text; stored ids and the Russian ACA
 /// text bodies stay unchanged.
 String groupTitleLabel(String id) => switch (id) {

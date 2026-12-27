@@ -128,15 +128,21 @@ Iterable<String> moods(String id) {
 Set<String> topics(String id) => Set<String>.from(v.get(id)?['_topics'] ?? []);
 List<MapEntry<String, List<String>>> ranked(
   Iterable<String> ids,
-  Iterable<String> Function(String) read,
-) {
+  Iterable<String> Function(String) read, {
+  bool keepCase = false,
+}) {
   final result = <String, List<String>>{};
   for (final id in ids) {
-    for (final term in read(id).map((s) => s.trim().toLowerCase()).toSet()) {
-      if (term.isEmpty) {
-        continue;
-      }
-      final label = term.substring(0, 1).toUpperCase() + term.substring(1);
+    final words = read(id).map((s) => s.trim()).where((s) => s.isNotEmpty);
+    // Free-form words merge case-insensitively and are shown capitalised;
+    // ready-made titles keep their exact spelling.
+    final terms = keepCase
+        ? words.toSet()
+        : words.map((s) => s.toLowerCase()).toSet();
+    for (final term in terms) {
+      final label = keepCase
+          ? term
+          : term.substring(0, 1).toUpperCase() + term.substring(1);
       (result[label] ??= []).add(id);
     }
   }
@@ -169,7 +175,10 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
       subtitle: Text(
         [
           dayNumber(entryDay(id)),
-          if (moods(id).isNotEmpty) moods(id).join(', ') else preview(id),
+          if (moods(id).isNotEmpty)
+            moods(id).map(feelingWordLabel).join(', ')
+          else
+            preview(id),
         ].join(' • '),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
@@ -181,8 +190,9 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
     String title,
     List<String> ids,
     Iterable<String> Function(String) read,
-    String empty,
-  ) {
+    String empty, {
+    String Function(String)? label,
+  }) {
     final rows = ranked(ids, read);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -192,7 +202,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
         for (final row in rows)
           Card(
             child: ExpansionTile(
-              title: Text(row.key),
+              title: Text(label?.call(row.key) ?? row.key),
               subtitle: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: LinearProgressIndicator(
@@ -379,7 +389,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
                         backgroundColor: Color(petalColors[i]),
                       ),
                       const SizedBox(width: 4),
-                      Text(name),
+                      Text(feelingWordLabel(name)),
                     ],
                   ),
               ],
@@ -413,12 +423,14 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
           ids,
           topics,
           L.calendarSituationsEmpty,
+          label: topicLabel,
         ),
         ranking(
           L.reviewFeelings,
           ids,
           moods,
           L.calendarFeelingsEmpty,
+          label: feelingWordLabel,
         ),
       ],
     ]);

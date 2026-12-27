@@ -272,7 +272,7 @@ class _PracticeTabsState extends State<PracticeTabs> {
                 Text(preview(id), maxLines: 2, overflow: TextOverflow.ellipsis),
                 if (topics(id).isNotEmpty)
                   Text(
-                    topics(id).join(' • '),
+                    topics(id).map(topicLabel).join(' • '),
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
               ],

@@ -282,7 +282,8 @@ void main() {
       expect(find.text(L.reviewTitle), findsWidgets);
       expect(find.text('Entries: 1 • days with entries: 1 of 7 • step answers: 0'), findsOneWidget);
       expect(find.text('Feelings'), findsOneWidget);
-      expect(find.text('Тревога • 1'), findsOneWidget);
+      expect(find.text('${L.feeling7} • 1'), findsOneWidget);
+      expect(find.text('Тревога • 1'), findsNothing);
       expect(find.text('Crisis entry • 1'), findsOneWidget);
       expect(find.text('Кризисная • 1'), findsNothing);
       expect(find.text(weekLabel(weekStartDay)), findsOneWidget);
