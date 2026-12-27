@@ -3,8 +3,8 @@ part of 'main.dart';
 const _reminderChannel = MethodChannel('opora/reminders');
 
 /// Labels of daily reminder slots; the index is the slot id stored in
-/// `_reminder:<slot>`. Android `DailyReminder` supports the same 0..2 range.
-const _slots = ['Чтение дня', 'Вечерняя инвентаризация', 'Итог дня'];
+/// `_reminder:<slot>`. Android `DailyReminder` supports the same 0..3 range.
+const _slots = ['Чтение дня', 'Вечерняя инвентаризация', 'Итог дня', 'Шаг дня'];
 
 /// Minute of day offered in the time picker when a slot is switched on.
 /// Slots 0 and 1 keep their fixed defaults; «Итог дня» starts at the hour
@@ -13,6 +13,7 @@ int reminderDefaultMinute(int slot) => switch (slot) {
   0 => 540,
   1 => 1260,
   2 => eveningHour() * 60,
+  3 => 600,
   _ => 540,
 };
 String timeLabel(int minute) =>
@@ -100,7 +101,8 @@ void reminders() => page(
 );
 
 class TodayPrompts extends StatefulWidget {
-  const TodayPrompts({super.key});
+  const TodayPrompts({super.key, this.onStep});
+  final VoidCallback? onStep;
   @override
   State<TodayPrompts> createState() => _TodayPromptsState();
 }
@@ -156,6 +158,8 @@ class _TodayPromptsState extends State<TodayPrompts>
                     startExercise('review');
                   } else if (i == 2) {
                     eveningPage();
+                  } else if (i == 3) {
+                    openStepFocus(onOpen: widget.onStep);
                   } else if (enabledFeeds().firstOrNull == 'Мой EPUB') {
                     readBook(2, v.get('book:2')?['dates']?[dateLabel(d)]);
                   } else if (enabledFeeds().isEmpty) {

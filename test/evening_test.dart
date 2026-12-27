@@ -333,6 +333,8 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      await t.ensureVisible(find.text('Настроить главный экран'));
+      await t.pumpAndSettle();
       await t.tap(find.text('Настроить главный экран'));
       await t.pumpAndSettle();
       final row = find.byKey(const ValueKey('home-evening'));

@@ -124,7 +124,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('В настройках напоминаний третий слот включается и выключается', (
+  testWidgets('В настройках напоминаний слоты включаются и выключаются', (
     t,
   ) async {
     pref('_evening_hour', 21);
@@ -140,8 +140,9 @@ void main() {
     expect(find.text('Чтение дня'), findsOneWidget);
     expect(find.text('Вечерняя инвентаризация'), findsOneWidget);
     expect(find.text('Итог дня'), findsOneWidget);
-    expect(find.byType(SwitchListTile), findsNWidgets(3));
-    expect(find.text('Выключено'), findsNWidgets(3));
+    expect(find.text('Шаг дня'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsNWidgets(4));
+    expect(find.text('Выключено'), findsNWidgets(4));
     final tile = find.widgetWithText(SwitchListTile, 'Итог дня');
     await t.ensureVisible(tile);
     await t.pumpAndSettle();
@@ -159,7 +160,8 @@ void main() {
     expect(v.get('_reminder:2'), -1);
     expect(v.get('_reminder:0'), isNull);
     expect(v.get('_reminder:1'), isNull);
-    expect(find.text('Выключено'), findsNWidgets(3));
+    expect(v.get('_reminder:3'), isNull);
+    expect(find.text('Выключено'), findsNWidgets(4));
   });
 
   testWidgets('Из настроек «Итог дня» открывается список напоминаний', (
@@ -231,6 +233,35 @@ void main() {
     await t.pumpAndSettle();
     expect(v.get('_seen:1'), dayNumber(DateTime.now()));
     expect(find.byType(TextField), findsWidgets);
+  });
+
+  test('«Шаг дня» — четвёртый слот с временем 10:00 по умолчанию', () {
+    final now = DateTime(2026, 12, 27, 10);
+    expect(reminderDefaultMinute(3), 10 * 60);
+    expect(isDue(3, now), isFalse);
+    pref('_reminder:3', 600);
+    expect(isDue(3, now.subtract(const Duration(minutes: 1))), isFalse);
+    expect(isDue(3, now), isTrue);
+    pref('_seen:3', dayNumber(now));
+    expect(isDue(3, now), isFalse);
+    expect(isDue(3, DateTime(2026, 12, 28, 10)), isTrue);
+    final exported = v.export(true).keys;
+    expect(exported, isNot(contains('_reminder:3')));
+    expect(exported, isNot(contains('_seen:3')));
+  });
+
+  testWidgets('Напоминание «Шаг дня» открывает вопрос шага', (t) async {
+    pref('_reminder:3', 0);
+    pref('pool:first:1', [
+      {'key': 'q1', 'text': 'Вопрос дня'},
+    ]);
+    await pumpPrompts(t);
+    expect(find.text('Шаг дня'), findsOneWidget);
+    await t.tap(find.text('Шаг дня'));
+    await t.pumpAndSettle();
+    expect(find.text('Шаг 1 • вопрос 1'), findsOneWidget);
+    expect(find.text('Вопрос дня'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
   });
 
   testWidgets('Напоминание «Чтение дня» открывает свой EPUB', (t) async {

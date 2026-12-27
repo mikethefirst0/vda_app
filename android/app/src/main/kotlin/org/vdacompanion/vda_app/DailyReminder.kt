@@ -29,9 +29,9 @@ class DailyReminder : BroadcastReceiver() {
     companion object {
         private const val CHANNEL = "personal_time"
         private const val ACTION = "org.vdacompanion.vda_app.DAILY"
-        // Slots: 0 — daily reading, 1 — evening inventory, 2 — evening summary.
-        // Must match `_slots` in lib/reminders.dart.
-        private const val SLOT_COUNT = 3
+        // Slots: 0 — daily reading, 1 — evening inventory, 2 — evening summary,
+        // 3 — step of the day. Must match `_slots` in lib/reminders.dart.
+        private const val SLOT_COUNT = 4
         private fun prefs(c: Context) = c.getSharedPreferences("opora_times", Context.MODE_PRIVATE)
         private fun manager(c: Context) = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 

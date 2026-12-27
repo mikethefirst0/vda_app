@@ -34,6 +34,7 @@ part 'group_reader.dart';
 part 'reader_ui.dart';
 part 'work.dart';
 part 'weeks.dart';
+part 'step_day.dart';
 part 'parts.dart';
 part 'home_blocks.dart';
 part 'week_review.dart';

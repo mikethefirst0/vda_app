@@ -132,9 +132,18 @@ class DailyReminderTest {
     }
 
     @Test
+    fun configureSlotThreeStoresMinuteAndSchedulesAlarm() {
+        DailyReminder.configure(app, 3, 600)
+        assertEquals(600, prefs().getInt("slot3", -1))
+        assertEquals(listOf(3), alarmSlots())
+        val alarm = shadowOf(am).scheduledAlarms.single()
+        assertTrue(alarm.triggerAtTime > System.currentTimeMillis())
+    }
+
+    @Test
     fun configureRejectsUnknownSlots() {
         assertThrows(IllegalArgumentException::class.java) {
-            DailyReminder.configure(app, 3, 600)
+            DailyReminder.configure(app, 4, 600)
         }
         assertThrows(IllegalArgumentException::class.java) {
             DailyReminder.configure(app, -1, 600)
@@ -148,9 +157,9 @@ class DailyReminderTest {
             app,
             Intent(app, DailyReminder::class.java)
                 .setAction("org.vdacompanion.vda_app.DAILY")
-                .putExtra("slot", 3)
+                .putExtra("slot", 4)
         )
         assertTrue(shadowOf(am).scheduledAlarms.isEmpty())
-        assertNull(shadowOf(nm).getNotification(323))
+        assertNull(shadowOf(nm).getNotification(324))
     }
 }
