@@ -59,6 +59,7 @@ part 'book_transfer.dart';
 part 'shortcuts.dart';
 part 'search.dart';
 part 'welcome.dart';
+part 'privacy.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -596,6 +597,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (locked) {
       unlockGate ??= Completer<void>();
     }
+    listenPreview();
     meetingTimer.init();
     listenShortcuts(() => locked);
     if (!locked && needsWelcome()) {
@@ -608,6 +610,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    stopPreview();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

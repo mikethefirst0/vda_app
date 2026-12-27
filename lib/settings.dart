@@ -67,6 +67,15 @@ void settings() {
             value: v.get(e.key) == true,
             onChanged: (x) => v.put(e.key, x),
           ),
+        if (previewSupported)
+          SwitchListTile(
+            title: const Text('Скрывать экран в недавних'),
+            subtitle: const Text(
+              'В списке открытых приложений не видно записей. На Android 12 и более ранних версиях также запрещает снимки экрана.',
+            ),
+            value: hidePreview,
+            onChanged: (x) => v.put('_hide_preview', x, history: false),
+          ),
         head('Резервная копия'),
         const Text(
           'Включает книги, записи и историю, но не настройки. Храните файл отдельно от ключа. Восстановление объединяет данные.',

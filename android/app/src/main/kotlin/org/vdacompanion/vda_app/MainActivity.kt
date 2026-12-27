@@ -31,6 +31,15 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        MethodChannel(engine.dartExecutor.binaryMessenger, "opora/privacy")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "hidePreview") {
+                    PrivacyWindow.apply(this, call.arguments == true)
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
         MethodChannel(engine.dartExecutor.binaryMessenger, "opora/reminders")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

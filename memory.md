@@ -188,5 +188,6 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
   - Dart: `lib/privacy.dart` syncs on start and on vault changes, only when the value changed; failures are silent to the user and retried on the next change.
   - UI: switch «Скрывать экран в недавних» in Настройки → Приватность, Android only until the iOS part lands.
   - Files: `lib/privacy.dart`, `lib/main.dart`, `lib/settings.dart`, `PrivacyWindow.kt`, `MainActivity.kt`, `test/privacy_test.dart`, `PrivacyWindowTest.kt`.
-  - Steps: [ ] core (policy, channel, native, switch, tests); [ ] iOS cover while the app is inactive, README privacy line, PR body.
+  - Core verified: analyze clean, 133 Flutter tests, 2 new Robolectric tests, debug APK builds. Not checked on a real device (recents thumbnail itself).
+  - Steps: [x] core (policy, channel, native, switch, tests); [ ] iOS cover while the app is inactive, README privacy line, PR body.
   - Non-goals: changing when the app locks, desktop window previews.
