@@ -160,6 +160,28 @@ class MainActivity : FlutterActivity() {
                     TimerNotifier.clear(this)
                     result.success(true)
                 }
+                "timerForegroundStart" -> {
+                    val started = TimerForegroundService.start(
+                        this,
+                        longArg(args, "remainingMs"),
+                        longArg(args, "totalMs"),
+                        intArg(args, "speaker")
+                    )
+                    result.success(started)
+                }
+                "timerForegroundUpdate" -> {
+                    TimerForegroundService.update(
+                        this,
+                        longArg(args, "remainingMs"),
+                        longArg(args, "totalMs"),
+                        intArg(args, "speaker")
+                    )
+                    result.success(true)
+                }
+                "timerForegroundStop" -> {
+                    TimerForegroundService.stop(this)
+                    result.success(true)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -213,6 +235,7 @@ class MainActivity : FlutterActivity() {
         if (isFinishing) {
             timerOverlay?.hide()
             TimerNotifier.clear(this)
+            TimerForegroundService.stop(this)
         }
         super.onDestroy()
     }

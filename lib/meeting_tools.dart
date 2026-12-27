@@ -193,6 +193,18 @@ class _SharingTimerState extends State<SharingTimer> {
             ),
           ),
         if (Platform.isAndroid)
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.hourglass_bottom),
+              title: Text('Отсчёт не останавливается в фоне'),
+              subtitle: Text(
+                'Пока идёт время, Android держит таймер активным и показывает '
+                'тихое уведомление «Таймер» — даже если переключатель '
+                '«Уведомления» выключен.',
+              ),
+            ),
+          ),
+        if (Platform.isAndroid)
           Card(
             child: SwitchListTile(
               title: const Text('Уведомления'),
