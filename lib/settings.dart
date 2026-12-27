@@ -1,5 +1,83 @@
 part of 'main.dart';
 
+const backupSavedKey = '_backup_at';
+
+/// Last time a backup file was saved on this device; private and never exported.
+DateTime? lastBackupAt([DateTime? now]) {
+  final raw = v.get(backupSavedKey);
+  if (raw is! int || raw <= 0) {
+    return null;
+  }
+  try {
+    final at = DateTime.fromMicrosecondsSinceEpoch(raw);
+    return at.isAfter(now ?? DateTime.now()) ? null : at;
+  } on ArgumentError {
+    return null;
+  }
+}
+
+void markBackupSaved([DateTime? now]) =>
+    pref(backupSavedKey, (now ?? DateTime.now()).microsecondsSinceEpoch);
+
+String backupSavedLabel(DateTime at, [DateTime? now]) {
+  final current = now ?? DateTime.now();
+  final days = DateTime.utc(
+    current.year,
+    current.month,
+    current.day,
+  ).difference(DateTime.utc(at.year, at.month, at.day)).inDays;
+  final day = days == 0
+      ? 'сегодня'
+      : days == 1
+      ? 'вчера'
+      : '${dateLabel(at)}${at.year == current.year ? '' : ' ${at.year}'}';
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '$day, ${two(at.hour)}:${two(at.minute)}';
+}
+
+String backupStatusLabel([DateTime? now]) {
+  final at = lastBackupAt(now);
+  return at == null
+      ? 'Копия ещё не создавалась'
+      : 'Последняя копия: ${backupSavedLabel(at, now)}';
+}
+
+void backupKeyPage(String code) => page(
+  'Ключ для этой копии',
+  () => list([
+    const Text(
+      'Файл копии сохранён. Сохраните этот ключ или фразу отдельно от файла: без них копию не открыть.',
+    ),
+    const SizedBox(height: 8),
+    SelectableText(
+      code,
+      key: const ValueKey('backup-key'),
+      minLines: 3,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        fontFamily: 'monospace',
+        fontSize: 16,
+        height: 1.5,
+      ),
+    ),
+    const SizedBox(height: 12),
+    OutlinedButton.icon(
+      key: const ValueKey('copy-backup-key'),
+      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+      onPressed: () async {
+        try {
+          await Clipboard.setData(ClipboardData(text: code));
+          say('Ключ скопирован. Буфер обмена виден другим приложениям.');
+        } catch (_) {
+          say('Не удалось скопировать. Выделите ключ вручную.');
+        }
+      },
+      icon: const Icon(Icons.copy_outlined),
+      label: const Text('Скопировать ключ'),
+    ),
+  ]),
+);
+
 /// Asks for a new app password (twice) and saves it. Returns true on success.
 Future<bool> setupLock({String? first}) async {
   final p = first ?? await ask('Новый пароль • от 8 символов', secret: true);
@@ -102,20 +180,13 @@ void settings() {
             );
             if (uri != null) {
               await afterUnlock();
-              page(
-                'Ключ для этой копии',
-                () => list([
-                  const Text(
-                    'Сохраните отдельно. Подойдёт или этот ключ, или фраза.',
-                  ),
-                  SelectableText(code),
-                ]),
-              );
+              markBackupSaved();
+              backupKeyPage(code);
             }
           } catch (_) {
             say('Копия не сохранена');
           }
-        }),
+        }, sub: backupStatusLabel()),
         for (final code in [false, true])
           tile(
             code ? 'Восстановить по ключу' : 'Восстановить по фразе',
