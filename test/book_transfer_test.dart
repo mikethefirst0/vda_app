@@ -39,6 +39,53 @@ void main() {
     );
   });
 
+  test('Поиск на ЛитРес и чистое имя файла EPUB', () {
+    final url = Uri.parse(litresSearchUrl('ВДА ежедневник'));
+    expect(url.scheme, 'https');
+    expect(url.host, 'www.litres.ru');
+    expect(url.path, '/search/');
+    expect(url.queryParameters['q'], 'ВДА ежедневник');
+    expect(litresUrl, 'https://www.litres.ru/');
+
+    expect(
+      cleanEpubName('  Мой_роман.epub  ', {'title': 'Роман'}),
+      'Мой роман',
+    );
+    expect(cleanEpubName('My   Book.EPUB', {'title': 'Роман'}), 'My Book');
+    expect(cleanEpubName('.epub', {'title': ' Роман '}), 'Роман');
+    expect(cleanEpubName('.epub', {'title': 'EPUB'}), 'Книга');
+    expect(cleanEpubName('___', {'title': ''}), 'Книга');
+  });
+
+  test('Название книги: штатные имена, своё имя и запасной вариант', () {
+    expect(bookTitle(0), 'Большая красная книга');
+    expect(bookTitle(3), 'Путеводитель по любящему родителю');
+    expect(bookTitle(4), 'Книга 1');
+    expect(bookTitle(-1, {}), 'Книга');
+
+    pref('book:4', {'name': '  Мой роман  '});
+    expect(bookTitle(4), 'Мой роман');
+
+    pref('book:5', {'title': ' Роман '});
+    expect(bookTitle(5), 'Роман');
+
+    pref('book:5', {'name': ' ', 'title': 'EPUB'});
+    expect(bookTitle(5), 'Книга 2');
+    expect(bookTitle(5, {'title': 'EPUB'}), 'Книга 2');
+    expect(bookTitle(5, {'title': 'Роман'}), 'Роман');
+  });
+
+  test('Слоты книг: штатные, дополнительные и некорректные ключи', () {
+    pref('book:0', {'title': 'Красная книга'});
+    pref('book:4', {'name': 'Мой роман'});
+    pref('book:7', 'не книга');
+    pref('book:-1', {'title': 'Мимо'});
+    pref('book:abc', {'title': 'Мимо'});
+    pref('note:4', {'title': 'Не книга'});
+    expect(savedBookSlots(), [0, 4]);
+    expect(extraBookSlots(), [4]);
+  });
+
   test('Пакетный импорт распределяет книги, заменяет и пропускает дубли', () {
     final existing = <int, Map<String, dynamic>>{
       0: {'id': 'red-old', 'title': 'Большая красная книга'},
