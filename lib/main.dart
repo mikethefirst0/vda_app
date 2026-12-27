@@ -346,7 +346,7 @@ void edit(
                 data['guided'] = guided = x;
                 change();
               }),
-              title: const Text('Ответ по схеме'),
+              title: Text(L.stepGuidedAnswer),
             ),
           for (final (i, f) in fields.indexed)
             if (!answer || i == 0 || guided) ...[

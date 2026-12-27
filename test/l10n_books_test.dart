@@ -465,7 +465,8 @@ void main() {
       expect(marginOptionLabel('Обычные'), 'Normal');
       expect(marginOptionLabel('Широкие'), 'Wide');
       expect(fieldLabel('Комментарий'), 'Comment');
-      expect(fieldLabel('Ситуация'), 'Ситуация');
+      expect(fieldLabel('Ситуация'), 'Situation');
+      expect(fieldLabel('Другое поле'), 'Другое поле');
       expect(
         L.readerSectionOf(1, 2, '5 min left'),
         'Section 1 of 2 · 5 min left',

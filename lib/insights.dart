@@ -17,6 +17,24 @@ String entryTitle(String id) {
   return practiceNames[p.first]!;
 }
 
+/// Display title of a journal entry in the current UI language.
+String entryTitleLabel(String id) {
+  final p = id.split(':');
+  if (p.first == 'tool') {
+    return stepExercises[p[1]]?.$2 ?? L.practiceFullInventoryTitle;
+  }
+  if (p.first == 'meeting') {
+    return L.entryMeetingNote;
+  }
+  if (p.first == 'parent') {
+    final n = int.tryParse(p[1]);
+    if (n != null && n >= 0 && n < parentStages.length) {
+      return practiceTitleLabel(pathLabels[n]);
+    }
+  }
+  return practiceTitleLabel(entryTitle(id));
+}
+
 void reopenEntry(String id) {
   final p = id.split(':'), kind = p.first;
   if (kind == 'meeting') {

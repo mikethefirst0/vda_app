@@ -480,7 +480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'The English version is being translated step by step: navigation, the welcome tour, Settings, Appearance, the Today tab and the Books tab (library, book transfer and reader) are already in English; the other sections will follow.';
+      'The English version is being translated step by step: navigation, the welcome tour, Settings, Appearance, the Today tab, the Books tab (library, book transfer and reader) and the Steps tab (steps and week plan, tools, calming cards, week review, inner parts, search) are already in English; the other sections will follow.';
 
   @override
   String get homeBuilderTitle => 'Home screen';
@@ -1321,4 +1321,1222 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldComment => 'Comment';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchHint => 'Search entries, quotes and books';
+
+  @override
+  String get searchEmpty => 'Nothing found';
+
+  @override
+  String get searchPrompt =>
+      'Type at least two letters. Search runs only on this device.';
+
+  @override
+  String get searchGroupEntries => 'Entries';
+
+  @override
+  String get searchGroupQuotes => 'Quotes and notes';
+
+  @override
+  String get searchGroupPreambles => 'Preambles';
+
+  @override
+  String get searchGroupBooks => 'Books';
+
+  @override
+  String get searchFragment => 'Fragment';
+
+  @override
+  String get searchPreamble => 'Preamble';
+
+  @override
+  String get calmTitle => 'Calming cards';
+
+  @override
+  String get calmOwnCard => 'My card';
+
+  @override
+  String get calmRemoveConfirm => 'Remove this card?';
+
+  @override
+  String get calmRemove => 'Remove';
+
+  @override
+  String get calmPrev => 'Previous card';
+
+  @override
+  String get calmNext => 'Next card';
+
+  @override
+  String calmCounter(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get calmChipPeers => 'Fellows';
+
+  @override
+  String get calmChipOwn => 'My own card';
+
+  @override
+  String get calmOwnPrompt => 'What helps me personally';
+
+  @override
+  String get calmFooter => 'Short tips, not medical help.';
+
+  @override
+  String get calmBreathTitle => 'Exhale longer than inhale';
+
+  @override
+  String get calmBreathBody =>
+      'Breathe in through your nose for four counts. Breathe out through your mouth for six. Repeat five times. You can let your shoulders drop.';
+
+  @override
+  String get calmFiveTitle => 'Five anchors around you';
+
+  @override
+  String get calmFiveBody =>
+      'Silently name five things you can see. Four sounds. Three sensations in your body. Two smells. One taste.';
+
+  @override
+  String get calmFeetTitle => 'Feet on the floor';
+
+  @override
+  String get calmFeetBody =>
+      'Put both feet on the floor. Feel the floor holding you. Press lightly with your heels and release.';
+
+  @override
+  String get calmHereTitle => 'Where I am and how old I am';
+
+  @override
+  String get calmHereBody =>
+      'Say today\'s date, where you are and how old you are. What came up may have happened long ago. Now you are an adult and you can choose.';
+
+  @override
+  String get calmParentTitle => 'Words of a loving parent';
+
+  @override
+  String get calmParentBody =>
+      'I am with you. You do not have to cope alone. This feeling is strong, and it will pass. Feeling this is not shameful.';
+
+  @override
+  String get calmWaterTitle => 'Cool water';
+
+  @override
+  String get calmWaterBody =>
+      'Wash your face with cool water or hold your hands under the tap for half a minute. Notice the temperature and the feeling on your skin.';
+
+  @override
+  String get calmWaitTitle => 'Do not decide right now';
+
+  @override
+  String get calmWaitBody =>
+      'An important decision can wait twenty minutes. Drink some water, take a walk, breathe. Then come back to the question.';
+
+  @override
+  String get calmHelpTitle => 'Ask for help';
+
+  @override
+  String get calmHelpBody =>
+      'Text or call someone you trust. You can start with one sentence: “I am having a hard time right now, can you stay in touch?”';
+
+  @override
+  String get reviewTitle => 'Week in review';
+
+  @override
+  String get reviewPrev => 'Previous week';
+
+  @override
+  String get reviewNext => 'Next week';
+
+  @override
+  String get reviewEmpty =>
+      'No entries this week. This is not a judgement: the review simply gathers what is already written.';
+
+  @override
+  String reviewSummary(int entries, int days, int answers) {
+    return 'Entries: $entries • days with entries: $days of 7 • step answers: $answers';
+  }
+
+  @override
+  String get reviewFeelings => 'Feelings';
+
+  @override
+  String get reviewThemes => 'Situation tags';
+
+  @override
+  String get reviewNotes => 'Weekly step summaries';
+
+  @override
+  String get reviewTile => 'What I notice';
+
+  @override
+  String get reviewCalendar => 'Feelings calendar';
+
+  @override
+  String get reviewFooter =>
+      'Counting happens on this device. No causes or diagnoses are assumed.';
+
+  @override
+  String get weekdayMon => 'Mon';
+
+  @override
+  String get weekdayTue => 'Tue';
+
+  @override
+  String get weekdayWed => 'Wed';
+
+  @override
+  String get weekdayThu => 'Thu';
+
+  @override
+  String get weekdayFri => 'Fri';
+
+  @override
+  String get weekdaySat => 'Sat';
+
+  @override
+  String get weekdaySun => 'Sun';
+
+  @override
+  String get fieldAnswer => 'Answer';
+
+  @override
+  String get fieldEntry => 'Entry';
+
+  @override
+  String get fieldSituation => 'Situation';
+
+  @override
+  String get fieldMyFeelings => 'My feelings';
+
+  @override
+  String get fieldThoughts => 'Thoughts';
+
+  @override
+  String get fieldInnerCritic => 'Inner Critic';
+
+  @override
+  String get fieldLovingParent => 'Loving parent';
+
+  @override
+  String get fieldWhatCanIDo => 'What I can do';
+
+  @override
+  String get fieldReviewRepeated => 'What kept coming up';
+
+  @override
+  String get fieldReviewHelped => 'What helped';
+
+  @override
+  String get fieldReviewNext => 'What I will take into next week';
+
+  @override
+  String get fieldWeekNoteLearned => 'What I learned this week';
+
+  @override
+  String get fieldWeekNoteNext => 'What I take with me';
+
+  @override
+  String get fieldPartWhen => 'When it shows up';
+
+  @override
+  String get fieldPartFeels => 'What it feels';
+
+  @override
+  String get fieldPartProtects => 'What it protects from';
+
+  @override
+  String get fieldPartNeeds => 'What it needs from me';
+
+  @override
+  String get partsTitle => 'Inner parts';
+
+  @override
+  String get partsIntro =>
+      'Tap a part to talk with it as a loving parent. This is an original practice, not ACA literature.';
+
+  @override
+  String get partsAdd => 'Add a part';
+
+  @override
+  String get partsAddSub => 'For example: Controller, Rescuer';
+
+  @override
+  String get partsNamePrompt => 'Name of the part';
+
+  @override
+  String get partsExists => 'This part already exists';
+
+  @override
+  String get partsKid => 'Inner child';
+
+  @override
+  String get partsTeen => 'Inner teen';
+
+  @override
+  String get partsCritic => 'Inner Critic';
+
+  @override
+  String get partsParent => 'Loving parent';
+
+  @override
+  String get partsOpener1 => 'I am here. What are you feeling right now?';
+
+  @override
+  String get partsOpener2 => 'What are you afraid of?';
+
+  @override
+  String get partsOpener3 => 'What do you need right now?';
+
+  @override
+  String get partsOpener4 => 'Thank you for looking after me.';
+
+  @override
+  String get partsAbout => 'About this part';
+
+  @override
+  String get partsAboutSub =>
+      'When it shows up, what it feels, what it protects from';
+
+  @override
+  String get partsQuestions => 'Questions to write on';
+
+  @override
+  String partsPast(int n) {
+    return 'Past dialogues • $n';
+  }
+
+  @override
+  String get partsRemoveConfirm =>
+      'Remove this part from the map? Dialogues stay in the journal.';
+
+  @override
+  String get partsRemove => 'Remove from map';
+
+  @override
+  String partsSpeaks(String name) {
+    return 'Speaking: $name';
+  }
+
+  @override
+  String get partsSend => 'Add a line';
+
+  @override
+  String get stepAlreadyAdded => 'Already added';
+
+  @override
+  String stepAdded(String unit) {
+    return 'Added • $unit';
+  }
+
+  @override
+  String get stepLoadGuideFirst =>
+      'First load the guide in the Books tab or add questions manually';
+
+  @override
+  String get stepLoadWorkbookFirst =>
+      'First load the Yellow Workbook or add questions manually';
+
+  @override
+  String stepItemsTitle(String unit) {
+    return 'Items • $unit';
+  }
+
+  @override
+  String get stepItemsIntro =>
+      'Check how the text was recognised. Tick the items of your step in book order. A single paragraph can be added from the reader.';
+
+  @override
+  String stepAddCount(int n) {
+    return 'Add: $n';
+  }
+
+  @override
+  String meetingSmallGroup(String unit) {
+    return 'Small group • $unit';
+  }
+
+  @override
+  String get meetingReadyToRead => 'What I am ready to read';
+
+  @override
+  String get meetingNoteSub =>
+      'Write down a thought from the group • tags and quotes';
+
+  @override
+  String get meetingAllSheet => 'Shared sheet';
+
+  @override
+  String get meetingHideAnswers => 'Hide answers';
+
+  @override
+  String stepItemN(int n) {
+    return 'Item $n';
+  }
+
+  @override
+  String get meetingAnswerOrAdd => 'Answer or add';
+
+  @override
+  String get meetingAfterTitle => 'Note after the meeting';
+
+  @override
+  String get meetingAfterPage => 'After the meeting';
+
+  @override
+  String get meetingAfterResonated => 'What resonated';
+
+  @override
+  String get meetingAfterTry => 'What I want to try';
+
+  @override
+  String get stepItemTextPrompt => 'Text of the item';
+
+  @override
+  String get stepPickGuideQuestions => 'Pick questions from the guide';
+
+  @override
+  String get stepPickWorkbook => 'Split the Yellow Workbook items';
+
+  @override
+  String get stepAddQuestionManual => 'Add a question manually';
+
+  @override
+  String get stepAddOwnTopic => 'Add my own topic';
+
+  @override
+  String get stepTopicName => 'Topic name';
+
+  @override
+  String stepCheckQueue(int n) {
+    return 'Check the queue • $n';
+  }
+
+  @override
+  String get stepQueueTitle => 'Queue';
+
+  @override
+  String get stepEditOrClear => 'Edit, or clear the field to delete';
+
+  @override
+  String get stepPrompt1 => 'What can I no longer control?';
+
+  @override
+  String get stepPrompt2 => 'Where do I find support?';
+
+  @override
+  String get stepPrompt3 => 'What choice can I make today?';
+
+  @override
+  String get stepPrompt4 => 'What do I notice in my family history?';
+
+  @override
+  String get stepPrompt5 => 'Who is it safe to share with?';
+
+  @override
+  String get stepPrompt6 => 'What protection do I no longer need?';
+
+  @override
+  String get stepPrompt7 => 'What help do I want to ask for?';
+
+  @override
+  String get stepPrompt8 => 'What harm have I caused, and what am I ready for?';
+
+  @override
+  String get stepPrompt9 =>
+      'How can I repair the consequences without causing new harm?';
+
+  @override
+  String get stepPrompt10 => 'What needs attention today?';
+
+  @override
+  String get stepPrompt11 => 'What helps me pause and listen?';
+
+  @override
+  String get stepPrompt12 => 'What can I share while respecting boundaries?';
+
+  @override
+  String get stepRoundsTitle => 'Continue or start over';
+
+  @override
+  String get stepNewRound => 'New round';
+
+  @override
+  String get stepRoundName => 'Round name';
+
+  @override
+  String stepWeekOf(int n, int total) {
+    return 'Week $n of $total';
+  }
+
+  @override
+  String get stepPlanButton => 'Plan';
+
+  @override
+  String stepAnswersLine(int done, int total) {
+    return 'Answers: $done of $total';
+  }
+
+  @override
+  String stepAnswersOverall(int filled, int total) {
+    return ' • $filled of $total overall';
+  }
+
+  @override
+  String get meetingReadAtMeeting => 'Read at the meeting';
+
+  @override
+  String stepWeekDoneNext(int n) {
+    return 'Week complete • on to week $n';
+  }
+
+  @override
+  String stepGoToWeek(int n) {
+    return 'Go to week $n';
+  }
+
+  @override
+  String get stepAddOwnQuestion => 'Add my own question';
+
+  @override
+  String get stepParentPractices => 'Loving parent practices';
+
+  @override
+  String stepToolsTitle(int n) {
+    return 'Step $n tools';
+  }
+
+  @override
+  String get stepFamilyEx1 => 'Exercise 1 • family tree';
+
+  @override
+  String get stepWorkbookForms => 'Exercises and tables from the workbook';
+
+  @override
+  String get stepFamilyTree => 'Family tree';
+
+  @override
+  String get stepResentments => 'Resentment inventory';
+
+  @override
+  String get stepAmends => 'Harm and amends';
+
+  @override
+  String get stepEveningReview => 'Evening review';
+
+  @override
+  String get stepEveningQ1 => 'What am I grateful to myself for?';
+
+  @override
+  String get stepEveningQ2 => 'Where was it hard for me?';
+
+  @override
+  String get stepEveningQ3 => 'What can I put right tomorrow?';
+
+  @override
+  String stepMyAnswers(String unit) {
+    return 'My answers • $unit';
+  }
+
+  @override
+  String get stepMyAnswersSub => 'Everything week by week, read only';
+
+  @override
+  String get stepSetupQuestions => 'Set up questions';
+
+  @override
+  String get stepMaterials => 'Step materials';
+
+  @override
+  String get stepMaterialsShort => 'Materials';
+
+  @override
+  String get stepParentMaterials => 'Loving parent materials';
+
+  @override
+  String get stepReflections => 'My reflections';
+
+  @override
+  String get stepAuthorPrompt => 'Original prompt';
+
+  @override
+  String get stepReflectionHint => 'For reflection • original prompt';
+
+  @override
+  String get stepMyAnswerHint => 'My answer';
+
+  @override
+  String get stepExpandAnswer => 'Expand answer';
+
+  @override
+  String get stepGuidedAnswer => 'Guided answer';
+
+  @override
+  String get stepUntitled => 'Untitled';
+
+  @override
+  String get kitLimitsTitle => 'What is within my power';
+
+  @override
+  String get kitLimitsQ1 => 'What happened';
+
+  @override
+  String get kitLimitsQ2 => 'What I cannot influence';
+
+  @override
+  String get kitLimitsQ3 => 'What I can do today';
+
+  @override
+  String get kitLimitsQ4 => 'Who I can turn to';
+
+  @override
+  String get kitSupportTitle => 'List of supports';
+
+  @override
+  String get kitSupportQ1 => 'Who or what helps me return to clarity';
+
+  @override
+  String get kitSupportQ2 => 'What help is hard for me to accept';
+
+  @override
+  String get kitSupportQ3 => 'How I will ask for support';
+
+  @override
+  String get kitChoiceTitle => 'Letting go of control';
+
+  @override
+  String get kitChoiceQ1 => 'What I am trying to control';
+
+  @override
+  String get kitChoiceQ2 =>
+      'What I am ready to entrust to a Higher Power as I understand it';
+
+  @override
+  String get kitChoiceQ3 => 'What step stays with me';
+
+  @override
+  String get kitFearTitle => 'Fear inventory';
+
+  @override
+  String get kitFearQ1 => 'What I am afraid of';
+
+  @override
+  String get kitFearQ2 => 'What I know for sure';
+
+  @override
+  String get kitFearQ3 => 'What I am assuming';
+
+  @override
+  String get kitFearQ4 => 'What will help me take care of myself';
+
+  @override
+  String get kitShareTitle => 'Preparing for a conversation';
+
+  @override
+  String get kitShareQ1 => 'Who it is safe to talk to';
+
+  @override
+  String get kitShareQ2 => 'What I want to share';
+
+  @override
+  String get kitShareQ3 => 'What I am not ready to talk about yet';
+
+  @override
+  String get kitShareQ4 =>
+      'How I will take care of myself after the conversation';
+
+  @override
+  String get kitPatternsTitle => 'Survival trait and its cost';
+
+  @override
+  String get kitPatternsQ1 => 'Which trait showed up';
+
+  @override
+  String get kitPatternsQ2 => 'How it protected me before';
+
+  @override
+  String get kitPatternsQ3 => 'How it gets in the way now';
+
+  @override
+  String get kitPatternsQ4 => 'What I want to try instead';
+
+  @override
+  String get kitRequestTitle => 'My request for help';
+
+  @override
+  String get kitRequestQ1 => 'What is hard for me to handle';
+
+  @override
+  String get kitRequestQ2 => 'What I want to ask for';
+
+  @override
+  String get kitRequestQ3 => 'How I will notice even a small change';
+
+  @override
+  String get kitReadyTitle => 'Readiness list';
+
+  @override
+  String get kitReadyQ1 => 'Alias or initials';
+
+  @override
+  String get kitReadyQ2 => 'What harm I caused';
+
+  @override
+  String get kitReadyQ3 => 'What I am ready for now';
+
+  @override
+  String get kitReadyQ4 => 'What to discuss before acting';
+
+  @override
+  String get kitSafeTitle => 'Check before making amends';
+
+  @override
+  String get kitSafeQ1 => 'What I want to put right';
+
+  @override
+  String get kitSafeQ2 => 'Who the contact could harm';
+
+  @override
+  String get kitSafeQ3 => 'What safe alternative there is';
+
+  @override
+  String get kitSafeQ4 => 'What I will discuss with a fellow first';
+
+  @override
+  String get kitPauseTitle => 'Checking in on the spot';
+
+  @override
+  String get kitPauseQ1 => 'What is happening with me right now';
+
+  @override
+  String get kitPauseQ3 => 'How I reacted';
+
+  @override
+  String get kitPauseQ4 => 'Where my responsibility lies';
+
+  @override
+  String get kitPauseQ5 => 'What can be put right right now';
+
+  @override
+  String get kitReviewTitle => 'Daily inventory';
+
+  @override
+  String get kitReviewQ1 => 'What went well today';
+
+  @override
+  String get kitReviewQ3 => 'Where I acted out of habit';
+
+  @override
+  String get kitReviewQ4 => 'Where I was wrong and what I can admit';
+
+  @override
+  String get kitReviewQ5 => 'What should be put right without new harm';
+
+  @override
+  String get kitReviewQ6 => 'What I will praise myself for';
+
+  @override
+  String get kitReviewQ7 => 'What I will try tomorrow';
+
+  @override
+  String get kitThanksTitle => 'Gratitude list';
+
+  @override
+  String get kitThanksQ1 => 'What good I noticed';
+
+  @override
+  String get kitThanksQ2 => 'Who I am grateful to';
+
+  @override
+  String get kitThanksQ3 => 'What I am grateful to myself for';
+
+  @override
+  String get kitMorningTitle => 'Morning intention';
+
+  @override
+  String get kitMorningQ1 => 'What I feel on waking';
+
+  @override
+  String get kitMorningQ2 => 'What I want to pray or reflect on';
+
+  @override
+  String get kitMorningQ3 => 'Which principle I will apply today';
+
+  @override
+  String get kitCardTitle => 'Support card';
+
+  @override
+  String get kitCardQ1 => 'What is important to remember';
+
+  @override
+  String get kitCardQ2 => 'My words of support';
+
+  @override
+  String get kitCardQ3 => 'Who I can call';
+
+  @override
+  String get kitStoryTitle => 'Sharing experience';
+
+  @override
+  String get kitStoryQ1 => 'What was hard before';
+
+  @override
+  String get kitStoryQ2 => 'What helped me in ACA';
+
+  @override
+  String get kitStoryQ3 => 'What changed, with a concrete example';
+
+  @override
+  String get kitStoryQ4 => 'What I want to share in the first person';
+
+  @override
+  String get kitStoryQ5 => 'What I will keep private';
+
+  @override
+  String get kitServiceTitle => 'My service';
+
+  @override
+  String get kitServiceQ1 => 'What the group needs';
+
+  @override
+  String get kitServiceQ2 => 'What concrete task I can take on';
+
+  @override
+  String get kitServiceQ3 => 'How much time and energy I have';
+
+  @override
+  String get kitServiceQ4 => 'When I will review the commitment';
+
+  @override
+  String get kitServiceQ5 => 'How I will keep my boundaries';
+
+  @override
+  String get kitPrincipleTitle => 'Principles in daily life';
+
+  @override
+  String get kitPrincipleQ1 => 'Which principle I chose';
+
+  @override
+  String get kitPrincipleQ2 => 'Where I applied it today';
+
+  @override
+  String get kitPrincipleQ3 => 'What changed';
+
+  @override
+  String get kitPrincipleQ4 => 'What I want to repeat';
+
+  @override
+  String get prayersTitle => 'Prayers and meditations';
+
+  @override
+  String get prayersSerenity => 'Serenity prayer';
+
+  @override
+  String get prayersSerenitySub => 'Basic ACA text';
+
+  @override
+  String get prayersStepsHead => 'Prayers by step';
+
+  @override
+  String get prayersLoadNote =>
+      'Load your Big Red Book or Yellow Workbook to open the prayers for steps 3, 5 and 7.';
+
+  @override
+  String get prayersSilenceHead => 'Silence and reflection';
+
+  @override
+  String get inventoryTitle => 'Inventory • step 10';
+
+  @override
+  String get kit12ShareHead => 'How to pass on experience';
+
+  @override
+  String get kit12ShareText =>
+      'Talk about what helped you personally. You can start with one situation: what happened, which tool you tried and what changed. You do not have to tell your whole family story.';
+
+  @override
+  String get kit12GroupHead => 'What you can do for the group';
+
+  @override
+  String get kit12GroupText =>
+      'Welcome a newcomer, share the schedule, read a text aloud or help set up the room. First ask whether help is wanted. You can pick a small task and agree on a deadline.';
+
+  @override
+  String get kit12BoundsHead => 'Where the boundary lies';
+
+  @override
+  String get kit12BoundsText =>
+      'Ask whether the person wants to hear your experience. Respect a refusal and anonymity, and do not retell other people\'s stories. Service does not mean being available all the time.';
+
+  @override
+  String get kit9Note =>
+      'If there is a risk of harm, you can postpone the contact. Being on the list does not oblige you to reach out to anyone.';
+
+  @override
+  String get kitPracticesHead => 'Original practices';
+
+  @override
+  String get kitWorkbookTables => 'Tables from the workbook';
+
+  @override
+  String get kitTraits => '14 characteristics';
+
+  @override
+  String get kitAmendsList => 'Amends list';
+
+  @override
+  String get kitWorkbookQuestions => 'Yellow Workbook questions';
+
+  @override
+  String get kitMeetingFormat => 'Sample meeting format';
+
+  @override
+  String get kitReadingHead => 'Reading';
+
+  @override
+  String kitBookStep(String book, int n) {
+    return '$book • step $n';
+  }
+
+  @override
+  String get kitTwelveSteps => '12 Steps';
+
+  @override
+  String get kitsTitle => '12 step tools';
+
+  @override
+  String weeksPlanTitle(String label) {
+    return 'Week plan • $label';
+  }
+
+  @override
+  String get weeksShuffle => 'Shuffle';
+
+  @override
+  String get weeksShuffledMsg => 'Unanswered questions shuffled';
+
+  @override
+  String get weeksInOrder => 'In order';
+
+  @override
+  String get weeksQuestionChip => 'Question';
+
+  @override
+  String get weeksQuestionText => 'Question text';
+
+  @override
+  String get weeksPerWeekTooltip => 'Questions per week';
+
+  @override
+  String weeksPerWeekN(int n) {
+    return '$n per week';
+  }
+
+  @override
+  String get weeksPlanHint =>
+      'Hold a question to drag it to any week. The arrows move it one position. Its answer moves with the question.';
+
+  @override
+  String get weeksPlanEmpty =>
+      'No questions yet. Add your own or pick some from the book.';
+
+  @override
+  String weeksWeekHeading(int n) {
+    return 'Week $n';
+  }
+
+  @override
+  String get weeksWeekCurrent => ' • current';
+
+  @override
+  String get weeksOpen => 'Open';
+
+  @override
+  String get weeksHasAnswer => 'Answered';
+
+  @override
+  String get weeksNoAnswer => 'No answer';
+
+  @override
+  String get weeksUp => 'Up';
+
+  @override
+  String get weeksDown => 'Down';
+
+  @override
+  String get weeksQuestionMenu => 'Question actions';
+
+  @override
+  String get weeksRemoveConfirm =>
+      'Remove the question together with its answer?';
+
+  @override
+  String weeksToWeek(int n) {
+    return 'To week $n';
+  }
+
+  @override
+  String get weeksToNewWeek => 'To a new week';
+
+  @override
+  String get weeksEditText => 'Edit text';
+
+  @override
+  String get weeksDropNewWeek => 'Drag a question here to start a new week';
+
+  @override
+  String get weeksWeekNote => 'Week summary';
+
+  @override
+  String weeksWeekNoteN(int n) {
+    return 'Week summary $n';
+  }
+
+  @override
+  String get weeksCopiedMsg =>
+      'Answers copied. Other apps can see the clipboard.';
+
+  @override
+  String get weeksCopyAnswers => 'Copy answers';
+
+  @override
+  String get weeksParentPrompt =>
+      'What does my inner child need right now, and how can I take care of it?';
+
+  @override
+  String get parentQ1 =>
+      'Where and with whom do I feel safe? What exactly gives me that feeling?';
+
+  @override
+  String get parentQ2 => 'What signals in my body tell me that I am not safe?';
+
+  @override
+  String get parentQ3 =>
+      'What helps me calm down when I am anxious without harming me?';
+
+  @override
+  String get parentQ4 =>
+      'What place, real or imagined, can I make my refuge? What does it look like?';
+
+  @override
+  String get parentQ5 =>
+      'What circumstances or people are taking away my sense of safety right now?';
+
+  @override
+  String get parentQ6 => 'What one step can I take this week to feel calmer?';
+
+  @override
+  String get parentQ7 =>
+      'Which inner voices or parts do I notice in myself most often?';
+
+  @override
+  String get parentQ8 =>
+      'In what situations does the child, the teen or the critic switch on in me?';
+
+  @override
+  String get parentQ9 => 'Which part usually makes decisions when I am scared?';
+
+  @override
+  String get parentQ10 => 'What is each of these parts trying to do for me?';
+
+  @override
+  String get parentQ11 => 'Which part is hardest for me to treat warmly? Why?';
+
+  @override
+  String get parentQ12 =>
+      'How can I let my parts know that I am ready to listen to them?';
+
+  @override
+  String get parentQ13 =>
+      'What do I remember about myself as a child: what did I love, what was I afraid of?';
+
+  @override
+  String get parentQ14 => 'What did I miss most in childhood?';
+
+  @override
+  String get parentQ15 =>
+      'In what situations today do I feel small and helpless?';
+
+  @override
+  String get parentQ16 =>
+      'What would my inner child like to hear from an adult?';
+
+  @override
+  String get parentQ17 =>
+      'What brings my inner child joy, and how long has it been since I did that?';
+
+  @override
+  String get parentQ18 => 'What promise can I make to it and keep this week?';
+
+  @override
+  String get parentQ19 => 'What caused protest or anger in me as a teenager?';
+
+  @override
+  String get parentQ20 =>
+      'How does my inner teen protect me today: with sarcasm, rebellion, withdrawal?';
+
+  @override
+  String get parentQ21 => 'What is it trying to keep me safe from?';
+
+  @override
+  String get parentQ22 =>
+      'Where do I lack the right to choose for myself right now?';
+
+  @override
+  String get parentQ23 =>
+      'How can I acknowledge its anger without letting it run my actions?';
+
+  @override
+  String get parentQ24 =>
+      'What do I want to come to an agreement with it about?';
+
+  @override
+  String get parentQ25 =>
+      'Which phrases of the inner critic do I hear most often?';
+
+  @override
+  String get parentQ26 => 'Whose voice or whose words do they remind me of?';
+
+  @override
+  String get parentQ27 => 'When does the critic get louder?';
+
+  @override
+  String get parentQ28 => 'What is the critic trying to protect me from?';
+
+  @override
+  String get parentQ29 => 'What do I feel in my body when I believe its words?';
+
+  @override
+  String get parentQ30 =>
+      'How can I say the same thing to myself, with respect?';
+
+  @override
+  String get parentQ31 =>
+      'How do I picture a loving parent: how does it speak, look and act?';
+
+  @override
+  String get parentQ32 =>
+      'Who in my life treated me that way, and what do I remember of it?';
+
+  @override
+  String get parentQ33 =>
+      'How do I already care for myself in a parental way today?';
+
+  @override
+  String get parentQ34 => 'What stops me from speaking to myself gently?';
+
+  @override
+  String get parentQ35 => 'What words of support do I need to hear every day?';
+
+  @override
+  String get parentQ36 => 'What action will confirm those words this week?';
+
+  @override
+  String get parentQ37 =>
+      'In what situations do I say yes when I want to say no?';
+
+  @override
+  String get parentQ38 => 'What do I feel when my boundaries are crossed?';
+
+  @override
+  String get parentQ39 => 'What am I afraid of when I say no?';
+
+  @override
+  String get parentQ40 => 'Which boundary do I need first right now?';
+
+  @override
+  String get parentQ41 => 'What words can I use to state it calmly?';
+
+  @override
+  String get parentQ42 =>
+      'How will I take care of myself if my boundary is not accepted?';
+
+  @override
+  String get parentQ43 =>
+      'How do I care for sleep, food, rest and movement right now?';
+
+  @override
+  String get parentQ44 => 'Which of my needs are most often overlooked?';
+
+  @override
+  String get parentQ45 => 'What helps me come back to myself during the day?';
+
+  @override
+  String get parentQ46 => 'How do I mark my successes, even small ones?';
+
+  @override
+  String get parentQ47 => 'Who can I share what is going on with me?';
+
+  @override
+  String get parentQ48 => 'What one habit of care do I want to establish?';
+
+  @override
+  String get weeksPlan => 'Week plan';
+
+  @override
+  String kitPageTitle(int n) {
+    return 'Step $n • tools';
+  }
+
+  @override
+  String get entryMeetingNote => 'Meeting note';
+
+  @override
+  String get practiceRequestTitle => 'From feeling to request';
+
+  @override
+  String get practiceParentPathTitle => 'Loving parent journey';
+
+  @override
+  String get practiceAmendsTitle => 'Making amends';
+
+  @override
+  String get practiceStep4ExTitle => 'Step 4 exercises';
+
+  @override
+  String get practiceStep4TablesTitle => 'Step 4 tables';
+
+  @override
+  String get practiceReflectionTitle => 'Step reflections';
+
+  @override
+  String get practiceReadingThoughtsTitle => 'Thoughts on the reading';
+
+  @override
+  String get practiceStepToolsTitle => 'Step tools';
+
+  @override
+  String get practicePartTalkTitle => 'Dialogue with a part';
+
+  @override
+  String get practiceFullInventoryTitle => 'Workbook inventory';
+
+  @override
+  String get parentStageTitle1 => 'A safe place';
+
+  @override
+  String get parentStageTitle2 => 'Meeting the inner family';
+
+  @override
+  String get parentStageTitle3 => 'Comforting the inner child';
+
+  @override
+  String get parentStageTitle4 => 'Supporting the inner teen';
+
+  @override
+  String get parentStageTitle5 => 'The Critic\'s voice';
+
+  @override
+  String get parentStageTitle6 => 'A parent\'s words and actions';
+
+  @override
+  String get parentStageTitle7 => 'My boundaries';
+
+  @override
+  String get parentStageTitle8 => 'Daily care';
 }

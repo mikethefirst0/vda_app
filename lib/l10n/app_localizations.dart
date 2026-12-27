@@ -968,7 +968,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageNote.
   ///
   /// In ru, this message translates to:
-  /// **'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня» и «Книги» (библиотека, перенос книг и читалка) уже на английском, остальные разделы — следом.'**
+  /// **'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня», «Книги» (библиотека, перенос книг и читалка) и «Шаги» (шаги и план недель, инструменты, самоуспокоение, обзор недели, внутренние части, поиск) уже на английском, остальные разделы — следом.'**
   String get languageNote;
 
   /// No description provided for @homeBuilderTitle.
@@ -2476,6 +2476,2238 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Комментарий'**
   String get fieldComment;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по записям, цитатам и книгам'**
+  String get searchHint;
+
+  /// No description provided for @searchEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get searchEmpty;
+
+  /// No description provided for @searchPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите хотя бы две буквы. Поиск идёт только на устройстве.'**
+  String get searchPrompt;
+
+  /// No description provided for @searchGroupEntries.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записи'**
+  String get searchGroupEntries;
+
+  /// No description provided for @searchGroupQuotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цитаты и заметки'**
+  String get searchGroupQuotes;
+
+  /// No description provided for @searchGroupPreambles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Преамбулы'**
+  String get searchGroupPreambles;
+
+  /// No description provided for @searchGroupBooks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книги'**
+  String get searchGroupBooks;
+
+  /// No description provided for @searchFragment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фрагмент'**
+  String get searchFragment;
+
+  /// No description provided for @searchPreamble.
+  ///
+  /// In ru, this message translates to:
+  /// **'Преамбула'**
+  String get searchPreamble;
+
+  /// No description provided for @calmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Самоуспокоение'**
+  String get calmTitle;
+
+  /// No description provided for @calmOwnCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моя карточка'**
+  String get calmOwnCard;
+
+  /// No description provided for @calmRemoveConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать эту карточку?'**
+  String get calmRemoveConfirm;
+
+  /// No description provided for @calmRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать'**
+  String get calmRemove;
+
+  /// No description provided for @calmPrev.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущая карточка'**
+  String get calmPrev;
+
+  /// No description provided for @calmNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующая карточка'**
+  String get calmNext;
+
+  /// No description provided for @calmCounter.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} из {total}'**
+  String calmCounter(int n, int total);
+
+  /// No description provided for @calmChipPeers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попутчики'**
+  String get calmChipPeers;
+
+  /// No description provided for @calmChipOwn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Своя карточка'**
+  String get calmChipOwn;
+
+  /// No description provided for @calmOwnPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что помогает именно мне'**
+  String get calmOwnPrompt;
+
+  /// No description provided for @calmFooter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Короткие подсказки, не медицинская помощь.'**
+  String get calmFooter;
+
+  /// No description provided for @calmBreathTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выдох длиннее вдоха'**
+  String get calmBreathTitle;
+
+  /// No description provided for @calmBreathBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вдохни носом на четыре счёта. Выдохни ртом на шесть. Повтори пять раз. Плечи можно опустить.'**
+  String get calmBreathBody;
+
+  /// No description provided for @calmFiveTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пять опор вокруг'**
+  String get calmFiveTitle;
+
+  /// No description provided for @calmFiveBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назови про себя пять предметов, которые видишь. Четыре звука. Три ощущения в теле. Два запаха. Один вкус.'**
+  String get calmFiveBody;
+
+  /// No description provided for @calmFeetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стопы на полу'**
+  String get calmFeetTitle;
+
+  /// No description provided for @calmFeetBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поставь обе стопы на пол. Почувствуй, как пол держит тебя. Слегка надави пятками и отпусти.'**
+  String get calmFeetBody;
+
+  /// No description provided for @calmHereTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где я и сколько мне лет'**
+  String get calmHereTitle;
+
+  /// No description provided for @calmHereBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назови сегодняшнюю дату, место, где находишься, и свой возраст. То, что всплыло, могло случиться давно. Сейчас ты взрослый и можешь выбирать.'**
+  String get calmHereBody;
+
+  /// No description provided for @calmParentTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слова любящего родителя'**
+  String get calmParentTitle;
+
+  /// No description provided for @calmParentBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я с тобой. Тебе не нужно справляться в одиночку. Это чувство сильное, и оно пройдёт. Чувствовать это не стыдно.'**
+  String get calmParentBody;
+
+  /// No description provided for @calmWaterTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прохладная вода'**
+  String get calmWaterTitle;
+
+  /// No description provided for @calmWaterBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Умойся прохладной водой или подержи руки под струёй полминуты. Заметь температуру и ощущение на коже.'**
+  String get calmWaterBody;
+
+  /// No description provided for @calmWaitTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не решать сейчас'**
+  String get calmWaitTitle;
+
+  /// No description provided for @calmWaitBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Важное решение может подождать двадцать минут. Выпей воды, пройдись, подыши. Потом вернись к вопросу.'**
+  String get calmWaitBody;
+
+  /// No description provided for @calmHelpTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвать на помощь'**
+  String get calmHelpTitle;
+
+  /// No description provided for @calmHelpBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напиши или позвони тому, кому доверяешь. Можно начать с одной фразы: «Мне сейчас трудно, можешь побыть на связи?»'**
+  String get calmHelpBody;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обзор недели'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewPrev.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущая неделя'**
+  String get reviewPrev;
+
+  /// No description provided for @reviewNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующая неделя'**
+  String get reviewNext;
+
+  /// No description provided for @reviewEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'За эту неделю записей нет. Это не оценка: обзор просто собирает то, что уже записано.'**
+  String get reviewEmpty;
+
+  /// No description provided for @reviewSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей: {entries} • дней с записями: {days} из 7 • ответов по шагам: {answers}'**
+  String reviewSummary(int entries, int days, int answers);
+
+  /// No description provided for @reviewFeelings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чувства'**
+  String get reviewFeelings;
+
+  /// No description provided for @reviewThemes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Метки ситуаций'**
+  String get reviewThemes;
+
+  /// No description provided for @reviewNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги недель по шагам'**
+  String get reviewNotes;
+
+  /// No description provided for @reviewTile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я замечаю'**
+  String get reviewTile;
+
+  /// No description provided for @reviewCalendar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь чувств'**
+  String get reviewCalendar;
+
+  /// No description provided for @reviewFooter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подсчёт выполняется на устройстве. Причины и диагнозы не определяются.'**
+  String get reviewFooter;
+
+  /// No description provided for @weekdayMon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пн'**
+  String get weekdayMon;
+
+  /// No description provided for @weekdayTue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вт'**
+  String get weekdayTue;
+
+  /// No description provided for @weekdayWed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ср'**
+  String get weekdayWed;
+
+  /// No description provided for @weekdayThu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чт'**
+  String get weekdayThu;
+
+  /// No description provided for @weekdayFri.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пт'**
+  String get weekdayFri;
+
+  /// No description provided for @weekdaySat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сб'**
+  String get weekdaySat;
+
+  /// No description provided for @weekdaySun.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вс'**
+  String get weekdaySun;
+
+  /// No description provided for @fieldAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ'**
+  String get fieldAnswer;
+
+  /// No description provided for @fieldEntry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запись'**
+  String get fieldEntry;
+
+  /// No description provided for @fieldSituation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ситуация'**
+  String get fieldSituation;
+
+  /// No description provided for @fieldMyFeelings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои чувства'**
+  String get fieldMyFeelings;
+
+  /// No description provided for @fieldThoughts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мысли'**
+  String get fieldThoughts;
+
+  /// No description provided for @fieldInnerCritic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внутренний Критик'**
+  String get fieldInnerCritic;
+
+  /// No description provided for @fieldLovingParent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Любящий родитель'**
+  String get fieldLovingParent;
+
+  /// No description provided for @fieldWhatCanIDo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что можно сделать'**
+  String get fieldWhatCanIDo;
+
+  /// No description provided for @fieldReviewRepeated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что повторялось'**
+  String get fieldReviewRepeated;
+
+  /// No description provided for @fieldReviewHelped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что помогало'**
+  String get fieldReviewHelped;
+
+  /// No description provided for @fieldReviewNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что возьму в следующую неделю'**
+  String get fieldReviewNext;
+
+  /// No description provided for @fieldWeekNoteLearned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я понял за эту неделю'**
+  String get fieldWeekNoteLearned;
+
+  /// No description provided for @fieldWeekNoteNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что беру в следующую'**
+  String get fieldWeekNoteNext;
+
+  /// No description provided for @fieldPartWhen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда появляется'**
+  String get fieldPartWhen;
+
+  /// No description provided for @fieldPartFeels.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что чувствует'**
+  String get fieldPartFeels;
+
+  /// No description provided for @fieldPartProtects.
+  ///
+  /// In ru, this message translates to:
+  /// **'От чего защищает'**
+  String get fieldPartProtects;
+
+  /// No description provided for @fieldPartNeeds.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что ей нужно от меня'**
+  String get fieldPartNeeds;
+
+  /// No description provided for @partsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внутренние части'**
+  String get partsTitle;
+
+  /// No description provided for @partsIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите на часть, чтобы поговорить с ней от лица любящего родителя. Авторская практика, не текст литературы ВДА.'**
+  String get partsIntro;
+
+  /// No description provided for @partsAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить часть'**
+  String get partsAdd;
+
+  /// No description provided for @partsAddSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например: Контролёр, Спасатель'**
+  String get partsAddSub;
+
+  /// No description provided for @partsNamePrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название части'**
+  String get partsNamePrompt;
+
+  /// No description provided for @partsExists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Такая часть уже есть'**
+  String get partsExists;
+
+  /// No description provided for @partsKid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внутренний ребёнок'**
+  String get partsKid;
+
+  /// No description provided for @partsTeen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внутренний подросток'**
+  String get partsTeen;
+
+  /// No description provided for @partsCritic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внутренний Критик'**
+  String get partsCritic;
+
+  /// No description provided for @partsParent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Любящий родитель'**
+  String get partsParent;
+
+  /// No description provided for @partsOpener1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я рядом. Что ты сейчас чувствуешь?'**
+  String get partsOpener1;
+
+  /// No description provided for @partsOpener2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чего ты боишься?'**
+  String get partsOpener2;
+
+  /// No description provided for @partsOpener3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что тебе сейчас нужно?'**
+  String get partsOpener3;
+
+  /// No description provided for @partsOpener4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спасибо, что бережёшь меня.'**
+  String get partsOpener4;
+
+  /// No description provided for @partsAbout.
+  ///
+  /// In ru, this message translates to:
+  /// **'О части'**
+  String get partsAbout;
+
+  /// No description provided for @partsAboutSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда появляется, что чувствует, от чего защищает'**
+  String get partsAboutSub;
+
+  /// No description provided for @partsQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запись по вопросам'**
+  String get partsQuestions;
+
+  /// No description provided for @partsPast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прошлые диалоги • {n}'**
+  String partsPast(int n);
+
+  /// No description provided for @partsRemoveConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать часть с карты? Диалоги останутся в журнале.'**
+  String get partsRemoveConfirm;
+
+  /// No description provided for @partsRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать с карты'**
+  String get partsRemove;
+
+  /// No description provided for @partsSpeaks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Говорит: {name}'**
+  String partsSpeaks(String name);
+
+  /// No description provided for @partsSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить реплику'**
+  String get partsSend;
+
+  /// No description provided for @stepAlreadyAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже добавлено'**
+  String get stepAlreadyAdded;
+
+  /// No description provided for @stepAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено • {unit}'**
+  String stepAdded(String unit);
+
+  /// No description provided for @stepLoadGuideFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала загрузите путеводитель в разделе «Книги» или добавьте вопросы вручную'**
+  String get stepLoadGuideFirst;
+
+  /// No description provided for @stepLoadWorkbookFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала загрузите Жёлтую тетрадь или добавьте вопросы вручную'**
+  String get stepLoadWorkbookFirst;
+
+  /// No description provided for @stepItemsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пункты • {unit}'**
+  String stepItemsTitle(String unit);
+
+  /// No description provided for @stepItemsIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте распознавание. Отметьте пункты своего шага по порядку книги. Отдельный абзац можно добавить из читалки.'**
+  String get stepItemsIntro;
+
+  /// No description provided for @stepAddCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить: {n}'**
+  String stepAddCount(int n);
+
+  /// No description provided for @meetingSmallGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Малая группа • {unit}'**
+  String meetingSmallGroup(String unit);
+
+  /// No description provided for @meetingReadyToRead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я готов прочитать'**
+  String get meetingReadyToRead;
+
+  /// No description provided for @meetingNoteSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записать мысль с группы • теги и цитаты'**
+  String get meetingNoteSub;
+
+  /// No description provided for @meetingAllSheet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий лист'**
+  String get meetingAllSheet;
+
+  /// No description provided for @meetingHideAnswers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть ответы'**
+  String get meetingHideAnswers;
+
+  /// No description provided for @stepItemN.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пункт {n}'**
+  String stepItemN(int n);
+
+  /// No description provided for @meetingAnswerOrAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответить или дополнить'**
+  String get meetingAnswerOrAdd;
+
+  /// No description provided for @meetingAfterTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка после встречи'**
+  String get meetingAfterTitle;
+
+  /// No description provided for @meetingAfterPage.
+  ///
+  /// In ru, this message translates to:
+  /// **'После встречи'**
+  String get meetingAfterPage;
+
+  /// No description provided for @meetingAfterResonated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что откликнулось'**
+  String get meetingAfterResonated;
+
+  /// No description provided for @meetingAfterTry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что хочу попробовать'**
+  String get meetingAfterTry;
+
+  /// No description provided for @stepItemTextPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст пункта'**
+  String get stepItemTextPrompt;
+
+  /// No description provided for @stepPickGuideQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать вопросы из путеводителя'**
+  String get stepPickGuideQuestions;
+
+  /// No description provided for @stepPickWorkbook.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разобрать пункты Жёлтой тетради'**
+  String get stepPickWorkbook;
+
+  /// No description provided for @stepAddQuestionManual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить вопрос вручную'**
+  String get stepAddQuestionManual;
+
+  /// No description provided for @stepAddOwnTopic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить свою тему'**
+  String get stepAddOwnTopic;
+
+  /// No description provided for @stepTopicName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название темы'**
+  String get stepTopicName;
+
+  /// No description provided for @stepCheckQueue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить очередь • {n}'**
+  String stepCheckQueue(int n);
+
+  /// No description provided for @stepQueueTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очередь'**
+  String get stepQueueTitle;
+
+  /// No description provided for @stepEditOrClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить или очистить для удаления'**
+  String get stepEditOrClear;
+
+  /// No description provided for @stepPrompt1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я больше не могу контролировать?'**
+  String get stepPrompt1;
+
+  /// No description provided for @stepPrompt2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где я нахожу поддержку?'**
+  String get stepPrompt2;
+
+  /// No description provided for @stepPrompt3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какой выбор я могу сделать сегодня?'**
+  String get stepPrompt3;
+
+  /// No description provided for @stepPrompt4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я замечаю в истории семьи?'**
+  String get stepPrompt4;
+
+  /// No description provided for @stepPrompt5.
+  ///
+  /// In ru, this message translates to:
+  /// **'С кем мне безопасно поделиться?'**
+  String get stepPrompt5;
+
+  /// No description provided for @stepPrompt6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какая защита мне больше не нужна?'**
+  String get stepPrompt6;
+
+  /// No description provided for @stepPrompt7.
+  ///
+  /// In ru, this message translates to:
+  /// **'О какой помощи я хочу попросить?'**
+  String get stepPrompt7;
+
+  /// No description provided for @stepPrompt8.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какой ущерб я причинил и к чему готов?'**
+  String get stepPrompt8;
+
+  /// No description provided for @stepPrompt9.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как исправить последствия, не причиняя нового вреда?'**
+  String get stepPrompt9;
+
+  /// No description provided for @stepPrompt10.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сегодня требует внимания?'**
+  String get stepPrompt10;
+
+  /// No description provided for @stepPrompt11.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что помогает мне остановиться и прислушаться?'**
+  String get stepPrompt11;
+
+  /// No description provided for @stepPrompt12.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чем я могу поделиться, уважая границы?'**
+  String get stepPrompt12;
+
+  /// No description provided for @stepRoundsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить или начать заново'**
+  String get stepRoundsTitle;
+
+  /// No description provided for @stepNewRound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый круг'**
+  String get stepNewRound;
+
+  /// No description provided for @stepRoundName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название круга'**
+  String get stepRoundName;
+
+  /// No description provided for @stepWeekOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя {n} из {total}'**
+  String stepWeekOf(int n, int total);
+
+  /// No description provided for @stepPlanButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'План'**
+  String get stepPlanButton;
+
+  /// No description provided for @stepAnswersLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответы: {done} из {total}'**
+  String stepAnswersLine(int done, int total);
+
+  /// No description provided for @stepAnswersOverall.
+  ///
+  /// In ru, this message translates to:
+  /// **' • всего {filled} из {total}'**
+  String stepAnswersOverall(int filled, int total);
+
+  /// No description provided for @meetingReadAtMeeting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Читать на встрече'**
+  String get meetingReadAtMeeting;
+
+  /// No description provided for @stepWeekDoneNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя завершена • к неделе {n}'**
+  String stepWeekDoneNext(int n);
+
+  /// No description provided for @stepGoToWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти к неделе {n}'**
+  String stepGoToWeek(int n);
+
+  /// No description provided for @stepAddOwnQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить свой вопрос'**
+  String get stepAddOwnQuestion;
+
+  /// No description provided for @stepParentPractices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Практики любящего родителя'**
+  String get stepParentPractices;
+
+  /// No description provided for @stepToolsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инструменты шага {n}'**
+  String stepToolsTitle(int n);
+
+  /// No description provided for @stepFamilyEx1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Упражнение 1 • семейное дерево'**
+  String get stepFamilyEx1;
+
+  /// No description provided for @stepWorkbookForms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Упражнения и таблицы из тетради'**
+  String get stepWorkbookForms;
+
+  /// No description provided for @stepFamilyTree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семейное дерево'**
+  String get stepFamilyTree;
+
+  /// No description provided for @stepResentments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инвентаризация обид'**
+  String get stepResentments;
+
+  /// No description provided for @stepAmends.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ущерб и возмещение'**
+  String get stepAmends;
+
+  /// No description provided for @stepEveningReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вечерний обзор'**
+  String get stepEveningReview;
+
+  /// No description provided for @stepEveningQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'За что я себе благодарен?'**
+  String get stepEveningQ1;
+
+  /// No description provided for @stepEveningQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где мне было трудно?'**
+  String get stepEveningQ2;
+
+  /// No description provided for @stepEveningQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что можно исправить завтра?'**
+  String get stepEveningQ3;
+
+  /// No description provided for @stepMyAnswers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои ответы • {unit}'**
+  String stepMyAnswers(String unit);
+
+  /// No description provided for @stepMyAnswersSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё по порядку недель, только чтение'**
+  String get stepMyAnswersSub;
+
+  /// No description provided for @stepSetupQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настроить вопросы'**
+  String get stepSetupQuestions;
+
+  /// No description provided for @stepMaterials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Материалы по шагу'**
+  String get stepMaterials;
+
+  /// No description provided for @stepMaterialsShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Материалы'**
+  String get stepMaterialsShort;
+
+  /// No description provided for @stepParentMaterials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Материалы любящего родителя'**
+  String get stepParentMaterials;
+
+  /// No description provided for @stepReflections.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои размышления'**
+  String get stepReflections;
+
+  /// No description provided for @stepAuthorPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авторская подсказка'**
+  String get stepAuthorPrompt;
+
+  /// No description provided for @stepReflectionHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для размышления • авторская подсказка'**
+  String get stepReflectionHint;
+
+  /// No description provided for @stepMyAnswerHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мой ответ'**
+  String get stepMyAnswerHint;
+
+  /// No description provided for @stepExpandAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Развернуть ответ'**
+  String get stepExpandAnswer;
+
+  /// No description provided for @stepGuidedAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ по схеме'**
+  String get stepGuidedAnswer;
+
+  /// No description provided for @stepUntitled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без названия'**
+  String get stepUntitled;
+
+  /// No description provided for @kitLimitsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что в моих силах'**
+  String get kitLimitsTitle;
+
+  /// No description provided for @kitLimitsQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что произошло'**
+  String get kitLimitsQ1;
+
+  /// No description provided for @kitLimitsQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'На что я не могу повлиять'**
+  String get kitLimitsQ2;
+
+  /// No description provided for @kitLimitsQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что мне доступно сегодня'**
+  String get kitLimitsQ3;
+
+  /// No description provided for @kitLimitsQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'К кому я могу обратиться'**
+  String get kitLimitsQ4;
+
+  /// No description provided for @kitSupportTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список опор'**
+  String get kitSupportTitle;
+
+  /// No description provided for @kitSupportQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто или что помогает мне вернуться к ясности'**
+  String get kitSupportQ1;
+
+  /// No description provided for @kitSupportQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какую помощь мне трудно принять'**
+  String get kitSupportQ2;
+
+  /// No description provided for @kitSupportQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я попрошу о поддержке'**
+  String get kitSupportQ3;
+
+  /// No description provided for @kitChoiceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отпустить контроль'**
+  String get kitChoiceTitle;
+
+  /// No description provided for @kitChoiceQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я пытаюсь контролировать'**
+  String get kitChoiceQ1;
+
+  /// No description provided for @kitChoiceQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я готов доверить Высшей Силе в моём понимании'**
+  String get kitChoiceQ2;
+
+  /// No description provided for @kitChoiceQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какой шаг остаётся за мной'**
+  String get kitChoiceQ3;
+
+  /// No description provided for @kitFearTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инвентаризация страхов'**
+  String get kitFearTitle;
+
+  /// No description provided for @kitFearQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чего я боюсь'**
+  String get kitFearQ1;
+
+  /// No description provided for @kitFearQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я знаю точно'**
+  String get kitFearQ2;
+
+  /// No description provided for @kitFearQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я предполагаю'**
+  String get kitFearQ3;
+
+  /// No description provided for @kitFearQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что поможет мне позаботиться о себе'**
+  String get kitFearQ4;
+
+  /// No description provided for @kitShareTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовка к разговору'**
+  String get kitShareTitle;
+
+  /// No description provided for @kitShareQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'С кем мне безопасно говорить'**
+  String get kitShareQ1;
+
+  /// No description provided for @kitShareQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чем я хочу поделиться'**
+  String get kitShareQ2;
+
+  /// No description provided for @kitShareQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'О чём пока не готов говорить'**
+  String get kitShareQ3;
+
+  /// No description provided for @kitShareQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я позабочусь о себе после разговора'**
+  String get kitShareQ4;
+
+  /// No description provided for @kitPatternsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черта выживания и её цена'**
+  String get kitPatternsTitle;
+
+  /// No description provided for @kitPatternsQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какая черта проявилась'**
+  String get kitPatternsQ1;
+
+  /// No description provided for @kitPatternsQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как она защищала меня раньше'**
+  String get kitPatternsQ2;
+
+  /// No description provided for @kitPatternsQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как она мешает сейчас'**
+  String get kitPatternsQ3;
+
+  /// No description provided for @kitPatternsQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я хочу попробовать вместо неё'**
+  String get kitPatternsQ4;
+
+  /// No description provided for @kitRequestTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моя просьба о помощи'**
+  String get kitRequestTitle;
+
+  /// No description provided for @kitRequestQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'С чем мне трудно справиться'**
+  String get kitRequestQ1;
+
+  /// No description provided for @kitRequestQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'О чём я хочу попросить'**
+  String get kitRequestQ2;
+
+  /// No description provided for @kitRequestQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я замечу даже небольшую перемену'**
+  String get kitRequestQ3;
+
+  /// No description provided for @kitReadyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список готовности'**
+  String get kitReadyTitle;
+
+  /// No description provided for @kitReadyQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Псевдоним или инициалы'**
+  String get kitReadyQ1;
+
+  /// No description provided for @kitReadyQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какой вред причинил я'**
+  String get kitReadyQ2;
+
+  /// No description provided for @kitReadyQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'К чему я готов сейчас'**
+  String get kitReadyQ3;
+
+  /// No description provided for @kitReadyQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно обсудить до действий'**
+  String get kitReadyQ4;
+
+  /// No description provided for @kitSafeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка перед возмещением'**
+  String get kitSafeTitle;
+
+  /// No description provided for @kitSafeQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я хочу исправить'**
+  String get kitSafeQ1;
+
+  /// No description provided for @kitSafeQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кому контакт может навредить'**
+  String get kitSafeQ2;
+
+  /// No description provided for @kitSafeQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какая есть безопасная альтернатива'**
+  String get kitSafeQ3;
+
+  /// No description provided for @kitSafeQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я сначала обсужу с попутчиком'**
+  String get kitSafeQ4;
+
+  /// No description provided for @kitPauseTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Самоанализ в моменте'**
+  String get kitPauseTitle;
+
+  /// No description provided for @kitPauseQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сейчас со мной'**
+  String get kitPauseQ1;
+
+  /// No description provided for @kitPauseQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я отреагировал'**
+  String get kitPauseQ3;
+
+  /// No description provided for @kitPauseQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где моя ответственность'**
+  String get kitPauseQ4;
+
+  /// No description provided for @kitPauseQ5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что можно исправить сейчас'**
+  String get kitPauseQ5;
+
+  /// No description provided for @kitReviewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневная инвентаризация'**
+  String get kitReviewTitle;
+
+  /// No description provided for @kitReviewQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сегодня получилось'**
+  String get kitReviewQ1;
+
+  /// No description provided for @kitReviewQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где я действовал по привычке'**
+  String get kitReviewQ3;
+
+  /// No description provided for @kitReviewQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где я ошибся и что могу признать'**
+  String get kitReviewQ4;
+
+  /// No description provided for @kitReviewQ5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что стоит исправить без нового вреда'**
+  String get kitReviewQ5;
+
+  /// No description provided for @kitReviewQ6.
+  ///
+  /// In ru, this message translates to:
+  /// **'За что похвалю себя'**
+  String get kitReviewQ6;
+
+  /// No description provided for @kitReviewQ7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что попробую завтра'**
+  String get kitReviewQ7;
+
+  /// No description provided for @kitThanksTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список благодарностей'**
+  String get kitThanksTitle;
+
+  /// No description provided for @kitThanksQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что хорошего я заметил'**
+  String get kitThanksQ1;
+
+  /// No description provided for @kitThanksQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кому я благодарен'**
+  String get kitThanksQ2;
+
+  /// No description provided for @kitThanksQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'За что я благодарен себе'**
+  String get kitThanksQ3;
+
+  /// No description provided for @kitMorningTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Утреннее намерение'**
+  String get kitMorningTitle;
+
+  /// No description provided for @kitMorningQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я чувствую после пробуждения'**
+  String get kitMorningQ1;
+
+  /// No description provided for @kitMorningQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'О чём я хочу помолиться или поразмышлять'**
+  String get kitMorningQ2;
+
+  /// No description provided for @kitMorningQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какой принцип я применю сегодня'**
+  String get kitMorningQ3;
+
+  /// No description provided for @kitCardTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка поддержки'**
+  String get kitCardTitle;
+
+  /// No description provided for @kitCardQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что важно помнить'**
+  String get kitCardQ1;
+
+  /// No description provided for @kitCardQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои слова поддержки'**
+  String get kitCardQ2;
+
+  /// No description provided for @kitCardQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кому могу позвонить'**
+  String get kitCardQ3;
+
+  /// No description provided for @kitStoryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться опытом'**
+  String get kitStoryTitle;
+
+  /// No description provided for @kitStoryQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что было трудно раньше'**
+  String get kitStoryQ1;
+
+  /// No description provided for @kitStoryQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что помогло мне в ВДА'**
+  String get kitStoryQ2;
+
+  /// No description provided for @kitStoryQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что изменилось на конкретном примере'**
+  String get kitStoryQ3;
+
+  /// No description provided for @kitStoryQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чем хочу поделиться от первого лица'**
+  String get kitStoryQ4;
+
+  /// No description provided for @kitStoryQ5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что оставлю личным'**
+  String get kitStoryQ5;
+
+  /// No description provided for @kitServiceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моё служение'**
+  String get kitServiceTitle;
+
+  /// No description provided for @kitServiceQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно группе'**
+  String get kitServiceQ1;
+
+  /// No description provided for @kitServiceQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какую конкретную задачу я могу взять'**
+  String get kitServiceQ2;
+
+  /// No description provided for @kitServiceQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сколько времени и сил у меня есть'**
+  String get kitServiceQ3;
+
+  /// No description provided for @kitServiceQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда я пересмотрю обязательство'**
+  String get kitServiceQ4;
+
+  /// No description provided for @kitServiceQ5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я сохраню свои границы'**
+  String get kitServiceQ5;
+
+  /// No description provided for @kitPrincipleTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принципы в повседневной жизни'**
+  String get kitPrincipleTitle;
+
+  /// No description provided for @kitPrincipleQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какой принцип я выбрал'**
+  String get kitPrincipleQ1;
+
+  /// No description provided for @kitPrincipleQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где сегодня я его применил'**
+  String get kitPrincipleQ2;
+
+  /// No description provided for @kitPrincipleQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что изменилось'**
+  String get kitPrincipleQ3;
+
+  /// No description provided for @kitPrincipleQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что хочу повторить'**
+  String get kitPrincipleQ4;
+
+  /// No description provided for @prayersTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Молитвы и медитации'**
+  String get prayersTitle;
+
+  /// No description provided for @prayersSerenity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Молитва о душевном покое'**
+  String get prayersSerenity;
+
+  /// No description provided for @prayersSerenitySub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Базовый текст ВДА'**
+  String get prayersSerenitySub;
+
+  /// No description provided for @prayersStepsHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Молитвы по шагам'**
+  String get prayersStepsHead;
+
+  /// No description provided for @prayersLoadNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузите свою БКК или Жёлтую тетрадь, чтобы открыть молитвы шагов 3, 5 и 7.'**
+  String get prayersLoadNote;
+
+  /// No description provided for @prayersSilenceHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тишина и размышление'**
+  String get prayersSilenceHead;
+
+  /// No description provided for @inventoryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инвентаризация • шаг 10'**
+  String get inventoryTitle;
+
+  /// No description provided for @kit12ShareHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как передавать опыт'**
+  String get kit12ShareHead;
+
+  /// No description provided for @kit12ShareText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Говорите о том, что помогло именно вам. Можно начать с одной ситуации: что случилось, какой инструмент вы попробовали и что изменилось. Не обязательно рассказывать всю историю семьи.'**
+  String get kit12ShareText;
+
+  /// No description provided for @kit12GroupHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что можно сделать для группы'**
+  String get kit12GroupHead;
+
+  /// No description provided for @kit12GroupText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Встретить новичка, показать расписание, зачитать текст или помочь подготовить помещение. Сначала уточните, нужна ли помощь. Можно выбрать небольшую задачу и договориться о сроке.'**
+  String get kit12GroupText;
+
+  /// No description provided for @kit12BoundsHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где проходит граница'**
+  String get kit12BoundsHead;
+
+  /// No description provided for @kit12BoundsText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спросите, хочет ли человек услышать ваш опыт. Уважайте отказ и анонимность, не пересказывайте чужие истории. Служение не требует быть доступным постоянно.'**
+  String get kit12BoundsText;
+
+  /// No description provided for @kit9Note.
+  ///
+  /// In ru, this message translates to:
+  /// **'При риске вреда можно отложить контакт. Запись в списке не обязывает связываться с человеком.'**
+  String get kit9Note;
+
+  /// No description provided for @kitPracticesHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авторские практики'**
+  String get kitPracticesHead;
+
+  /// No description provided for @kitWorkbookTables.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таблицы из тетради'**
+  String get kitWorkbookTables;
+
+  /// No description provided for @kitTraits.
+  ///
+  /// In ru, this message translates to:
+  /// **'14 характерных особенностей'**
+  String get kitTraits;
+
+  /// No description provided for @kitAmendsList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список возмещения ущерба'**
+  String get kitAmendsList;
+
+  /// No description provided for @kitWorkbookQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопросы Жёлтой тетради'**
+  String get kitWorkbookQuestions;
+
+  /// No description provided for @kitMeetingFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пример ведения собрания'**
+  String get kitMeetingFormat;
+
+  /// No description provided for @kitReadingHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтение'**
+  String get kitReadingHead;
+
+  /// No description provided for @kitBookStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'{book} • шаг {n}'**
+  String kitBookStep(String book, int n);
+
+  /// No description provided for @kitTwelveSteps.
+  ///
+  /// In ru, this message translates to:
+  /// **'12 Шагов'**
+  String get kitTwelveSteps;
+
+  /// No description provided for @kitsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инструменты 12 шагов'**
+  String get kitsTitle;
+
+  /// No description provided for @weeksPlanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'План недель • {label}'**
+  String weeksPlanTitle(String label);
+
+  /// No description provided for @weeksShuffle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перемешать'**
+  String get weeksShuffle;
+
+  /// No description provided for @weeksShuffledMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопросы без ответа перемешаны'**
+  String get weeksShuffledMsg;
+
+  /// No description provided for @weeksInOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'По порядку'**
+  String get weeksInOrder;
+
+  /// No description provided for @weeksQuestionChip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос'**
+  String get weeksQuestionChip;
+
+  /// No description provided for @weeksQuestionText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст вопроса'**
+  String get weeksQuestionText;
+
+  /// No description provided for @weeksPerWeekTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопросов в неделе'**
+  String get weeksPerWeekTooltip;
+
+  /// No description provided for @weeksPerWeekN.
+  ///
+  /// In ru, this message translates to:
+  /// **'По {n} в неделе'**
+  String weeksPerWeekN(int n);
+
+  /// No description provided for @weeksPlanHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удерживайте вопрос, чтобы перетащить его в любую неделю. Стрелки сдвигают на одну позицию. Ответ переезжает вместе с вопросом.'**
+  String get weeksPlanHint;
+
+  /// No description provided for @weeksPlanEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопросов пока нет. Добавьте свой или выберите из книги.'**
+  String get weeksPlanEmpty;
+
+  /// No description provided for @weeksWeekHeading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя {n}'**
+  String weeksWeekHeading(int n);
+
+  /// No description provided for @weeksWeekCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **' • текущая'**
+  String get weeksWeekCurrent;
+
+  /// No description provided for @weeksOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get weeksOpen;
+
+  /// No description provided for @weeksHasAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть ответ'**
+  String get weeksHasAnswer;
+
+  /// No description provided for @weeksNoAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без ответа'**
+  String get weeksNoAnswer;
+
+  /// No description provided for @weeksUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выше'**
+  String get weeksUp;
+
+  /// No description provided for @weeksDown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ниже'**
+  String get weeksDown;
+
+  /// No description provided for @weeksQuestionMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с вопросом'**
+  String get weeksQuestionMenu;
+
+  /// No description provided for @weeksRemoveConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать вопрос вместе с ответом?'**
+  String get weeksRemoveConfirm;
+
+  /// No description provided for @weeksToWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'В неделю {n}'**
+  String weeksToWeek(int n);
+
+  /// No description provided for @weeksToNewWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'В новую неделю'**
+  String get weeksToNewWeek;
+
+  /// No description provided for @weeksEditText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить текст'**
+  String get weeksEditText;
+
+  /// No description provided for @weeksDropNewWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перетащите вопрос сюда, чтобы начать новую неделю'**
+  String get weeksDropNewWeek;
+
+  /// No description provided for @weeksWeekNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог недели'**
+  String get weeksWeekNote;
+
+  /// No description provided for @weeksWeekNoteN.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог недели {n}'**
+  String weeksWeekNoteN(int n);
+
+  /// No description provided for @weeksCopiedMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответы скопированы. Буфер обмена виден другим приложениям.'**
+  String get weeksCopiedMsg;
+
+  /// No description provided for @weeksCopyAnswers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать ответы'**
+  String get weeksCopyAnswers;
+
+  /// No description provided for @weeksParentPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сейчас нужно моему внутреннему ребёнку и как я могу о нём позаботиться?'**
+  String get weeksParentPrompt;
+
+  /// No description provided for @parentQ1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где и рядом с кем я чувствую себя в безопасности? Что именно даёт мне это ощущение?'**
+  String get parentQ1;
+
+  /// No description provided for @parentQ2.
+  ///
+  /// In ru, this message translates to:
+  /// **'По каким сигналам тела я замечаю, что мне небезопасно?'**
+  String get parentQ2;
+
+  /// No description provided for @parentQ3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что помогает мне успокоиться, когда я встревожен, и при этом не вредит мне?'**
+  String get parentQ3;
+
+  /// No description provided for @parentQ4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какое место, настоящее или воображаемое, я могу сделать своим убежищем? Как оно выглядит?'**
+  String get parentQ4;
+
+  /// No description provided for @parentQ5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие обстоятельства или люди сейчас отнимают у меня ощущение безопасности?'**
+  String get parentQ5;
+
+  /// No description provided for @parentQ6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какой один шаг я могу сделать на этой неделе, чтобы мне стало спокойнее?'**
+  String get parentQ6;
+
+  /// No description provided for @parentQ7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие внутренние голоса или части я замечаю в себе чаще всего?'**
+  String get parentQ7;
+
+  /// No description provided for @parentQ8.
+  ///
+  /// In ru, this message translates to:
+  /// **'В каких ситуациях во мне включается ребёнок, подросток, критик?'**
+  String get parentQ8;
+
+  /// No description provided for @parentQ9.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какая часть обычно принимает решения, когда мне страшно?'**
+  String get parentQ9;
+
+  /// No description provided for @parentQ10.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что каждая из этих частей пытается для меня сделать?'**
+  String get parentQ10;
+
+  /// No description provided for @parentQ11.
+  ///
+  /// In ru, this message translates to:
+  /// **'К какой части мне труднее всего относиться с теплом? Почему?'**
+  String get parentQ11;
+
+  /// No description provided for @parentQ12.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я могу дать понять своим частям, что готов их слушать?'**
+  String get parentQ12;
+
+  /// No description provided for @parentQ13.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я помню о себе маленьком: что я любил, чего боялся?'**
+  String get parentQ13;
+
+  /// No description provided for @parentQ14.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чего мне больше всего не хватало в детстве?'**
+  String get parentQ14;
+
+  /// No description provided for @parentQ15.
+  ///
+  /// In ru, this message translates to:
+  /// **'В каких сегодняшних ситуациях я чувствую себя маленьким и беспомощным?'**
+  String get parentQ15;
+
+  /// No description provided for @parentQ16.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что мой внутренний ребёнок хотел бы услышать от взрослого?'**
+  String get parentQ16;
+
+  /// No description provided for @parentQ17.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что приносит моему внутреннему ребёнку радость и как давно я это делал?'**
+  String get parentQ17;
+
+  /// No description provided for @parentQ18.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какое обещание я могу дать ему и выполнить на этой неделе?'**
+  String get parentQ18;
+
+  /// No description provided for @parentQ19.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что вызывало во мне протест или злость в подростковом возрасте?'**
+  String get parentQ19;
+
+  /// No description provided for @parentQ20.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как мой внутренний подросток защищает меня сегодня: сарказмом, бунтом, уходом?'**
+  String get parentQ20;
+
+  /// No description provided for @parentQ21.
+  ///
+  /// In ru, this message translates to:
+  /// **'От чего он пытается меня уберечь?'**
+  String get parentQ21;
+
+  /// No description provided for @parentQ22.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где мне сейчас не хватает права на собственный выбор?'**
+  String get parentQ22;
+
+  /// No description provided for @parentQ23.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я могу признать его злость, не позволяя ей управлять моими поступками?'**
+  String get parentQ23;
+
+  /// No description provided for @parentQ24.
+  ///
+  /// In ru, this message translates to:
+  /// **'О чём я хочу с ним договориться?'**
+  String get parentQ24;
+
+  /// No description provided for @parentQ25.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие фразы внутреннего критика я слышу чаще всего?'**
+  String get parentQ25;
+
+  /// No description provided for @parentQ26.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чей голос или чьи слова они мне напоминают?'**
+  String get parentQ26;
+
+  /// No description provided for @parentQ27.
+  ///
+  /// In ru, this message translates to:
+  /// **'В какие моменты критик становится громче?'**
+  String get parentQ27;
+
+  /// No description provided for @parentQ28.
+  ///
+  /// In ru, this message translates to:
+  /// **'От чего критик пытается меня защитить?'**
+  String get parentQ28;
+
+  /// No description provided for @parentQ29.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я чувствую в теле, когда верю его словам?'**
+  String get parentQ29;
+
+  /// No description provided for @parentQ30.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как сказать себе то же самое по существу, но с уважением?'**
+  String get parentQ30;
+
+  /// No description provided for @parentQ31.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каким я представляю любящего родителя: как он говорит, смотрит, поступает?'**
+  String get parentQ31;
+
+  /// No description provided for @parentQ32.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто в моей жизни относился ко мне так и что я из этого запомнил?'**
+  String get parentQ32;
+
+  /// No description provided for @parentQ33.
+  ///
+  /// In ru, this message translates to:
+  /// **'В чём я уже сегодня забочусь о себе по-родительски?'**
+  String get parentQ33;
+
+  /// No description provided for @parentQ34.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что мешает мне говорить с собой мягко?'**
+  String get parentQ34;
+
+  /// No description provided for @parentQ35.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие слова поддержки мне важно слышать каждый день?'**
+  String get parentQ35;
+
+  /// No description provided for @parentQ36.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каким поступком я подтвержу эти слова на этой неделе?'**
+  String get parentQ36;
+
+  /// No description provided for @parentQ37.
+  ///
+  /// In ru, this message translates to:
+  /// **'В каких ситуациях я соглашаюсь, хотя хочу отказаться?'**
+  String get parentQ37;
+
+  /// No description provided for @parentQ38.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я чувствую, когда мои границы нарушают?'**
+  String get parentQ38;
+
+  /// No description provided for @parentQ39.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чего я боюсь, когда говорю «нет»?'**
+  String get parentQ39;
+
+  /// No description provided for @parentQ40.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какая граница нужна мне сейчас в первую очередь?'**
+  String get parentQ40;
+
+  /// No description provided for @parentQ41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какими словами я могу спокойно о ней сказать?'**
+  String get parentQ41;
+
+  /// No description provided for @parentQ42.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я позабочусь о себе, если мою границу не примут?'**
+  String get parentQ42;
+
+  /// No description provided for @parentQ43.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я сейчас забочусь о сне, еде, отдыхе и движении?'**
+  String get parentQ43;
+
+  /// No description provided for @parentQ44.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие мои потребности чаще всего остаются без внимания?'**
+  String get parentQ44;
+
+  /// No description provided for @parentQ45.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что помогает мне в течение дня возвращаться к себе?'**
+  String get parentQ45;
+
+  /// No description provided for @parentQ46.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я отмечаю свои успехи, даже небольшие?'**
+  String get parentQ46;
+
+  /// No description provided for @parentQ47.
+  ///
+  /// In ru, this message translates to:
+  /// **'С кем я могу делиться тем, что со мной происходит?'**
+  String get parentQ47;
+
+  /// No description provided for @parentQ48.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какую одну привычку заботы я хочу закрепить?'**
+  String get parentQ48;
+
+  /// No description provided for @weeksPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'План недель'**
+  String get weeksPlan;
+
+  /// No description provided for @kitPageTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {n} • инструменты'**
+  String kitPageTitle(int n);
+
+  /// No description provided for @entryMeetingNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка с группы'**
+  String get entryMeetingNote;
+
+  /// No description provided for @practiceRequestTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'От чувства к просьбе'**
+  String get practiceRequestTitle;
+
+  /// No description provided for @practiceParentPathTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Путь любящего родителя'**
+  String get practiceParentPathTitle;
+
+  /// No description provided for @practiceAmendsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возмещение ущерба'**
+  String get practiceAmendsTitle;
+
+  /// No description provided for @practiceStep4ExTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Упражнения шага 4'**
+  String get practiceStep4ExTitle;
+
+  /// No description provided for @practiceStep4TablesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таблицы шага 4'**
+  String get practiceStep4TablesTitle;
+
+  /// No description provided for @practiceReflectionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Размышления по шагу'**
+  String get practiceReflectionTitle;
+
+  /// No description provided for @practiceReadingThoughtsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мысли о чтении'**
+  String get practiceReadingThoughtsTitle;
+
+  /// No description provided for @practiceStepToolsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Практики шагов'**
+  String get practiceStepToolsTitle;
+
+  /// No description provided for @practicePartTalkTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диалог с частью'**
+  String get practicePartTalkTitle;
+
+  /// No description provided for @practiceFullInventoryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инвентаризация по тетради'**
+  String get practiceFullInventoryTitle;
+
+  /// No description provided for @parentStageTitle1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Безопасное место'**
+  String get parentStageTitle1;
+
+  /// No description provided for @parentStageTitle2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Знакомство с внутренней семьёй'**
+  String get parentStageTitle2;
+
+  /// No description provided for @parentStageTitle3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Утешить ребёнка'**
+  String get parentStageTitle3;
+
+  /// No description provided for @parentStageTitle4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поддержать подростка'**
+  String get parentStageTitle4;
+
+  /// No description provided for @parentStageTitle5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Голос критика'**
+  String get parentStageTitle5;
+
+  /// No description provided for @parentStageTitle6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слова и поступки родителя'**
+  String get parentStageTitle6;
+
+  /// No description provided for @parentStageTitle7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои границы'**
+  String get parentStageTitle7;
+
+  /// No description provided for @parentStageTitle8.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневная забота'**
+  String get parentStageTitle8;
 }
 
 class _AppLocalizationsDelegate

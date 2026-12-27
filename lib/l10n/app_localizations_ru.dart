@@ -478,7 +478,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня» и «Книги» (библиотека, перенос книг и читалка) уже на английском, остальные разделы — следом.';
+      'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, вкладки «Сегодня», «Книги» (библиотека, перенос книг и читалка) и «Шаги» (шаги и план недель, инструменты, самоуспокоение, обзор недели, внутренние части, поиск) уже на английском, остальные разделы — следом.';
 
   @override
   String get homeBuilderTitle => 'Главный экран';
@@ -1316,4 +1316,1226 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fieldComment => 'Комментарий';
+
+  @override
+  String get searchTitle => 'Поиск';
+
+  @override
+  String get searchHint => 'Поиск по записям, цитатам и книгам';
+
+  @override
+  String get searchEmpty => 'Ничего не найдено';
+
+  @override
+  String get searchPrompt =>
+      'Введите хотя бы две буквы. Поиск идёт только на устройстве.';
+
+  @override
+  String get searchGroupEntries => 'Записи';
+
+  @override
+  String get searchGroupQuotes => 'Цитаты и заметки';
+
+  @override
+  String get searchGroupPreambles => 'Преамбулы';
+
+  @override
+  String get searchGroupBooks => 'Книги';
+
+  @override
+  String get searchFragment => 'Фрагмент';
+
+  @override
+  String get searchPreamble => 'Преамбула';
+
+  @override
+  String get calmTitle => 'Самоуспокоение';
+
+  @override
+  String get calmOwnCard => 'Моя карточка';
+
+  @override
+  String get calmRemoveConfirm => 'Убрать эту карточку?';
+
+  @override
+  String get calmRemove => 'Убрать';
+
+  @override
+  String get calmPrev => 'Предыдущая карточка';
+
+  @override
+  String get calmNext => 'Следующая карточка';
+
+  @override
+  String calmCounter(int n, int total) {
+    return '$n из $total';
+  }
+
+  @override
+  String get calmChipPeers => 'Попутчики';
+
+  @override
+  String get calmChipOwn => 'Своя карточка';
+
+  @override
+  String get calmOwnPrompt => 'Что помогает именно мне';
+
+  @override
+  String get calmFooter => 'Короткие подсказки, не медицинская помощь.';
+
+  @override
+  String get calmBreathTitle => 'Выдох длиннее вдоха';
+
+  @override
+  String get calmBreathBody =>
+      'Вдохни носом на четыре счёта. Выдохни ртом на шесть. Повтори пять раз. Плечи можно опустить.';
+
+  @override
+  String get calmFiveTitle => 'Пять опор вокруг';
+
+  @override
+  String get calmFiveBody =>
+      'Назови про себя пять предметов, которые видишь. Четыре звука. Три ощущения в теле. Два запаха. Один вкус.';
+
+  @override
+  String get calmFeetTitle => 'Стопы на полу';
+
+  @override
+  String get calmFeetBody =>
+      'Поставь обе стопы на пол. Почувствуй, как пол держит тебя. Слегка надави пятками и отпусти.';
+
+  @override
+  String get calmHereTitle => 'Где я и сколько мне лет';
+
+  @override
+  String get calmHereBody =>
+      'Назови сегодняшнюю дату, место, где находишься, и свой возраст. То, что всплыло, могло случиться давно. Сейчас ты взрослый и можешь выбирать.';
+
+  @override
+  String get calmParentTitle => 'Слова любящего родителя';
+
+  @override
+  String get calmParentBody =>
+      'Я с тобой. Тебе не нужно справляться в одиночку. Это чувство сильное, и оно пройдёт. Чувствовать это не стыдно.';
+
+  @override
+  String get calmWaterTitle => 'Прохладная вода';
+
+  @override
+  String get calmWaterBody =>
+      'Умойся прохладной водой или подержи руки под струёй полминуты. Заметь температуру и ощущение на коже.';
+
+  @override
+  String get calmWaitTitle => 'Не решать сейчас';
+
+  @override
+  String get calmWaitBody =>
+      'Важное решение может подождать двадцать минут. Выпей воды, пройдись, подыши. Потом вернись к вопросу.';
+
+  @override
+  String get calmHelpTitle => 'Позвать на помощь';
+
+  @override
+  String get calmHelpBody =>
+      'Напиши или позвони тому, кому доверяешь. Можно начать с одной фразы: «Мне сейчас трудно, можешь побыть на связи?»';
+
+  @override
+  String get reviewTitle => 'Обзор недели';
+
+  @override
+  String get reviewPrev => 'Предыдущая неделя';
+
+  @override
+  String get reviewNext => 'Следующая неделя';
+
+  @override
+  String get reviewEmpty =>
+      'За эту неделю записей нет. Это не оценка: обзор просто собирает то, что уже записано.';
+
+  @override
+  String reviewSummary(int entries, int days, int answers) {
+    return 'Записей: $entries • дней с записями: $days из 7 • ответов по шагам: $answers';
+  }
+
+  @override
+  String get reviewFeelings => 'Чувства';
+
+  @override
+  String get reviewThemes => 'Метки ситуаций';
+
+  @override
+  String get reviewNotes => 'Итоги недель по шагам';
+
+  @override
+  String get reviewTile => 'Что я замечаю';
+
+  @override
+  String get reviewCalendar => 'Календарь чувств';
+
+  @override
+  String get reviewFooter =>
+      'Подсчёт выполняется на устройстве. Причины и диагнозы не определяются.';
+
+  @override
+  String get weekdayMon => 'Пн';
+
+  @override
+  String get weekdayTue => 'Вт';
+
+  @override
+  String get weekdayWed => 'Ср';
+
+  @override
+  String get weekdayThu => 'Чт';
+
+  @override
+  String get weekdayFri => 'Пт';
+
+  @override
+  String get weekdaySat => 'Сб';
+
+  @override
+  String get weekdaySun => 'Вс';
+
+  @override
+  String get fieldAnswer => 'Ответ';
+
+  @override
+  String get fieldEntry => 'Запись';
+
+  @override
+  String get fieldSituation => 'Ситуация';
+
+  @override
+  String get fieldMyFeelings => 'Мои чувства';
+
+  @override
+  String get fieldThoughts => 'Мысли';
+
+  @override
+  String get fieldInnerCritic => 'Внутренний Критик';
+
+  @override
+  String get fieldLovingParent => 'Любящий родитель';
+
+  @override
+  String get fieldWhatCanIDo => 'Что можно сделать';
+
+  @override
+  String get fieldReviewRepeated => 'Что повторялось';
+
+  @override
+  String get fieldReviewHelped => 'Что помогало';
+
+  @override
+  String get fieldReviewNext => 'Что возьму в следующую неделю';
+
+  @override
+  String get fieldWeekNoteLearned => 'Что я понял за эту неделю';
+
+  @override
+  String get fieldWeekNoteNext => 'Что беру в следующую';
+
+  @override
+  String get fieldPartWhen => 'Когда появляется';
+
+  @override
+  String get fieldPartFeels => 'Что чувствует';
+
+  @override
+  String get fieldPartProtects => 'От чего защищает';
+
+  @override
+  String get fieldPartNeeds => 'Что ей нужно от меня';
+
+  @override
+  String get partsTitle => 'Внутренние части';
+
+  @override
+  String get partsIntro =>
+      'Нажмите на часть, чтобы поговорить с ней от лица любящего родителя. Авторская практика, не текст литературы ВДА.';
+
+  @override
+  String get partsAdd => 'Добавить часть';
+
+  @override
+  String get partsAddSub => 'Например: Контролёр, Спасатель';
+
+  @override
+  String get partsNamePrompt => 'Название части';
+
+  @override
+  String get partsExists => 'Такая часть уже есть';
+
+  @override
+  String get partsKid => 'Внутренний ребёнок';
+
+  @override
+  String get partsTeen => 'Внутренний подросток';
+
+  @override
+  String get partsCritic => 'Внутренний Критик';
+
+  @override
+  String get partsParent => 'Любящий родитель';
+
+  @override
+  String get partsOpener1 => 'Я рядом. Что ты сейчас чувствуешь?';
+
+  @override
+  String get partsOpener2 => 'Чего ты боишься?';
+
+  @override
+  String get partsOpener3 => 'Что тебе сейчас нужно?';
+
+  @override
+  String get partsOpener4 => 'Спасибо, что бережёшь меня.';
+
+  @override
+  String get partsAbout => 'О части';
+
+  @override
+  String get partsAboutSub =>
+      'Когда появляется, что чувствует, от чего защищает';
+
+  @override
+  String get partsQuestions => 'Запись по вопросам';
+
+  @override
+  String partsPast(int n) {
+    return 'Прошлые диалоги • $n';
+  }
+
+  @override
+  String get partsRemoveConfirm =>
+      'Убрать часть с карты? Диалоги останутся в журнале.';
+
+  @override
+  String get partsRemove => 'Убрать с карты';
+
+  @override
+  String partsSpeaks(String name) {
+    return 'Говорит: $name';
+  }
+
+  @override
+  String get partsSend => 'Добавить реплику';
+
+  @override
+  String get stepAlreadyAdded => 'Уже добавлено';
+
+  @override
+  String stepAdded(String unit) {
+    return 'Добавлено • $unit';
+  }
+
+  @override
+  String get stepLoadGuideFirst =>
+      'Сначала загрузите путеводитель в разделе «Книги» или добавьте вопросы вручную';
+
+  @override
+  String get stepLoadWorkbookFirst =>
+      'Сначала загрузите Жёлтую тетрадь или добавьте вопросы вручную';
+
+  @override
+  String stepItemsTitle(String unit) {
+    return 'Пункты • $unit';
+  }
+
+  @override
+  String get stepItemsIntro =>
+      'Проверьте распознавание. Отметьте пункты своего шага по порядку книги. Отдельный абзац можно добавить из читалки.';
+
+  @override
+  String stepAddCount(int n) {
+    return 'Добавить: $n';
+  }
+
+  @override
+  String meetingSmallGroup(String unit) {
+    return 'Малая группа • $unit';
+  }
+
+  @override
+  String get meetingReadyToRead => 'Что я готов прочитать';
+
+  @override
+  String get meetingNoteSub => 'Записать мысль с группы • теги и цитаты';
+
+  @override
+  String get meetingAllSheet => 'Общий лист';
+
+  @override
+  String get meetingHideAnswers => 'Скрыть ответы';
+
+  @override
+  String stepItemN(int n) {
+    return 'Пункт $n';
+  }
+
+  @override
+  String get meetingAnswerOrAdd => 'Ответить или дополнить';
+
+  @override
+  String get meetingAfterTitle => 'Заметка после встречи';
+
+  @override
+  String get meetingAfterPage => 'После встречи';
+
+  @override
+  String get meetingAfterResonated => 'Что откликнулось';
+
+  @override
+  String get meetingAfterTry => 'Что хочу попробовать';
+
+  @override
+  String get stepItemTextPrompt => 'Текст пункта';
+
+  @override
+  String get stepPickGuideQuestions => 'Выбрать вопросы из путеводителя';
+
+  @override
+  String get stepPickWorkbook => 'Разобрать пункты Жёлтой тетради';
+
+  @override
+  String get stepAddQuestionManual => 'Добавить вопрос вручную';
+
+  @override
+  String get stepAddOwnTopic => 'Добавить свою тему';
+
+  @override
+  String get stepTopicName => 'Название темы';
+
+  @override
+  String stepCheckQueue(int n) {
+    return 'Проверить очередь • $n';
+  }
+
+  @override
+  String get stepQueueTitle => 'Очередь';
+
+  @override
+  String get stepEditOrClear => 'Изменить или очистить для удаления';
+
+  @override
+  String get stepPrompt1 => 'Что я больше не могу контролировать?';
+
+  @override
+  String get stepPrompt2 => 'Где я нахожу поддержку?';
+
+  @override
+  String get stepPrompt3 => 'Какой выбор я могу сделать сегодня?';
+
+  @override
+  String get stepPrompt4 => 'Что я замечаю в истории семьи?';
+
+  @override
+  String get stepPrompt5 => 'С кем мне безопасно поделиться?';
+
+  @override
+  String get stepPrompt6 => 'Какая защита мне больше не нужна?';
+
+  @override
+  String get stepPrompt7 => 'О какой помощи я хочу попросить?';
+
+  @override
+  String get stepPrompt8 => 'Какой ущерб я причинил и к чему готов?';
+
+  @override
+  String get stepPrompt9 =>
+      'Как исправить последствия, не причиняя нового вреда?';
+
+  @override
+  String get stepPrompt10 => 'Что сегодня требует внимания?';
+
+  @override
+  String get stepPrompt11 => 'Что помогает мне остановиться и прислушаться?';
+
+  @override
+  String get stepPrompt12 => 'Чем я могу поделиться, уважая границы?';
+
+  @override
+  String get stepRoundsTitle => 'Продолжить или начать заново';
+
+  @override
+  String get stepNewRound => 'Новый круг';
+
+  @override
+  String get stepRoundName => 'Название круга';
+
+  @override
+  String stepWeekOf(int n, int total) {
+    return 'Неделя $n из $total';
+  }
+
+  @override
+  String get stepPlanButton => 'План';
+
+  @override
+  String stepAnswersLine(int done, int total) {
+    return 'Ответы: $done из $total';
+  }
+
+  @override
+  String stepAnswersOverall(int filled, int total) {
+    return ' • всего $filled из $total';
+  }
+
+  @override
+  String get meetingReadAtMeeting => 'Читать на встрече';
+
+  @override
+  String stepWeekDoneNext(int n) {
+    return 'Неделя завершена • к неделе $n';
+  }
+
+  @override
+  String stepGoToWeek(int n) {
+    return 'Перейти к неделе $n';
+  }
+
+  @override
+  String get stepAddOwnQuestion => 'Добавить свой вопрос';
+
+  @override
+  String get stepParentPractices => 'Практики любящего родителя';
+
+  @override
+  String stepToolsTitle(int n) {
+    return 'Инструменты шага $n';
+  }
+
+  @override
+  String get stepFamilyEx1 => 'Упражнение 1 • семейное дерево';
+
+  @override
+  String get stepWorkbookForms => 'Упражнения и таблицы из тетради';
+
+  @override
+  String get stepFamilyTree => 'Семейное дерево';
+
+  @override
+  String get stepResentments => 'Инвентаризация обид';
+
+  @override
+  String get stepAmends => 'Ущерб и возмещение';
+
+  @override
+  String get stepEveningReview => 'Вечерний обзор';
+
+  @override
+  String get stepEveningQ1 => 'За что я себе благодарен?';
+
+  @override
+  String get stepEveningQ2 => 'Где мне было трудно?';
+
+  @override
+  String get stepEveningQ3 => 'Что можно исправить завтра?';
+
+  @override
+  String stepMyAnswers(String unit) {
+    return 'Мои ответы • $unit';
+  }
+
+  @override
+  String get stepMyAnswersSub => 'Всё по порядку недель, только чтение';
+
+  @override
+  String get stepSetupQuestions => 'Настроить вопросы';
+
+  @override
+  String get stepMaterials => 'Материалы по шагу';
+
+  @override
+  String get stepMaterialsShort => 'Материалы';
+
+  @override
+  String get stepParentMaterials => 'Материалы любящего родителя';
+
+  @override
+  String get stepReflections => 'Мои размышления';
+
+  @override
+  String get stepAuthorPrompt => 'Авторская подсказка';
+
+  @override
+  String get stepReflectionHint => 'Для размышления • авторская подсказка';
+
+  @override
+  String get stepMyAnswerHint => 'Мой ответ';
+
+  @override
+  String get stepExpandAnswer => 'Развернуть ответ';
+
+  @override
+  String get stepGuidedAnswer => 'Ответ по схеме';
+
+  @override
+  String get stepUntitled => 'Без названия';
+
+  @override
+  String get kitLimitsTitle => 'Что в моих силах';
+
+  @override
+  String get kitLimitsQ1 => 'Что произошло';
+
+  @override
+  String get kitLimitsQ2 => 'На что я не могу повлиять';
+
+  @override
+  String get kitLimitsQ3 => 'Что мне доступно сегодня';
+
+  @override
+  String get kitLimitsQ4 => 'К кому я могу обратиться';
+
+  @override
+  String get kitSupportTitle => 'Список опор';
+
+  @override
+  String get kitSupportQ1 => 'Кто или что помогает мне вернуться к ясности';
+
+  @override
+  String get kitSupportQ2 => 'Какую помощь мне трудно принять';
+
+  @override
+  String get kitSupportQ3 => 'Как я попрошу о поддержке';
+
+  @override
+  String get kitChoiceTitle => 'Отпустить контроль';
+
+  @override
+  String get kitChoiceQ1 => 'Что я пытаюсь контролировать';
+
+  @override
+  String get kitChoiceQ2 => 'Что я готов доверить Высшей Силе в моём понимании';
+
+  @override
+  String get kitChoiceQ3 => 'Какой шаг остаётся за мной';
+
+  @override
+  String get kitFearTitle => 'Инвентаризация страхов';
+
+  @override
+  String get kitFearQ1 => 'Чего я боюсь';
+
+  @override
+  String get kitFearQ2 => 'Что я знаю точно';
+
+  @override
+  String get kitFearQ3 => 'Что я предполагаю';
+
+  @override
+  String get kitFearQ4 => 'Что поможет мне позаботиться о себе';
+
+  @override
+  String get kitShareTitle => 'Подготовка к разговору';
+
+  @override
+  String get kitShareQ1 => 'С кем мне безопасно говорить';
+
+  @override
+  String get kitShareQ2 => 'Чем я хочу поделиться';
+
+  @override
+  String get kitShareQ3 => 'О чём пока не готов говорить';
+
+  @override
+  String get kitShareQ4 => 'Как я позабочусь о себе после разговора';
+
+  @override
+  String get kitPatternsTitle => 'Черта выживания и её цена';
+
+  @override
+  String get kitPatternsQ1 => 'Какая черта проявилась';
+
+  @override
+  String get kitPatternsQ2 => 'Как она защищала меня раньше';
+
+  @override
+  String get kitPatternsQ3 => 'Как она мешает сейчас';
+
+  @override
+  String get kitPatternsQ4 => 'Что я хочу попробовать вместо неё';
+
+  @override
+  String get kitRequestTitle => 'Моя просьба о помощи';
+
+  @override
+  String get kitRequestQ1 => 'С чем мне трудно справиться';
+
+  @override
+  String get kitRequestQ2 => 'О чём я хочу попросить';
+
+  @override
+  String get kitRequestQ3 => 'Как я замечу даже небольшую перемену';
+
+  @override
+  String get kitReadyTitle => 'Список готовности';
+
+  @override
+  String get kitReadyQ1 => 'Псевдоним или инициалы';
+
+  @override
+  String get kitReadyQ2 => 'Какой вред причинил я';
+
+  @override
+  String get kitReadyQ3 => 'К чему я готов сейчас';
+
+  @override
+  String get kitReadyQ4 => 'Что нужно обсудить до действий';
+
+  @override
+  String get kitSafeTitle => 'Проверка перед возмещением';
+
+  @override
+  String get kitSafeQ1 => 'Что я хочу исправить';
+
+  @override
+  String get kitSafeQ2 => 'Кому контакт может навредить';
+
+  @override
+  String get kitSafeQ3 => 'Какая есть безопасная альтернатива';
+
+  @override
+  String get kitSafeQ4 => 'Что я сначала обсужу с попутчиком';
+
+  @override
+  String get kitPauseTitle => 'Самоанализ в моменте';
+
+  @override
+  String get kitPauseQ1 => 'Что сейчас со мной';
+
+  @override
+  String get kitPauseQ3 => 'Как я отреагировал';
+
+  @override
+  String get kitPauseQ4 => 'Где моя ответственность';
+
+  @override
+  String get kitPauseQ5 => 'Что можно исправить сейчас';
+
+  @override
+  String get kitReviewTitle => 'Ежедневная инвентаризация';
+
+  @override
+  String get kitReviewQ1 => 'Что сегодня получилось';
+
+  @override
+  String get kitReviewQ3 => 'Где я действовал по привычке';
+
+  @override
+  String get kitReviewQ4 => 'Где я ошибся и что могу признать';
+
+  @override
+  String get kitReviewQ5 => 'Что стоит исправить без нового вреда';
+
+  @override
+  String get kitReviewQ6 => 'За что похвалю себя';
+
+  @override
+  String get kitReviewQ7 => 'Что попробую завтра';
+
+  @override
+  String get kitThanksTitle => 'Список благодарностей';
+
+  @override
+  String get kitThanksQ1 => 'Что хорошего я заметил';
+
+  @override
+  String get kitThanksQ2 => 'Кому я благодарен';
+
+  @override
+  String get kitThanksQ3 => 'За что я благодарен себе';
+
+  @override
+  String get kitMorningTitle => 'Утреннее намерение';
+
+  @override
+  String get kitMorningQ1 => 'Что я чувствую после пробуждения';
+
+  @override
+  String get kitMorningQ2 => 'О чём я хочу помолиться или поразмышлять';
+
+  @override
+  String get kitMorningQ3 => 'Какой принцип я применю сегодня';
+
+  @override
+  String get kitCardTitle => 'Карточка поддержки';
+
+  @override
+  String get kitCardQ1 => 'Что важно помнить';
+
+  @override
+  String get kitCardQ2 => 'Мои слова поддержки';
+
+  @override
+  String get kitCardQ3 => 'Кому могу позвонить';
+
+  @override
+  String get kitStoryTitle => 'Поделиться опытом';
+
+  @override
+  String get kitStoryQ1 => 'Что было трудно раньше';
+
+  @override
+  String get kitStoryQ2 => 'Что помогло мне в ВДА';
+
+  @override
+  String get kitStoryQ3 => 'Что изменилось на конкретном примере';
+
+  @override
+  String get kitStoryQ4 => 'Чем хочу поделиться от первого лица';
+
+  @override
+  String get kitStoryQ5 => 'Что оставлю личным';
+
+  @override
+  String get kitServiceTitle => 'Моё служение';
+
+  @override
+  String get kitServiceQ1 => 'Что нужно группе';
+
+  @override
+  String get kitServiceQ2 => 'Какую конкретную задачу я могу взять';
+
+  @override
+  String get kitServiceQ3 => 'Сколько времени и сил у меня есть';
+
+  @override
+  String get kitServiceQ4 => 'Когда я пересмотрю обязательство';
+
+  @override
+  String get kitServiceQ5 => 'Как я сохраню свои границы';
+
+  @override
+  String get kitPrincipleTitle => 'Принципы в повседневной жизни';
+
+  @override
+  String get kitPrincipleQ1 => 'Какой принцип я выбрал';
+
+  @override
+  String get kitPrincipleQ2 => 'Где сегодня я его применил';
+
+  @override
+  String get kitPrincipleQ3 => 'Что изменилось';
+
+  @override
+  String get kitPrincipleQ4 => 'Что хочу повторить';
+
+  @override
+  String get prayersTitle => 'Молитвы и медитации';
+
+  @override
+  String get prayersSerenity => 'Молитва о душевном покое';
+
+  @override
+  String get prayersSerenitySub => 'Базовый текст ВДА';
+
+  @override
+  String get prayersStepsHead => 'Молитвы по шагам';
+
+  @override
+  String get prayersLoadNote =>
+      'Загрузите свою БКК или Жёлтую тетрадь, чтобы открыть молитвы шагов 3, 5 и 7.';
+
+  @override
+  String get prayersSilenceHead => 'Тишина и размышление';
+
+  @override
+  String get inventoryTitle => 'Инвентаризация • шаг 10';
+
+  @override
+  String get kit12ShareHead => 'Как передавать опыт';
+
+  @override
+  String get kit12ShareText =>
+      'Говорите о том, что помогло именно вам. Можно начать с одной ситуации: что случилось, какой инструмент вы попробовали и что изменилось. Не обязательно рассказывать всю историю семьи.';
+
+  @override
+  String get kit12GroupHead => 'Что можно сделать для группы';
+
+  @override
+  String get kit12GroupText =>
+      'Встретить новичка, показать расписание, зачитать текст или помочь подготовить помещение. Сначала уточните, нужна ли помощь. Можно выбрать небольшую задачу и договориться о сроке.';
+
+  @override
+  String get kit12BoundsHead => 'Где проходит граница';
+
+  @override
+  String get kit12BoundsText =>
+      'Спросите, хочет ли человек услышать ваш опыт. Уважайте отказ и анонимность, не пересказывайте чужие истории. Служение не требует быть доступным постоянно.';
+
+  @override
+  String get kit9Note =>
+      'При риске вреда можно отложить контакт. Запись в списке не обязывает связываться с человеком.';
+
+  @override
+  String get kitPracticesHead => 'Авторские практики';
+
+  @override
+  String get kitWorkbookTables => 'Таблицы из тетради';
+
+  @override
+  String get kitTraits => '14 характерных особенностей';
+
+  @override
+  String get kitAmendsList => 'Список возмещения ущерба';
+
+  @override
+  String get kitWorkbookQuestions => 'Вопросы Жёлтой тетради';
+
+  @override
+  String get kitMeetingFormat => 'Пример ведения собрания';
+
+  @override
+  String get kitReadingHead => 'Чтение';
+
+  @override
+  String kitBookStep(String book, int n) {
+    return '$book • шаг $n';
+  }
+
+  @override
+  String get kitTwelveSteps => '12 Шагов';
+
+  @override
+  String get kitsTitle => 'Инструменты 12 шагов';
+
+  @override
+  String weeksPlanTitle(String label) {
+    return 'План недель • $label';
+  }
+
+  @override
+  String get weeksShuffle => 'Перемешать';
+
+  @override
+  String get weeksShuffledMsg => 'Вопросы без ответа перемешаны';
+
+  @override
+  String get weeksInOrder => 'По порядку';
+
+  @override
+  String get weeksQuestionChip => 'Вопрос';
+
+  @override
+  String get weeksQuestionText => 'Текст вопроса';
+
+  @override
+  String get weeksPerWeekTooltip => 'Вопросов в неделе';
+
+  @override
+  String weeksPerWeekN(int n) {
+    return 'По $n в неделе';
+  }
+
+  @override
+  String get weeksPlanHint =>
+      'Удерживайте вопрос, чтобы перетащить его в любую неделю. Стрелки сдвигают на одну позицию. Ответ переезжает вместе с вопросом.';
+
+  @override
+  String get weeksPlanEmpty =>
+      'Вопросов пока нет. Добавьте свой или выберите из книги.';
+
+  @override
+  String weeksWeekHeading(int n) {
+    return 'Неделя $n';
+  }
+
+  @override
+  String get weeksWeekCurrent => ' • текущая';
+
+  @override
+  String get weeksOpen => 'Открыть';
+
+  @override
+  String get weeksHasAnswer => 'Есть ответ';
+
+  @override
+  String get weeksNoAnswer => 'Без ответа';
+
+  @override
+  String get weeksUp => 'Выше';
+
+  @override
+  String get weeksDown => 'Ниже';
+
+  @override
+  String get weeksQuestionMenu => 'Действия с вопросом';
+
+  @override
+  String get weeksRemoveConfirm => 'Убрать вопрос вместе с ответом?';
+
+  @override
+  String weeksToWeek(int n) {
+    return 'В неделю $n';
+  }
+
+  @override
+  String get weeksToNewWeek => 'В новую неделю';
+
+  @override
+  String get weeksEditText => 'Изменить текст';
+
+  @override
+  String get weeksDropNewWeek =>
+      'Перетащите вопрос сюда, чтобы начать новую неделю';
+
+  @override
+  String get weeksWeekNote => 'Итог недели';
+
+  @override
+  String weeksWeekNoteN(int n) {
+    return 'Итог недели $n';
+  }
+
+  @override
+  String get weeksCopiedMsg =>
+      'Ответы скопированы. Буфер обмена виден другим приложениям.';
+
+  @override
+  String get weeksCopyAnswers => 'Скопировать ответы';
+
+  @override
+  String get weeksParentPrompt =>
+      'Что сейчас нужно моему внутреннему ребёнку и как я могу о нём позаботиться?';
+
+  @override
+  String get parentQ1 =>
+      'Где и рядом с кем я чувствую себя в безопасности? Что именно даёт мне это ощущение?';
+
+  @override
+  String get parentQ2 =>
+      'По каким сигналам тела я замечаю, что мне небезопасно?';
+
+  @override
+  String get parentQ3 =>
+      'Что помогает мне успокоиться, когда я встревожен, и при этом не вредит мне?';
+
+  @override
+  String get parentQ4 =>
+      'Какое место, настоящее или воображаемое, я могу сделать своим убежищем? Как оно выглядит?';
+
+  @override
+  String get parentQ5 =>
+      'Какие обстоятельства или люди сейчас отнимают у меня ощущение безопасности?';
+
+  @override
+  String get parentQ6 =>
+      'Какой один шаг я могу сделать на этой неделе, чтобы мне стало спокойнее?';
+
+  @override
+  String get parentQ7 =>
+      'Какие внутренние голоса или части я замечаю в себе чаще всего?';
+
+  @override
+  String get parentQ8 =>
+      'В каких ситуациях во мне включается ребёнок, подросток, критик?';
+
+  @override
+  String get parentQ9 =>
+      'Какая часть обычно принимает решения, когда мне страшно?';
+
+  @override
+  String get parentQ10 =>
+      'Что каждая из этих частей пытается для меня сделать?';
+
+  @override
+  String get parentQ11 =>
+      'К какой части мне труднее всего относиться с теплом? Почему?';
+
+  @override
+  String get parentQ12 =>
+      'Как я могу дать понять своим частям, что готов их слушать?';
+
+  @override
+  String get parentQ13 =>
+      'Что я помню о себе маленьком: что я любил, чего боялся?';
+
+  @override
+  String get parentQ14 => 'Чего мне больше всего не хватало в детстве?';
+
+  @override
+  String get parentQ15 =>
+      'В каких сегодняшних ситуациях я чувствую себя маленьким и беспомощным?';
+
+  @override
+  String get parentQ16 =>
+      'Что мой внутренний ребёнок хотел бы услышать от взрослого?';
+
+  @override
+  String get parentQ17 =>
+      'Что приносит моему внутреннему ребёнку радость и как давно я это делал?';
+
+  @override
+  String get parentQ18 =>
+      'Какое обещание я могу дать ему и выполнить на этой неделе?';
+
+  @override
+  String get parentQ19 =>
+      'Что вызывало во мне протест или злость в подростковом возрасте?';
+
+  @override
+  String get parentQ20 =>
+      'Как мой внутренний подросток защищает меня сегодня: сарказмом, бунтом, уходом?';
+
+  @override
+  String get parentQ21 => 'От чего он пытается меня уберечь?';
+
+  @override
+  String get parentQ22 =>
+      'Где мне сейчас не хватает права на собственный выбор?';
+
+  @override
+  String get parentQ23 =>
+      'Как я могу признать его злость, не позволяя ей управлять моими поступками?';
+
+  @override
+  String get parentQ24 => 'О чём я хочу с ним договориться?';
+
+  @override
+  String get parentQ25 => 'Какие фразы внутреннего критика я слышу чаще всего?';
+
+  @override
+  String get parentQ26 => 'Чей голос или чьи слова они мне напоминают?';
+
+  @override
+  String get parentQ27 => 'В какие моменты критик становится громче?';
+
+  @override
+  String get parentQ28 => 'От чего критик пытается меня защитить?';
+
+  @override
+  String get parentQ29 => 'Что я чувствую в теле, когда верю его словам?';
+
+  @override
+  String get parentQ30 =>
+      'Как сказать себе то же самое по существу, но с уважением?';
+
+  @override
+  String get parentQ31 =>
+      'Каким я представляю любящего родителя: как он говорит, смотрит, поступает?';
+
+  @override
+  String get parentQ32 =>
+      'Кто в моей жизни относился ко мне так и что я из этого запомнил?';
+
+  @override
+  String get parentQ33 => 'В чём я уже сегодня забочусь о себе по-родительски?';
+
+  @override
+  String get parentQ34 => 'Что мешает мне говорить с собой мягко?';
+
+  @override
+  String get parentQ35 =>
+      'Какие слова поддержки мне важно слышать каждый день?';
+
+  @override
+  String get parentQ36 =>
+      'Каким поступком я подтвержу эти слова на этой неделе?';
+
+  @override
+  String get parentQ37 =>
+      'В каких ситуациях я соглашаюсь, хотя хочу отказаться?';
+
+  @override
+  String get parentQ38 => 'Что я чувствую, когда мои границы нарушают?';
+
+  @override
+  String get parentQ39 => 'Чего я боюсь, когда говорю «нет»?';
+
+  @override
+  String get parentQ40 => 'Какая граница нужна мне сейчас в первую очередь?';
+
+  @override
+  String get parentQ41 => 'Какими словами я могу спокойно о ней сказать?';
+
+  @override
+  String get parentQ42 =>
+      'Как я позабочусь о себе, если мою границу не примут?';
+
+  @override
+  String get parentQ43 =>
+      'Как я сейчас забочусь о сне, еде, отдыхе и движении?';
+
+  @override
+  String get parentQ44 =>
+      'Какие мои потребности чаще всего остаются без внимания?';
+
+  @override
+  String get parentQ45 => 'Что помогает мне в течение дня возвращаться к себе?';
+
+  @override
+  String get parentQ46 => 'Как я отмечаю свои успехи, даже небольшие?';
+
+  @override
+  String get parentQ47 => 'С кем я могу делиться тем, что со мной происходит?';
+
+  @override
+  String get parentQ48 => 'Какую одну привычку заботы я хочу закрепить?';
+
+  @override
+  String get weeksPlan => 'План недель';
+
+  @override
+  String kitPageTitle(int n) {
+    return 'Шаг $n • инструменты';
+  }
+
+  @override
+  String get entryMeetingNote => 'Заметка с группы';
+
+  @override
+  String get practiceRequestTitle => 'От чувства к просьбе';
+
+  @override
+  String get practiceParentPathTitle => 'Путь любящего родителя';
+
+  @override
+  String get practiceAmendsTitle => 'Возмещение ущерба';
+
+  @override
+  String get practiceStep4ExTitle => 'Упражнения шага 4';
+
+  @override
+  String get practiceStep4TablesTitle => 'Таблицы шага 4';
+
+  @override
+  String get practiceReflectionTitle => 'Размышления по шагу';
+
+  @override
+  String get practiceReadingThoughtsTitle => 'Мысли о чтении';
+
+  @override
+  String get practiceStepToolsTitle => 'Практики шагов';
+
+  @override
+  String get practicePartTalkTitle => 'Диалог с частью';
+
+  @override
+  String get practiceFullInventoryTitle => 'Инвентаризация по тетради';
+
+  @override
+  String get parentStageTitle1 => 'Безопасное место';
+
+  @override
+  String get parentStageTitle2 => 'Знакомство с внутренней семьёй';
+
+  @override
+  String get parentStageTitle3 => 'Утешить ребёнка';
+
+  @override
+  String get parentStageTitle4 => 'Поддержать подростка';
+
+  @override
+  String get parentStageTitle5 => 'Голос критика';
+
+  @override
+  String get parentStageTitle6 => 'Слова и поступки родителя';
+
+  @override
+  String get parentStageTitle7 => 'Мои границы';
+
+  @override
+  String get parentStageTitle8 => 'Ежедневная забота';
 }

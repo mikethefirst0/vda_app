@@ -1,70 +1,14 @@
 part of 'main.dart';
 
-const parentQuestions = [
-  [
-    'Где и рядом с кем я чувствую себя в безопасности? Что именно даёт мне это ощущение?',
-    'По каким сигналам тела я замечаю, что мне небезопасно?',
-    'Что помогает мне успокоиться, когда я встревожен, и при этом не вредит мне?',
-    'Какое место, настоящее или воображаемое, я могу сделать своим убежищем? Как оно выглядит?',
-    'Какие обстоятельства или люди сейчас отнимают у меня ощущение безопасности?',
-    'Какой один шаг я могу сделать на этой неделе, чтобы мне стало спокойнее?',
-  ],
-  [
-    'Какие внутренние голоса или части я замечаю в себе чаще всего?',
-    'В каких ситуациях во мне включается ребёнок, подросток, критик?',
-    'Какая часть обычно принимает решения, когда мне страшно?',
-    'Что каждая из этих частей пытается для меня сделать?',
-    'К какой части мне труднее всего относиться с теплом? Почему?',
-    'Как я могу дать понять своим частям, что готов их слушать?',
-  ],
-  [
-    'Что я помню о себе маленьком: что я любил, чего боялся?',
-    'Чего мне больше всего не хватало в детстве?',
-    'В каких сегодняшних ситуациях я чувствую себя маленьким и беспомощным?',
-    'Что мой внутренний ребёнок хотел бы услышать от взрослого?',
-    'Что приносит моему внутреннему ребёнку радость и как давно я это делал?',
-    'Какое обещание я могу дать ему и выполнить на этой неделе?',
-  ],
-  [
-    'Что вызывало во мне протест или злость в подростковом возрасте?',
-    'Как мой внутренний подросток защищает меня сегодня: сарказмом, бунтом, уходом?',
-    'От чего он пытается меня уберечь?',
-    'Где мне сейчас не хватает права на собственный выбор?',
-    'Как я могу признать его злость, не позволяя ей управлять моими поступками?',
-    'О чём я хочу с ним договориться?',
-  ],
-  [
-    'Какие фразы внутреннего критика я слышу чаще всего?',
-    'Чей голос или чьи слова они мне напоминают?',
-    'В какие моменты критик становится громче?',
-    'От чего критик пытается меня защитить?',
-    'Что я чувствую в теле, когда верю его словам?',
-    'Как сказать себе то же самое по существу, но с уважением?',
-  ],
-  [
-    'Каким я представляю любящего родителя: как он говорит, смотрит, поступает?',
-    'Кто в моей жизни относился ко мне так и что я из этого запомнил?',
-    'В чём я уже сегодня забочусь о себе по-родительски?',
-    'Что мешает мне говорить с собой мягко?',
-    'Какие слова поддержки мне важно слышать каждый день?',
-    'Каким поступком я подтвержу эти слова на этой неделе?',
-  ],
-  [
-    'В каких ситуациях я соглашаюсь, хотя хочу отказаться?',
-    'Что я чувствую, когда мои границы нарушают?',
-    'Чего я боюсь, когда говорю «нет»?',
-    'Какая граница нужна мне сейчас в первую очередь?',
-    'Какими словами я могу спокойно о ней сказать?',
-    'Как я позабочусь о себе, если мою границу не примут?',
-  ],
-  [
-    'Как я сейчас забочусь о сне, еде, отдыхе и движении?',
-    'Какие мои потребности чаще всего остаются без внимания?',
-    'Что помогает мне в течение дня возвращаться к себе?',
-    'Как я отмечаю свои успехи, даже небольшие?',
-    'С кем я могу делиться тем, что со мной происходит?',
-    'Какую одну привычку заботы я хочу закрепить?',
-  ],
+List<List<String>> get parentQuestions => [
+  [L.parentQ1, L.parentQ2, L.parentQ3, L.parentQ4, L.parentQ5, L.parentQ6],
+  [L.parentQ7, L.parentQ8, L.parentQ9, L.parentQ10, L.parentQ11, L.parentQ12],
+  [L.parentQ13, L.parentQ14, L.parentQ15, L.parentQ16, L.parentQ17, L.parentQ18],
+  [L.parentQ19, L.parentQ20, L.parentQ21, L.parentQ22, L.parentQ23, L.parentQ24],
+  [L.parentQ25, L.parentQ26, L.parentQ27, L.parentQ28, L.parentQ29, L.parentQ30],
+  [L.parentQ31, L.parentQ32, L.parentQ33, L.parentQ34, L.parentQ35, L.parentQ36],
+  [L.parentQ37, L.parentQ38, L.parentQ39, L.parentQ40, L.parentQ41, L.parentQ42],
+  [L.parentQ43, L.parentQ44, L.parentQ45, L.parentQ46, L.parentQ47, L.parentQ48],
 ];
 
 bool get parentTrack => v.get('_track') == 'parent';
@@ -144,7 +88,7 @@ String unitShort() => !parentTrack
     ? L.unitChapter(unit())
     : L.unitTopic(unit());
 String prompt() => parentTrack
-    ? 'Что сейчас нужно моему внутреннему ребёнку и как я могу о нём позаботиться?'
+    ? L.weeksParentPrompt
     : prompts[step() - 1];
 
 /// Вопросы источника по умолчанию, до личных правок.
@@ -391,7 +335,7 @@ String answersText(String s) {
     if (w.id == null) {
       continue;
     }
-    out.writeln('Неделя ${i + 1}');
+    out.writeln(L.weeksWeekHeading(i + 1));
     for (final (j, q) in w.items.indexed) {
       final a = v.get('a:${w.id}:$j');
       if (!answered(a)) {
@@ -400,7 +344,7 @@ String answersText(String s) {
       out.writeln('\n${planLabel(q["text"])}');
       for (final e in (a as Map).entries) {
         if (e.value is String && e.value.trim().isNotEmpty) {
-          out.writeln(e.key == 'Ответ' ? e.value : '${e.key}: ${e.value}');
+          out.writeln(e.key == 'Ответ' ? e.value : '${fieldLabel(e.key)}: ${e.value}');
         }
       }
     }
@@ -428,7 +372,7 @@ String answersText(String s) {
 void stepOverview() {
   FocusManager.instance.primaryFocus?.unfocus();
   final s = scope();
-  page('Мои ответы • ${unitShort()}', () {
+  page(L.stepMyAnswers(unitShort()), () {
     final weeks = weeksOf(s);
     final body = TextStyle(fontSize: typeSize, height: leading);
     return list([
@@ -437,15 +381,15 @@ void stepOverview() {
         child: TextButton.icon(
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: answersText(s)));
-            say('Ответы скопированы. Буфер обмена виден другим приложениям.');
+            say(L.weeksCopiedMsg);
           },
           icon: const Icon(Icons.copy_outlined, size: 18),
-          label: const Text('Скопировать ответы'),
+          label: Text(L.weeksCopyAnswers),
         ),
       ),
       for (final (i, w) in weeks.indexed)
         if (w.id != null) ...[
-          head('Неделя ${i + 1}'),
+          head(L.weeksWeekHeading(i + 1)),
           for (final (j, q) in w.items.indexed) ...[
             Padding(
               padding: const EdgeInsets.only(top: 10, bottom: 4),
@@ -456,7 +400,7 @@ void stepOverview() {
             ),
             if (!answered(v.get('a:${w.id}:$j')))
               Text(
-                'Без ответа',
+                L.weeksNoAnswer,
                 style: TextStyle(
                   color: Theme.of(nav.currentContext!).hintColor,
                 ),
@@ -464,21 +408,21 @@ void stepOverview() {
             for (final e in ((v.get('a:${w.id}:$j') ?? {}) as Map).entries)
               if (e.value is String && e.value.trim().isNotEmpty)
                 SelectableText(
-                  e.key == 'Ответ' ? e.value : '${e.key}: ${e.value}',
+                  e.key == 'Ответ' ? e.value : '${fieldLabel(e.key)}: ${e.value}',
                   style: body,
                 ),
           ],
           if (answered(v.get('weeknote:${w.id}'))) ...[
-            const Padding(
-              padding: EdgeInsets.only(top: 10, bottom: 4),
+            Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 4),
               child: Text(
-                'Итог недели',
-                style: TextStyle(fontWeight: FontWeight.w600),
+                L.weeksWeekNote,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
             for (final e in (v.get('weeknote:${w.id}') as Map).entries)
               if (e.value is String && e.value.trim().isNotEmpty)
-                SelectableText('${e.key}: ${e.value}', style: body),
+                SelectableText('${fieldLabel(e.key)}: ${e.value}', style: body),
           ],
           const Divider(height: 24),
         ],
@@ -565,7 +509,7 @@ void weekPlan() {
     applyPlan(s, plan);
   }
 
-  page('План недель • $label', () {
+  page(L.weeksPlanTitle(label), () {
     final plan = planOf(s);
     final weeks = weeksOf(s);
     final now = weekIndex(s, weeks);
@@ -598,7 +542,7 @@ void weekPlan() {
                   if (undo != null)
                     ActionChip(
                       avatar: const Icon(Icons.undo, size: 18),
-                      label: const Text('Отменить'),
+                      label: Text(L.undo),
                       onPressed: () {
                         final back = undo!;
                         undo = null;
@@ -607,7 +551,7 @@ void weekPlan() {
                     ),
                   ActionChip(
                     avatar: const Icon(Icons.shuffle, size: 18),
-                    label: const Text('Перемешать'),
+                    label: Text(L.weeksShuffle),
                     onPressed: () {
                       update((plan) {
                         final mixed = shuffled(plan);
@@ -615,12 +559,12 @@ void weekPlan() {
                           ..clear()
                           ..addAll(mixed);
                       });
-                      say('Вопросы без ответа перемешаны');
+                      say(L.weeksShuffledMsg);
                     },
                   ),
                   ActionChip(
                     avatar: const Icon(Icons.sort, size: 18),
-                    label: const Text('По порядку'),
+                    label: Text(L.weeksInOrder),
                     onPressed: () => update((plan) {
                       final order = [for (final q in sourcePool()) q['key']];
                       int rank(Data q) {
@@ -644,9 +588,9 @@ void weekPlan() {
                   ),
                   ActionChip(
                     avatar: const Icon(Icons.add, size: 18),
-                    label: const Text('Вопрос'),
+                    label: Text(L.weeksQuestionChip),
                     onPressed: () async {
-                      final text = await ask('Текст вопроса');
+                      final text = await ask(L.weeksQuestionText);
                       if (text == null || text.trim().isEmpty) {
                         return;
                       }
@@ -664,7 +608,7 @@ void weekPlan() {
                     },
                   ),
                   PopupMenuButton<int>(
-                    tooltip: 'Вопросов в неделе',
+                    tooltip: L.weeksPerWeekTooltip,
                     onSelected: (n) {
                       v.put('size:$s', n, history: false);
                       update((plan) {
@@ -676,27 +620,22 @@ void weekPlan() {
                     },
                     itemBuilder: (_) => [
                       for (int n = 1; n <= 7; n++)
-                        PopupMenuItem(value: n, child: Text('По $n в неделе')),
+                        PopupMenuItem(value: n, child: Text(L.weeksPerWeekN(n))),
                     ],
                     child: IgnorePointer(
                       child: Chip(
                         avatar: const Icon(Icons.calendar_view_week, size: 18),
-                        label: Text('По $size в неделе'),
+                        label: Text(L.weeksPerWeekN(size)),
                       ),
                     ),
                   ),
                 ],
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 6),
-                child: Text(
-                  'Удерживайте вопрос, чтобы перетащить его в любую неделю. Стрелки сдвигают на одну позицию. Ответ переезжает вместе с вопросом.',
-                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(L.weeksPlanHint),
               ),
-              if (plan.isEmpty)
-                const Text(
-                  'Вопросов пока нет. Добавьте свой или выберите из книги.',
-                ),
+              if (plan.isEmpty) Text(L.weeksPlanEmpty),
             ],
           ),
           children: [
@@ -706,7 +645,7 @@ void weekPlan() {
                 children: [
                   Expanded(
                     child: head(
-                      'Неделя ${i + 1}${i == now ? " • текущая" : ""}',
+                      '${L.weeksWeekHeading(i + 1)}${i == now ? L.weeksWeekCurrent : ""}',
                     ),
                   ),
                   Text(
@@ -719,7 +658,7 @@ void weekPlan() {
                         pref('_week:$s', i);
                         nav.currentState!.pop();
                       },
-                      child: const Text('Открыть'),
+                      child: Text(L.weeksOpen),
                     ),
                 ],
               ),
@@ -738,8 +677,8 @@ void weekPlan() {
                                 : Icons.circle_outlined,
                             size: 18,
                             semanticLabel: answered(q['data'])
-                                ? 'Есть ответ'
-                                : 'Без ответа',
+                                ? L.weeksHasAnswer
+                                : L.weeksNoAnswer,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -752,7 +691,7 @@ void weekPlan() {
                           for (final dir in [-1, 1])
                             IconButton(
                               key: ValueKey('${dir < 0 ? "up" : "down"}-$i-$j'),
-                              tooltip: dir < 0 ? 'Выше' : 'Ниже',
+                              tooltip: dir < 0 ? L.weeksUp : L.weeksDown,
                               padding: EdgeInsets.zero,
                               style: IconButton.styleFrom(
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -791,7 +730,7 @@ void weekPlan() {
                             ),
                           PopupMenuButton<String>(
                             key: ValueKey('menu-$i-$j'),
-                            tooltip: 'Действия с вопросом',
+                            tooltip: L.weeksQuestionMenu,
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 190),
                             style: IconButton.styleFrom(
@@ -803,7 +742,7 @@ void weekPlan() {
                             onSelected: (act) async {
                               if (act == 'text') {
                                 final text = await ask(
-                                  'Текст вопроса',
+                                  L.weeksQuestionText,
                                   initial: q['text'],
                                 );
                                 if (text != null && text.trim().isNotEmpty) {
@@ -814,7 +753,7 @@ void weekPlan() {
                               } else if (act == 'drop') {
                                 if (!answered(q['data']) ||
                                     await confirm(
-                                      'Убрать вопрос вместе с ответом?',
+                                      L.weeksRemoveConfirm,
                                     )) {
                                   update((plan) => plan[i].removeAt(j));
                                 }
@@ -835,20 +774,20 @@ void weekPlan() {
                                 if (k != i)
                                   PopupMenuItem(
                                     value: '$k',
-                                    child: Text('В неделю ${k + 1}'),
+                                    child: Text(L.weeksToWeek(k + 1)),
                                   ),
                               PopupMenuItem(
                                 value: '${plan.length}',
-                                child: const Text('В новую неделю'),
+                                child: Text(L.weeksToNewWeek),
                               ),
                               const PopupMenuDivider(),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'text',
-                                child: Text('Изменить текст'),
+                                child: Text(L.weeksEditText),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'drop',
-                                child: Text('Убрать'),
+                                child: Text(L.calmRemove),
                               ),
                             ],
                           ),
@@ -863,7 +802,7 @@ void weekPlan() {
                 key: const ValueKey('week-new'),
                 padding: const EdgeInsets.fromLTRB(6, 14, 6, 6),
                 child: Text(
-                  'Перетащите вопрос сюда, чтобы начать новую неделю',
+                  L.weeksDropNewWeek,
                   style: TextStyle(
                     color: Theme.of(nav.currentContext!).hintColor,
                   ),

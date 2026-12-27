@@ -1,168 +1,98 @@
 part of 'main.dart';
 
-const stepExercises = <String, (int, String, List<String>)>{
+Map<String, (int, String, List<String>)> get stepExercises => {
   'limits': (
     1,
-    'Что в моих силах',
-    [
-      'Что произошло',
-      'На что я не могу повлиять',
-      'Что мне доступно сегодня',
-      'К кому я могу обратиться',
-    ],
+    L.kitLimitsTitle,
+    [L.kitLimitsQ1, L.kitLimitsQ2, L.kitLimitsQ3, L.kitLimitsQ4],
   ),
   'support': (
     2,
-    'Список опор',
-    [
-      'Кто или что помогает мне вернуться к ясности',
-      'Какую помощь мне трудно принять',
-      'Как я попрошу о поддержке',
-    ],
+    L.kitSupportTitle,
+    [L.kitSupportQ1, L.kitSupportQ2, L.kitSupportQ3],
   ),
   'choice': (
     3,
-    'Отпустить контроль',
-    [
-      'Что я пытаюсь контролировать',
-      'Что я готов доверить Высшей Силе в моём понимании',
-      'Какой шаг остаётся за мной',
-    ],
+    L.kitChoiceTitle,
+    [L.kitChoiceQ1, L.kitChoiceQ2, L.kitChoiceQ3],
   ),
   'fear': (
     4,
-    'Инвентаризация страхов',
-    [
-      'Чего я боюсь',
-      'Что я знаю точно',
-      'Что я предполагаю',
-      'Мои чувства',
-      'Что поможет мне позаботиться о себе',
-    ],
+    L.kitFearTitle,
+    [L.kitFearQ1, L.kitFearQ2, L.kitFearQ3, L.fieldMyFeelings, L.kitFearQ4],
   ),
   'share': (
     5,
-    'Подготовка к разговору',
-    [
-      'С кем мне безопасно говорить',
-      'Чем я хочу поделиться',
-      'О чём пока не готов говорить',
-      'Как я позабочусь о себе после разговора',
-    ],
+    L.kitShareTitle,
+    [L.kitShareQ1, L.kitShareQ2, L.kitShareQ3, L.kitShareQ4],
   ),
   'patterns': (
     6,
-    'Черта выживания и её цена',
-    [
-      'Какая черта проявилась',
-      'Как она защищала меня раньше',
-      'Как она мешает сейчас',
-      'Что я хочу попробовать вместо неё',
-    ],
+    L.kitPatternsTitle,
+    [L.kitPatternsQ1, L.kitPatternsQ2, L.kitPatternsQ3, L.kitPatternsQ4],
   ),
   'request': (
     7,
-    'Моя просьба о помощи',
-    [
-      'С чем мне трудно справиться',
-      'О чём я хочу попросить',
-      'Как я замечу даже небольшую перемену',
-    ],
+    L.kitRequestTitle,
+    [L.kitRequestQ1, L.kitRequestQ2, L.kitRequestQ3],
   ),
   'ready': (
     8,
-    'Список готовности',
-    [
-      'Псевдоним или инициалы',
-      'Какой вред причинил я',
-      'К чему я готов сейчас',
-      'Что нужно обсудить до действий',
-    ],
+    L.kitReadyTitle,
+    [L.kitReadyQ1, L.kitReadyQ2, L.kitReadyQ3, L.kitReadyQ4],
   ),
   'safe': (
     9,
-    'Проверка перед возмещением',
-    [
-      'Что я хочу исправить',
-      'Кому контакт может навредить',
-      'Какая есть безопасная альтернатива',
-      'Что я сначала обсужу с попутчиком',
-    ],
+    L.kitSafeTitle,
+    [L.kitSafeQ1, L.kitSafeQ2, L.kitSafeQ3, L.kitSafeQ4],
   ),
   'pause': (
     10,
-    'Самоанализ в моменте',
-    [
-      'Что сейчас со мной',
-      'Мои чувства',
-      'Как я отреагировал',
-      'Где моя ответственность',
-      'Что можно исправить сейчас',
-    ],
+    L.kitPauseTitle,
+    [L.kitPauseQ1, L.fieldMyFeelings, L.kitPauseQ3, L.kitPauseQ4, L.kitPauseQ5],
   ),
   'review': (
     10,
-    'Ежедневная инвентаризация',
+    L.kitReviewTitle,
     [
-      'Что сегодня получилось',
-      'Мои чувства',
-      'Где я действовал по привычке',
-      'Где я ошибся и что могу признать',
-      'Что стоит исправить без нового вреда',
-      'За что похвалю себя',
-      'Что попробую завтра',
+      L.kitReviewQ1,
+      L.fieldMyFeelings,
+      L.kitReviewQ3,
+      L.kitReviewQ4,
+      L.kitReviewQ5,
+      L.kitReviewQ6,
+      L.kitReviewQ7,
     ],
   ),
   'thanks': (
     10,
-    'Список благодарностей',
-    ['Что хорошего я заметил', 'Кому я благодарен', 'За что я благодарен себе'],
+    L.kitThanksTitle,
+    [L.kitThanksQ1, L.kitThanksQ2, L.kitThanksQ3],
   ),
   'morning': (
     11,
-    'Утреннее намерение',
-    [
-      'Что я чувствую после пробуждения',
-      'О чём я хочу помолиться или поразмышлять',
-      'Какой принцип я применю сегодня',
-    ],
+    L.kitMorningTitle,
+    [L.kitMorningQ1, L.kitMorningQ2, L.kitMorningQ3],
   ),
   'card': (
     11,
-    'Карточка поддержки',
-    ['Что важно помнить', 'Мои слова поддержки', 'Кому могу позвонить'],
+    L.kitCardTitle,
+    [L.kitCardQ1, L.kitCardQ2, L.kitCardQ3],
   ),
   'story': (
     12,
-    'Поделиться опытом',
-    [
-      'Что было трудно раньше',
-      'Что помогло мне в ВДА',
-      'Что изменилось на конкретном примере',
-      'Чем хочу поделиться от первого лица',
-      'Что оставлю личным',
-    ],
+    L.kitStoryTitle,
+    [L.kitStoryQ1, L.kitStoryQ2, L.kitStoryQ3, L.kitStoryQ4, L.kitStoryQ5],
   ),
   'service': (
     12,
-    'Моё служение',
-    [
-      'Что нужно группе',
-      'Какую конкретную задачу я могу взять',
-      'Сколько времени и сил у меня есть',
-      'Когда я пересмотрю обязательство',
-      'Как я сохраню свои границы',
-    ],
+    L.kitServiceTitle,
+    [L.kitServiceQ1, L.kitServiceQ2, L.kitServiceQ3, L.kitServiceQ4, L.kitServiceQ5],
   ),
   'principle': (
     12,
-    'Принципы в повседневной жизни',
-    [
-      'Какой принцип я выбрал',
-      'Где сегодня я его применил',
-      'Что изменилось',
-      'Что хочу повторить',
-    ],
+    L.kitPrincipleTitle,
+    [L.kitPrincipleQ1, L.kitPrincipleQ2, L.kitPrincipleQ3, L.kitPrincipleQ4],
   ),
 };
 
@@ -188,7 +118,7 @@ List<(int, int, String)> sourceSections(String pattern) {
 Widget sourceSection((int, int, String) entry) => tile(
   entry.$3,
   () => readBook(entry.$1, entry.$2),
-  sub: books[entry.$1],
+  sub: bookSlotLabel(entry.$1),
   icon: Icons.menu_book_outlined,
 );
 
@@ -198,22 +128,20 @@ void prayers() {
     r'^(Утверждения.медитации|Медитативное упражнение|Медитация и анализ мотивов|Только сегодня$)',
   );
   page(
-    'Молитвы и медитации',
+    L.prayersTitle,
     () => list([
       tile(
-        'Молитва о душевном покое',
+        L.prayersSerenity,
         () => openGroup('aca-serenity-prayer'),
-        sub: 'Базовый текст ВДА',
+        sub: L.prayersSerenitySub,
       ),
       if (texts.isNotEmpty) ...[
-        head('Молитвы по шагам'),
+        head(L.prayersStepsHead),
         for (final e in texts) sourceSection(e),
       ] else
-        const Text(
-          'Загрузите свою БКК или Жёлтую тетрадь, чтобы открыть молитвы шагов 3, 5 и 7.',
-        ),
-      head('Тишина и размышление'),
-      tile('Тихая пауза', quiet),
+        Text(L.prayersLoadNote),
+      head(L.prayersSilenceHead),
+      tile(L.homeBlockQuiet, quiet),
       for (final e in meditations) sourceSection(e),
     ]),
   );
@@ -234,7 +162,7 @@ void fullInventory() {
     startExercise('review');
     return;
   }
-  journal('tool:full', 'Инвентаризация • шаг 10', questions);
+  journal('tool:full', L.inventoryTitle, questions);
 }
 
 void stepKit(int n) {
@@ -244,31 +172,22 @@ void stepKit(int n) {
         )
       : <(int, int, String)>[];
   page(
-    'Шаг $n • инструменты',
+    L.kitPageTitle(n),
     () => list([
       Text(
         readings['12steps']![n - 1],
         style: TextStyle(fontSize: typeSize, height: leading),
       ),
       if (n == 12) ...[
-        head('Как передавать опыт'),
-        const Text(
-          'Говорите о том, что помогло именно вам. Можно начать с одной ситуации: что случилось, какой инструмент вы попробовали и что изменилось. Не обязательно рассказывать всю историю семьи.',
-        ),
-        head('Что можно сделать для группы'),
-        const Text(
-          'Встретить новичка, показать расписание, зачитать текст или помочь подготовить помещение. Сначала уточните, нужна ли помощь. Можно выбрать небольшую задачу и договориться о сроке.',
-        ),
-        head('Где проходит граница'),
-        const Text(
-          'Спросите, хочет ли человек услышать ваш опыт. Уважайте отказ и анонимность, не пересказывайте чужие истории. Служение не требует быть доступным постоянно.',
-        ),
+        head(L.kit12ShareHead),
+        Text(L.kit12ShareText),
+        head(L.kit12GroupHead),
+        Text(L.kit12GroupText),
+        head(L.kit12BoundsHead),
+        Text(L.kit12BoundsText),
       ],
-      if (n == 9)
-        const Text(
-          'При риске вреда можно отложить контакт. Запись в списке не обязывает связываться с человеком.',
-        ),
-      head('Авторские практики'),
+      if (n == 9) Text(L.kit9Note),
+      head(L.kitPracticesHead),
       for (final e in stepExercises.entries)
         if (e.value.$1 == n)
           tile(
@@ -276,33 +195,33 @@ void stepKit(int n) {
             () => startExercise(e.key),
             icon: Icons.edit_outlined,
           ),
-      if (n == 1 || n == 4) tile('Семейное дерево', family),
+      if (n == 1 || n == 4) tile(L.stepFamilyTree, family),
       if (n == 4) ...[
-        tile('Инвентаризация обид', inventory),
+        tile(L.stepResentments, inventory),
         if (v.get('book:1')?['tasks'] != null)
-          tile('Таблицы из тетради', workbookForms),
+          tile(L.kitWorkbookTables, workbookForms),
       ],
       if (n == 6 || n == 7)
-        tile('14 характерных особенностей', () => traitHub()),
-      if (n == 8 || n == 9) tile('Список возмещения ущерба', amends),
+        tile(L.kitTraits, () => traitHub()),
+      if (n == 8 || n == 9) tile(L.kitAmendsList, amends),
       if (n == 10 && hasInventory)
-        tile('Вопросы Жёлтой тетради', fullInventory),
-      if ([3, 5, 7, 11].contains(n)) tile('Молитвы и медитации', prayers),
-      if (n == 11) tile('Тихая пауза', quiet),
+        tile(L.kitWorkbookQuestions, fullInventory),
+      if ([3, 5, 7, 11].contains(n)) tile(L.prayersTitle, prayers),
+      if (n == 11) tile(L.homeBlockQuiet, quiet),
       if (n == 12)
         tile(
-          'Пример ведения собрания',
+          L.kitMeetingFormat,
           () => openGroup('sample-meeting-format'),
         ),
-      head('Чтение'),
+      head(L.kitReadingHead),
       for (final e in sources) sourceSection(e),
       for (final slot in [1, 0])
         if (v.get('book:$slot')?['steps']?['$n'] != null)
           tile(
-            '${books[slot]} • шаг $n',
+            L.kitBookStep(bookSlotLabel(slot), n),
             () => readBook(slot, v.get('book:$slot')['steps']['$n']),
           ),
-      tile('12 Шагов', () => openGroup('12steps', start: n - 1)),
+      tile(L.kitTwelveSteps, () => openGroup('12steps', start: n - 1)),
     ]),
   );
 }
@@ -310,11 +229,11 @@ void stepKit(int n) {
 bool get hasInventory =>
     (v.get('book:1')?['tasks'] as List? ?? []).any((q) => q['step'] == 10);
 void allKits() => page(
-  'Инструменты 12 шагов',
+  L.kitsTitle,
   () => list([
     for (int n = 1; n <= 12; n++)
       tile(
-        'Шаг $n',
+        L.unitStep(n),
         () => stepKit(n),
         sub: stepExercises.values
             .where((e) => e.$1 == n)

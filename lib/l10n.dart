@@ -164,5 +164,77 @@ String marginOptionLabel(String name) => switch (name) {
 /// Display name of a stored entry field; stored field names stay Russian.
 String fieldLabel(String field) => switch (field) {
   'Комментарий' => L.fieldComment,
+  'Ответ' => L.fieldAnswer,
+  'Запись' => L.fieldEntry,
+  'Ситуация' => L.fieldSituation,
+  'Мои чувства' => L.fieldMyFeelings,
+  'Мысли' => L.fieldThoughts,
+  'Внутренний Критик' => L.fieldInnerCritic,
+  'Любящий родитель' => L.fieldLovingParent,
+  'Что можно сделать' => L.fieldWhatCanIDo,
+  'Заметка' => L.annNote,
+  'Что повторялось' => L.fieldReviewRepeated,
+  'Что помогало' => L.fieldReviewHelped,
+  'Что возьму в следующую неделю' => L.fieldReviewNext,
+  'Что я понял за эту неделю' => L.fieldWeekNoteLearned,
+  'Что беру в следующую' => L.fieldWeekNoteNext,
+  'Когда появляется' => L.fieldPartWhen,
+  'Что чувствует' => L.fieldPartFeels,
+  'От чего защищает' => L.fieldPartProtects,
+  'Что ей нужно от меня' => L.fieldPartNeeds,
+  'Что откликнулось' => L.meetingAfterResonated,
+  'Что хочу попробовать' => L.meetingAfterTry,
   _ => field,
+};
+
+/// Display name of a part; stored `parts` names stay Russian.
+String partLabel(String name) => switch (name) {
+  'Внутренний ребёнок' => L.partsKid,
+  'Внутренний подросток' => L.partsTeen,
+  'Внутренний Критик' => L.partsCritic,
+  'Любящий родитель' => L.partsParent,
+  _ => name,
+};
+
+/// Display title of a journal entry kind; stored titles stay Russian.
+String practiceTitleLabel(String title) => switch (title) {
+  'Внутренний Критик' => L.fieldInnerCritic,
+  'От чувства к просьбе' => L.practiceRequestTitle,
+  'Кризисная' => L.crisisTitle,
+  'Как я сейчас?' => L.checkTitle,
+  'Вечерний обзор' => L.stepEveningReview,
+  'Внутренний ребёнок' => L.partsKid,
+  'Внутренний подросток' => L.partsTeen,
+  'Любящий родитель' => L.partsParent,
+  'Путь любящего родителя' => L.practiceParentPathTitle,
+  'Инвентаризация обид' => L.stepResentments,
+  'Возмещение ущерба' => L.practiceAmendsTitle,
+  'Упражнения шага 4' => L.practiceStep4ExTitle,
+  'Таблицы шага 4' => L.practiceStep4TablesTitle,
+  'Размышления по шагу' => L.practiceReflectionTitle,
+  'Мысли о чтении' => L.practiceReadingThoughtsTitle,
+  'Практики шагов' => L.practiceStepToolsTitle,
+  'Диалог с частью' => L.practicePartTalkTitle,
+  'Обзор недели' => L.reviewTitle,
+  'Заметки с группы' => L.sourceMeetingNotes,
+  'Заметка с группы' => L.entryMeetingNote,
+  'Инвентаризация по тетради' => L.practiceFullInventoryTitle,
+  'Безопасное место' => L.parentStageTitle1,
+  'Знакомство с внутренней семьёй' => L.parentStageTitle2,
+  'Утешить ребёнка' => L.parentStageTitle3,
+  'Поддержать подростка' => L.parentStageTitle4,
+  'Голос критика' => L.parentStageTitle5,
+  'Слова и поступки родителя' => L.parentStageTitle6,
+  'Мои границы' => L.parentStageTitle7,
+  'Ежедневная забота' => L.parentStageTitle8,
+  _ => title,
+};
+
+/// Display name of a search result group; group ids stay Russian.
+String searchGroupLabel(String group) => switch (group) {
+  'Записи' => L.searchGroupEntries,
+  'Цитаты и заметки' => L.searchGroupQuotes,
+  'Преамбулы' => L.searchGroupPreambles,
+  'Книги' => L.searchGroupBooks,
+  _ => group,
 };

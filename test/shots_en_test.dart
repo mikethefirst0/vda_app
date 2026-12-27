@@ -146,4 +146,68 @@ void main() {
     await press(t, find.text('Reminders'));
     await shot(t, 'en-13-reminders');
   }, skip: !shots);
+
+  testWidgets('en-14 English Steps tab and week plan', (t) async {
+    pref('pool:first:1', [
+      for (int i = 1; i <= 4; i++)
+        {'key': 'q$i', 'text': 'What can I no longer control? $i'},
+    ]);
+    await start(t);
+    await press(t, find.text('Steps'));
+    await shot(t, 'en-14-steps');
+    await press(t, find.text('Plan'));
+    await shot(t, 'en-15-plan');
+  }, skip: !shots);
+
+  testWidgets('en-08 Calming cards deck', (t) async {
+    await start(t);
+    await t.scrollUntilVisible(
+      find.text('Calming cards'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await press(t, find.text('Calming cards'));
+    await shot(t, 'en-08-calm');
+  }, skip: !shots);
+
+  testWidgets('en-09 Week in review', (t) async {
+    final now = DateTime.now();
+    pref('cr:${now.microsecondsSinceEpoch}', {
+      'Мои чувства': 'Anxiety',
+      'Что повторялось': 'Too much rushing',
+    });
+    await start(t);
+    await t.scrollUntilVisible(
+      find.text('Week in review'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await press(t, find.text('Week in review'));
+    await shot(t, 'en-09-week');
+  }, skip: !shots);
+
+  testWidgets('en-16 Map of inner parts', (t) async {
+    pref('_home', [...homeDefault, 'parts']);
+    await start(t);
+    await t.scrollUntilVisible(
+      find.text('Map of inner parts'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await press(t, find.text('Map of inner parts'));
+    await shot(t, 'en-16-parts');
+  }, skip: !shots);
+
+  testWidgets('en-17 Global search', (t) async {
+    pref('meeting:${DateTime.now().microsecondsSinceEpoch}', {
+      'Заметка': 'Talk to the sponsor before the next meeting',
+    });
+    await start(t);
+    await t.tap(find.byTooltip('Search'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).first, 'sponsor');
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pumpAndSettle();
+    await shot(t, 'en-17-search');
+  }, skip: !shots);
 }
