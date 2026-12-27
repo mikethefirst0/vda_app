@@ -77,18 +77,78 @@ Widget preambleTile(String id) {
   );
 }
 
-void openSpeakerPreamble({bool public = false}) => page(
-  _speakerPreambleTitle,
-  () => PreambleReader(
-    scope: 'preamble-speaker',
-    title: _speakerPreambleTitle,
-    lines: _speakerPreambleUi,
-    speaker: true,
-    interactive: !public,
-    hint: L.preHintSpeaker,
-  ),
-  annotations: public ? null : 'preamble-speaker',
-);
+Route<void> preambleRoute(String key, {bool public = false}) =>
+    MaterialPageRoute(
+      builder: (_) => ListenableBuilder(
+        listenable: v,
+        builder: (context, _) {
+          final theme = readerTheme(Theme.of(context));
+          final dark = theme.colorScheme.brightness == Brightness.dark;
+          final Widget reader;
+          if (key == 'speaker') {
+            reader = PreambleReader(
+              scope: 'preamble-speaker',
+              title: _speakerPreambleTitle,
+              lines: _speakerPreambleUi,
+              speaker: true,
+              public: public,
+              hint: L.preHintSpeaker,
+            );
+          } else {
+            final id = preambleId(key);
+            final live = v.get(id);
+            if (live is! Map) {
+              reader = const SizedBox.shrink();
+            } else {
+              final speaker = live['speaker'] == true;
+              reader = PreambleReader(
+                scope: 'preamble-$key',
+                title: '${live['title'] ?? L.preFallback}',
+                lines: preambleLines('${live['text'] ?? ''}'),
+                speaker: speaker,
+                public: public,
+                onEdit: () => editPreamble(
+                  key,
+                  speaker: speaker,
+                  title: '${live['title'] ?? ''}',
+                  text: '${live['text'] ?? ''}',
+                  source: '${live['source'] ?? 'manual'}',
+                ),
+                onExport: () => exportPreamble(id),
+                onDelete: () async {
+                  if (!await confirm(L.preDeleteConfirm)) {
+                    return;
+                  }
+                  v.put(id, null);
+                  nav.currentState?.pop();
+                  say(L.preDeleted);
+                },
+              );
+            }
+          }
+          return Theme(
+            data: theme,
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value:
+                  (dark
+                          ? SystemUiOverlayStyle.light
+                          : SystemUiOverlayStyle.dark)
+                      .copyWith(
+                        statusBarColor: Colors.transparent,
+                        systemNavigationBarColor: theme.colorScheme.surface,
+                      ),
+              child: Scaffold(
+                backgroundColor: theme.colorScheme.surface,
+                body: SafeArea(child: reader),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+
+void openSpeakerPreamble({bool public = false}) =>
+    nav.currentState!.push(preambleRoute('speaker', public: public));
 
 String preambleExportText(Map row) {
   final title = '${row['title'] ?? L.preFallback}'.trim();
@@ -164,36 +224,7 @@ void openPreamble(String key) {
     say(L.preExportNotFound);
     return;
   }
-  final scope = 'preamble-$key';
-  final speaker = row['speaker'] == true;
-  page('${row['title'] ?? L.preFallback}', () {
-    final live = v.get(id);
-    if (live is! Map) {
-      return const SizedBox.shrink();
-    }
-    return PreambleReader(
-      scope: scope,
-      title: '${live['title'] ?? L.preFallback}',
-      lines: preambleLines('${live['text'] ?? ''}'),
-      speaker: speaker,
-      onEdit: () => editPreamble(
-        key,
-        speaker: speaker,
-        title: '${live['title'] ?? ''}',
-        text: '${live['text'] ?? ''}',
-        source: '${live['source'] ?? 'manual'}',
-      ),
-      onExport: () => exportPreamble(id),
-      onDelete: () async {
-        if (!await confirm(L.preDeleteConfirm)) {
-          return;
-        }
-        v.put(id, null);
-        nav.currentState?.pop();
-        say(L.preDeleted);
-      },
-    );
-  }, annotations: scope);
+  nav.currentState!.push(preambleRoute(key));
 }
 
 class PreambleReader extends StatefulWidget {
@@ -203,7 +234,7 @@ class PreambleReader extends StatefulWidget {
     required this.title,
     required this.lines,
     this.speaker = false,
-    this.interactive = true,
+    this.public = false,
     this.hint,
     this.onEdit,
     this.onExport,
@@ -214,7 +245,7 @@ class PreambleReader extends StatefulWidget {
   final String title;
   final List<String> lines;
   final bool speaker;
-  final bool interactive;
+  final bool public;
   final String? hint;
   final VoidCallback? onEdit;
   final VoidCallback? onExport;
@@ -225,100 +256,153 @@ class PreambleReader extends StatefulWidget {
 }
 
 class _PreambleReaderState extends State<PreambleReader> {
-  late double size = typeSize;
+  ColorScheme get colors => Theme.of(context).colorScheme;
+
+  Widget topBar() {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      child: Row(
+        children: [
+          const BackButton(),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              widget.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                height: 1.25,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          if (!widget.public)
+            IconButton(
+              tooltip: L.readerAppearance,
+              onPressed: () => readerAppearance(context),
+              icon: const Icon(Icons.format_size),
+            ),
+          if (!widget.public)
+            IconButton(
+              tooltip: L.tooltipBookmarks,
+              onPressed: () => openAnnotations(widget.scope, reader: true),
+              icon: const Icon(Icons.bookmarks_outlined),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget paragraph(String line, int i) {
+    final style = TextStyle(
+      fontSize: typeSize,
+      height: leading,
+      color: colors.onSurface,
+    );
+    final align = readerJustify ? TextAlign.justify : TextAlign.start;
+    if (widget.public) {
+      return SelectableText(line, style: style, textAlign: align);
+    }
+    return annotated(
+      scope: widget.scope,
+      chapter: 0,
+      index: i,
+      text: line,
+      title: '${widget.title} • ${i + 1}',
+      style: style,
+      textAlign: align,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(fontSize: size, height: leading);
-    return SafeArea(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                tooltip: L.readerFontSmaller,
-                onPressed: size <= 15 ? null : () => setState(() => size -= 2),
-                icon: const Icon(Icons.text_decrease),
+    final theme = Theme.of(context);
+    final margin = readerMargin;
+    return Column(
+      children: [
+        topBar(),
+        Expanded(
+          // Top-aligned so short preambles start under the top bar like the
+          // other readers; a wide window still centres the text column.
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 640 + margin * 2),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(margin, 8, margin, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.speaker)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          L.preSpeakerBadge,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    if (widget.lines.isEmpty)
+                      Text(
+                        L.preEmptyReader,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      )
+                    else
+                      for (final (i, line) in widget.lines.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: paragraph(line, i),
+                        ),
+                    if (widget.onEdit != null || widget.onDelete != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            if (widget.onEdit != null)
+                              FilledButton.tonalIcon(
+                                onPressed: widget.onEdit,
+                                icon: const Icon(Icons.edit_outlined),
+                                label: Text(L.editAction),
+                              ),
+                            if (widget.onExport != null)
+                              OutlinedButton.icon(
+                                onPressed: widget.onExport,
+                                icon: const Icon(Icons.ios_share_outlined),
+                                label: Text(L.exportAction),
+                              ),
+                            if (widget.onDelete != null)
+                              TextButton.icon(
+                                onPressed: widget.onDelete,
+                                icon: const Icon(Icons.delete_outline),
+                                label: Text(L.deleteAction),
+                              ),
+                          ],
+                        ),
+                      ),
+                    if (widget.hint != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 14),
+                        child: Text(
+                          widget.hint!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              Text('${size.toInt()}'),
-              IconButton(
-                tooltip: L.readerFontLarger,
-                onPressed: size >= 35 ? null : () => setState(() => size += 2),
-                icon: const Icon(Icons.text_increase),
-              ),
-            ],
+            ),
           ),
-          Expanded(
-            child: list([
-              if (widget.speaker)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    L.preSpeakerBadge,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              if (widget.lines.isEmpty)
-                Text(L.preEmptyReader)
-              else
-                for (final (i, line) in widget.lines.indexed)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: widget.interactive
-                        ? annotated(
-                            scope: widget.scope,
-                            chapter: 0,
-                            index: i,
-                            text: line,
-                            title: '${widget.title} • ${i + 1}',
-                            style: style,
-                          )
-                        : SelectableText(line, style: style),
-                  ),
-              if (widget.onEdit != null || widget.onDelete != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (widget.onEdit != null)
-                        FilledButton.tonalIcon(
-                          onPressed: widget.onEdit,
-                          icon: const Icon(Icons.edit_outlined),
-                          label: Text(L.editAction),
-                        ),
-                      if (widget.onExport != null)
-                        OutlinedButton.icon(
-                          onPressed: widget.onExport,
-                          icon: const Icon(Icons.ios_share_outlined),
-                          label: Text(L.exportAction),
-                        ),
-                      if (widget.onDelete != null)
-                        TextButton.icon(
-                          onPressed: widget.onDelete,
-                          icon: const Icon(Icons.delete_outline),
-                          label: Text(L.deleteAction),
-                        ),
-                    ],
-                  ),
-                ),
-              if (widget.hint != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: Text(
-                    widget.hint!,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-            ]),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

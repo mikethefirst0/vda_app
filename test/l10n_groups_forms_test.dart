@@ -613,8 +613,19 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Speaker meeting preamble'), findsWidgets);
     expect(find.text('Speaker meeting'), findsOneWidget);
+    expect(find.byTooltip('Appearance'), findsOneWidget);
+    expect(find.byTooltip('Bookmarks and notes'), findsOneWidget);
+    expect(find.byTooltip('Decrease font size'), findsNothing);
+    expect(find.byTooltip('Increase font size'), findsNothing);
+    // The appearance sheet replaces the old inline font buttons.
+    await press(t, find.byTooltip('Appearance'));
     expect(find.byTooltip('Decrease font size'), findsOneWidget);
     expect(find.byTooltip('Increase font size'), findsOneWidget);
+    expect(find.text('Уменьшить шрифт'), findsNothing);
+    expect(find.text('Увеличить шрифт'), findsNothing);
+    await t.tapAt(const Offset(200, 60));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Decrease font size'), findsNothing);
     expect(
       find.textContaining('Welcome to the speaker meeting', findRichText: true),
       findsWidgets,
@@ -635,6 +646,8 @@ void main() {
       'Добро пожаловать на спикерское собрание',
       'Уменьшить шрифт',
       'Увеличить шрифт',
+      'Оформление',
+      'Закладки и заметки',
     ]);
     await back(t);
 
