@@ -114,7 +114,7 @@ void main() {
       ('Внутренний ребёнок', 'Мне страшно'),
     ]);
     await shot(t, '21-talk');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await t.scrollUntilVisible(
       find.text('Добавить часть'),

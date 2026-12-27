@@ -55,7 +55,7 @@ void main() {
     await tap('Весь список');
     await tap('Назад');
     expect(find.text('1 / 12'), findsOneWidget);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(find.text('14 черт попарно'), findsNothing);
     await tap('14 характерных особенностей');
@@ -105,7 +105,7 @@ void main() {
     await tap('Далее');
     expect(find.text('12 Шагов'), findsOneWidget);
     expect(find.text('1 / 12'), findsOneWidget);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await tap('14 характерных особенностей');
     await tap('14 черт попарно');

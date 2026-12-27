@@ -39,7 +39,7 @@ void main() {
     await t.pumpAndSettle();
     final line = v.get('posline:r') as int;
     expect(line, greaterThan(10));
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     readBook(0);
     await t.pumpAndSettle();

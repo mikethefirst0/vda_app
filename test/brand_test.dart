@@ -98,7 +98,7 @@ void main() {
     await t.pumpAndSettle();
     expect(v.get('_palette'), 'Море');
     expect(selectedPalette(), 'Море');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await t.tap(find.text('Внешний вид и шрифт'));
     await t.pumpAndSettle();

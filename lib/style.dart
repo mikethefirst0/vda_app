@@ -63,54 +63,88 @@ ThemeData appTheme(Brightness brightness) {
 }
 
 void pref(String id, dynamic x) => v.put(id, x, history: false);
-Widget options(String key, List<String> labels) => Wrap(
+/// Stored values (`labels`) never change with the language; `shown` is only
+/// the visible text. Without `shown` the stored value is displayed as is.
+Widget options(String key, List<String> labels, {List<String>? shown}) => Wrap(
   spacing: 8,
   children: [
-    for (final l in labels)
+    for (final (i, l) in labels.indexed)
       ChoiceChip(
-        label: Text(l),
+        label: Text(shown?[i] ?? l),
         selected: (v.get(key) ?? labels.first) == l,
         onSelected: (_) => pref(key, l),
       ),
   ],
 );
 void appearance() => page(
-  'Внешний вид',
+  () => L.appearanceTitle,
   () => list([
-    head('Тема'),
-    options('_theme', ['Системная', 'Светлая', 'Тёмная']),
-    head('Палитра'),
+    head(L.appearanceLanguageHead),
+    Wrap(
+      spacing: 8,
+      children: [
+        for (final (value, label) in [
+          (null, L.languageSystem),
+          ('ru', L.languageRussian),
+          ('en', L.languageEnglish),
+        ])
+          ChoiceChip(
+            label: Text(label),
+            selected: (v.get('_locale') as String?) == value,
+            onSelected: (_) => pref('_locale', value),
+          ),
+      ],
+    ),
+    Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(L.languageNote),
+    ),
+    head(L.appearanceThemeHead),
+    options(
+      '_theme',
+      ['Системная', 'Светлая', 'Тёмная'],
+      shown: [L.themeSystem, L.themeLight, L.themeDark],
+    ),
+    head(L.appearancePaletteHead),
     Wrap(
       spacing: 8,
       children: [
         for (final e in palettes.entries)
           ChoiceChip(
             avatar: CircleAvatar(backgroundColor: e.value),
-            label: Text(e.key),
+            label: Text(paletteLabel(e.key)),
             selected: (v.get('_palette') ?? defaultPalette) == e.key,
             onSelected: (_) => pref('_palette', e.key),
           ),
       ],
     ),
     SwitchListTile(
-      title: const Text('Тёплый фон бумаги'),
-      subtitle: const Text('В светлом режиме'),
+      title: Text(L.appearancePaperTitle),
+      subtitle: Text(L.appearancePaperSub),
       value: v.get('_paper') == true,
       onChanged: (x) => pref('_paper', x),
     ),
     SwitchListTile(
-      title: const Text('Плавные переходы'),
-      subtitle: const Text('Карточки, темы и дерево'),
+      title: Text(L.appearanceMotionTitle),
+      subtitle: Text(L.appearanceMotionSub),
       value: motion,
       onChanged: (x) => pref('_motion', x),
     ),
-    head('Свайп в книге'),
-    options('_swipe', ['Экран', 'Раздел']),
-    head('Шрифт'),
-    options('_font', ['Системный', 'Книжный', 'Моно']),
-    head('Масштаб интерфейса'),
+    head(L.appearanceSwipeHead),
+    options(
+      '_swipe',
+      ['Экран', 'Раздел'],
+      shown: [L.swipeScreen, L.swipeSection],
+    ),
+    head(L.appearanceFontHead),
+    options(
+      '_font',
+      ['Системный', 'Книжный', 'Моно'],
+      shown: [L.fontSystem, L.fontBook, L.fontMono],
+    ),
+    head(L.appearanceScaleHead),
     options('_scale', ['100%', '90%', '110%', '120%']),
-    head('Чтение • ${typeSize.round()} пт'),
+    head(L.appearanceReadingHead(typeSize.round())),
     Slider(
       min: 15,
       max: 35,
@@ -118,7 +152,7 @@ void appearance() => page(
       value: typeSize,
       onChanged: (n) => pref('_size', n),
     ),
-    Text('Межстрочный интервал  ${leading.toStringAsFixed(2)}'),
+    Text(L.appearanceLeading(leading.toStringAsFixed(2))),
     Slider(
       min: 1.15,
       max: 2.05,
@@ -130,7 +164,7 @@ void appearance() => page(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
-          'Мне можно двигаться в своём темпе. Даже маленький шаг имеет значение.',
+          L.appearancePreview,
           style: TextStyle(fontSize: typeSize, height: leading),
         ),
       ),

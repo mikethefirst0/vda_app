@@ -25,6 +25,7 @@ import 'package:flutter/services.dart'
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'l10n/app_localizations.dart';
 import 'vault.dart';
 import 'book.dart';
 import 'file_limits.dart';
@@ -60,6 +61,7 @@ part 'shortcuts.dart';
 part 'search.dart';
 part 'welcome.dart';
 part 'privacy.dart';
+part 'l10n.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -86,7 +88,7 @@ void removeWithUndo(String id, String message) {
       SnackBar(
         content: Text(message),
         action: SnackBarAction(
-          label: 'Отменить',
+          label: L.undo,
           onPressed: () => v.put(id, before),
         ),
       ),
@@ -105,14 +107,8 @@ Future<void> main() async {
     runApp(const App());
   } catch (_) {
     runApp(
-      const MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: Text(
-              'Хранилище не открыто. Проверьте системную связку ключей. Данные не перезаписаны.',
-            ),
-          ),
-        ),
+      MaterialApp(
+        home: Scaffold(body: Center(child: Text(L.storageOpenError))),
       ),
     );
   }
@@ -201,19 +197,25 @@ Widget list(List<Widget> items) => Align(
     ),
   ),
 );
+/// Pushes a page with a `ListenableBuilder` body. `title` may be a `String`
+/// or a `String Function()` for titles that follow the UI language.
 Future<T?> page<T>(
-  String title,
+  Object title,
   Widget Function() body, {
   String? annotations,
 }) => nav.currentState!.push<T>(
   MaterialPageRoute(
     builder: (c) => Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ListenableBuilder(
+          listenable: v,
+          builder: (_, _) =>
+              Text(title is String Function() ? title() : title as String),
+        ),
         actions: [
           if (annotations != null)
             IconButton(
-              tooltip: 'Закладки и заметки',
+              tooltip: L.tooltipBookmarks,
               onPressed: () => openAnnotations(annotations),
               icon: const Icon(Icons.bookmarks_outlined),
             ),
@@ -243,11 +245,11 @@ Future<String?> ask(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(c),
-          child: const Text('Отмена'),
+          child: Text(L.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(c, value.trim()),
-          child: const Text('Готово'),
+          child: Text(L.done),
         ),
       ],
     ),
@@ -262,11 +264,11 @@ Future<bool> confirm(String title) async =>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: const Text('Отмена'),
+            child: Text(L.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Да'),
+            child: Text(L.yes),
           ),
         ],
       ),
@@ -626,6 +628,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    // Follow a system language change when no manual language is chosen.
+    setState(() {});
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     meetingTimer.handleLifecycle(state);
     if (state == AppLifecycleState.resumed && !locked) {
@@ -650,6 +658,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       navigatorKey: nav,
       scaffoldMessengerKey: msg,
       debugShowCheckedModeBanner: false,
+      locale: effectiveLocale(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
       themeAnimationDuration: transition,
@@ -663,13 +674,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         builder: (_, _) => Column(
           children: [
             if (v.failed)
-              const Material(
+              Material(
                 color: Colors.amber,
-                child: SafeArea(
-                  child: Text(
-                    'Ошибка записи на диск. Не закрывайте приложение.',
-                  ),
-                ),
+                child: SafeArea(child: Text(L.diskWriteError)),
               ),
             Expanded(
               child: MediaQuery(
@@ -705,7 +712,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           appBar: AppBar(
             leading: index == 0
                 ? IconButton(
-                    tooltip: 'Тихая пауза',
+                    tooltip: L.tooltipQuiet,
                     onPressed: locked ? null : quiet,
                     icon: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
@@ -714,30 +721,36 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                   )
                 : null,
             title: Text(
-              ['Моя опора', 'Библиотека', 'Шаги', 'Группы', 'Практики'][index],
+              [
+                L.titleHome,
+                L.titleLibrary,
+                L.titleSteps,
+                L.titleGroups,
+                L.titlePractices,
+              ][index],
             ),
             actions: locked
                 ? []
                 : [
                     if (index == 3)
                       IconButton(
-                        tooltip: 'Личный блокнот',
+                        tooltip: L.tooltipNotebook,
                         onPressed: meetingNotes,
                         icon: const Icon(Icons.edit_note_rounded),
                       ),
                     IconButton(
-                      tooltip: 'Поиск',
+                      tooltip: L.tooltipSearch,
                       onPressed: globalSearch,
                       icon: const Icon(Icons.search),
                     ),
                     if (v.get('_lock') != null)
                       IconButton(
-                        tooltip: 'Заблокировать',
+                        tooltip: L.tooltipLock,
                         onPressed: lock,
                         icon: const Icon(Icons.lock_outline),
                       ),
                     IconButton(
-                      tooltip: 'Настройки',
+                      tooltip: L.tooltipSettings,
                       onPressed: settings,
                       icon: const Icon(Icons.settings_outlined),
                     ),
@@ -745,10 +758,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           ),
           body: locked
               ? list([
-                  head('Личное пространство'),
+                  head(L.lockSpaceTitle),
                   FilledButton(
                     onPressed: () async {
-                      final p = await ask('Пароль приложения', secret: true);
+                      final p = await ask(L.lockPasswordPrompt, secret: true);
                       final l = v.get('_lock');
                       if (p != null &&
                           await password(p, l['salt']) == l['hash']) {
@@ -758,21 +771,26 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                         unlockGate = null;
                         gate?.complete();
                       } else if (p != null) {
-                        say('Неверный пароль');
+                        say(L.wrongPassword);
                       }
                     },
-                    child: const Text('Открыть'),
+                    child: Text(L.lockUnlock),
                   ),
                   if (v.get('_public') == true)
                     tile(
-                      'Группы',
-                      () => page('Группы', () => resources(public: true)),
+                      L.titleGroups,
+                      () =>
+                          page(L.titleGroups, () => resources(public: true)),
                     ),
                   if (v.get('_quick') == true)
                     tile(
-                      'Новая кризисная',
-                      () =>
-                          edit('cr:${uid()}', 'Кризисная', crisis, tips: hints),
+                      L.lockCrisisTile,
+                      () => edit(
+                        'cr:${uid()}',
+                        L.crisisTitle,
+                        crisis,
+                        tips: hints,
+                      ),
                     ),
                 ])
               : [
@@ -787,26 +805,26 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               : NavigationBar(
                   selectedIndex: index,
                   onDestinationSelected: (i) => setState(() => index = i),
-                  destinations: const [
+                  destinations: [
                     NavigationDestination(
-                      icon: Icon(Icons.spa_outlined),
-                      label: 'Сегодня',
+                      icon: const Icon(Icons.spa_outlined),
+                      label: L.navToday,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.menu_book),
-                      label: 'Книги',
+                      icon: const Icon(Icons.menu_book),
+                      label: L.navBooks,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.route_outlined),
-                      label: 'Шаги',
+                      icon: const Icon(Icons.route_outlined),
+                      label: L.navSteps,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.groups_outlined),
-                      label: 'Группы',
+                      icon: const Icon(Icons.groups_outlined),
+                      label: L.navGroups,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.edit_note),
-                      label: 'Практики',
+                      icon: const Icon(Icons.edit_note),
+                      label: L.navPractices,
                     ),
                   ],
                 ),

@@ -1,4 +1,4 @@
-﻿// Скриншоты для README. Запуск:
+// Скриншоты для README. Запуск:
 // flutter test test/shots_test.dart --update-goldens --dart-define=SHOTS=true
 import 'dart:async';
 import 'dart:io';
@@ -144,7 +144,7 @@ void main() {
     await start(t);
     await press(t, find.text('Карточки самоуспокоения'));
     await shot(t, '08-calm');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await press(t, find.text('Обзор недели'));
     await shot(t, '09-week');
@@ -158,7 +158,7 @@ void main() {
     await t.pumpAndSettle();
     await press(t, find.text('3:30'));
     await shot(t, '11-timer');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
   }, skip: !shots);
 

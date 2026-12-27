@@ -2,12 +2,12 @@ part of 'main.dart';
 
 /// Asks for a new app password (twice) and saves it. Returns true on success.
 Future<bool> setupLock({String? first}) async {
-  final p = first ?? await ask('Новый пароль • от 8 символов', secret: true);
+  final p = first ?? await ask(L.askNewPassword, secret: true);
   if (p == null) {
     return false;
   }
-  if (p.length < 8 || await ask('Повторите пароль', secret: true) != p) {
-    say('Пароль слишком короткий или не совпал');
+  if (p.length < 8 || await ask(L.askRepeatPassword, secret: true) != p) {
+    say(L.passwordShortOrMismatch);
     return false;
   }
   final salt = randomKey();
@@ -22,24 +22,24 @@ void settings() {
   bool booksToo = false;
   String token = randomKey(), host = '';
   page(
-    'Данные и доступ',
+    () => L.settingsTitle,
     () => StatefulBuilder(
       builder: (c, set) => list([
-        tile('Внешний вид и шрифт', appearance, icon: Icons.palette_outlined),
+        tile(L.settingsAppearanceTile, appearance, icon: Icons.palette_outlined),
         tile(
-          'Главный экран',
+          L.settingsHomeTile,
           homeBuilder,
           icon: Icons.dashboard_customize_outlined,
         ),
-        tile('Мои ежедневники', manageFeeds, icon: Icons.tune),
-        tile('Напоминания', reminders, icon: Icons.notifications_none),
-        head('Приватность'),
+        tile(L.settingsFeedsTile, manageFeeds, icon: Icons.tune),
+        tile(L.settingsRemindersTile, reminders, icon: Icons.notifications_none),
+        head(L.settingsPrivacyHead),
         tile(
-          v.get('_lock') == null ? 'Установить пароль' : 'Выключить пароль',
+          v.get('_lock') == null ? L.settingsSetPassword : L.settingsDisablePassword,
           () async {
             final l = v.get('_lock');
             final p = await ask(
-              l == null ? 'Новый пароль • от 8 символов' : 'Текущий пароль',
+              l == null ? L.askNewPassword : L.settingsCurrentPassword,
               secret: true,
             );
             if (p == null) {
@@ -49,18 +49,18 @@ void settings() {
               if (await password(p, l['salt']) == l['hash']) {
                 v.put('_lock', null, history: false);
               } else {
-                say('Неверный пароль');
+                say(L.wrongPassword);
               }
               return;
             }
             await setupLock(first: p);
           },
 
-          sub: 'Блокировка интерфейса при запуске и паузе. На компьютере блокируйте вручную.',
+          sub: L.settingsPasswordSub,
         ),
         for (final e in {
-          '_public': 'Группы до входа',
-          '_quick': 'Новая кризисная до входа',
+          '_public': L.settingsGroupsBeforeUnlock,
+          '_quick': L.settingsCrisisBeforeUnlock,
         }.entries)
           SwitchListTile(
             title: Text(e.value),
@@ -69,49 +69,35 @@ void settings() {
           ),
         if (previewSupported)
           SwitchListTile(
-            title: const Text('Скрывать экран в недавних'),
+            title: Text(L.settingsHidePreview),
             subtitle: Text(
               defaultTargetPlatform == TargetPlatform.android
-                  ? 'В списке открытых приложений не видно записей. На Android 12 и более ранних версиях также запрещает снимки экрана.'
-                  : 'В списке открытых приложений не видно записей.',
+                  ? L.settingsHidePreviewSubAndroid
+                  : L.settingsHidePreviewSub,
             ),
             value: hidePreview,
             onChanged: (x) => v.put('_hide_preview', x, history: false),
           ),
-        head('Резервная копия'),
-        const Text(
-          'Запасная копия записей, книг и истории. Настройки в неё не входят.',
-        ),
-        _helpTile(settingsBackupHelpKey, const [
-          (
-            'Что такое файл копии',
-            'Это зашифрованный файл, в котором лежат ваши книги, записи и история. Настройки приложения в него не входят. Без фразы или ключа файл не открыть.',
-          ),
-          (
-            'Где хранить файл',
-            'Не держите копию только в телефоне. Сохраните её в другое место: например, на компьютер или на флешку.',
-          ),
-          (
-            'Фраза и ключ',
-            'Фразу придумываете вы сами — не короче 12 символов. Ключ программа создаёт сама и показывает один раз после сохранения файла. Копию открывает любой из них: и фраза, и ключ. Храните их отдельно от файла.',
-          ),
-          (
-            '«Восстановить» и «объединить»',
-            'При восстановлении записи из копии добавляются к вашим: ничего не удаляется. Если одна и та же запись есть и в телефоне, и в копии, остаётся более новая версия.',
-          ),
+        head(L.settingsBackupHead),
+        Text(L.settingsBackupSummary),
+        _helpTile(settingsBackupHelpKey, [
+          (L.helpBackupWhatTitle, L.helpBackupWhatText),
+          (L.helpBackupWhereTitle, L.helpBackupWhereText),
+          (L.helpBackupKeyTitle, L.helpBackupKeyText),
+          (L.helpBackupMergeTitle, L.helpBackupMergeText),
         ]),
-        tile('Создать защищённый файл', () async {
+        tile(L.settingsCreateBackup, () async {
           try {
             final p = await ask(
-              'Фраза для копии • от 12 символов',
+              L.askBackupPhrase,
               secret: true,
             );
             if (p == null) {
               return;
             }
             if (p.length < 12 ||
-                await ask('Повторите фразу', secret: true) != p) {
-              say('Проверьте длину и совпадение');
+                await ask(L.askRepeatPhrase, secret: true) != p) {
+              say(L.errorBackupPhrase);
               return;
             }
             final code = randomKey();
@@ -124,22 +110,20 @@ void settings() {
             if (uri != null) {
               await afterUnlock();
               page(
-                'Ключ для этой копии',
+                L.backupKeyTitle,
                 () => list([
-                  const Text(
-                    'Сохраните отдельно. Подойдёт или этот ключ, или фраза.',
-                  ),
+                  Text(L.backupKeyNote),
                   SelectableText(code),
                 ]),
               );
             }
           } catch (_) {
-            say('Копия не сохранена');
+            say(L.backupNotSaved);
           }
         }),
         for (final code in [false, true])
           tile(
-            code ? 'Восстановить по ключу' : 'Восстановить по фразе',
+            code ? L.settingsRestoreByKey : L.settingsRestoreByPhrase,
             () async {
               try {
                 final f = await FilePicker.pickFile();
@@ -148,56 +132,39 @@ void settings() {
                 }
                 await afterUnlock();
                 final p = await ask(
-                  code ? 'Резервный ключ' : 'Фраза копии',
+                  code ? L.askBackupKey : L.askBackupPhraseShort,
                   secret: true,
                 );
                 if (p == null ||
-                    !await confirm('Объединить записи с этой копией?')) {
+                    !await confirm(L.confirmMergeBackup)) {
                   return;
                 }
                 await afterUnlock();
                 final data = await readPickedFile(
                   f,
                   maxBytes: maxBackupBytes,
-                  tooLargeMessage: 'Копия больше 128 МБ',
+                  tooLargeMessage: L.backupTooLarge,
                 );
                 await v.restore(utf8.decode(data), p, code);
                 await v.queue;
                 say(
-                  v.failed ? 'Не удалось записать на диск' : 'Копия прочитана',
+                  v.failed ? L.backupWriteFailed : L.backupRead,
                 );
               } on FileTooLargeException catch (e) {
                 say(e.message);
               } catch (_) {
-                say('Не удалось открыть копию. Проверьте файл и ключ.');
+                say(L.backupOpenFailed);
               }
             },
           ),
-        head('Локальная сеть • экспериментально'),
-        const Text(
-          'Обмен записями между вашими устройствами в одной сети Wi‑Fi, без интернета.',
-        ),
-        _helpTile(settingsLanHelpKey, const [
-          (
-            'Зачем доступ к сети',
-            'Приложение использует локальную сеть только для того, чтобы передавать записи между двумя вашими устройствами в одной сети Wi‑Fi. В интернет и разработчику ничего не отправляется. Доступ нужен, только пока включён обмен. Если Android попросит разрешение на поиск устройств в локальной сети — это именно для этого.',
-          ),
-          (
-            'Общий секретный ключ',
-            'На обоих устройствах должен быть один и тот же ключ: скопируйте ключ с первого устройства на второе. Ключ защищает обмен, поэтому не отправляйте его посторонним.',
-          ),
-          (
-            'IPv4 первого устройства',
-            'На первом устройстве оставьте поле пустым. На втором укажите IPv4 первого устройства — его адрес в сети Wi‑Fi. Первое устройство показывает свой адрес в строке состояния, когда обмен включён, например 192.168.1.5.',
-          ),
-          (
-            'Разрешаю обмен EPUB',
-            'Включите этот переключатель на обоих устройствах, если хотите передавать не только записи, но и книги EPUB.',
-          ),
-          (
-            'Как часто идёт обмен',
-            'Устройства обмениваются данными каждые 45 секунд через порт 47631, пока обе программы открыты. После перезапуска программы нажмите «Включить обмен» заново.',
-          ),
+        head(L.settingsLanHead),
+        Text(L.settingsLanSummary),
+        _helpTile(settingsLanHelpKey, [
+          (L.helpLanWhyTitle, L.helpLanWhyText),
+          (L.helpLanKeyTitle, L.helpLanKeyText),
+          (L.helpLanHostTitle, L.helpLanHostText),
+          (L.helpLanBooksTitle, L.helpLanBooksText),
+          (L.helpLanFreqTitle, L.helpLanFreqText),
         ]),
         const SizedBox(height: 8),
         Text(v.status),
@@ -206,9 +173,9 @@ void settings() {
           TextFormField(
             initialValue: token,
             onChanged: (s) => token = s.trim(),
-            decoration: const InputDecoration(
-              labelText: 'Общий секретный ключ',
-              helperText: 'Один и тот же ключ на обоих устройствах',
+            decoration: InputDecoration(
+              labelText: L.settingsLanKeyLabel,
+              helperText: L.settingsLanKeyHelper,
               helperMaxLines: 2,
             ),
           ),
@@ -216,15 +183,15 @@ void settings() {
           TextFormField(
             initialValue: host,
             onChanged: (s) => host = s.trim(),
-            decoration: const InputDecoration(
-              labelText: 'IPv4 первого устройства',
-              helperText: 'На первом устройстве оставьте пустым: оно покажет свой адрес после включения обмена.',
+            decoration: InputDecoration(
+              labelText: L.settingsLanHostLabel,
+              helperText: L.settingsLanHostHelper,
               helperMaxLines: 2,
             ),
           ),
           SwitchListTile(
-            title: const Text('Разрешаю обмен EPUB'),
-            subtitle: const Text('Включить на обоих устройствах'),
+            title: Text(L.settingsLanBooksTitle),
+            subtitle: Text(L.settingsLanBooksSub),
             value: booksToo,
             onChanged: (x) => set(() => booksToo = x),
           ),
@@ -234,18 +201,18 @@ void settings() {
                 await v.start(token, host, booksToo);
               } catch (_) {
                 await v.stop();
-                say('Проверьте IP, ключ и порт 47631');
+                say(L.errorLanStart);
               }
             },
-            child: const Text('Включить обмен'),
+            child: Text(L.settingsLanStart),
           ),
         ] else ...[
           SelectableText(v.pairing!),
-          FilledButton(onPressed: v.stop, child: const Text('Остановить')),
+          FilledButton(onPressed: v.stop, child: Text(L.settingsLanStop)),
         ],
         const SizedBox(height: 18),
-        const Text(
-          'Моя опора $appVersion • независимое приложение, не официальный материал ВДА (ACA)',
+        Text(
+          L.aboutLine(appVersion),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12.5),
         ),
@@ -270,7 +237,7 @@ Widget _helpTile(Key key, List<_HelpStep> steps) => Card(
   child: ExpansionTile(
     key: key,
     leading: const Icon(Icons.help_outline),
-    title: const Text('Как это работает?'),
+    title: Text(L.helpTitle),
     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
