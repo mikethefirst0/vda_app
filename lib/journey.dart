@@ -263,7 +263,7 @@ void dayReading(DateTime day) {
   final cached = v.get('_reading:$date');
   Future<Data> result =
       cached == null && enabledFeeds().any((f) => f != 'Мой EPUB')
-      ? getDay(day)
+      ? (getDay(day)..ignore())
       : Future<Data>.value(cached ?? {});
   page(
     'Чтение • $date',
@@ -317,7 +317,12 @@ void dayReading(DateTime day) {
                   ),
                 ],
             if (names.any((n) => n != 'Мой EPUB'))
-              tile('Обновить с t.me', () => set(() => result = getDay(day))),
+              tile(
+                'Обновить с t.me',
+                () => set(() {
+                  result = getDay(day)..ignore();
+                }),
+              ),
             tile(
               'Посмотреть публикации в канале',
               () => link(dayUrl(day).toString()),
