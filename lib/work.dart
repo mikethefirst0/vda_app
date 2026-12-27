@@ -2,7 +2,7 @@ part of 'main.dart';
 
 int step() => v.get('_step') ?? 1;
 String roundId() => v.get('_round') ?? 'first';
-String roundName() => v.get('round:${roundId()}') ?? 'Первый круг';
+String roundName() => v.get('round:${roundId()}') ?? L.firstRound;
 String scope() => parentTrack
     ? '${roundId()}:${useGuide() ? "lpg" : "lp"}:${unit()}'
     : '${roundId()}:${step()}';

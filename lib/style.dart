@@ -63,6 +63,7 @@ ThemeData appTheme(Brightness brightness) {
 }
 
 void pref(String id, dynamic x) => v.put(id, x, history: false);
+
 /// Stored values (`labels`) never change with the language; `shown` is only
 /// the visible text. Without `shown` the stored value is displayed as is.
 Widget options(String key, List<String> labels, {List<String>? shown}) => Wrap(
@@ -172,17 +173,15 @@ void appearance() => page(
   ]),
 );
 void manageFeeds() => page(
-  'Мои ежедневники',
+  () => L.feedsTitle,
   () => Builder(
     builder: (c) {
       final order = feedOrder();
       return list([
-        head('Порядок чтения'),
+        head(L.feedsOrderHead),
         SwitchListTile(
-          title: const Text('Загружать при открытии приложения'),
-          subtitle: const Text(
-            'Раз в день запрашивать чтения у t.me. Сервис увидит IP и дату, но не личные записи.',
-          ),
+          title: Text(L.feedsAutoTitle),
+          subtitle: Text(L.feedsAutoSub),
           value: v.get('_autoDay') == true,
           onChanged: (x) {
             pref('_autoDay', x);
@@ -191,9 +190,7 @@ void manageFeeds() => page(
             }
           },
         ),
-        const Text(
-          'Перетащите за ручку. Первый включённый источник с доступным изданием будет на главной. Скрытие не удаляет записи.',
-        ),
+        Text(L.feedsDragHint),
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -215,15 +212,15 @@ void manageFeeds() => page(
                     child: Icon(Icons.drag_handle),
                   ),
                 ),
-                title: Text(f),
+                title: Text(feedLabel(f)),
                 subtitle: Text(
                   f == 'Мой EPUB' && v.get('book:2') == null
-                      ? 'Книга не загружена'
+                      ? L.feedNotLoaded
                       : enabledFeeds().firstOrNull == f
-                      ? 'Основной'
+                      ? L.feedPrimary
                       : v.get('_hide:$f') == true
-                      ? 'Скрыт'
-                      : 'Включён',
+                      ? L.feedHidden
+                      : L.feedEnabled,
                 ),
                 trailing: Switch(
                   value: v.get('_hide:$f') != true,
@@ -238,8 +235,8 @@ void manageFeeds() => page(
             );
           },
         ),
-        const Text('Нажмите на название, чтобы поставить источник первым.'),
-        if (v.get('book:2') == null) tile('Загрузить свой EPUB', () => load(2)),
+        Text(L.feedsTapHint),
+        if (v.get('book:2') == null) tile(L.feedsLoadOwn, () => load(2)),
       ]);
     },
   ),
@@ -305,7 +302,7 @@ Future<void> refreshFeed() async {
   }
 }
 
-void quiet() => page('Тихая пауза', () => const Quiet());
+void quiet() => page(() => L.homeBlockQuiet, () => const Quiet());
 
 class Quiet extends StatefulWidget {
   const Quiet({super.key});
@@ -340,9 +337,9 @@ class _QuietState extends State<Quiet> with SingleTickerProviderStateMixin {
     final scheme = Theme.of(context).colorScheme;
     return list([
       const SizedBox(height: 32),
-      const Text(
-        'Почувствуйте опору под ногами.\nДышите в своём темпе.',
-        style: TextStyle(fontSize: 21, height: 1.5),
+      Text(
+        L.quietBody,
+        style: const TextStyle(fontSize: 21, height: 1.5),
         textAlign: TextAlign.center,
       ),
       SizedBox(
@@ -386,11 +383,11 @@ class _QuietState extends State<Quiet> with SingleTickerProviderStateMixin {
               pulse.stop();
             }
           }),
-          child: Text(running ? 'Остановить движение' : 'Продолжить движение'),
+          child: Text(running ? L.quietStopMotion : L.quietResumeMotion),
         ),
       FilledButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Завершить'),
+        child: Text(L.quietFinish),
       ),
     ]);
   }
@@ -413,7 +410,7 @@ Widget dayCard(DateTime d) => Builder(
     final hasText = snippet.topic.isNotEmpty || snippet.quote.isNotEmpty;
     void open() => name == 'Мой EPUB' ? readBook(2, at) : dayReading(d);
     if (name == null) {
-      return tile('Настроить ежедневники', manageFeeds);
+      return tile(L.dayCardSetup, manageFeeds);
     }
     return AnimatedContainer(
       duration: transition,
@@ -440,7 +437,7 @@ Widget dayCard(DateTime d) => Builder(
                   children: [
                     Expanded(
                       child: Text(
-                        'Сегодня, ${dateLabel(d)}  ·  $name',
+                        L.dayCardToday(dateText(d), feedLabel(name)),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -449,7 +446,7 @@ Widget dayCard(DateTime d) => Builder(
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Настроить ежедневники',
+                      tooltip: L.dayCardSetup,
                       onPressed: manageFeeds,
                       icon: Icon(Icons.tune, color: scheme.onPrimaryContainer),
                     ),
@@ -483,10 +480,10 @@ Widget dayCard(DateTime d) => Builder(
                   padding: const EdgeInsets.only(top: 10),
                   child: Text(
                     hasText
-                        ? 'Читать полностью →'
+                        ? L.dayCardReadFull
                         : name == 'Мой EPUB'
-                        ? 'Открыть книгу →'
-                        : 'Загрузить чтение с t.me →',
+                        ? L.dayCardOpenBook
+                        : L.dayCardLoadFeed,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       decoration: TextDecoration.underline,

@@ -478,5 +478,359 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'Английская версия переводится постепенно: настройки, знакомство и навигация уже на английском, остальные разделы — следом.';
+      'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид и вкладка «Сегодня» уже на английском, остальные разделы — следом.';
+
+  @override
+  String get homeBuilderTitle => 'Главный экран';
+
+  @override
+  String get homeBuilderIntro =>
+      'Включите нужные блоки. Порядок меняется перетаскиванием за значок справа. Настройка действует только на этом устройстве.';
+
+  @override
+  String get homeBuilderReset => 'Вернуть как было';
+
+  @override
+  String get homeBlockDay => 'Ежедневник';
+
+  @override
+  String get homeBlockCrisis => 'Кризисная и поддержка';
+
+  @override
+  String get homeBlockQuick => 'Быстрые действия';
+
+  @override
+  String get homeBlockStep => 'Текущая работа по шагу';
+
+  @override
+  String get homeBlockRitual => 'Практика по времени суток';
+
+  @override
+  String get homeBlockQuiet => 'Тихая пауза';
+
+  @override
+  String get homeBlockCalm => 'Карточки самоуспокоения';
+
+  @override
+  String get homeBlockWeek => 'Обзор недели';
+
+  @override
+  String get homeBlockParts => 'Карта внутренних частей';
+
+  @override
+  String get homeBlockTree => 'Дерево опор';
+
+  @override
+  String get homeCrisisFill => 'Заполнить кризисную';
+
+  @override
+  String get homeNeedSupport => 'Мне нужна поддержка';
+
+  @override
+  String get homeCustomize => 'Настроить главный экран';
+
+  @override
+  String get feedsTitle => 'Мои ежедневники';
+
+  @override
+  String get feedsOrderHead => 'Порядок чтения';
+
+  @override
+  String get feedsAutoTitle => 'Загружать при открытии приложения';
+
+  @override
+  String get feedsAutoSub =>
+      'Раз в день запрашивать чтения у t.me. Сервис увидит IP и дату, но не личные записи.';
+
+  @override
+  String get feedsDragHint =>
+      'Перетащите за ручку. Первый включённый источник с доступным изданием будет на главной. Скрытие не удаляет записи.';
+
+  @override
+  String get feedNotLoaded => 'Книга не загружена';
+
+  @override
+  String get feedPrimary => 'Основной';
+
+  @override
+  String get feedHidden => 'Скрыт';
+
+  @override
+  String get feedEnabled => 'Включён';
+
+  @override
+  String get feedsTapHint =>
+      'Нажмите на название, чтобы поставить источник первым.';
+
+  @override
+  String get feedsLoadOwn => 'Загрузить свой EPUB';
+
+  @override
+  String get feedVda => 'ВДА';
+
+  @override
+  String get feedInnerChild => 'Внутренний ребёнок';
+
+  @override
+  String get feedMyEpub => 'Мой EPUB';
+
+  @override
+  String get dayCardSetup => 'Настроить ежедневники';
+
+  @override
+  String dayCardToday(String date, String name) {
+    return 'Сегодня, $date  ·  $name';
+  }
+
+  @override
+  String get dayCardReadFull => 'Читать полностью →';
+
+  @override
+  String get dayCardOpenBook => 'Открыть книгу →';
+
+  @override
+  String get dayCardLoadFeed => 'Загрузить чтение с t.me →';
+
+  @override
+  String get quickHowAmI => 'Как я?';
+
+  @override
+  String get quickCalendar => 'Календарь';
+
+  @override
+  String get quickQuotes => 'Цитаты';
+
+  @override
+  String get quickCritic => 'Критик';
+
+  @override
+  String get checkTitle => 'Как я сейчас?';
+
+  @override
+  String stepSummaryLine(String unit, int week, int done, int total) {
+    return '$unit • неделя $week • $done из $total';
+  }
+
+  @override
+  String unitStep(int n) {
+    return 'Шаг $n';
+  }
+
+  @override
+  String unitChapter(int n) {
+    return 'Глава $n';
+  }
+
+  @override
+  String unitTopic(int n) {
+    return 'Тема $n';
+  }
+
+  @override
+  String get firstRound => 'Первый круг';
+
+  @override
+  String get ritualMorning => 'Утреннее намерение';
+
+  @override
+  String get ritualThanks => 'Список благодарностей';
+
+  @override
+  String get ritualReview => 'Вечерняя инвентаризация';
+
+  @override
+  String get ritualDone => 'Сегодня записано • можно дополнить';
+
+  @override
+  String get ritualShort => 'Короткая запись';
+
+  @override
+  String get remindersTitle => 'Напоминания';
+
+  @override
+  String get remindersAndroidNote =>
+      'Местное время. Android может задержать уведомление для экономии заряда. В нём не будет записей, имён или названий практик.';
+
+  @override
+  String get remindersOtherNote =>
+      'Напоминания появятся на вкладке «Сегодня» при открытом приложении. Системных уведомлений на этой платформе нет.';
+
+  @override
+  String get reminderSlot0 => 'Чтение дня';
+
+  @override
+  String get reminderSlot1 => 'Вечерняя инвентаризация';
+
+  @override
+  String get statusOff => 'Выключено';
+
+  @override
+  String reminderDailyAt(String time) {
+    return 'Ежедневно в $time • изменить';
+  }
+
+  @override
+  String get reminderHide => 'Скрыть до завтра';
+
+  @override
+  String get reminderNeedPermission =>
+      'Разрешите уведомления в настройках Android. Время не изменено.';
+
+  @override
+  String get reminderFailed =>
+      'Не удалось настроить напоминание. Попробуйте ещё раз.';
+
+  @override
+  String get treeHint =>
+      'Зелёный лист — опора. Нажатие покажет черту красным. Удержание открывает полный текст.';
+
+  @override
+  String get treeShowTraits => 'Показать все черты';
+
+  @override
+  String get treeShowSupports => 'Показать все опоры';
+
+  @override
+  String treeSupportLabel(int n) {
+    return 'Опора $n';
+  }
+
+  @override
+  String treeTraitLabel(int n) {
+    return 'Черта $n';
+  }
+
+  @override
+  String get lanStatusConnecting => 'Соединение';
+
+  @override
+  String lanStatusWaiting(String addresses) {
+    return 'Ожидание • $addresses';
+  }
+
+  @override
+  String lanStatusUpdated(String time) {
+    return 'Обновлено $time';
+  }
+
+  @override
+  String get lanStatusNoLink => 'Нет связи • повтор через 45 с';
+
+  @override
+  String get lanStatusTooLarge =>
+      'Данные больше 64 МБ • выключите обмен EPUB на обоих устройствах';
+
+  @override
+  String get groupsEnNote =>
+      'Тексты ACA на английском не входят в приложение: кнопки ниже открывают официальные страницы adultchildren.org во внешнем браузере.';
+
+  @override
+  String get groupsEnReadingsHead => 'Тексты ACA на английском';
+
+  @override
+  String get acaProblemTitle => 'Проблема';
+
+  @override
+  String get acaProblemSub => 'Описание семейной болезни';
+
+  @override
+  String get acaSolutionTitle => 'Решение';
+
+  @override
+  String get acaSolutionSub => 'Что даёт выздоровление';
+
+  @override
+  String get acaLaundryTitle => 'Список характерных черт';
+
+  @override
+  String get acaLaundrySub => '14 черт взрослого ребёнка';
+
+  @override
+  String get acaStepsTitle => 'Двенадцать шагов';
+
+  @override
+  String get acaStepsSub => 'Программа выздоровления';
+
+  @override
+  String get acaTraditionsTitle => 'Двенадцать традиций';
+
+  @override
+  String get acaTraditionsSub => 'Как работают группы и сообщество';
+
+  @override
+  String get acaPromisesTitle => 'Обещания';
+
+  @override
+  String get acaPromisesSub => 'Что обещает программа';
+
+  @override
+  String get acaSerenityTitle => 'Молитва о душевном покое';
+
+  @override
+  String get acaSerenitySub => 'Молитва, которую часто читают на собраниях';
+
+  @override
+  String get acaReadingsTitle => 'Тексты для собраний';
+
+  @override
+  String get acaReadingsSub => 'Все тексты собраний на одной странице';
+
+  @override
+  String get groupsEnMeetingsHead => 'Найти группу';
+
+  @override
+  String get groupsMeetingSearch => 'Поиск собраний';
+
+  @override
+  String get groupsMeetingSearchSub => 'Очные и онлайн-группы по всему миру';
+
+  @override
+  String get groupsDailyMeditation => 'Ежедневное чтение ACA';
+
+  @override
+  String get groupsDailyMeditationSub => 'Официальный ежедневник на английском';
+
+  @override
+  String get groupsFreeLiterature => 'Бесплатные материалы';
+
+  @override
+  String get groupsFreeLiteratureSub => 'Официальные брошюры и тексты';
+
+  @override
+  String get groupsEnToolsHead => 'Раздел для участников';
+
+  @override
+  String get groupsTimer => 'Таймер';
+
+  @override
+  String get groupsTimerSub => 'Минута молчания и высказывания';
+
+  @override
+  String get groupsFeelings => 'Список чувств';
+
+  @override
+  String get groupsNotebook => 'Личный блокнот';
+
+  @override
+  String get groupsNotebookSub => 'Заметки с групп, теги и мысли в цитаты';
+
+  @override
+  String get groupsEnToolsNote =>
+      'Остальные разделы приложения пока на русском.';
+
+  @override
+  String get quietBody =>
+      'Почувствуйте опору под ногами.\nДышите в своём темпе.';
+
+  @override
+  String get quietStopMotion => 'Остановить движение';
+
+  @override
+  String get quietResumeMotion => 'Продолжить движение';
+
+  @override
+  String get quietFinish => 'Завершить';
+
+  @override
+  String get linkError => 'Не удалось открыть ссылку';
 }

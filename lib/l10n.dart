@@ -44,3 +44,76 @@ String paletteLabel(String name) => switch (name) {
   'Терракота' => L.paletteTerracotta,
   _ => name,
 };
+
+/// Display name of a daily reader; stored `_order` / `_hide` values stay Russian.
+String feedLabel(String name) => switch (name) {
+  'ВДА' => L.feedVda,
+  'Внутренний ребёнок' => L.feedInnerChild,
+  'Мой EPUB' => L.feedMyEpub,
+  _ => name,
+};
+
+/// Display label of a home block; stored `_home` ids are stable keys.
+String homeBlockLabel(String id) => switch (id) {
+  'day' => L.homeBlockDay,
+  'crisis' => L.homeBlockCrisis,
+  'quick' => L.homeBlockQuick,
+  'step' => L.homeBlockStep,
+  'ritual' => L.homeBlockRitual,
+  'quiet' => L.homeBlockQuiet,
+  'calm' => L.homeBlockCalm,
+  'week' => L.homeBlockWeek,
+  'parts' => L.homeBlockParts,
+  'tree' => L.homeBlockTree,
+  _ => id,
+};
+
+const _monthsEn = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// Date for display only: «27 декабря» / «27 December». Storage keys keep
+/// using [dateLabel] so saved readings and EPUB dates are still found.
+String dateText(DateTime d) => effectiveLocale().languageCode == 'en'
+    ? '${d.day} ${_monthsEn[d.month - 1]}'
+    : dateLabel(d);
+
+/// LAN exchange status from `Vault.status` (stored as Russian text, also read
+/// by older versions and tests) shown in the current UI language.
+String lanStatusLabel(String status) {
+  if (effectiveLocale().languageCode != 'en') {
+    return status;
+  }
+  const waiting = 'Ожидание • ';
+  const updated = 'Обновлено ';
+  if (status == 'Выключено') {
+    return L.statusOff;
+  }
+  if (status == 'Соединение') {
+    return L.lanStatusConnecting;
+  }
+  if (status == 'Нет связи • повтор через 45 с') {
+    return L.lanStatusNoLink;
+  }
+  if (status == tooLargeStatus) {
+    return L.lanStatusTooLarge;
+  }
+  if (status.startsWith(waiting)) {
+    return L.lanStatusWaiting(status.substring(waiting.length));
+  }
+  if (status.startsWith(updated)) {
+    return L.lanStatusUpdated(status.substring(updated.length));
+  }
+  return status;
+}

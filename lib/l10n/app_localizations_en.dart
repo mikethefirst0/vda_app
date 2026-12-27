@@ -480,5 +480,361 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageNote =>
-      'The English version is being translated step by step: Settings, the welcome tour and navigation are already in English, the other sections will follow.';
+      'The English version is being translated step by step: navigation, the welcome tour, Settings, Appearance and the Today tab are already in English; the other sections will follow.';
+
+  @override
+  String get homeBuilderTitle => 'Home screen';
+
+  @override
+  String get homeBuilderIntro =>
+      'Turn on the blocks you need. Drag the handle on the right to change their order. This applies to this device only.';
+
+  @override
+  String get homeBuilderReset => 'Reset to default';
+
+  @override
+  String get homeBlockDay => 'Daily reader';
+
+  @override
+  String get homeBlockCrisis => 'Crisis and support';
+
+  @override
+  String get homeBlockQuick => 'Quick actions';
+
+  @override
+  String get homeBlockStep => 'Current step work';
+
+  @override
+  String get homeBlockRitual => 'Practice by time of day';
+
+  @override
+  String get homeBlockQuiet => 'Quiet pause';
+
+  @override
+  String get homeBlockCalm => 'Calming cards';
+
+  @override
+  String get homeBlockWeek => 'Week in review';
+
+  @override
+  String get homeBlockParts => 'Map of inner parts';
+
+  @override
+  String get homeBlockTree => 'Tree of supports';
+
+  @override
+  String get homeCrisisFill => 'Fill in a crisis entry';
+
+  @override
+  String get homeNeedSupport => 'I need support';
+
+  @override
+  String get homeCustomize => 'Customize home screen';
+
+  @override
+  String get feedsTitle => 'My daily readers';
+
+  @override
+  String get feedsOrderHead => 'Reading order';
+
+  @override
+  String get feedsAutoTitle => 'Load when the app opens';
+
+  @override
+  String get feedsAutoSub =>
+      'Ask t.me for readings once a day. The service sees your IP address and the date, not your personal entries.';
+
+  @override
+  String get feedsDragHint =>
+      'Drag by the handle. The first enabled source with an available reading appears on the home screen. Hiding a source does not delete any entries.';
+
+  @override
+  String get feedNotLoaded => 'Book not loaded';
+
+  @override
+  String get feedPrimary => 'Primary';
+
+  @override
+  String get feedHidden => 'Hidden';
+
+  @override
+  String get feedEnabled => 'On';
+
+  @override
+  String get feedsTapHint => 'Tap a name to make that source first.';
+
+  @override
+  String get feedsLoadOwn => 'Load your own EPUB';
+
+  @override
+  String get feedVda => 'ВДА readings (Russian)';
+
+  @override
+  String get feedInnerChild => 'Inner child (Russian)';
+
+  @override
+  String get feedMyEpub => 'My EPUB';
+
+  @override
+  String get dayCardSetup => 'Set up daily readers';
+
+  @override
+  String dayCardToday(String date, String name) {
+    return 'Today, $date  ·  $name';
+  }
+
+  @override
+  String get dayCardReadFull => 'Read in full →';
+
+  @override
+  String get dayCardOpenBook => 'Open the book →';
+
+  @override
+  String get dayCardLoadFeed => 'Load the reading from t.me →';
+
+  @override
+  String get quickHowAmI => 'How am I?';
+
+  @override
+  String get quickCalendar => 'Calendar';
+
+  @override
+  String get quickQuotes => 'Quotes';
+
+  @override
+  String get quickCritic => 'Critic';
+
+  @override
+  String get checkTitle => 'How am I right now?';
+
+  @override
+  String stepSummaryLine(String unit, int week, int done, int total) {
+    return '$unit • week $week • $done of $total';
+  }
+
+  @override
+  String unitStep(int n) {
+    return 'Step $n';
+  }
+
+  @override
+  String unitChapter(int n) {
+    return 'Chapter $n';
+  }
+
+  @override
+  String unitTopic(int n) {
+    return 'Topic $n';
+  }
+
+  @override
+  String get firstRound => 'First round';
+
+  @override
+  String get ritualMorning => 'Morning intention';
+
+  @override
+  String get ritualThanks => 'Gratitude list';
+
+  @override
+  String get ritualReview => 'Evening inventory';
+
+  @override
+  String get ritualDone => 'Saved for today • you can add more';
+
+  @override
+  String get ritualShort => 'A short entry';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get remindersAndroidNote =>
+      'Local time. Android may delay a notification to save battery. It will not contain entries, names or practice titles.';
+
+  @override
+  String get remindersOtherNote =>
+      'Reminders appear on the Today tab while the app is open. There are no system notifications on this platform.';
+
+  @override
+  String get reminderSlot0 => 'Daily reading';
+
+  @override
+  String get reminderSlot1 => 'Evening inventory';
+
+  @override
+  String get statusOff => 'Off';
+
+  @override
+  String reminderDailyAt(String time) {
+    return 'Every day at $time • change';
+  }
+
+  @override
+  String get reminderHide => 'Hide until tomorrow';
+
+  @override
+  String get reminderNeedPermission =>
+      'Allow notifications in Android settings. The time was not changed.';
+
+  @override
+  String get reminderFailed => 'Could not set the reminder. Please try again.';
+
+  @override
+  String get treeHint =>
+      'A green leaf is a support. Tap it to show the trait in red. Long press opens the full text.';
+
+  @override
+  String get treeShowTraits => 'Show all traits';
+
+  @override
+  String get treeShowSupports => 'Show all supports';
+
+  @override
+  String treeSupportLabel(int n) {
+    return 'Support $n';
+  }
+
+  @override
+  String treeTraitLabel(int n) {
+    return 'Trait $n';
+  }
+
+  @override
+  String get lanStatusConnecting => 'Connecting';
+
+  @override
+  String lanStatusWaiting(String addresses) {
+    return 'Waiting • $addresses';
+  }
+
+  @override
+  String lanStatusUpdated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get lanStatusNoLink => 'No connection • retry in 45 s';
+
+  @override
+  String get lanStatusTooLarge =>
+      'Data is larger than 64 MB • turn off EPUB exchange on both devices';
+
+  @override
+  String get groupsEnNote =>
+      'English ACA literature is not included in the app. The buttons below open the official adultchildren.org pages in your browser.';
+
+  @override
+  String get groupsEnReadingsHead => 'ACA readings in English';
+
+  @override
+  String get acaProblemTitle => 'The Problem';
+
+  @override
+  String get acaProblemSub => 'A description of the family disease';
+
+  @override
+  String get acaSolutionTitle => 'The Solution';
+
+  @override
+  String get acaSolutionSub => 'What recovery offers';
+
+  @override
+  String get acaLaundryTitle => 'The Laundry List';
+
+  @override
+  String get acaLaundrySub => '14 traits of an adult child';
+
+  @override
+  String get acaStepsTitle => 'The Twelve Steps';
+
+  @override
+  String get acaStepsSub => 'The program of recovery';
+
+  @override
+  String get acaTraditionsTitle => 'The Twelve Traditions';
+
+  @override
+  String get acaTraditionsSub => 'How groups and the fellowship work together';
+
+  @override
+  String get acaPromisesTitle => 'The Promises';
+
+  @override
+  String get acaPromisesSub => 'What the program promises';
+
+  @override
+  String get acaSerenityTitle => 'The Serenity Prayer';
+
+  @override
+  String get acaSerenitySub => 'A prayer often read at meetings';
+
+  @override
+  String get acaReadingsTitle => 'ACA Readings';
+
+  @override
+  String get acaReadingsSub => 'All meeting readings in one place';
+
+  @override
+  String get groupsEnMeetingsHead => 'Find a meeting';
+
+  @override
+  String get groupsMeetingSearch => 'Meeting search';
+
+  @override
+  String get groupsMeetingSearchSub =>
+      'In-person and online meetings worldwide';
+
+  @override
+  String get groupsDailyMeditation => 'Daily Meditations';
+
+  @override
+  String get groupsDailyMeditationSub =>
+      'The official daily reader on adultchildren.org';
+
+  @override
+  String get groupsFreeLiterature => 'Free literature';
+
+  @override
+  String get groupsFreeLiteratureSub =>
+      'Official pamphlets and readings in several languages';
+
+  @override
+  String get groupsEnToolsHead => 'For participants';
+
+  @override
+  String get groupsTimer => 'Timer';
+
+  @override
+  String get groupsTimerSub => 'Minute of silence and sharing';
+
+  @override
+  String get groupsFeelings => 'Feelings list';
+
+  @override
+  String get groupsNotebook => 'Personal notebook';
+
+  @override
+  String get groupsNotebookSub =>
+      'Meeting notes, tags and thoughts saved as quotes';
+
+  @override
+  String get groupsEnToolsNote =>
+      'Other sections of the app are still in Russian for now.';
+
+  @override
+  String get quietBody =>
+      'Feel the ground under your feet.\nBreathe at your own pace.';
+
+  @override
+  String get quietStopMotion => 'Stop the motion';
+
+  @override
+  String get quietResumeMotion => 'Resume the motion';
+
+  @override
+  String get quietFinish => 'Finish';
+
+  @override
+  String get linkError => 'Could not open the link';
 }

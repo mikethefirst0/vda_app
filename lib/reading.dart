@@ -6,7 +6,7 @@ Future<void> link(String url) async {
       return;
     }
   } catch (_) {}
-  say('Не удалось открыть ссылку');
+  say(L.linkError);
 }
 
 const base = 'https://adultchildren.ru/';
@@ -950,7 +950,11 @@ Widget meetingText(String key, bool public, {String? label, String? hint}) =>
         ),
       ),
     );
-Widget resources({bool public = false}) => list([
+Widget resources({bool public = false}) =>
+    effectiveLocale().languageCode == 'en'
+    ? englishResources(public: public)
+    : russianResources(public: public);
+Widget russianResources({bool public = false}) => list([
   head('В начале собрания'),
   meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
   meetingText('the_problem', public),
@@ -1045,3 +1049,96 @@ Widget resources({bool public = false}) => list([
     tile(e.key, () => link(e.value), icon: Icons.open_in_new),
   const Text('Независимое приложение. Ссылки открываются во внешнем браузере.'),
 ]);
+
+/// English Groups tab: the Russian ACA texts are not translated in the app,
+/// so this page opens the official adultchildren.org pages instead.
+Widget englishResources({bool public = false}) {
+  final readings = [
+    (L.acaProblemTitle, L.acaProblemSub, 'https://adultchildren.org/problem/'),
+    (
+      L.acaSolutionTitle,
+      L.acaSolutionSub,
+      'https://adultchildren.org/solution/',
+    ),
+    (
+      L.acaLaundryTitle,
+      L.acaLaundrySub,
+      'https://adultchildren.org/laundry-list/',
+    ),
+    (L.acaStepsTitle, L.acaStepsSub, 'https://adultchildren.org/steps/'),
+    (
+      L.acaTraditionsTitle,
+      L.acaTraditionsSub,
+      'https://adultchildren.org/traditions/',
+    ),
+    (
+      L.acaPromisesTitle,
+      L.acaPromisesSub,
+      'https://adultchildren.org/promises/',
+    ),
+    (
+      L.acaSerenityTitle,
+      L.acaSerenitySub,
+      'https://adultchildren.org/serenity/',
+    ),
+    (
+      L.acaReadingsTitle,
+      L.acaReadingsSub,
+      'https://adultchildren.org/aca-readings/',
+    ),
+  ];
+  final meetings = [
+    (
+      L.groupsMeetingSearch,
+      L.groupsMeetingSearchSub,
+      'https://adultchildren.org/meeting-search/',
+    ),
+    (
+      L.groupsDailyMeditation,
+      L.groupsDailyMeditationSub,
+      'https://adultchildren.org/literature/meditation/',
+    ),
+    (
+      L.groupsFreeLiterature,
+      L.groupsFreeLiteratureSub,
+      'https://adultchildren.org/literature/free-literature/',
+    ),
+  ];
+  Widget linkTile((String, String, String) e) =>
+      tile(e.$1, () => link(e.$3), sub: e.$2, icon: Icons.open_in_new);
+  return list([
+    Padding(
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
+      child: Text(L.groupsEnNote),
+    ),
+    head(L.groupsEnReadingsHead),
+    for (final e in readings) linkTile(e),
+    const Divider(height: 28, thickness: 1.5),
+    head(L.groupsEnMeetingsHead),
+    for (final e in meetings) linkTile(e),
+    const Divider(height: 28, thickness: 1.5),
+    head(L.groupsEnToolsHead),
+    tile(
+      L.groupsTimer,
+      openTimer,
+      sub: L.groupsTimerSub,
+      icon: Icons.timer_outlined,
+    ),
+    tile(
+      L.groupsFeelings,
+      () => openFeelings(public: public),
+      icon: Icons.donut_large_outlined,
+    ),
+    if (!public)
+      tile(
+        L.groupsNotebook,
+        meetingNotes,
+        sub: L.groupsNotebookSub,
+        icon: Icons.edit_note_rounded,
+      ),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
+      child: Text(L.groupsEnToolsNote),
+    ),
+  ]);
+}

@@ -167,7 +167,7 @@ void settings() {
           (L.helpLanFreqTitle, L.helpLanFreqText),
         ]),
         const SizedBox(height: 8),
-        Text(v.status),
+        Text(lanStatusLabel(v.status)),
         const SizedBox(height: 8),
         if (v.pairing == null) ...[
           TextFormField(

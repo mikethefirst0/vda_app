@@ -968,8 +968,650 @@ abstract class AppLocalizations {
   /// No description provided for @languageNote.
   ///
   /// In ru, this message translates to:
-  /// **'Английская версия переводится постепенно: настройки, знакомство и навигация уже на английском, остальные разделы — следом.'**
+  /// **'Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид и вкладка «Сегодня» уже на английском, остальные разделы — следом.'**
   String get languageNote;
+
+  /// No description provided for @homeBuilderTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Главный экран'**
+  String get homeBuilderTitle;
+
+  /// No description provided for @homeBuilderIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включите нужные блоки. Порядок меняется перетаскиванием за значок справа. Настройка действует только на этом устройстве.'**
+  String get homeBuilderIntro;
+
+  /// No description provided for @homeBuilderReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть как было'**
+  String get homeBuilderReset;
+
+  /// No description provided for @homeBlockDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневник'**
+  String get homeBlockDay;
+
+  /// No description provided for @homeBlockCrisis.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кризисная и поддержка'**
+  String get homeBlockCrisis;
+
+  /// No description provided for @homeBlockQuick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрые действия'**
+  String get homeBlockQuick;
+
+  /// No description provided for @homeBlockStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая работа по шагу'**
+  String get homeBlockStep;
+
+  /// No description provided for @homeBlockRitual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Практика по времени суток'**
+  String get homeBlockRitual;
+
+  /// No description provided for @homeBlockQuiet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тихая пауза'**
+  String get homeBlockQuiet;
+
+  /// No description provided for @homeBlockCalm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки самоуспокоения'**
+  String get homeBlockCalm;
+
+  /// No description provided for @homeBlockWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обзор недели'**
+  String get homeBlockWeek;
+
+  /// No description provided for @homeBlockParts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта внутренних частей'**
+  String get homeBlockParts;
+
+  /// No description provided for @homeBlockTree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дерево опор'**
+  String get homeBlockTree;
+
+  /// No description provided for @homeCrisisFill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполнить кризисную'**
+  String get homeCrisisFill;
+
+  /// No description provided for @homeNeedSupport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мне нужна поддержка'**
+  String get homeNeedSupport;
+
+  /// No description provided for @homeCustomize.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настроить главный экран'**
+  String get homeCustomize;
+
+  /// No description provided for @feedsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои ежедневники'**
+  String get feedsTitle;
+
+  /// No description provided for @feedsOrderHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Порядок чтения'**
+  String get feedsOrderHead;
+
+  /// No description provided for @feedsAutoTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружать при открытии приложения'**
+  String get feedsAutoTitle;
+
+  /// No description provided for @feedsAutoSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раз в день запрашивать чтения у t.me. Сервис увидит IP и дату, но не личные записи.'**
+  String get feedsAutoSub;
+
+  /// No description provided for @feedsDragHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перетащите за ручку. Первый включённый источник с доступным изданием будет на главной. Скрытие не удаляет записи.'**
+  String get feedsDragHint;
+
+  /// No description provided for @feedNotLoaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книга не загружена'**
+  String get feedNotLoaded;
+
+  /// No description provided for @feedPrimary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основной'**
+  String get feedPrimary;
+
+  /// No description provided for @feedHidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыт'**
+  String get feedHidden;
+
+  /// No description provided for @feedEnabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включён'**
+  String get feedEnabled;
+
+  /// No description provided for @feedsTapHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите на название, чтобы поставить источник первым.'**
+  String get feedsTapHint;
+
+  /// No description provided for @feedsLoadOwn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить свой EPUB'**
+  String get feedsLoadOwn;
+
+  /// No description provided for @feedVda.
+  ///
+  /// In ru, this message translates to:
+  /// **'ВДА'**
+  String get feedVda;
+
+  /// No description provided for @feedInnerChild.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внутренний ребёнок'**
+  String get feedInnerChild;
+
+  /// No description provided for @feedMyEpub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мой EPUB'**
+  String get feedMyEpub;
+
+  /// No description provided for @dayCardSetup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настроить ежедневники'**
+  String get dayCardSetup;
+
+  /// No description provided for @dayCardToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня, {date}  ·  {name}'**
+  String dayCardToday(String date, String name);
+
+  /// No description provided for @dayCardReadFull.
+  ///
+  /// In ru, this message translates to:
+  /// **'Читать полностью →'**
+  String get dayCardReadFull;
+
+  /// No description provided for @dayCardOpenBook.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть книгу →'**
+  String get dayCardOpenBook;
+
+  /// No description provided for @dayCardLoadFeed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить чтение с t.me →'**
+  String get dayCardLoadFeed;
+
+  /// No description provided for @quickHowAmI.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я?'**
+  String get quickHowAmI;
+
+  /// No description provided for @quickCalendar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь'**
+  String get quickCalendar;
+
+  /// No description provided for @quickQuotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цитаты'**
+  String get quickQuotes;
+
+  /// No description provided for @quickCritic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Критик'**
+  String get quickCritic;
+
+  /// No description provided for @checkTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как я сейчас?'**
+  String get checkTitle;
+
+  /// No description provided for @stepSummaryLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'{unit} • неделя {week} • {done} из {total}'**
+  String stepSummaryLine(String unit, int week, int done, int total);
+
+  /// No description provided for @unitStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {n}'**
+  String unitStep(int n);
+
+  /// No description provided for @unitChapter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Глава {n}'**
+  String unitChapter(int n);
+
+  /// No description provided for @unitTopic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема {n}'**
+  String unitTopic(int n);
+
+  /// No description provided for @firstRound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Первый круг'**
+  String get firstRound;
+
+  /// No description provided for @ritualMorning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Утреннее намерение'**
+  String get ritualMorning;
+
+  /// No description provided for @ritualThanks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список благодарностей'**
+  String get ritualThanks;
+
+  /// No description provided for @ritualReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вечерняя инвентаризация'**
+  String get ritualReview;
+
+  /// No description provided for @ritualDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня записано • можно дополнить'**
+  String get ritualDone;
+
+  /// No description provided for @ritualShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Короткая запись'**
+  String get ritualShort;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersAndroidNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Местное время. Android может задержать уведомление для экономии заряда. В нём не будет записей, имён или названий практик.'**
+  String get remindersAndroidNote;
+
+  /// No description provided for @remindersOtherNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания появятся на вкладке «Сегодня» при открытом приложении. Системных уведомлений на этой платформе нет.'**
+  String get remindersOtherNote;
+
+  /// No description provided for @reminderSlot0.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтение дня'**
+  String get reminderSlot0;
+
+  /// No description provided for @reminderSlot1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вечерняя инвентаризация'**
+  String get reminderSlot1;
+
+  /// No description provided for @statusOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключено'**
+  String get statusOff;
+
+  /// No description provided for @reminderDailyAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневно в {time} • изменить'**
+  String reminderDailyAt(String time);
+
+  /// No description provided for @reminderHide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть до завтра'**
+  String get reminderHide;
+
+  /// No description provided for @reminderNeedPermission.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешите уведомления в настройках Android. Время не изменено.'**
+  String get reminderNeedPermission;
+
+  /// No description provided for @reminderFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось настроить напоминание. Попробуйте ещё раз.'**
+  String get reminderFailed;
+
+  /// No description provided for @treeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зелёный лист — опора. Нажатие покажет черту красным. Удержание открывает полный текст.'**
+  String get treeHint;
+
+  /// No description provided for @treeShowTraits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать все черты'**
+  String get treeShowTraits;
+
+  /// No description provided for @treeShowSupports.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать все опоры'**
+  String get treeShowSupports;
+
+  /// No description provided for @treeSupportLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опора {n}'**
+  String treeSupportLabel(int n);
+
+  /// No description provided for @treeTraitLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черта {n}'**
+  String treeTraitLabel(int n);
+
+  /// No description provided for @lanStatusConnecting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Соединение'**
+  String get lanStatusConnecting;
+
+  /// No description provided for @lanStatusWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидание • {addresses}'**
+  String lanStatusWaiting(String addresses);
+
+  /// No description provided for @lanStatusUpdated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновлено {time}'**
+  String lanStatusUpdated(String time);
+
+  /// No description provided for @lanStatusNoLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи • повтор через 45 с'**
+  String get lanStatusNoLink;
+
+  /// No description provided for @lanStatusTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные больше 64 МБ • выключите обмен EPUB на обоих устройствах'**
+  String get lanStatusTooLarge;
+
+  /// No description provided for @groupsEnNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тексты ACA на английском не входят в приложение: кнопки ниже открывают официальные страницы adultchildren.org во внешнем браузере.'**
+  String get groupsEnNote;
+
+  /// No description provided for @groupsEnReadingsHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тексты ACA на английском'**
+  String get groupsEnReadingsHead;
+
+  /// No description provided for @acaProblemTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проблема'**
+  String get acaProblemTitle;
+
+  /// No description provided for @acaProblemSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание семейной болезни'**
+  String get acaProblemSub;
+
+  /// No description provided for @acaSolutionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Решение'**
+  String get acaSolutionTitle;
+
+  /// No description provided for @acaSolutionSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что даёт выздоровление'**
+  String get acaSolutionSub;
+
+  /// No description provided for @acaLaundryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список характерных черт'**
+  String get acaLaundryTitle;
+
+  /// No description provided for @acaLaundrySub.
+  ///
+  /// In ru, this message translates to:
+  /// **'14 черт взрослого ребёнка'**
+  String get acaLaundrySub;
+
+  /// No description provided for @acaStepsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Двенадцать шагов'**
+  String get acaStepsTitle;
+
+  /// No description provided for @acaStepsSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Программа выздоровления'**
+  String get acaStepsSub;
+
+  /// No description provided for @acaTraditionsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Двенадцать традиций'**
+  String get acaTraditionsTitle;
+
+  /// No description provided for @acaTraditionsSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как работают группы и сообщество'**
+  String get acaTraditionsSub;
+
+  /// No description provided for @acaPromisesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обещания'**
+  String get acaPromisesTitle;
+
+  /// No description provided for @acaPromisesSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что обещает программа'**
+  String get acaPromisesSub;
+
+  /// No description provided for @acaSerenityTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Молитва о душевном покое'**
+  String get acaSerenityTitle;
+
+  /// No description provided for @acaSerenitySub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Молитва, которую часто читают на собраниях'**
+  String get acaSerenitySub;
+
+  /// No description provided for @acaReadingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тексты для собраний'**
+  String get acaReadingsTitle;
+
+  /// No description provided for @acaReadingsSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все тексты собраний на одной странице'**
+  String get acaReadingsSub;
+
+  /// No description provided for @groupsEnMeetingsHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти группу'**
+  String get groupsEnMeetingsHead;
+
+  /// No description provided for @groupsMeetingSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск собраний'**
+  String get groupsMeetingSearch;
+
+  /// No description provided for @groupsMeetingSearchSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очные и онлайн-группы по всему миру'**
+  String get groupsMeetingSearchSub;
+
+  /// No description provided for @groupsDailyMeditation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневное чтение ACA'**
+  String get groupsDailyMeditation;
+
+  /// No description provided for @groupsDailyMeditationSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Официальный ежедневник на английском'**
+  String get groupsDailyMeditationSub;
+
+  /// No description provided for @groupsFreeLiterature.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бесплатные материалы'**
+  String get groupsFreeLiterature;
+
+  /// No description provided for @groupsFreeLiteratureSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Официальные брошюры и тексты'**
+  String get groupsFreeLiteratureSub;
+
+  /// No description provided for @groupsEnToolsHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел для участников'**
+  String get groupsEnToolsHead;
+
+  /// No description provided for @groupsTimer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таймер'**
+  String get groupsTimer;
+
+  /// No description provided for @groupsTimerSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минута молчания и высказывания'**
+  String get groupsTimerSub;
+
+  /// No description provided for @groupsFeelings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список чувств'**
+  String get groupsFeelings;
+
+  /// No description provided for @groupsNotebook.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личный блокнот'**
+  String get groupsNotebook;
+
+  /// No description provided for @groupsNotebookSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки с групп, теги и мысли в цитаты'**
+  String get groupsNotebookSub;
+
+  /// No description provided for @groupsEnToolsNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остальные разделы приложения пока на русском.'**
+  String get groupsEnToolsNote;
+
+  /// No description provided for @quietBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почувствуйте опору под ногами.\nДышите в своём темпе.'**
+  String get quietBody;
+
+  /// No description provided for @quietStopMotion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановить движение'**
+  String get quietStopMotion;
+
+  /// No description provided for @quietResumeMotion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить движение'**
+  String get quietResumeMotion;
+
+  /// No description provided for @quietFinish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить'**
+  String get quietFinish;
+
+  /// No description provided for @linkError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть ссылку'**
+  String get linkError;
 }
 
 class _AppLocalizationsDelegate

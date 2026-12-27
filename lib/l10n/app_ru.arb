@@ -16,7 +16,6 @@
       }
     }
   },
-
   "titleHome": "Моя опора",
   "titleLibrary": "Библиотека",
   "titleSteps": "Шаги",
@@ -38,7 +37,6 @@
   "lockUnlock": "Открыть",
   "lockCrisisTile": "Новая кризисная",
   "crisisTitle": "Кризисная",
-
   "welcomeSkip": "Пропустить",
   "welcomeSpaceTitle": "Ваше личное пространство",
   "welcomeSpaceLocal": "Записи хранятся только на этом устройстве и зашифрованы.",
@@ -58,11 +56,9 @@
   "welcomeTune": "Настроить подробно",
   "welcomeNext": "Далее",
   "welcomeStart": "Начать",
-
   "askNewPassword": "Новый пароль • от 8 символов",
   "askRepeatPassword": "Повторите пароль",
   "passwordShortOrMismatch": "Пароль слишком короткий или не совпал",
-
   "settingsTitle": "Данные и доступ",
   "settingsAppearanceTile": "Внешний вид и шрифт",
   "settingsHomeTile": "Главный экран",
@@ -126,7 +122,6 @@
   "errorLanStart": "Проверьте IP, ключ и порт 47631",
   "settingsLanStart": "Включить обмен",
   "settingsLanStop": "Остановить",
-
   "appearanceTitle": "Внешний вид",
   "appearanceThemeHead": "Тема",
   "themeSystem": "Системная",
@@ -171,5 +166,194 @@
   "languageSystem": "Система",
   "languageRussian": "Русский",
   "languageEnglish": "English",
-  "languageNote": "Английская версия переводится постепенно: настройки, знакомство и навигация уже на английском, остальные разделы — следом."
+  "languageNote": "Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид и вкладка «Сегодня» уже на английском, остальные разделы — следом.",
+  "homeBuilderTitle": "Главный экран",
+  "homeBuilderIntro": "Включите нужные блоки. Порядок меняется перетаскиванием за значок справа. Настройка действует только на этом устройстве.",
+  "homeBuilderReset": "Вернуть как было",
+  "homeBlockDay": "Ежедневник",
+  "homeBlockCrisis": "Кризисная и поддержка",
+  "homeBlockQuick": "Быстрые действия",
+  "homeBlockStep": "Текущая работа по шагу",
+  "homeBlockRitual": "Практика по времени суток",
+  "homeBlockQuiet": "Тихая пауза",
+  "homeBlockCalm": "Карточки самоуспокоения",
+  "homeBlockWeek": "Обзор недели",
+  "homeBlockParts": "Карта внутренних частей",
+  "homeBlockTree": "Дерево опор",
+  "homeCrisisFill": "Заполнить кризисную",
+  "homeNeedSupport": "Мне нужна поддержка",
+  "homeCustomize": "Настроить главный экран",
+  "feedsTitle": "Мои ежедневники",
+  "feedsOrderHead": "Порядок чтения",
+  "feedsAutoTitle": "Загружать при открытии приложения",
+  "feedsAutoSub": "Раз в день запрашивать чтения у t.me. Сервис увидит IP и дату, но не личные записи.",
+  "feedsDragHint": "Перетащите за ручку. Первый включённый источник с доступным изданием будет на главной. Скрытие не удаляет записи.",
+  "feedNotLoaded": "Книга не загружена",
+  "feedPrimary": "Основной",
+  "feedHidden": "Скрыт",
+  "feedEnabled": "Включён",
+  "feedsTapHint": "Нажмите на название, чтобы поставить источник первым.",
+  "feedsLoadOwn": "Загрузить свой EPUB",
+  "feedVda": "ВДА",
+  "feedInnerChild": "Внутренний ребёнок",
+  "feedMyEpub": "Мой EPUB",
+  "dayCardSetup": "Настроить ежедневники",
+  "dayCardToday": "Сегодня, {date}  ·  {name}",
+  "@dayCardToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dayCardReadFull": "Читать полностью →",
+  "dayCardOpenBook": "Открыть книгу →",
+  "dayCardLoadFeed": "Загрузить чтение с t.me →",
+  "quickHowAmI": "Как я?",
+  "quickCalendar": "Календарь",
+  "quickQuotes": "Цитаты",
+  "quickCritic": "Критик",
+  "checkTitle": "Как я сейчас?",
+  "stepSummaryLine": "{unit} • неделя {week} • {done} из {total}",
+  "@stepSummaryLine": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "week": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "unitStep": "Шаг {n}",
+  "@unitStep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unitChapter": "Глава {n}",
+  "@unitChapter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unitTopic": "Тема {n}",
+  "@unitTopic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "firstRound": "Первый круг",
+  "ritualMorning": "Утреннее намерение",
+  "ritualThanks": "Список благодарностей",
+  "ritualReview": "Вечерняя инвентаризация",
+  "ritualDone": "Сегодня записано • можно дополнить",
+  "ritualShort": "Короткая запись",
+  "remindersTitle": "Напоминания",
+  "remindersAndroidNote": "Местное время. Android может задержать уведомление для экономии заряда. В нём не будет записей, имён или названий практик.",
+  "remindersOtherNote": "Напоминания появятся на вкладке «Сегодня» при открытом приложении. Системных уведомлений на этой платформе нет.",
+  "reminderSlot0": "Чтение дня",
+  "reminderSlot1": "Вечерняя инвентаризация",
+  "statusOff": "Выключено",
+  "reminderDailyAt": "Ежедневно в {time} • изменить",
+  "@reminderDailyAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderHide": "Скрыть до завтра",
+  "reminderNeedPermission": "Разрешите уведомления в настройках Android. Время не изменено.",
+  "reminderFailed": "Не удалось настроить напоминание. Попробуйте ещё раз.",
+  "treeHint": "Зелёный лист — опора. Нажатие покажет черту красным. Удержание открывает полный текст.",
+  "treeShowTraits": "Показать все черты",
+  "treeShowSupports": "Показать все опоры",
+  "treeSupportLabel": "Опора {n}",
+  "@treeSupportLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "treeTraitLabel": "Черта {n}",
+  "@treeTraitLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lanStatusConnecting": "Соединение",
+  "lanStatusWaiting": "Ожидание • {addresses}",
+  "@lanStatusWaiting": {
+    "placeholders": {
+      "addresses": {
+        "type": "String"
+      }
+    }
+  },
+  "lanStatusUpdated": "Обновлено {time}",
+  "@lanStatusUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lanStatusNoLink": "Нет связи • повтор через 45 с",
+  "lanStatusTooLarge": "Данные больше 64 МБ • выключите обмен EPUB на обоих устройствах",
+  "groupsEnNote": "Тексты ACA на английском не входят в приложение: кнопки ниже открывают официальные страницы adultchildren.org во внешнем браузере.",
+  "groupsEnReadingsHead": "Тексты ACA на английском",
+  "acaProblemTitle": "Проблема",
+  "acaProblemSub": "Описание семейной болезни",
+  "acaSolutionTitle": "Решение",
+  "acaSolutionSub": "Что даёт выздоровление",
+  "acaLaundryTitle": "Список характерных черт",
+  "acaLaundrySub": "14 черт взрослого ребёнка",
+  "acaStepsTitle": "Двенадцать шагов",
+  "acaStepsSub": "Программа выздоровления",
+  "acaTraditionsTitle": "Двенадцать традиций",
+  "acaTraditionsSub": "Как работают группы и сообщество",
+  "acaPromisesTitle": "Обещания",
+  "acaPromisesSub": "Что обещает программа",
+  "acaSerenityTitle": "Молитва о душевном покое",
+  "acaSerenitySub": "Молитва, которую часто читают на собраниях",
+  "acaReadingsTitle": "Тексты для собраний",
+  "acaReadingsSub": "Все тексты собраний на одной странице",
+  "groupsEnMeetingsHead": "Найти группу",
+  "groupsMeetingSearch": "Поиск собраний",
+  "groupsMeetingSearchSub": "Очные и онлайн-группы по всему миру",
+  "groupsDailyMeditation": "Ежедневное чтение ACA",
+  "groupsDailyMeditationSub": "Официальный ежедневник на английском",
+  "groupsFreeLiterature": "Бесплатные материалы",
+  "groupsFreeLiteratureSub": "Официальные брошюры и тексты",
+  "groupsEnToolsHead": "Раздел для участников",
+  "groupsTimer": "Таймер",
+  "groupsTimerSub": "Минута молчания и высказывания",
+  "groupsFeelings": "Список чувств",
+  "groupsNotebook": "Личный блокнот",
+  "groupsNotebookSub": "Заметки с групп, теги и мысли в цитаты",
+  "groupsEnToolsNote": "Остальные разделы приложения пока на русском.",
+  "quietBody": "Почувствуйте опору под ногами.\nДышите в своём темпе.",
+  "quietStopMotion": "Остановить движение",
+  "quietResumeMotion": "Продолжить движение",
+  "quietFinish": "Завершить",
+  "linkError": "Не удалось открыть ссылку"
 }

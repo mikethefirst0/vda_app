@@ -200,7 +200,7 @@ Widget stepSummary() {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        '${unitShort()} • неделя $week • $done из ${rows.length}',
+        L.stepSummaryLine(unitShort(), week, done, rows.length),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
@@ -251,13 +251,13 @@ Widget quickAccess() => Builder(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         action(
-          'Как я?',
+          L.quickHowAmI,
           Icons.mood_outlined,
-          () => journal('check', 'Как я сейчас?', practiceFields['check']!),
+          () => journal('check', L.checkTitle, practiceFields['check']!),
         ),
-        action('Календарь', Icons.calendar_month_outlined, openCalendar),
-        action('Цитаты', Icons.format_quote_rounded, quoteShelf),
-        action('Критик', Icons.record_voice_over_outlined, critic),
+        action(L.quickCalendar, Icons.calendar_month_outlined, openCalendar),
+        action(L.quickQuotes, Icons.format_quote_rounded, quoteShelf),
+        action(L.quickCritic, Icons.record_voice_over_outlined, critic),
       ],
     );
   },

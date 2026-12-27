@@ -139,10 +139,10 @@ List<String> parentUnits() {
 
 int unit() => ((v.get('_unit') ?? 1) as int).clamp(1, parentUnits().length);
 String unitShort() => !parentTrack
-    ? 'Шаг ${step()}'
+    ? L.unitStep(step())
     : activeGuide().isNotEmpty
-    ? 'Глава ${unit()}'
-    : 'Тема ${unit()}';
+    ? L.unitChapter(unit())
+    : L.unitTopic(unit());
 String prompt() => parentTrack
     ? 'Что сейчас нужно моему внутреннему ребёнку и как я могу о нём позаботиться?'
     : prompts[step() - 1];
@@ -359,10 +359,10 @@ const weekNote = ['Что я понял за эту неделю', 'Что бе�
 (String, String, IconData) ritualNow([DateTime? now]) {
   final hour = (now ?? DateTime.now()).hour;
   return hour < 12
-      ? ('morning', 'Утреннее намерение', Icons.wb_twilight)
+      ? ('morning', L.ritualMorning, Icons.wb_twilight)
       : hour < 17
-      ? ('thanks', 'Список благодарностей', Icons.favorite_border)
-      : ('review', 'Вечерняя инвентаризация', Icons.nightlight_outlined);
+      ? ('thanks', L.ritualThanks, Icons.favorite_border)
+      : ('review', L.ritualReview, Icons.nightlight_outlined);
 }
 
 bool ritualDone(String key, [DateTime? now]) {
@@ -378,9 +378,7 @@ Widget ritualTile() {
   return ListTile(
     leading: Icon(icon),
     title: Text(title),
-    subtitle: Text(
-      done ? 'Сегодня записано • можно дополнить' : 'Короткая запись',
-    ),
+    subtitle: Text(done ? L.ritualDone : L.ritualShort),
     trailing: done ? const Icon(Icons.check_circle_outline, size: 20) : null,
     onTap: () => startExercise(key),
   );

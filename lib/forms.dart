@@ -354,7 +354,7 @@ class _TreeState extends State<Tree> {
     return Expanded(
       child: Semantics(
         button: true,
-        label: '${positive ? "Опора" : "Черта"} ${i + 1}',
+        label: positive ? L.treeSupportLabel(i + 1) : L.treeTraitLabel(i + 1),
         child: GestureDetector(
           key: ValueKey('leaf-$i'),
           onTap: () => setState(() {
@@ -379,7 +379,7 @@ class _TreeState extends State<Tree> {
                 AnimatedSwitcher(
                   duration: transition,
                   child: Text(
-                    traitRows[i][positive ? 1 : 0],
+                    traitWords(i)[positive ? 1 : 0],
                     key: ValueKey(positive),
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -402,10 +402,7 @@ class _TreeState extends State<Tree> {
     padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
     child: Column(
       children: [
-        const Text(
-          'Зелёный лист — опора. Нажатие покажет черту красным. Удержание открывает полный текст.',
-          textAlign: TextAlign.center,
-        ),
+        Text(L.treeHint, textAlign: TextAlign.center),
         TextButton(
           onPressed: () => setState(() {
             if (active.length == 14) {
@@ -415,7 +412,7 @@ class _TreeState extends State<Tree> {
             }
           }),
           child: Text(
-            active.length == 14 ? 'Показать все черты' : 'Показать все опоры',
+            active.length == 14 ? L.treeShowTraits : L.treeShowSupports,
           ),
         ),
         for (int n = 0; n < 7; n++)
