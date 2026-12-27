@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vda_app/main.dart';
@@ -15,6 +16,19 @@ void main() {
   setUp(() {
     v.rows = {};
     v.queue = Completer<void>().future;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          (call) async => false,
+        );
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          null,
+        );
   });
 
   Future<void> pumpShell(
@@ -239,5 +253,118 @@ void main() {
     expect(find.textContaining('Не удалось получить чтение'), findsNothing);
     expect(find.text('Обновить с t.me'), findsNothing);
     expect(find.text('Посмотреть публикации в канале'), findsOneWidget);
+  });
+
+  test('Импорт личных книг не выполняется вне Android', () async {
+    await importPersonalBooks();
+    expect(v.rows, isEmpty);
+  });
+
+  testWidgets('Путь любящего родителя: внешние материалы показывают ошибку', (
+    t,
+  ) async {
+    await pumpShell(t);
+    parentPath();
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Рабочие листы и аудио ACA'));
+    await t.pumpAndSettle();
+    expect(find.text('Не удалось открыть ссылку'), findsOneWidget);
+  });
+
+  testWidgets('Чтение дня: мысли сохраняются, ссылки показывают ошибку', (
+    t,
+  ) async {
+    final day = DateTime(2026, 12, 27);
+    final date = dateLabel(day);
+    v.put('_reading:$date', {
+      'ВДА': {
+        'text': 'Первый абзац ежедневника.',
+        'url': 'https://t.me/vda_vesna/321',
+        'published': '2026-12-27',
+      },
+    }, history: false);
+    v.put('_hide:Внутренний ребёнок', true, history: false);
+    await pumpShell(t, size: const Size(420, 1800));
+    dayReading(day);
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Мои мысли'));
+    await t.pumpAndSettle();
+    expect(find.text('Что откликнулось'), findsOneWidget);
+    expect(find.text('Что попробую сегодня'), findsOneWidget);
+    await t.enterText(find.byType(TextField).first, 'Помогло выдохнуть');
+    await t.enterText(find.byType(TextField).last, 'Попробую паузу');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    final saved = v.get('reflection-day:2026:$date:ВДА');
+    expect(saved['Что откликнулось'], 'Помогло выдохнуть');
+    expect(saved['Что попробую сегодня'], 'Попробую паузу');
+
+    for (final label in [
+      'Группа «Весна» • 2026-12-27',
+      'Посмотреть публикации в канале',
+      'Официальное чтение ACA • английский',
+    ]) {
+      await t.tap(find.text(label));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('Не удалось открыть ссылку'), findsOneWidget);
+    }
+  });
+
+  testWidgets('Чтение дня: плитка «Мой EPUB» открывает книгу на дате', (
+    t,
+  ) async {
+    final day = DateTime(2026, 12, 27);
+    final date = dateLabel(day);
+    v.put('_hide:ВДА', true, history: false);
+    v.put('_hide:Внутренний ребёнок', true, history: false);
+    v.put('book:2', {
+      'id': 'journey-daily-2',
+      'dates': {date: 1},
+      'chapters': [
+        {
+          'title': 'Начало',
+          'lines': ['Первая глава'],
+        },
+        {
+          'title': '27 декабря',
+          'lines': ['Текст выбранного дня'],
+        },
+      ],
+    });
+    await pumpShell(t, size: const Size(400, 900));
+    dayReading(day);
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Мой EPUB'));
+    await t.pumpAndSettle();
+    expect(selectableContaining('Текст выбранного дня'), findsOneWidget);
+    expect(selectableContaining('Первая глава'), findsNothing);
+  });
+
+  testWidgets('Чтение дня: без кэша запрос к каналу завершается ошибкой', (
+    t,
+  ) async {
+    final day = DateTime(2026, 12, 27);
+    await pumpShell(t, size: const Size(420, 1200));
+    dayReading(day);
+    await t.pumpAndSettle();
+
+    expect(
+      find.textContaining('Не удалось получить чтение на эту дату'),
+      findsOneWidget,
+    );
+    expect(find.text('Мои мысли'), findsNothing);
+    await t.tap(find.text('Обновить с t.me'));
+    await t.pump();
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await t.pumpAndSettle();
+    expect(
+      find.textContaining('Не удалось получить чтение на эту дату'),
+      findsOneWidget,
+    );
   });
 }
