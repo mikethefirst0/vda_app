@@ -58,7 +58,12 @@ Future<void> load(int slot) async {
       say('Выберите EPUB');
       return;
     }
-    final b = await compute(parseBook, await file.readAsBytes());
+    final bytes = await readPickedFile(
+      file,
+      maxBytes: maxEpubBytes,
+      tooLargeMessage: 'EPUB больше 12 МБ',
+    );
+    final b = await compute(parseBook, bytes);
     final previous = v.get('book:$slot');
     if (previous != null &&
         !await confirm('Заменить книгу? Заметки привязаны к прежнему файлу.')) {
@@ -76,6 +81,8 @@ Future<void> load(int slot) async {
     }
     v.put('book:$slot', saved, history: false);
     readBook(slot);
+  } on FileTooLargeException catch (e) {
+    say(e.message);
   } catch (_) {
     say('Не удалось прочитать EPUB. Нужен текстовый файл без DRM до 12 МБ.');
   }

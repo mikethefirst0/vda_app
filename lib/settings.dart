@@ -127,11 +127,18 @@ void settings() {
                   return;
                 }
                 await afterUnlock();
-                await v.restore(utf8.decode(await f.readAsBytes()), p, code);
+                final data = await readPickedFile(
+                  f,
+                  maxBytes: maxBackupBytes,
+                  tooLargeMessage: 'Копия больше 128 МБ',
+                );
+                await v.restore(utf8.decode(data), p, code);
                 await v.queue;
                 say(
                   v.failed ? 'Не удалось записать на диск' : 'Копия прочитана',
                 );
+              } on FileTooLargeException catch (e) {
+                say(e.message);
               } catch (_) {
                 say('Не удалось открыть копию. Проверьте файл и ключ.');
               }

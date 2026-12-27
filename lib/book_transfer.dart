@@ -526,9 +526,15 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
         continue;
       }
       try {
-        final bytes = await file.readAsBytes();
+        final bytes = await readPickedFile(
+          file,
+          maxBytes: maxEpubBytes,
+          tooLargeMessage: 'файл больше 12 МБ',
+        );
         final b = await compute(parseBook, bytes);
         candidates.add(EpubCandidate(file.name, b));
+      } on FileTooLargeException catch (e) {
+        errors.add('${file.name}: ${e.message}');
       } catch (_) {
         errors.add(
           '${file.name}: не удалось прочитать EPUB (нужен файл без DRM до 12 МБ)',

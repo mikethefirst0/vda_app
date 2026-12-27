@@ -24,8 +24,10 @@ const months = [
   'декабря',
 ];
 String dateLabel(DateTime d) => '${d.day} ${months[d.month - 1]}';
+const maxEpubBytes = 12000000;
+
 Data parseBook(Uint8List bytes) {
-  if (bytes.length > 12000000) {
+  if (bytes.length > maxEpubBytes) {
     throw FormatException('EPUB больше 12 МБ');
   }
   final zip = ZipDecoder().decodeBytes(bytes);

@@ -45,6 +45,8 @@ Future<String> password(String pass, String salt) =>
     compute(derive, [pass, salt]);
 typedef Data = Map<String, dynamic>;
 
+const maxBackupBytes = 128 * 1024 * 1024;
+
 class TooLarge implements Exception {
   const TooLarge();
 }

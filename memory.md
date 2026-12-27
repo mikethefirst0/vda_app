@@ -16,7 +16,7 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 
 ## Status
 - Current version: 2.1.0 (switcher guide, LAN-only sharing, CI checks).
-- Last commit: `e727e12` (branch ux/001-002, not pushed). See «Current state - 2026-12-27» at the end.
+- Last commit: `e727e12` (branch ux/001-002, not pushed; later commits on top). See «Current state - 2026-12-27» at the end.
 
 ## Features
 - Личный блокнот (meeting notes), in progress, uncommitted:
@@ -165,6 +165,7 @@ Cross-harness session memory (Perplexity CLI / Antigravity / OpenCode). Update o
 - Local-only spikes: spike/host-mode (`a117cdf`, `893cae7`: host mode under «Преамбулы» with preamble choice speaker/regular/custom), spike/evening-summary (`c84f9b9`). `stash@{0}` = memory note for spike branch.
 - Devices: phone EQUS8HAMWCINX8CM and tablet HA228AJF run the spike/host-mode build; system keyguard locked, do not unlock.
 - Uncommitted on purpose: deletion of tool/icons.cjs, plans/PR-*.md, tool/slim-epub.ps1, tool/ui.ps1 (tool/ is never committed).
-- Plans: 001, 002, 006-013, 015 DONE; 014 DONE except screenshots; 003, 004, 005 TODO.
-- Next concrete step: plan 004 (bounded picked-file reads) on ux/001-002; then 003 (release signing — ask user for keystore, do not invent); then 005 (Android JVM unit tests, depends on 003). Push ux/001-002 and open PR when the user asks.
+- Plans: 001, 002, 004, 006-013, 015 DONE; 014 DONE except screenshots; 003, 005 TODO.
+- Plan 004 DONE: lib/file_limits.dart readPickedFile (lengthSync early reject + streamed cap), constants maxEpubBytes/maxPreambleDocumentBytes/maxBackupBytes (128 MiB), callers catch FileTooLargeException; test/file_limits_test.dart (6). 129 tests pass.
+- Next concrete step: plan 003 (release signing — ask user for keystore, do not invent); then 005 (Android JVM unit tests, depends on 003). Push ux/001-002 and open PR when the user asks.
 - Test tip: unlock in widget tests needs runAsync polling because `password()` runs via `compute`.
