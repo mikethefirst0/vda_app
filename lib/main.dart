@@ -54,6 +54,7 @@ part 'journey.dart';
 part 'style.dart';
 part 'tokens.dart';
 part 'haptics.dart';
+part 'pressable.dart';
 part 'annotations.dart';
 part 'emotions.dart';
 part 'step_tools.dart';
@@ -351,13 +352,16 @@ Widget tile(
   String? sub,
   IconData icon = Icons.chevron_right,
   bool enabled = true,
-}) => Card(
-  child: ListTile(
-    enabled: enabled,
-    title: Text(title),
-    subtitle: sub == null ? null : Text(sub),
-    trailing: Icon(icon),
-    onTap: enabled ? tap : null,
+}) => Pressable(
+  enabled: enabled,
+  child: Card(
+    child: ListTile(
+      enabled: enabled,
+      title: Text(title),
+      subtitle: sub == null ? null : Text(sub),
+      trailing: Icon(icon),
+      onTap: enabled ? withTap(tap) : null,
+    ),
   ),
 );
 Widget list(List<Widget> items) => Align(
