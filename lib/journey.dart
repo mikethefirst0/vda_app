@@ -258,6 +258,17 @@ Future<Data> getDay(DateTime day) async {
   }
 }
 
+/// Whether the reading for [date] is already on the device: every enabled
+/// t.me feed is saved in [data], or the loaded EPUB daily book has a chapter
+/// for this date.
+bool dailySaved(List<String> names, Map data, String date) {
+  final online = names.where((n) => n != 'Мой EPUB');
+  final book = v.get('book:2');
+  final epubHasDay =
+      names.contains('Мой EPUB') && book is Map && book['dates']?[date] != null;
+  return epubHasDay || (online.isNotEmpty && online.every(data.containsKey));
+}
+
 void dayReading(DateTime day) {
   // Storage keys keep the Russian dateLabel; on screen the date follows
   // the UI language.
@@ -276,11 +287,15 @@ void dayReading(DateTime day) {
         builder: (_, snapshot) {
           final data = (snapshot.data ?? v.get('_reading:$date') ?? {}) as Map;
           final names = enabledFeeds();
+          // A reading saved on the device (all t.me feeds for the date, or the
+          // loaded EPUB daily book) needs no t.me refresh prompt.
+          final saved = dailySaved(names, data, date);
           return list([
             if (snapshot.connectionState == ConnectionState.waiting)
               const LinearProgressIndicator(),
             tile(L.feedsTitle, manageFeeds),
             if (snapshot.connectionState == ConnectionState.done &&
+                !saved &&
                 names.any((n) => n != 'Мой EPUB' && !data.containsKey(n)))
               Text(L.dayLoadError),
             for (final name in names)
@@ -317,7 +332,7 @@ void dayReading(DateTime day) {
                     ),
                   ),
                 ],
-            if (names.any((n) => n != 'Мой EPUB'))
+            if (!saved && names.any((n) => n != 'Мой EPUB'))
               tile(
                 L.dayRefresh,
                 () => set(() {
