@@ -18,8 +18,7 @@ Map<String, dynamic> _book(String id, {int chapters = 2, int lines = 6}) => {
         'title': c == 0 ? 'Глава первая' : 'Глава вторая',
         'lines': [
           c == 0 ? 'Глава первая' : 'Глава вторая',
-          for (var i = 1; i < lines; i++)
-            'Строка номер $i раздела $c',
+          for (var i = 1; i < lines; i++) 'Строка номер $i раздела $c',
         ],
       },
   ],
@@ -207,10 +206,7 @@ void main() {
       expect(find.byTooltip('Bookmarks'), findsOneWidget);
       expect(find.byTooltip('Full screen'), findsOneWidget);
       expect(find.textContaining('Section 1 of 2 · '), findsOneWidget);
-      expect(
-        find.text('Раздел 1 из 2', findRichText: true),
-        findsNothing,
-      );
+      expect(find.text('Раздел 1 из 2', findRichText: true), findsNothing);
       expect(find.textContaining('Раздел 1 из 2'), findsNothing);
       expect(find.byTooltip('Оформление'), findsNothing);
       expect(find.byTooltip('Во весь экран'), findsNothing);
@@ -225,10 +221,7 @@ void main() {
       // Search dialog and empty result page.
       await press(t, find.byTooltip('Search'));
       expect(find.text('Search in the book'), findsOneWidget);
-      await t.enterText(
-        find.byType(TextFormField),
-        'нет такой фразы',
-      );
+      await t.enterText(find.byType(TextFormField), 'нет такой фразы');
       await t.tap(find.text('Done'));
       await t.pumpAndSettle();
       expect(find.text('Found: 0'), findsOneWidget);
@@ -284,10 +277,7 @@ void main() {
         expect(find.byTooltip('Increase font size'), findsOneWidget);
         expect(find.text('Тема страницы'), findsNothing);
         expect(find.text('Шрифт'), findsNothing);
-        expect(
-          find.text('Межстрочный интервал'),
-          findsNothing,
-        );
+        expect(find.text('Межстрочный интервал'), findsNothing);
         expect(find.text('Поля'), findsNothing);
 
         await press(t, find.bySemanticsLabel('Page tone: Paper'));
@@ -317,10 +307,7 @@ void main() {
       pref('favorite:r:0:0:0:5', quote('Любовь', 0, 0));
       pref('favorite:group-the_problem:0:0:0:5', quote('Группа', 0, 0));
       pref('favorite:meeting-1:0:0:0:5', quote('Заметка', 0, 0));
-      pref(
-        'favorite:preamble-speaker:0:0:0:5',
-        quote('Преамбула', 0, 0),
-      );
+      pref('favorite:preamble-speaker:0:0:0:5', quote('Преамбула', 0, 0));
       pref('favorite:daily-x:0:0:0:5', quote('День', 0, 0));
       pref('favorite:book-x:0:0:0:5', quote('Текст', 0, 0));
       await start(t);
@@ -476,10 +463,7 @@ void main() {
     test('labels stay Russian in Russian', () {
       v.put('_locale', 'ru', history: false);
       expect(bookSlotLabel(0), 'Большая красная книга');
-      expect(
-        bookSlotLabel(3),
-        'Путеводитель по любящему родителю',
-      );
+      expect(bookSlotLabel(3), 'Путеводитель по любящему родителю');
       expect(bookTitle(1), 'Жёлтая тетрадь');
       expect(bookTitle(5, {'id': 'x', 'chapters': []}), 'Книга 2');
       expect(bookTitle(-1), 'Книга');
@@ -496,10 +480,7 @@ void main() {
       expect(spacingOptionLabel('Плотно'), 'Плотно');
       expect(marginOptionLabel('Широкие'), 'Широкие');
       expect(fieldLabel('Комментарий'), 'Комментарий');
-      expect(
-        L.readerSectionOf(1, 2, 'ещё 5 мин'),
-        'Раздел 1 из 2 · ещё 5 мин',
-      );
+      expect(L.readerSectionOf(1, 2, 'ещё 5 мин'), 'Раздел 1 из 2 · ещё 5 мин');
     });
   });
 }

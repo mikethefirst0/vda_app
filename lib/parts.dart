@@ -91,12 +91,7 @@ void innerMap() => page(
     const SizedBox(height: 8),
     PartsMap(innerParts()),
     const SizedBox(height: 8),
-    tile(
-      L.partsAdd,
-      addPart,
-      sub: L.partsAddSub,
-      icon: Icons.add,
-    ),
+    tile(L.partsAdd, addPart, sub: L.partsAddSub, icon: Icons.add),
   ]),
 );
 
@@ -229,10 +224,8 @@ class _PartLinks extends CustomPainter {
       old.points.length != points.length || old.color != color;
 }
 
-void openPart(String id, String name) => page(
-  partLabel(name),
-  () => PartTalk(id, name, key: ValueKey('talk-$id')),
-);
+void openPart(String id, String name) =>
+    page(partLabel(name), () => PartTalk(id, name, key: ValueKey('talk-$id')));
 
 Widget talkBubble(BuildContext context, String who, String text) {
   final scheme = Theme.of(context).colorScheme;

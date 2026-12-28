@@ -85,10 +85,8 @@ void main() {
         .widgetList<ChoiceChip>(find.byType(ChoiceChip))
         .where((c) => palettes.containsKey((c.label as Text).data))
         .toList();
-    String selectedPalette() => (paletteChips()
-            .firstWhere((c) => c.selected)
-            .label as Text)
-        .data!;
+    String selectedPalette() =>
+        (paletteChips().firstWhere((c) => c.selected).label as Text).data!;
     expect(
       paletteChips().map((c) => (c.label as Text).data),
       containsAll(palettes.keys),

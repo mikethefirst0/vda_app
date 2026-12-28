@@ -306,7 +306,10 @@ void main() {
       await press(t, find.text('Comforting the inner child'));
       expect(find.text('Inner child'), findsWidgets);
       expect(find.text('What upset or scared me?'), findsOneWidget);
-      expect(find.text('What did I long to hear from an adult?'), findsOneWidget);
+      expect(
+        find.text('What did I long to hear from an adult?'),
+        findsOneWidget,
+      );
       expect(find.text('Что меня огорчило или напугало?'), findsNothing);
     });
 

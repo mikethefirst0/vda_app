@@ -161,10 +161,7 @@ void main() {
       await start(t);
       await tab(t, 'Steps');
       expect(find.text('Week 1 of 2'), findsOneWidget);
-      expect(
-        find.text('Answers: 0 of 3 • 0 of 4 overall'),
-        findsOneWidget,
-      );
+      expect(find.text('Answers: 0 of 3 • 0 of 4 overall'), findsOneWidget);
       expect(find.text('Plan'), findsOneWidget);
       await press(t, find.text('Plan'));
       expect(find.text('Week plan • Step 1'), findsOneWidget);
@@ -193,7 +190,12 @@ void main() {
       }
       await t.tap(find.byTooltip('Question actions').first);
       await t.pumpAndSettle();
-      for (final label in ['To week 2', 'To a new week', 'Edit text', 'Remove']) {
+      for (final label in [
+        'To week 2',
+        'To a new week',
+        'Edit text',
+        'Remove',
+      ]) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       expect(find.text('Изменить текст'), findsNothing);
@@ -280,7 +282,10 @@ void main() {
       await press(t, find.text(L.homeBlockWeek));
       final weekStartDay = weekStart(now);
       expect(find.text(L.reviewTitle), findsWidgets);
-      expect(find.text('Entries: 1 • days with entries: 1 of 7 • step answers: 0'), findsOneWidget);
+      expect(
+        find.text('Entries: 1 • days with entries: 1 of 7 • step answers: 0'),
+        findsOneWidget,
+      );
       expect(find.text('Feelings'), findsOneWidget);
       expect(find.text('${L.feeling7} • 1'), findsOneWidget);
       expect(find.text('Тревога • 1'), findsNothing);
@@ -294,7 +299,10 @@ void main() {
       expect(find.text('Обзор недели'), findsNothing);
       expect(find.text('Календарь чувств'), findsNothing);
       await press(t, find.text('What I notice'));
-      expect(find.text('${L.reviewTitle} • ${weekLabel(weekStartDay)}'), findsOneWidget);
+      expect(
+        find.text('${L.reviewTitle} • ${weekLabel(weekStartDay)}'),
+        findsOneWidget,
+      );
       expect(find.text('What kept coming up'), findsWidgets);
       expect(find.text('Что повторялось'), findsNothing);
       await t.tap(find.byType(BackButton));

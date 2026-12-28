@@ -961,6 +961,20 @@ Widget resources({bool public = false}) =>
     ? englishResources(public: public)
     : russianResources(public: public);
 Widget russianResources({bool public = false}) => list([
+  tile(
+    'Провести собрание',
+    () => hostMode(public: public),
+    sub: 'Этапы по официальному формату: тексты ведущего и таймер',
+    icon: Icons.playlist_play_rounded,
+  ),
+  if (!public)
+    tile(
+      'Мои собрания',
+      meetingPlanPage,
+      sub: meetingPlanSummary(),
+      icon: Icons.event_note_outlined,
+    ),
+  const Divider(height: 28, thickness: 1.5),
   head('В начале собрания'),
   meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
   meetingText('the_problem', public),

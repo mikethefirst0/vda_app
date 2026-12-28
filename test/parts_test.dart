@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vda_app/book.dart';
 import 'package:vda_app/main.dart';
 
 const shots = bool.fromEnvironment('SHOTS');
@@ -129,6 +130,126 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Контролёр'), findsOneWidget);
     await shot(t, '23-map-custom');
+  });
+
+  testWidgets('Части: любящий родитель, прошлые диалоги и запись по вопросам', (
+    t,
+  ) async {
+    final day = DateTime.now().subtract(const Duration(days: 1));
+    final pastId = 'talk:${day.microsecondsSinceEpoch}';
+    v.put(pastId, {
+      'Часть': 'Внутренний ребёнок',
+      'Диалог': '$parentVoice: Я рядом.\n\nВнутренний ребёнок: Мне страшно',
+    });
+    Finder title(String s) =>
+        find.descendant(of: find.byType(AppBar), matching: find.text(s));
+    Future<void> fillFirstField(String text) async {
+      final f = find.byType(TextField).first;
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.enterText(f, text);
+    }
+
+    await start(t);
+    await press(t, find.text('Практики'));
+    await t.ensureVisible(find.text('Карта внутренних частей'));
+    await t.pumpAndSettle();
+    await press(t, find.text('Карта внутренних частей'));
+    await press(t, find.byKey(const ValueKey('part-love')));
+    expect(title('Любящий родитель'), findsOneWidget);
+    await fillFirstField('Я молодец');
+    await press(t, find.text('Сохранить и закрыть'));
+    expect(v.ids('love:'), hasLength(1));
+    expect(title('Внутренние части'), findsOneWidget);
+    await press(t, find.byKey(const ValueKey('part-kid')));
+    expect(title('Внутренний ребёнок'), findsOneWidget);
+    expect(find.text('Прошлые диалоги • 1'), findsOneWidget);
+    await press(t, find.text('Прошлые диалоги • 1'));
+    final pastLabel = dateLabel(entryDay(pastId));
+    await press(t, find.text(pastLabel));
+    expect(title('Внутренний ребёнок • $pastLabel'), findsOneWidget);
+    expect(find.text('Я рядом.'), findsOneWidget);
+    expect(find.text('Мне страшно'), findsOneWidget);
+    await t.tap(find.byType(BackButton).last);
+    await t.pumpAndSettle();
+    await press(t, find.text('Запись по вопросам'));
+    expect(title('Внутренний ребёнок'), findsOneWidget);
+    expect(find.text('Чего я испугался?'), findsOneWidget);
+    await fillFirstField('Темноты');
+    await press(t, find.text('Сохранить и закрыть'));
+    expect(v.ids('kid:'), hasLength(1));
+    expect(title('Внутренний ребёнок'), findsOneWidget);
+    await press(t, find.text('О части'));
+    expect(find.text('Когда появляется'), findsOneWidget);
+    await fillFirstField('Вечером');
+    await press(t, find.text('Сохранить и закрыть'));
+    expect(find.text('Вечером'), findsOneWidget);
+    await press(t, find.byTooltip('Добавить реплику'));
+    expect(v.ids('talk:'), hasLength(1));
+    await press(t, find.widgetWithText(ChoiceChip, 'Внутренний ребёнок'));
+    expect(find.text('Говорит: Внутренний ребёнок'), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('talk-input')), 'Мне одиноко');
+    await press(t, find.byTooltip('Добавить реплику'));
+    var today = talkToday('Внутренний ребёнок')!;
+    expect(talkLines(v.get(today)['Диалог']).last, (
+      'Внутренний ребёнок',
+      'Мне одиноко',
+    ));
+    await press(t, find.widgetWithText(ChoiceChip, parentVoice));
+    expect(find.text('Говорит: $parentVoice'), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('talk-input')), 'Я с тобой');
+    await press(t, find.byTooltip('Добавить реплику'));
+    today = talkToday('Внутренний ребёнок')!;
+    expect(talkLines(v.get(today)['Диалог']).last, (parentVoice, 'Я с тобой'));
+  });
+
+  testWidgets('Карта частей: повтор названия и удаление своей части', (
+    t,
+  ) async {
+    v.put('parts', [
+      {'id': 'c1', 'name': 'Контролёр'},
+    ]);
+    await start(t);
+    await press(t, find.text('Практики'));
+    await t.ensureVisible(find.text('Карта внутренних частей'));
+    await t.pumpAndSettle();
+    await press(t, find.text('Карта внутренних частей'));
+    await t.scrollUntilVisible(
+      find.text('Добавить часть'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await press(t, find.text('Добавить часть'));
+    await press(t, find.text('Готово'));
+    expect(v.get('parts'), hasLength(1));
+    for (final name in ['Внутренний ребёнок', parentVoice]) {
+      await press(t, find.text('Добавить часть'));
+      await t.enterText(find.byType(TextFormField), name);
+      await press(t, find.text('Готово'));
+      expect(find.text('Такая часть уже есть'), findsOneWidget);
+      expect(v.get('parts'), hasLength(1));
+    }
+    await t.ensureVisible(find.byKey(const ValueKey('part-c1')));
+    await t.pumpAndSettle();
+    await press(t, find.byKey(const ValueKey('part-c1')));
+    expect(find.text('Запись по вопросам'), findsNothing);
+    await t.ensureVisible(find.text('Убрать с карты'));
+    await t.pumpAndSettle();
+    await press(t, find.text('Убрать с карты'));
+    expect(
+      find.text('Убрать часть с карты? Диалоги останутся в журнале.'),
+      findsOneWidget,
+    );
+    await press(t, find.text('Да'));
+    expect(v.get('parts'), isEmpty);
+    expect(innerParts(), hasLength(3));
+    await t.scrollUntilVisible(
+      find.text('Добавить часть'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Добавить часть'), findsOneWidget);
+    expect(find.byKey(const ValueKey('part-c1')), findsNothing);
   });
 
   testWidgets('Читалка: во весь экран и обратно', (t) async {

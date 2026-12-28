@@ -1,5 +1,81 @@
 part of 'main.dart';
 
+const backupSavedKey = '_backup_at';
+
+/// Last time a backup file was saved on this device; private and never exported.
+DateTime? lastBackupAt([DateTime? now]) {
+  final raw = v.get(backupSavedKey);
+  if (raw is! int || raw <= 0) {
+    return null;
+  }
+  try {
+    final at = DateTime.fromMicrosecondsSinceEpoch(raw);
+    return at.isAfter(now ?? DateTime.now()) ? null : at;
+  } on ArgumentError {
+    return null;
+  }
+}
+
+void markBackupSaved([DateTime? now]) =>
+    pref(backupSavedKey, (now ?? DateTime.now()).microsecondsSinceEpoch);
+
+String backupSavedLabel(DateTime at, [DateTime? now]) {
+  final current = now ?? DateTime.now();
+  final days = DateTime.utc(
+    current.year,
+    current.month,
+    current.day,
+  ).difference(DateTime.utc(at.year, at.month, at.day)).inDays;
+  final day = days == 0
+      ? 'сегодня'
+      : days == 1
+      ? 'вчера'
+      : '${dateLabel(at)}${at.year == current.year ? '' : ' ${at.year}'}';
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '$day, ${two(at.hour)}:${two(at.minute)}';
+}
+
+String backupStatusLabel([DateTime? now]) {
+  final at = lastBackupAt(now);
+  return at == null
+      ? 'Копия ещё не создавалась'
+      : 'Последняя копия: ${backupSavedLabel(at, now)}';
+}
+
+void backupKeyPage(String code) => page(
+  L.backupKeyTitle,
+  () => list([
+    Text(L.backupKeyNote),
+    const SizedBox(height: 8),
+    SelectableText(
+      code,
+      key: const ValueKey('backup-key'),
+      minLines: 3,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        fontFamily: 'monospace',
+        fontSize: 16,
+        height: 1.5,
+      ),
+    ),
+    const SizedBox(height: 12),
+    OutlinedButton.icon(
+      key: const ValueKey('copy-backup-key'),
+      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+      onPressed: () async {
+        try {
+          await Clipboard.setData(ClipboardData(text: code));
+          say('Ключ скопирован. Буфер обмена виден другим приложениям.');
+        } catch (_) {
+          say('Не удалось скопировать. Выделите ключ вручную.');
+        }
+      },
+      icon: const Icon(Icons.copy_outlined),
+      label: const Text('Скопировать ключ'),
+    ),
+  ]),
+);
+
 /// Asks for a new app password (twice) and saves it. Returns true on success.
 Future<bool> setupLock({String? first}) async {
   final p = first ?? await ask(L.askNewPassword, secret: true);
@@ -21,7 +97,7 @@ Future<bool> setupLock({String? first}) async {
 /// Asks for a backup phrase, saves the encrypted backup file where the user
 /// chooses, remembers the date and shows the one-time recovery key.
 /// Returns true when the file was saved.
-Future<bool> createBackup() async {
+Future<bool> createBackup({VoidCallback? onRetry}) async {
   try {
     final p = await ask(L.askBackupPhrase, secret: true);
     if (p == null) {
@@ -43,227 +119,320 @@ Future<bool> createBackup() async {
     }
     await afterUnlock();
     recordBackup();
-    page(
-      L.backupKeyTitle,
-      () => list([Text(L.backupKeyNote), SelectableText(code)]),
-    );
+    markBackupSaved();
+    backupKeyPage(code);
     return true;
   } catch (_) {
-    say(L.backupNotSaved);
+    if (onRetry == null) {
+      say(L.backupNotSaved);
+    } else {
+      msg.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(L.backupNotSaved),
+            action: SnackBarAction(label: 'Повторить', onPressed: onRetry),
+          ),
+        );
+    }
     return false;
   }
 }
 
-void settings() {
+void settings({VoidCallback? onWiped}) {
   bool booksToo = false;
   String token = randomKey(), host = '';
+  bool savingBackup = false, wiping = false;
   page(
     () => L.settingsTitle,
     () => StatefulBuilder(
-      builder: (c, set) => list([
-        tile(
-          L.settingsAppearanceTile,
-          appearance,
-          icon: Icons.palette_outlined,
-        ),
-        tile(
-          L.settingsHomeTile,
-          homeBuilder,
-          icon: Icons.dashboard_customize_outlined,
-        ),
-        tile(L.settingsFeedsTile, manageFeeds, icon: Icons.tune),
-        tile(
-          L.settingsRemindersTile,
-          reminders,
-          icon: Icons.notifications_none,
-        ),
-        tile(
-          L.updateTitle,
-          updatesPage,
-          sub: pendingUpdate() == null
-              ? L.updateTileSub(appVersion)
-              : L.updateAvailable(pendingUpdate()!.version),
-          icon: Icons.system_update_outlined,
-        ),
-        head(L.settingsPrivacyHead),
-        tile(
-          v.get('_lock') == null
-              ? L.settingsSetPassword
-              : L.settingsDisablePassword,
-          () async {
-            final l = v.get('_lock');
-            final p = await ask(
-              l == null ? L.askNewPassword : L.settingsCurrentPassword,
-              secret: true,
-            );
-            if (p == null) {
-              return;
+      builder: (c, set) {
+        Future<void> saveBackup() async {
+          if (savingBackup) {
+            return;
+          }
+          set(() => savingBackup = true);
+          try {
+            await createBackup(onRetry: saveBackup);
+          } finally {
+            if (c.mounted) {
+              set(() => savingBackup = false);
             }
-            if (l != null) {
-              if (await password(p, l['salt']) == l['hash']) {
-                v.put('_lock', null, history: false);
-              } else {
-                say(L.wrongPassword);
-              }
-              return;
-            }
-            await setupLock(first: p);
-          },
+          }
+        }
 
-          sub: L.settingsPasswordSub,
-        ),
-        for (final e in {
-          '_public': L.settingsGroupsBeforeUnlock,
-          '_quick': L.settingsCrisisBeforeUnlock,
-        }.entries)
-          SwitchListTile(
-            title: Text(e.value),
-            value: v.get(e.key) == true,
-            onChanged: (x) => v.put(e.key, x),
-          ),
-        if (previewSupported)
-          SwitchListTile(
-            title: Text(L.settingsHidePreview),
-            subtitle: Text(
-              defaultTargetPlatform == TargetPlatform.android
-                  ? L.settingsHidePreviewSubAndroid
-                  : L.settingsHidePreviewSub,
-            ),
-            value: hidePreview,
-            onChanged: (x) => v.put('_hide_preview', x, history: false),
-          ),
-        head(L.settingsBackupHead),
-        Text(L.settingsBackupSummary),
-        _helpTile(settingsBackupHelpKey, [
-          (L.helpBackupWhatTitle, L.helpBackupWhatText),
-          (L.helpBackupWhereTitle, L.helpBackupWhereText),
-          (L.helpBackupKeyTitle, L.helpBackupKeyText),
-          (L.helpBackupMergeTitle, L.helpBackupMergeText),
-        ]),
-        tile(L.settingsCreateBackup, createBackup),
-        for (final code in [false, true])
+        Future<void> startWipe() async {
+          if (wiping) {
+            return;
+          }
+          if (!await _confirmWipeIntro()) {
+            return;
+          }
+          if (!await _confirmWipeTyping()) {
+            return;
+          }
+          if (!c.mounted) {
+            return;
+          }
+          set(() => wiping = true);
+          var ok = false;
+          try {
+            ok = await wipeAllData();
+          } catch (_) {
+            ok = false;
+          }
+          if (ok) {
+            onWiped?.call();
+          }
+          if (!c.mounted) {
+            return;
+          }
+          set(() => wiping = false);
+          if (!ok) {
+            msg.currentState
+              ?..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: const Text(
+                    'Не удалось стереть данные. Записи не изменены.',
+                  ),
+                  action: SnackBarAction(
+                    label: 'Повторить',
+                    onPressed: startWipe,
+                  ),
+                ),
+              );
+            return;
+          }
+          nav.currentState?.popUntil((r) => r.isFirst);
+          say('Все данные на этом устройстве стёрты');
+        }
+
+        return list([
           tile(
-            code ? L.settingsRestoreByKey : L.settingsRestoreByPhrase,
+            L.settingsAppearanceTile,
+            appearance,
+            icon: Icons.palette_outlined,
+          ),
+          tile(
+            L.settingsHomeTile,
+            homeBuilder,
+            icon: Icons.dashboard_customize_outlined,
+          ),
+          tile(L.settingsFeedsTile, manageFeeds, icon: Icons.tune),
+          tile(
+            L.settingsRemindersTile,
+            reminders,
+            icon: Icons.notifications_none,
+          ),
+          tile(
+            'Итог дня',
+            eveningSettings,
+            icon: Icons.nights_stay_outlined,
+            sub: eveningOnHome()
+                ? 'На главной после ${eveningHourLabel(eveningHour())}'
+                : 'На главной выключен',
+          ),
+          tile(
+            L.updateTitle,
+            updatesPage,
+            sub: pendingUpdate() == null
+                ? L.updateTileSub(appVersion)
+                : L.updateAvailable(pendingUpdate()!.version),
+            icon: Icons.system_update_outlined,
+          ),
+          head(L.settingsPrivacyHead),
+          tile(
+            v.get('_lock') == null
+                ? L.settingsSetPassword
+                : L.settingsDisablePassword,
             () async {
-              try {
-                final f = await FilePicker.pickFile();
-                if (f == null) {
-                  return;
-                }
-                await afterUnlock();
-                final p = await ask(
-                  code ? L.askBackupKey : L.askBackupPhraseShort,
-                  secret: true,
-                );
-                if (p == null || !await confirm(L.confirmMergeBackup)) {
-                  return;
-                }
-                await afterUnlock();
-                final data = await readPickedFile(
-                  f,
-                  maxBytes: maxBackupBytes,
-                  tooLargeMessage: L.backupTooLarge,
-                );
-                await v.restore(utf8.decode(data), p, code);
-                await v.queue;
-                say(v.failed ? L.backupWriteFailed : L.backupRead);
-              } on FileTooLargeException catch (e) {
-                say(e.message);
-              } catch (_) {
-                say(L.backupOpenFailed);
+              final l = v.get('_lock');
+              final p = await ask(
+                l == null ? L.askNewPassword : L.settingsCurrentPassword,
+                secret: true,
+              );
+              if (p == null) {
+                return;
               }
+              if (l != null) {
+                if (await password(p, l['salt']) == l['hash']) {
+                  v.put('_lock', null, history: false);
+                  pref(biometricKey, null);
+                } else {
+                  say(L.wrongPassword);
+                }
+                return;
+              }
+              await setupLock(first: p);
             },
+
+            sub: L.settingsPasswordSub,
           ),
-        head(L.qrHead),
-        Text(L.qrSummary),
-        _helpTile(settingsQrHelpKey, [
-          (L.helpQrHowTitle, L.helpQrHowText),
-          (L.helpQrPinTitle, L.helpQrPinText),
-          (L.helpQrBooksTitle, L.helpQrBooksText),
-        ]),
-        tile(
-          L.qrSendTitle,
-          qrSendPage,
-          sub: L.qrSendSub,
-          icon: Icons.qr_code_2,
-        ),
-        tile(
-          L.qrReceiveTitle,
-          qrReceivePage,
-          sub: qrCanScan ? L.qrReceiveSub : L.qrNoCamera,
-          icon: Icons.qr_code_scanner,
-        ),
-        const SizedBox(height: 8),
-        Card(
-          child: ExpansionTile(
-            key: settingsAdvancedKey,
-            title: Text(L.settingsAdvancedTitle),
-            subtitle: Text(L.settingsLanHead),
-            childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(L.settingsLanSummary),
-              _helpTile(settingsLanHelpKey, [
-                (L.helpLanWhyTitle, L.helpLanWhyText),
-                (L.helpLanKeyTitle, L.helpLanKeyText),
-                (L.helpLanHostTitle, L.helpLanHostText),
-                (L.helpLanBooksTitle, L.helpLanBooksText),
-                (L.helpLanFreqTitle, L.helpLanFreqText),
-              ]),
-              const SizedBox(height: 8),
-              Text(lanStatusLabel(v.status)),
-              const SizedBox(height: 8),
-              if (v.pairing == null) ...[
-                TextFormField(
-                  initialValue: token,
-                  onChanged: (s) => token = s.trim(),
-                  decoration: InputDecoration(
-                    labelText: L.settingsLanKeyLabel,
-                    helperText: L.settingsLanKeyHelper,
-                    helperMaxLines: 2,
+          const BiometricTile(),
+          for (final e in {
+            '_public': L.settingsGroupsBeforeUnlock,
+            '_quick': L.settingsCrisisBeforeUnlock,
+          }.entries)
+            SwitchListTile(
+              title: Text(e.value),
+              value: v.get(e.key) == true,
+              onChanged: (x) => v.put(e.key, x),
+            ),
+          if (previewSupported)
+            SwitchListTile(
+              title: Text(L.settingsHidePreview),
+              subtitle: Text(
+                defaultTargetPlatform == TargetPlatform.android
+                    ? L.settingsHidePreviewSubAndroid
+                    : L.settingsHidePreviewSub,
+              ),
+              value: hidePreview,
+              onChanged: (x) => v.put('_hide_preview', x, history: false),
+            ),
+          _wipeTile(c, wiping, startWipe),
+          head(L.settingsBackupHead),
+          Text(L.settingsBackupSummary),
+          _helpTile(settingsBackupHelpKey, [
+            (L.helpBackupWhatTitle, L.helpBackupWhatText),
+            (L.helpBackupWhereTitle, L.helpBackupWhereText),
+            (L.helpBackupKeyTitle, L.helpBackupKeyText),
+            (L.helpBackupMergeTitle, L.helpBackupMergeText),
+          ]),
+          tile(
+            L.settingsCreateBackup,
+            saveBackup,
+            enabled: !savingBackup,
+            icon: savingBackup ? Icons.hourglass_top : Icons.chevron_right,
+            sub: savingBackup ? 'Сохраняю копию…' : backupStatusLabel(),
+          ),
+          for (final code in [false, true])
+            tile(
+              code ? L.settingsRestoreByKey : L.settingsRestoreByPhrase,
+              () async {
+                try {
+                  final f = await FilePicker.pickFile();
+                  if (f == null) {
+                    return;
+                  }
+                  await afterUnlock();
+                  final p = await ask(
+                    code ? L.askBackupKey : L.askBackupPhraseShort,
+                    secret: true,
+                  );
+                  if (p == null || !await confirm(L.confirmMergeBackup)) {
+                    return;
+                  }
+                  await afterUnlock();
+                  final data = await readPickedFile(
+                    f,
+                    maxBytes: maxBackupBytes,
+                    tooLargeMessage: L.backupTooLarge,
+                  );
+                  await v.restore(utf8.decode(data), p, code);
+                  await v.queue;
+                  say(v.failed ? L.backupWriteFailed : L.backupRead);
+                } on FileTooLargeException catch (e) {
+                  say(e.message);
+                } catch (_) {
+                  say(L.backupOpenFailed);
+                }
+              },
+            ),
+          head(L.qrHead),
+          Text(L.qrSummary),
+          _helpTile(settingsQrHelpKey, [
+            (L.helpQrHowTitle, L.helpQrHowText),
+            (L.helpQrPinTitle, L.helpQrPinText),
+            (L.helpQrBooksTitle, L.helpQrBooksText),
+          ]),
+          tile(
+            L.qrSendTitle,
+            qrSendPage,
+            sub: L.qrSendSub,
+            icon: Icons.qr_code_2,
+          ),
+          tile(
+            L.qrReceiveTitle,
+            qrReceivePage,
+            sub: qrCanScan ? L.qrReceiveSub : L.qrNoCamera,
+            icon: Icons.qr_code_scanner,
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ExpansionTile(
+              key: settingsAdvancedKey,
+              title: Text(L.settingsAdvancedTitle),
+              subtitle: Text(L.settingsLanHead),
+              childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(L.settingsLanSummary),
+                _helpTile(settingsLanHelpKey, [
+                  (L.helpLanWhyTitle, L.helpLanWhyText),
+                  (L.helpLanKeyTitle, L.helpLanKeyText),
+                  (L.helpLanHostTitle, L.helpLanHostText),
+                  (L.helpLanBooksTitle, L.helpLanBooksText),
+                  (L.helpLanFreqTitle, L.helpLanFreqText),
+                ]),
+                const SizedBox(height: 8),
+                Text(lanStatusLabel(v.status)),
+                const SizedBox(height: 8),
+                if (v.pairing == null) ...[
+                  TextFormField(
+                    initialValue: token,
+                    onChanged: (s) => token = s.trim(),
+                    decoration: InputDecoration(
+                      labelText: L.settingsLanKeyLabel,
+                      helperText: L.settingsLanKeyHelper,
+                      helperMaxLines: 2,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  initialValue: host,
-                  onChanged: (s) => host = s.trim(),
-                  decoration: InputDecoration(
-                    labelText: L.settingsLanHostLabel,
-                    helperText: L.settingsLanHostHelper,
-                    helperMaxLines: 2,
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    initialValue: host,
+                    onChanged: (s) => host = s.trim(),
+                    decoration: InputDecoration(
+                      labelText: L.settingsLanHostLabel,
+                      helperText: L.settingsLanHostHelper,
+                      helperMaxLines: 2,
+                    ),
                   ),
-                ),
-                SwitchListTile(
-                  title: Text(L.settingsLanBooksTitle),
-                  subtitle: Text(L.settingsLanBooksSub),
-                  value: booksToo,
-                  onChanged: (x) => set(() => booksToo = x),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    try {
-                      await v.start(token, host, booksToo);
-                    } catch (_) {
-                      await v.stop();
-                      say(L.errorLanStart);
-                    }
-                  },
-                  child: Text(L.settingsLanStart),
-                ),
-              ] else ...[
-                SelectableText(v.pairing!),
-                FilledButton(onPressed: v.stop, child: Text(L.settingsLanStop)),
+                  SwitchListTile(
+                    title: Text(L.settingsLanBooksTitle),
+                    subtitle: Text(L.settingsLanBooksSub),
+                    value: booksToo,
+                    onChanged: (x) => set(() => booksToo = x),
+                  ),
+                  FilledButton(
+                    onPressed: () async {
+                      try {
+                        await v.start(token, host, booksToo);
+                      } catch (_) {
+                        await v.stop();
+                        say(L.errorLanStart);
+                      }
+                    },
+                    child: Text(L.settingsLanStart),
+                  ),
+                ] else ...[
+                  SelectableText(v.pairing!),
+                  FilledButton(
+                    onPressed: v.stop,
+                    child: Text(L.settingsLanStop),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-        const SizedBox(height: 18),
-        Text(
-          L.aboutLine(appVersion),
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12.5),
-        ),
-      ]),
+          const SizedBox(height: 18),
+          Text(
+            L.aboutLine(appVersion),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12.5),
+          ),
+        ]);
+      },
     ),
   );
 }

@@ -59,7 +59,8 @@ void traitHub({bool public = false}) {
                       },
               ),
             FilledButton(
-              onPressed: () => openGroup('custom', public: public, parts: parts),
+              onPressed: () =>
+                  openGroup('custom', public: public, parts: parts),
               child: Text(L.grReadChosen),
             ),
           ],
@@ -172,9 +173,8 @@ class _GroupReaderState extends State<GroupReader> {
   final expanded = <int>{};
   final scroll = ScrollController();
 
-  List<String> get sequence => widget.parts.isNotEmpty || custom
-      ? const <String>[]
-      : groupTextSequence;
+  List<String> get sequence =>
+      widget.parts.isNotEmpty || custom ? const <String>[] : groupTextSequence;
   String? get previousText {
     final i = sequence.indexOf(widget.id);
     return i > 0 ? sequence[i - 1] : null;
@@ -300,7 +300,9 @@ class _GroupReaderState extends State<GroupReader> {
                           color: active
                               ? colors.onPrimary
                               : colors.onSurfaceVariant,
-                          fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                          fontWeight: active
+                              ? FontWeight.w700
+                              : FontWeight.w600,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -325,7 +327,11 @@ class _GroupReaderState extends State<GroupReader> {
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: widget.public ? () => select(i) : null,
-              child: paragraph(lines[i], i, paired ? 'laundry_list' : widget.id),
+              child: paragraph(
+                lines[i],
+                i,
+                paired ? 'laundry_list' : widget.id,
+              ),
             )
           else
             InkWell(

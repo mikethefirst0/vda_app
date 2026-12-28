@@ -16,12 +16,8 @@ void quickPerson() => journal(
 );
 void family() {
   String filter = '';
-  void person(String id) => edit(
-    id,
-    L.famPersonTitle,
-    personFields,
-    intro: L.famIntro,
-  );
+  void person(String id) =>
+      edit(id, L.famPersonTitle, personFields, intro: L.famIntro);
   page(
     L.stepFamilyTree,
     () => StatefulBuilder(
@@ -57,9 +53,7 @@ void family() {
         return list([
           tile(L.famAdd, () => person('person:${uid()}')),
           TextField(
-            decoration: InputDecoration(
-              labelText: L.famFilter,
-            ),
+            decoration: InputDecoration(labelText: L.famFilter),
             onChanged: (s) => set(() => filter = s.toLowerCase()),
           ),
           if (points.isNotEmpty)
@@ -150,8 +144,10 @@ void family() {
           for (final id in v.ids('edge:'))
             tile(
               '${name(v.get(id)["_a"])} → ${name(v.get(id)["_b"])}',
-              () =>
-                  edit(id, L.famEdgeTitle, ['Родство', 'Близость, конфликт, контакт']),
+              () => edit(id, L.famEdgeTitle, [
+                'Родство',
+                'Близость, конфликт, контакт',
+              ]),
               sub:
                   '${v.get(id)["Родство"] ?? ""} • ${v.get(id)["Близость, конфликт, контакт"] ?? ""}',
             ),
@@ -236,7 +232,10 @@ void inventory({bool quick = false}) {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: DataTable(
-              columns: [for (final f in fields()) DataColumn(label: Text(fieldLabel(f)))],
+              columns: [
+                for (final f in fields())
+                  DataColumn(label: Text(fieldLabel(f))),
+              ],
               rows: [
                 for (final id in v.ids(prefix))
                   DataRow(

@@ -162,7 +162,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeNewcomerDesc =>
-      'Only the essentials: the reading of the day, a crisis entry, a quiet pause and calming cards.';
+      'Only the essentials: the reading of the day, a crisis entry, a quiet pause, calming cards and the evening day summary.';
 
   @override
   String get welcomeProgramDesc =>
@@ -637,6 +637,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkTitle => 'How am I right now?';
 
   @override
+  String stepContextLine(String unit, int week) {
+    return '$unit • week $week';
+  }
+
+  @override
   String stepSummaryLine(String unit, int week, int done, int total) {
     return '$unit • week $week • $done of $total';
   }
@@ -690,6 +695,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderSlot1 => 'Evening inventory';
+
+  @override
+  String get reminderSlot2 => 'Day summary';
+
+  @override
+  String get reminderSlot3 => 'Step of the day';
 
   @override
   String get statusOff => 'Off';

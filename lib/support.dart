@@ -143,8 +143,7 @@ List<Widget> peerCards() => [
                         label: Text(L.supDial),
                       ),
                       TextButton.icon(
-                        onPressed: () =>
-                            draftFor(number, requestPhrases.first),
+                        onPressed: () => draftFor(number, requestPhrases.first),
                         icon: const Icon(Icons.sms_outlined),
                         label: Text(L.supSms),
                       ),
@@ -162,13 +161,8 @@ List<Widget> peerCards() => [
     label: Text(L.supAddContact),
   ),
 ];
-void peers() => page(
-  L.practicePeers,
-  () => list([
-    Text(L.supPeersIntro),
-    ...peerCards(),
-  ]),
-);
+void peers() =>
+    page(L.practicePeers, () => list([Text(L.supPeersIntro), ...peerCards()]));
 void support() => page(L.homeNeedSupport, () {
   final saved = v.get('support:plan') ?? {};
   return list([
@@ -180,10 +174,7 @@ void support() => page(L.homeNeedSupport, () {
     const SizedBox(height: 8),
     emergencyCall(),
     if ((saved as Map).isEmpty)
-      Padding(
-        padding: const EdgeInsets.all(12),
-        child: Text(L.supEmptyHint),
-      ),
+      Padding(padding: const EdgeInsets.all(12), child: Text(L.supEmptyHint)),
     for (final f in supportFields)
       if ((saved[f] ?? '').toString().trim().isNotEmpty) ...[
         head(fieldLabel(f)),

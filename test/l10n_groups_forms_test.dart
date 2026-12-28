@@ -435,7 +435,7 @@ void main() {
       'Найти чувство',
       'Нет совпадений',
       'Отмечайте чувства — они появятся крупными буквами сверху и сохранятся.',
-  ]);
+    ]);
 
     // Petal -> family details.
     await press(t, find.text('Shame').first);
@@ -491,12 +491,20 @@ void main() {
     expect(find.text('Selected feelings'), findsNothing);
     expect(find.text('Find a need and a request'), findsNothing);
     expect(v.get('_chosenFeelings'), isEmpty);
-    noText(['Вина', 'Выбранные чувства', 'Очистить выбранные', 'Подобрать потребность и просьбу']);
+    noText([
+      'Вина',
+      'Выбранные чувства',
+      'Очистить выбранные',
+      'Подобрать потребность и просьбу',
+    ]);
 
     // Branches mode.
     await press(t, find.text('Branches'));
     expect(find.text(L.feelSelectHint), findsOneWidget);
-    noText(['Ветви', 'Отмечайте чувства — они появятся крупными буквами сверху и сохранятся.']);
+    noText([
+      'Ветви',
+      'Отмечайте чувства — они появятся крупными буквами сверху и сохранятся.',
+    ]);
     await press(t, find.widgetWithText(ExpansionTile, 'Shame'));
     expect(find.text('Shame: details'), findsOneWidget);
     expect(find.text('Embarrassment'), findsOneWidget);
@@ -559,16 +567,18 @@ void main() {
     expect(find.text('Заметка с группы'), findsNothing);
     noText(['Заметка', 'Группа', 'Теги', 'Сохранить и закрыть']);
     expect(find.byType(TextField), findsNWidgets(2));
-    await t.enterText(
-      find.byType(TextField).at(0),
-      'Acceptance is a practice',
-    );
+    await t.enterText(find.byType(TextField).at(0), 'Acceptance is a practice');
     await t.enterText(find.byType(TextField).at(1), 'Online group');
     await t.pumpAndSettle();
     await press(t, find.text('Tags'));
     expect(find.text('Optional • for searching the notebook'), findsOneWidget);
     expect(find.text('Step'), findsOneWidget);
-    noText(['Теги', 'Необязательно • для поиска в блокноте', 'Шаг', 'Свой тег']);
+    noText([
+      'Теги',
+      'Необязательно • для поиска в блокноте',
+      'Шаг',
+      'Свой тег',
+    ]);
     await press(t, find.text('Step'));
     expect(find.text('Шаг'), findsNothing);
     await press(t, find.text('Save and close'));
@@ -690,10 +700,7 @@ void main() {
       'Удалить преамбулу',
     ]);
     await t.enterText(find.byType(TextField).at(0), 'Our preamble');
-    await t.enterText(
-      find.byType(TextField).at(1),
-      'First line\nSecond line',
-    );
+    await t.enterText(find.byType(TextField).at(1), 'First line\nSecond line');
     await t.pumpAndSettle();
     await press(t, find.text('Save'));
     final id = v.ids('preamble:').single;
@@ -707,10 +714,7 @@ void main() {
     openPreamble(id.substring('preamble:'.length));
     await t.pumpAndSettle();
     expect(find.text('Our preamble'), findsWidgets);
-    expect(
-      find.textContaining('First line', findRichText: true),
-      findsWidgets,
-    );
+    expect(find.textContaining('First line', findRichText: true), findsWidgets);
     expect(find.text('Edit'), findsOneWidget);
     expect(find.text('Export'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
@@ -749,10 +753,7 @@ void main() {
     expect(find.text('Filter by family pattern'), findsOneWidget);
     expect(find.text('Generation 1'), findsOneWidget);
     expect(find.text('Generation 0'), findsOneWidget);
-    expect(
-      find.widgetWithText(FilledButton, 'Mom'),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(FilledButton, 'Mom'), findsOneWidget);
     expect(find.widgetWithText(ActionChip, 'Mom'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Dad'), findsOneWidget);
     expect(find.text('No name'), findsWidgets);
@@ -805,9 +806,9 @@ void main() {
     await t.pumpAndSettle();
     await press(t, find.text('Save and close'));
     expect(find.text('Sister'), findsWidgets);
-    final sister = v.ids('person:').firstWhere(
-      (k) => v.get(k)['Псевдоним'] == 'Sister',
-    );
+    final sister = v
+        .ids('person:')
+        .firstWhere((k) => v.get(k)['Псевдоним'] == 'Sister');
     expect(v.get(sister)['Поколение'], '0');
     expect(v.get(sister)['Псевдоним'], 'Sister');
 
@@ -838,12 +839,7 @@ void main() {
     expect(find.text('New situation'), findsOneWidget);
     expect(find.text('Table'), findsOneWidget);
     expect(find.text('Add a column'), findsOneWidget);
-    noText([
-      'Шаг 4 • обиды',
-      'Новая ситуация',
-      'Таблица',
-      'Добавить колонку',
-    ]);
+    noText(['Шаг 4 • обиды', 'Новая ситуация', 'Таблица', 'Добавить колонку']);
     await press(t, find.text('New situation'));
     expect(find.text('Inventory'), findsWidgets);
     for (final label in [
@@ -948,9 +944,9 @@ void main() {
     await t.enterText(find.byType(TextField).at(2), 'Ready to talk');
     await t.pumpAndSettle();
     await press(t, find.text('Save and close'));
-    final picked = v.ids('repair:first:').firstWhere(
-      (k) => v.get(k)['Кому'] == 'Alex',
-    );
+    final picked = v
+        .ids('repair:first:')
+        .firstWhere((k) => v.get(k)['Кому'] == 'Alex');
     expect(v.get(picked)['Какой ущерб причинил я'], 'Raised my voice');
     expect(v.get(picked)['Готовность'], 'Ready to talk');
     expect(find.text('Alex'), findsWidgets);
@@ -1174,9 +1170,7 @@ void main() {
     ]);
   });
 
-  testWidgets('Empty support plan invites creating one in English', (
-    t,
-  ) async {
+  testWidgets('Empty support plan invites creating one in English', (t) async {
     v.put('_locale', 'en', history: false);
     await start(t);
     support();
@@ -1246,10 +1240,7 @@ void main() {
     await press(t, find.text('1. ${traitWords(0)[0]}'));
     expect(find.text(L.traitsOther(traitWords(0)[2])), findsOneWidget);
     expect(find.text(L.traitsFlip(traitWords(0)[3])), findsWidgets);
-    expect(
-      find.text('Другой список: ${traitRows[0][2]}'),
-      findsNothing,
-    );
+    expect(find.text('Другой список: ${traitRows[0][2]}'), findsNothing);
     await back(t);
 
     // Paired reader with English chrome around the Russian ACA text.
@@ -1393,7 +1384,10 @@ void main() {
     expect(find.text('Поиск'), findsOneWidget);
     expect(find.text('Своё чувство'), findsOneWidget);
     expect(find.text('Страх: подробнее'), findsOneWidget);
-    expect(find.text('Нажмите на лепесток: откроются его чувства.'), findsOneWidget);
+    expect(
+      find.text('Нажмите на лепесток: откроются его чувства.'),
+      findsOneWidget,
+    );
     expect(find.text('My own feeling'), findsNothing);
   });
 }

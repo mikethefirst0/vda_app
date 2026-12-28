@@ -130,7 +130,11 @@ class _WeekReviewState extends State<WeekReview> {
         )
       else ...[
         Text(
-          L.reviewSummary(stats.entries.length, stats.activeDays, stats.answers),
+          L.reviewSummary(
+            stats.entries.length,
+            stats.activeDays,
+            stats.answers,
+          ),
         ),
         const SizedBox(height: 10),
         SizedBox(
@@ -201,11 +205,7 @@ class _WeekReviewState extends State<WeekReview> {
             : reviewFields.map(fieldLabel).join(' • '),
         icon: Icons.edit_note,
       ),
-      tile(
-        L.reviewCalendar,
-        openCalendar,
-        icon: Icons.calendar_month_outlined,
-      ),
+      tile(L.reviewCalendar, openCalendar, icon: Icons.calendar_month_outlined),
       Text(L.reviewFooter),
     ]);
   }

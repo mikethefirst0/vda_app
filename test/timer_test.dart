@@ -173,4 +173,50 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'Кружок перетаскивается с ограничением по краям, «следующий» с паузы запускает отсчёт',
+    (t) async {
+      await start(t);
+      openTimer();
+      await t.pumpAndSettle();
+      await press(t, find.text('Начать'));
+      await t.tap(find.byType(BackButton).last);
+      await t.pumpAndSettle();
+
+      final bubble = find.byKey(const ValueKey('timer-bubble'));
+      expect(bubble, findsOneWidget);
+      final before = t.getTopLeft(bubble);
+      await t.drag(bubble, const Offset(-120, -80));
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pumpAndSettle();
+      final moved = t.getTopLeft(bubble);
+      expect(moved.dx, lessThan(before.dx));
+      expect(moved.dy, lessThan(before.dy));
+      expect(bubble, findsOneWidget);
+
+      await t.drag(bubble, const Offset(1000, 1000));
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pumpAndSettle();
+      final clamped = t.getTopLeft(bubble);
+      expect(clamped.dx, closeTo(360 - 72 - 8, 0.01));
+      expect(clamped.dy, closeTo(780 - 72 - 8, 0.01));
+      expect(meetingTimer.running, isTrue);
+
+      await t.tap(bubble);
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pumpAndSettle();
+      expect(meetingTimer.running, isFalse);
+
+      meetingTimer.next();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(meetingTimer.running, isTrue);
+      expect(meetingTimer.speaker, 2);
+      expect(find.byKey(const ValueKey('timer-bubble')), findsOneWidget);
+
+      meetingTimer.toggle();
+      await t.pump();
+      expect(meetingTimer.running, isFalse);
+    },
+  );
 }

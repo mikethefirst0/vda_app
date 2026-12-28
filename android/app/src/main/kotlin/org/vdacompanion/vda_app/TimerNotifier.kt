@@ -14,7 +14,7 @@ import java.util.Locale
 object TimerNotifier {
     private const val CHANNEL_STATUS = "timer_status"
     private const val CHANNEL_ALERTS = "timer_alerts"
-    private const val ONGOING_ID = 410
+    internal const val ONGOING_ID = 410
     private const val ALERT_ID = 411
 
     private fun manager(c: Context) =
@@ -78,11 +78,14 @@ object TimerNotifier {
         return String.format(Locale.US, "%02d:%02d", seconds / 60, seconds % 60)
     }
 
-    fun show(c: Context, remainingMs: Long, totalMs: Long, running: Boolean, speaker: Int) {
-        if (!allowed(c)) return
+    /**
+     * Builds the silent ongoing status notification (id [ONGOING_ID]). It does
+     * not check whether notifications may be posted: the foreground service
+     * must pass a notification to `startForeground` even when the user has not
+     * allowed notifications.
+     */
+    fun status(c: Context, remainingMs: Long, totalMs: Long, running: Boolean, speaker: Int): Notification {
         ensureChannels(c)
-        val nm = manager(c)
-        nm.cancel(ALERT_ID)
         val remaining = remainingMs.coerceIn(0L, totalMs.coerceAtLeast(1000L))
         val b = builder(c, CHANNEL_STATUS)
             .setSmallIcon(R.drawable.ic_reminder)
@@ -109,8 +112,15 @@ object TimerNotifier {
             b.setContentText("Пауза • осталось ${timeText(remaining)}")
                 .setShowWhen(false)
         }
+        return b.build()
+    }
+
+    fun show(c: Context, remainingMs: Long, totalMs: Long, running: Boolean, speaker: Int) {
+        if (!allowed(c)) return
+        val nm = manager(c)
+        nm.cancel(ALERT_ID)
         try {
-            nm.notify(ONGOING_ID, b.build())
+            nm.notify(ONGOING_ID, status(c, remainingMs, totalMs, running, speaker))
         } catch (_: SecurityException) {
         }
     }

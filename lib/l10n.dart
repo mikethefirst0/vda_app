@@ -65,7 +65,7 @@ String homeBlockLabel(String id) => switch (id) {
   'week' => L.homeBlockWeek,
   'parts' => L.homeBlockParts,
   'tree' => L.homeBlockTree,
-  _ => id,
+  _ => homeBlocks[id] ?? id,
 };
 
 const _monthsEn = [
@@ -329,7 +329,8 @@ List<List<String>> get parentStagesL => [
 ];
 
 /// Days count for display: «5 дней» / «5 days».
-String daysText(int n) => _isEn ? (n == 1 ? '1 day' : '$n days') : '$n ${daysLabel(n)}';
+String daysText(int n) =>
+    _isEn ? (n == 1 ? '1 day' : '$n days') : '$n ${daysLabel(n)}';
 
 /// Localized month name (1–12); stored month titles stay Russian.
 String monthTitle(int month) => switch (month) {

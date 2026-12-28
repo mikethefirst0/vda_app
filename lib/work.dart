@@ -30,11 +30,7 @@ void selectQuestions() {
   final slot = parentTrack ? 3 : 1;
   final b = v.get('book:$slot');
   if (b == null) {
-    say(
-      parentTrack
-          ? L.stepLoadGuideFirst
-          : L.stepLoadWorkbookFirst,
-    );
+    say(parentTrack ? L.stepLoadGuideFirst : L.stepLoadWorkbookFirst);
     return;
   }
   final qs = (b['questions'] as List)
@@ -197,9 +193,7 @@ Future<void> manualQuestion() async {
 List<Widget> questionTools() => [
   tile(L.weeksPlan, weekPlan, icon: Icons.calendar_view_week),
   tile(
-    parentTrack
-        ? L.stepPickGuideQuestions
-        : L.stepPickWorkbook,
+    parentTrack ? L.stepPickGuideQuestions : L.stepPickWorkbook,
     selectQuestions,
   ),
   tile(L.stepAddQuestionManual, manualQuestion),
@@ -219,10 +213,7 @@ List<Widget> questionTools() => [
         () => list([
           for (final (i, q) in pool().indexed)
             tile(q['text'], () async {
-              final x = await ask(
-                L.stepEditOrClear,
-                initial: q['text'],
-              );
+              final x = await ask(L.stepEditOrClear, initial: q['text']);
               if (x == null) {
                 return;
               }
@@ -513,11 +504,8 @@ Widget steps() {
         if (existing != null)
           tile(
             L.weeksWeekNote,
-            () => edit(
-              'weeknote:$existing',
-              L.weeksWeekNoteN(at + 1),
-              weekNote,
-            ),
+            () =>
+                edit('weeknote:$existing', L.weeksWeekNoteN(at + 1), weekNote),
             sub: answered(note) ? preview('weeknote:$existing') : null,
             icon: Icons.edit_note,
           ),
@@ -723,8 +711,7 @@ class _StepAnswerState extends State<StepAnswer> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.reflection)
-          Text(L.stepReflectionHint),
+        if (widget.reflection) Text(L.stepReflectionHint),
         SelectableText(
           widget.question,
           style: TextStyle(
@@ -818,7 +805,7 @@ String preview(String id) {
   }
   return data.values
           .whereType<String>()
-          .where((x) => x.isNotEmpty)
+          .where((x) => x.trim().isNotEmpty)
           .firstOrNull ??
       L.stepUntitled;
 }

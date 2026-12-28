@@ -138,10 +138,7 @@ class _SharingTimerState extends State<SharingTimer> {
             icon: const Icon(Icons.skip_next_outlined),
             label: Text(L.tmrNextSpeaker),
           ),
-        TextButton(
-          onPressed: () => t.reset(t.total),
-          child: Text(L.tmrReset),
-        ),
+        TextButton(onPressed: () => t.reset(t.total), child: Text(L.tmrReset)),
         const Divider(height: 28),
         Card(
           child: SwitchListTile(
@@ -182,6 +179,18 @@ class _SharingTimerState extends State<SharingTimer> {
               title: Text(L.tmrOverlay),
               subtitle: Text(L.tmrOverlaySub),
               onTap: t.requestOverlayPermission,
+            ),
+          ),
+        if (Platform.isAndroid)
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.hourglass_bottom),
+              title: Text('Отсчёт не останавливается в фоне'),
+              subtitle: Text(
+                'Пока идёт время, Android держит таймер активным и показывает '
+                'тихое уведомление «Таймер» — даже если переключатель '
+                '«Уведомления» выключен.',
+              ),
             ),
           ),
         if (Platform.isAndroid)

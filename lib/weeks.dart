@@ -3,12 +3,54 @@ part of 'main.dart';
 List<List<String>> get parentQuestions => [
   [L.parentQ1, L.parentQ2, L.parentQ3, L.parentQ4, L.parentQ5, L.parentQ6],
   [L.parentQ7, L.parentQ8, L.parentQ9, L.parentQ10, L.parentQ11, L.parentQ12],
-  [L.parentQ13, L.parentQ14, L.parentQ15, L.parentQ16, L.parentQ17, L.parentQ18],
-  [L.parentQ19, L.parentQ20, L.parentQ21, L.parentQ22, L.parentQ23, L.parentQ24],
-  [L.parentQ25, L.parentQ26, L.parentQ27, L.parentQ28, L.parentQ29, L.parentQ30],
-  [L.parentQ31, L.parentQ32, L.parentQ33, L.parentQ34, L.parentQ35, L.parentQ36],
-  [L.parentQ37, L.parentQ38, L.parentQ39, L.parentQ40, L.parentQ41, L.parentQ42],
-  [L.parentQ43, L.parentQ44, L.parentQ45, L.parentQ46, L.parentQ47, L.parentQ48],
+  [
+    L.parentQ13,
+    L.parentQ14,
+    L.parentQ15,
+    L.parentQ16,
+    L.parentQ17,
+    L.parentQ18,
+  ],
+  [
+    L.parentQ19,
+    L.parentQ20,
+    L.parentQ21,
+    L.parentQ22,
+    L.parentQ23,
+    L.parentQ24,
+  ],
+  [
+    L.parentQ25,
+    L.parentQ26,
+    L.parentQ27,
+    L.parentQ28,
+    L.parentQ29,
+    L.parentQ30,
+  ],
+  [
+    L.parentQ31,
+    L.parentQ32,
+    L.parentQ33,
+    L.parentQ34,
+    L.parentQ35,
+    L.parentQ36,
+  ],
+  [
+    L.parentQ37,
+    L.parentQ38,
+    L.parentQ39,
+    L.parentQ40,
+    L.parentQ41,
+    L.parentQ42,
+  ],
+  [
+    L.parentQ43,
+    L.parentQ44,
+    L.parentQ45,
+    L.parentQ46,
+    L.parentQ47,
+    L.parentQ48,
+  ],
 ];
 
 bool get parentTrack => v.get('_track') == 'parent';
@@ -87,9 +129,7 @@ String unitShort() => !parentTrack
     : activeGuide().isNotEmpty
     ? L.unitChapter(unit())
     : L.unitTopic(unit());
-String prompt() => parentTrack
-    ? L.weeksParentPrompt
-    : prompts[step() - 1];
+String prompt() => parentTrack ? L.weeksParentPrompt : prompts[step() - 1];
 
 /// Вопросы источника по умолчанию, до личных правок.
 List sourcePool({int? at}) {
@@ -256,7 +296,9 @@ void applyPlan(String s, List<List<Data>> plan) {
     }
     final best = (votes.entries.toList()..sort((a, b) => b.value - a.value))
         .map((e) => e.key)
-        .where((k) => !taken.contains(k) && k < notes.length && notes[k] != null)
+        .where(
+          (k) => !taken.contains(k) && k < notes.length && notes[k] != null,
+        )
         .firstOrNull;
     if (best != null) {
       taken.add(best);
@@ -344,7 +386,9 @@ String answersText(String s) {
       out.writeln('\n${planLabel(q["text"])}');
       for (final e in (a as Map).entries) {
         if (e.value is String && e.value.trim().isNotEmpty) {
-          out.writeln(e.key == 'Ответ' ? e.value : '${fieldLabel(e.key)}: ${e.value}');
+          out.writeln(
+            e.key == 'Ответ' ? e.value : '${fieldLabel(e.key)}: ${e.value}',
+          );
         }
       }
     }
@@ -408,7 +452,9 @@ void stepOverview() {
             for (final e in ((v.get('a:${w.id}:$j') ?? {}) as Map).entries)
               if (e.value is String && e.value.trim().isNotEmpty)
                 SelectableText(
-                  e.key == 'Ответ' ? e.value : '${fieldLabel(e.key)}: ${e.value}',
+                  e.key == 'Ответ'
+                      ? e.value
+                      : '${fieldLabel(e.key)}: ${e.value}',
                   style: body,
                 ),
           ],
@@ -620,7 +666,10 @@ void weekPlan() {
                     },
                     itemBuilder: (_) => [
                       for (int n = 1; n <= 7; n++)
-                        PopupMenuItem(value: n, child: Text(L.weeksPerWeekN(n))),
+                        PopupMenuItem(
+                          value: n,
+                          child: Text(L.weeksPerWeekN(n)),
+                        ),
                     ],
                     child: IgnorePointer(
                       child: Chip(
@@ -752,9 +801,7 @@ void weekPlan() {
                                 }
                               } else if (act == 'drop') {
                                 if (!answered(q['data']) ||
-                                    await confirm(
-                                      L.weeksRemoveConfirm,
-                                    )) {
+                                    await confirm(L.weeksRemoveConfirm)) {
                                   update((plan) => plan[i].removeAt(j));
                                 }
                               } else {

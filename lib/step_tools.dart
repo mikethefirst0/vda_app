@@ -74,11 +74,7 @@ Map<String, (int, String, List<String>)> get stepExercises => {
     L.kitMorningTitle,
     [L.kitMorningQ1, L.kitMorningQ2, L.kitMorningQ3],
   ),
-  'card': (
-    11,
-    L.kitCardTitle,
-    [L.kitCardQ1, L.kitCardQ2, L.kitCardQ3],
-  ),
+  'card': (11, L.kitCardTitle, [L.kitCardQ1, L.kitCardQ2, L.kitCardQ3]),
   'story': (
     12,
     L.kitStoryTitle,
@@ -87,7 +83,13 @@ Map<String, (int, String, List<String>)> get stepExercises => {
   'service': (
     12,
     L.kitServiceTitle,
-    [L.kitServiceQ1, L.kitServiceQ2, L.kitServiceQ3, L.kitServiceQ4, L.kitServiceQ5],
+    [
+      L.kitServiceQ1,
+      L.kitServiceQ2,
+      L.kitServiceQ3,
+      L.kitServiceQ4,
+      L.kitServiceQ5,
+    ],
   ),
   'principle': (
     12,
@@ -201,18 +203,13 @@ void stepKit(int n) {
         if (v.get('book:1')?['tasks'] != null)
           tile(L.kitWorkbookTables, workbookForms),
       ],
-      if (n == 6 || n == 7)
-        tile(L.kitTraits, () => traitHub()),
+      if (n == 6 || n == 7) tile(L.kitTraits, () => traitHub()),
       if (n == 8 || n == 9) tile(L.kitAmendsList, amends),
-      if (n == 10 && hasInventory)
-        tile(L.kitWorkbookQuestions, fullInventory),
+      if (n == 10 && hasInventory) tile(L.kitWorkbookQuestions, fullInventory),
       if ([3, 5, 7, 11].contains(n)) tile(L.prayersTitle, prayers),
       if (n == 11) tile(L.homeBlockQuiet, quiet),
       if (n == 12)
-        tile(
-          L.kitMeetingFormat,
-          () => openGroup('sample-meeting-format'),
-        ),
+        tile(L.kitMeetingFormat, () => openGroup('sample-meeting-format')),
       head(L.kitReadingHead),
       for (final e in sources) sourceSection(e),
       for (final slot in [1, 0])

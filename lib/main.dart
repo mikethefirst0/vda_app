@@ -18,6 +18,7 @@ import 'package:flutter/services.dart'
         ClipboardData,
         HapticFeedback,
         MethodChannel,
+        MissingPluginException,
         PlatformException,
         SystemChrome,
         SystemUiMode,
@@ -38,6 +39,7 @@ part 'group_reader.dart';
 part 'reader_ui.dart';
 part 'work.dart';
 part 'weeks.dart';
+part 'step_day.dart';
 part 'parts.dart';
 part 'home_blocks.dart';
 part 'week_review.dart';
@@ -47,6 +49,7 @@ part 'forms.dart';
 part 'traits.dart';
 part 'reading.dart';
 part 'settings.dart';
+part 'wipe.dart';
 part 'journey.dart';
 part 'style.dart';
 part 'annotations.dart';
@@ -64,6 +67,10 @@ part 'book_transfer.dart';
 part 'shortcuts.dart';
 part 'search.dart';
 part 'welcome.dart';
+part 'host_mode.dart';
+part 'evening.dart';
+part 'biometrics.dart';
+part 'meeting_schedule.dart';
 part 'privacy.dart';
 part 'backup_reminder.dart';
 part 'qr_transfer.dart';
@@ -101,6 +108,10 @@ void removeWithUndo(String id, String message) {
       ),
     );
 }
+
+String booksNotOpened(int n) => n == 1
+    ? 'Одна книга не открылась и скрыта из библиотеки. Остальные записи на месте — её можно добавить заново.'
+    : 'Не открылось книг: $n. Они скрыты из библиотеки, остальные записи на месте — книги можно добавить заново.';
 
 /// Opens the encrypted vault and prepares the bundled data. Returns false when
 /// the vault could not be opened, so the user can retry instead of restarting.
@@ -267,7 +278,7 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
   );
 }
 
-const appVersion = '3.0.0';
+const appVersion = '3.0.1';
 const green = Color(0xff255948);
 const books = [
   'Большая красная книга',
@@ -332,12 +343,14 @@ Widget tile(
   VoidCallback tap, {
   String? sub,
   IconData icon = Icons.chevron_right,
+  bool enabled = true,
 }) => Card(
   child: ListTile(
+    enabled: enabled,
     title: Text(title),
     subtitle: sub == null ? null : Text(sub),
     trailing: Icon(icon),
-    onTap: tap,
+    onTap: enabled ? tap : null,
   ),
 );
 Widget list(List<Widget> items) => Align(
@@ -775,6 +788,8 @@ class App extends StatefulWidget {
 class _AppState extends State<App> with WidgetsBindingObserver {
   int index = 0;
   bool locked = v.get('_lock') != null;
+  bool bioBusy = false;
+  bool bioTried = false;
   @override
   void initState() {
     super.initState();
@@ -794,6 +809,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       unawaited(refreshFeed());
       unawaited(autoCheckUpdate());
     }
+    if (locked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => maybeBiometric());
+    }
   }
 
   @override
@@ -807,6 +825,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     unlockGate ??= Completer<void>();
     nav.currentState?.popUntil((r) => r.isFirst);
     msg.currentState?.clearSnackBars();
+    bioTried = false;
+    bioBusy = false;
     setState(() {
       index = 0;
       locked = true;
@@ -827,6 +847,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       unawaited(refreshFeed());
       unawaited(autoCheckUpdate());
     }
+    if (state == AppLifecycleState.resumed && locked) {
+      // Coming back to the lock screen: offer the sensor again.
+      WidgetsBinding.instance.addPostFrameCallback((_) => maybeBiometric());
+    }
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
@@ -835,6 +859,65 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     }
     if (state == AppLifecycleState.paused && v.get('_lock') != null) {
       lock();
+    }
+  }
+
+  /// Asks the sensor once per lock, only while the lock screen is visible.
+  /// Later attempts happen when the person taps the fingerprint button.
+  Future<void> maybeBiometric() async {
+    if (!mounted || !locked || bioTried || bioBusy || !biometricEnabled()) {
+      return;
+    }
+    bioTried = true;
+    await runBiometric(announce: false);
+  }
+
+  Future<void> runBiometric({bool announce = true}) async {
+    if (!mounted || !locked || bioBusy) {
+      return;
+    }
+    setState(() => bioBusy = true);
+    final outcome = await biometricUnlock();
+    if (!mounted) {
+      return;
+    }
+    setState(() => bioBusy = false);
+    if (outcome == BiometricOutcome.success) {
+      if (locked) {
+        unlock();
+      }
+    } else if (outcome == BiometricOutcome.error && announce) {
+      say('Не удалось подтвердить. Введите пароль.');
+    }
+  }
+
+  /// Opens the app after either the password or a biometric confirmation.
+  void unlock() {
+    bioTried = false;
+    bioBusy = false;
+    setState(() {
+      locked = false;
+      index = 0;
+    });
+    unawaited(refreshFeed());
+    final gate = unlockGate;
+    unlockGate = null;
+    gate?.complete();
+  }
+
+  Future<void> unlockWithPassword() async {
+    final p = await ask(L.lockPasswordPrompt, secret: true);
+    if (!mounted) {
+      return;
+    }
+    final l = v.get('_lock');
+    if (p != null && l is Map && await password(p, l['salt']) == l['hash']) {
+      if (!mounted) {
+        return;
+      }
+      unlock();
+    } else if (p != null) {
+      say('Неверный пароль');
     }
   }
 
@@ -888,6 +971,32 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                         ),
                       ],
                     ),
+                  ),
+                ),
+              ),
+            if (v.unreadableBooks.isNotEmpty)
+              Material(
+                color: Colors.amber,
+                child: SafeArea(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                          child: Text(
+                            booksNotOpened(v.unreadableBooks.length),
+                            style: const TextStyle(color: Colors.black87),
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.black87,
+                        ),
+                        onPressed: v.dismissUnreadableBooks,
+                        child: const Text('Понятно'),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -964,7 +1073,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                       ),
                     IconButton(
                       tooltip: L.tooltipSettings,
-                      onPressed: settings,
+                      onPressed: () =>
+                          settings(onWiped: () => setState(() => index = 0)),
                       icon: const Icon(Icons.settings_outlined),
                     ),
                   ],
@@ -973,22 +1083,25 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               ? list([
                   head(L.lockSpaceTitle),
                   FilledButton(
-                    onPressed: () async {
-                      final p = await ask(L.lockPasswordPrompt, secret: true);
-                      final l = v.get('_lock');
-                      if (p != null &&
-                          await password(p, l['salt']) == l['hash']) {
-                        setState(() => locked = false);
-                        unawaited(refreshFeed());
-                        final gate = unlockGate;
-                        unlockGate = null;
-                        gate?.complete();
-                      } else if (p != null) {
-                        say(L.wrongPassword);
-                      }
-                    },
+                    onPressed: unlockWithPassword,
                     child: Text(L.lockUnlock),
                   ),
+                  if (biometricEnabled()) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      key: const ValueKey('biometric-unlock'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                      ),
+                      onPressed: bioBusy ? null : () => runBiometric(),
+                      icon: const Icon(Icons.fingerprint),
+                      label: Text(
+                        bioBusy
+                            ? 'Подтвердите отпечаток…'
+                            : 'Открыть по отпечатку',
+                      ),
+                    ),
+                  ],
                   if (v.get('_public') == true)
                     tile(
                       L.titleGroups,

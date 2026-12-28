@@ -57,7 +57,12 @@ void main() {
     int at(int day, int hour) =>
         monday.add(Duration(days: day, hours: hour)).microsecondsSinceEpoch;
     final last = now.difference(monday).inDays;
-    final feelings = ['Тревога, усталость', 'Тревога', 'Спокойствие', 'Радость'];
+    final feelings = [
+      'Тревога, усталость',
+      'Тревога',
+      'Спокойствие',
+      'Радость',
+    ];
     for (int i = 0; i <= last && i < feelings.length; i++) {
       v.put('cr:${at(i, 9)}', {'Мои чувства': feelings[i]});
     }

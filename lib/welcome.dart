@@ -1,6 +1,6 @@
 part of 'main.dart';
 
-const newcomerHome = ['day', 'crisis', 'quiet', 'calm'];
+const newcomerHome = ['day', 'crisis', 'quiet', 'calm', 'evening'];
 
 /// The welcome is for fresh installs only: existing users with any personal
 /// data never see it and are marked as welcomed silently.
@@ -99,23 +99,12 @@ class _WelcomeState extends State<Welcome> {
               onPageChanged: (i) => setState(() => index = i),
               children: [
                 step(L.welcomeSpaceTitle, [
-                  point(
-                    Icons.lock_outline,
-                    L.welcomeSpaceLocal,
-                  ),
-                  point(
-                    Icons.person_off_outlined,
-                    L.welcomeSpaceNoAccount,
-                  ),
-                  point(
-                    Icons.info_outline,
-                    L.welcomeSpaceIndependent,
-                  ),
+                  point(Icons.lock_outline, L.welcomeSpaceLocal),
+                  point(Icons.person_off_outlined, L.welcomeSpaceNoAccount),
+                  point(Icons.info_outline, L.welcomeSpaceIndependent),
                 ]),
                 step(L.welcomeLockTitle, [
-                  Text(
-                    L.welcomeLockBody,
-                  ),
+                  Text(L.welcomeLockBody),
                   const SizedBox(height: 20),
                   if (v.get('_lock') == null) ...[
                     FilledButton.icon(

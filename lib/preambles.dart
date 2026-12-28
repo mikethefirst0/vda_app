@@ -32,8 +32,9 @@ const _speakerPreambleEn = <String>[
   'Our meeting has come to a close. Thank you for being with us, please come again. Keep coming back! It works!',
 ];
 
-List<String> get _speakerPreambleUi =>
-    effectiveLocale().languageCode == 'en' ? _speakerPreambleEn : _speakerPreamble;
+List<String> get _speakerPreambleUi => effectiveLocale().languageCode == 'en'
+    ? _speakerPreambleEn
+    : _speakerPreamble;
 
 String preambleId(String uid) => 'preamble:$uid';
 
@@ -77,75 +78,74 @@ Widget preambleTile(String id) {
   );
 }
 
-Route<void> preambleRoute(String key, {bool public = false}) =>
-    MaterialPageRoute(
-      builder: (_) => ListenableBuilder(
-        listenable: v,
-        builder: (context, _) {
-          final theme = readerTheme(Theme.of(context));
-          final dark = theme.colorScheme.brightness == Brightness.dark;
-          final Widget reader;
-          if (key == 'speaker') {
-            reader = PreambleReader(
-              scope: 'preamble-speaker',
-              title: _speakerPreambleTitle,
-              lines: _speakerPreambleUi,
-              speaker: true,
-              public: public,
-              hint: L.preHintSpeaker,
-            );
-          } else {
-            final id = preambleId(key);
-            final live = v.get(id);
-            if (live is! Map) {
-              reader = const SizedBox.shrink();
-            } else {
-              final speaker = live['speaker'] == true;
-              reader = PreambleReader(
-                scope: 'preamble-$key',
-                title: '${live['title'] ?? L.preFallback}',
-                lines: preambleLines('${live['text'] ?? ''}'),
-                speaker: speaker,
-                public: public,
-                onEdit: () => editPreamble(
-                  key,
-                  speaker: speaker,
-                  title: '${live['title'] ?? ''}',
-                  text: '${live['text'] ?? ''}',
-                  source: '${live['source'] ?? 'manual'}',
-                ),
-                onExport: () => exportPreamble(id),
-                onDelete: () async {
-                  if (!await confirm(L.preDeleteConfirm)) {
-                    return;
-                  }
-                  v.put(id, null);
-                  nav.currentState?.pop();
-                  say(L.preDeleted);
-                },
-              );
-            }
-          }
-          return Theme(
-            data: theme,
-            child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value:
-                  (dark
-                          ? SystemUiOverlayStyle.light
-                          : SystemUiOverlayStyle.dark)
-                      .copyWith(
-                        statusBarColor: Colors.transparent,
-                        systemNavigationBarColor: theme.colorScheme.surface,
-                      ),
-              child: Scaffold(
-                backgroundColor: theme.colorScheme.surface,
-                body: SafeArea(child: reader),
-              ),
+Route<void> preambleRoute(
+  String key, {
+  bool public = false,
+}) => MaterialPageRoute(
+  builder: (_) => ListenableBuilder(
+    listenable: v,
+    builder: (context, _) {
+      final theme = readerTheme(Theme.of(context));
+      final dark = theme.colorScheme.brightness == Brightness.dark;
+      final Widget reader;
+      if (key == 'speaker') {
+        reader = PreambleReader(
+          scope: 'preamble-speaker',
+          title: _speakerPreambleTitle,
+          lines: _speakerPreambleUi,
+          speaker: true,
+          public: public,
+          hint: L.preHintSpeaker,
+        );
+      } else {
+        final id = preambleId(key);
+        final live = v.get(id);
+        if (live is! Map) {
+          reader = const SizedBox.shrink();
+        } else {
+          final speaker = live['speaker'] == true;
+          reader = PreambleReader(
+            scope: 'preamble-$key',
+            title: '${live['title'] ?? L.preFallback}',
+            lines: preambleLines('${live['text'] ?? ''}'),
+            speaker: speaker,
+            public: public,
+            onEdit: () => editPreamble(
+              key,
+              speaker: speaker,
+              title: '${live['title'] ?? ''}',
+              text: '${live['text'] ?? ''}',
+              source: '${live['source'] ?? 'manual'}',
             ),
+            onExport: () => exportPreamble(id),
+            onDelete: () async {
+              if (!await confirm(L.preDeleteConfirm)) {
+                return;
+              }
+              v.put(id, null);
+              nav.currentState?.pop();
+              say(L.preDeleted);
+            },
           );
-        },
-      ),
-    );
+        }
+      }
+      return Theme(
+        data: theme,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+              .copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: theme.colorScheme.surface,
+              ),
+          child: Scaffold(
+            backgroundColor: theme.colorScheme.surface,
+            body: SafeArea(child: reader),
+          ),
+        ),
+      );
+    },
+  ),
+);
 
 void openSpeakerPreamble({bool public = false}) =>
     nav.currentState!.push(preambleRoute('speaker', public: public));
@@ -558,79 +558,187 @@ class _PreambleEditorState extends State<PreambleEditor> {
   );
 }
 
+typedef _PreambleDraft = ({String title, String text, String source});
+
 Future<void> addPreamble({required bool speaker}) => page<void>(
   speaker ? L.preAddSpeakerTitle : L.preAddOwnTitle,
-  () => Builder(
-    builder: (c) {
-      Future<void> start(
-        Future<({String title, String text, String source})?> Function()
-        prepare,
-      ) async {
-        ({String title, String text, String source})? draft;
-        try {
-          draft = await prepare();
-        } on FileTooLargeException catch (e) {
-          say(e.message);
-          return;
-        } on FormatException catch (e) {
-          say(e.message);
-          return;
-        } catch (_) {
-          say(L.preErrReadDoc);
-          return;
-        }
-        if (draft == null) {
-          return;
-        }
-        await afterUnlock();
-        // The lock screen may have popped this page while the picker was open.
-        if (c.mounted) {
-          Navigator.of(c).pop();
-        }
-        await editPreamble(
-          null,
-          speaker: speaker,
-          title: draft.title,
-          text: draft.text,
-          source: draft.source,
-          focusFirst: false,
-        );
-      }
+  () => _PreambleSourcePage(speaker: speaker),
+);
 
-      return list([
-        head(L.preWhereFrom),
-        tile(
-          L.preFromFile,
-          () => start(pickPreambleFile),
-          sub: L.preFromFileSub,
-          icon: Icons.upload_file_outlined,
-        ),
-        tile(
-          L.preFromClipboard,
-          () => start(() => preambleClipboardDraft(speaker: speaker)),
-          sub: L.preFromClipboardSub,
-          icon: Icons.content_paste_rounded,
-        ),
-        tile(
-          L.preWrite,
-          () => start(
-            () async => (
-              title: speaker ? L.preDefaultSpeakerTitle : L.preDefaultOwnTitle,
-              text: '',
-              source: 'manual',
+class _PreambleSourcePage extends StatefulWidget {
+  const _PreambleSourcePage({required this.speaker});
+
+  final bool speaker;
+
+  @override
+  State<_PreambleSourcePage> createState() => _PreambleSourcePageState();
+}
+
+class _PreambleSourcePageState extends State<_PreambleSourcePage> {
+  bool _busy = false;
+  String _busyLabel = 'Подготавливаю текст…';
+  String? _error;
+  Future<_PreambleDraft?> Function()? _lastPrepare;
+  String _lastLabel = 'Подготавливаю текст…';
+
+  Future<void> _start(
+    Future<_PreambleDraft?> Function() prepare, {
+    required String label,
+  }) async {
+    if (_busy) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _busyLabel = label;
+      _lastLabel = label;
+      _lastPrepare = prepare;
+      _error = null;
+    });
+    _PreambleDraft? draft;
+    String? failure;
+    try {
+      draft = await prepare();
+    } on FileTooLargeException catch (e) {
+      failure = e.message;
+    } on FormatException catch (e) {
+      failure = e.message;
+    } catch (_) {
+      failure = L.preErrReadDoc;
+    }
+    if (failure != null) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = failure;
+        });
+      }
+      return;
+    }
+    if (draft == null) {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+      return;
+    }
+    await afterUnlock();
+    // The lock screen may have popped this page while the picker was open.
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+    await editPreamble(
+      null,
+      speaker: widget.speaker,
+      title: draft.title,
+      text: draft.text,
+      source: draft.source,
+      focusFirst: false,
+    );
+  }
+
+  void _retry() {
+    final prepare = _lastPrepare;
+    if (prepare != null && !_busy) {
+      _start(prepare, label: _lastLabel);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return list([
+      head(L.preWhereFrom),
+      if (_busy)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+          child: Semantics(
+            liveRegion: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LinearProgressIndicator(semanticsLabel: _busyLabel),
+                const SizedBox(height: 8),
+                Text(
+                  _busyLabel,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          sub: L.preWriteSub,
-          icon: Icons.edit_outlined,
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(L.preStorageNote),
+      if (_error != null)
+        Card(
+          color: scheme.errorContainer,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _error!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onErrorContainer,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _busy ? null : _retry,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: scheme.onErrorContainer,
+                    ),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Повторить'),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-      ]);
-    },
-  ),
-);
+      tile(
+        L.preFromFile,
+        () => _start(pickPreambleFile, label: 'Читаю документ…'),
+        sub: L.preFromFileSub,
+        icon: Icons.upload_file_outlined,
+        enabled: !_busy,
+      ),
+      tile(
+        L.preFromClipboard,
+        () => _start(
+          () => preambleClipboardDraft(speaker: widget.speaker),
+          label: 'Читаю буфер обмена…',
+        ),
+        sub: L.preFromClipboardSub,
+        icon: Icons.content_paste_rounded,
+        enabled: !_busy,
+      ),
+      tile(
+        L.preWrite,
+        () => _start(
+          () async => (
+            title: widget.speaker
+                ? L.preDefaultSpeakerTitle
+                : L.preDefaultOwnTitle,
+            text: '',
+            source: 'manual',
+          ),
+          label: 'Готовлю текст…',
+        ),
+        sub: L.preWriteSub,
+        icon: Icons.edit_outlined,
+        enabled: !_busy,
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(L.preStorageNote),
+      ),
+    ]);
+  }
+}
 
 Future<({String title, String text, String source})?> pickPreambleFile() async {
   final f = await FilePicker.pickFile(
@@ -652,7 +760,7 @@ Future<({String title, String text, String source})?> pickPreambleFile() async {
     maxBytes: maxPreambleDocumentBytes,
     tooLargeMessage: L.preErrTooLarge,
   );
-  final lines = parsePreambleDocument(ext, bytes);
+  final lines = await preambleDocumentParser(ext, bytes);
   if (lines.isEmpty) {
     throw FormatException(L.preErrNoText);
   }
@@ -688,6 +796,42 @@ String _cleanPreambleLine(String s) =>
 
 /// Extracts paragraph lines from a DOCX or ODT file without external services.
 const maxPreambleDocumentBytes = 5000000;
+
+typedef PreambleDocumentParser = Future<List<String>> Function(
+  String ext,
+  Uint8List bytes,
+);
+
+/// The parser used by [pickPreambleFile]. The app runs it on a background
+/// isolate; tests replace it to control timing and failures.
+@visibleForTesting
+PreambleDocumentParser preambleDocumentParser =
+    parsePreambleDocumentInBackground;
+
+/// Parses a DOCX or ODT preamble on a background isolate so large documents
+/// never freeze the interface. Validation and user-facing messages match
+/// [parsePreambleDocument].
+Future<List<String>> parsePreambleDocumentInBackground(
+  String ext,
+  Uint8List bytes,
+) async {
+  final result = await compute(_parsePreambleDocumentTask, [ext, bytes]);
+  final error = result[0];
+  if (error != null) {
+    throw FormatException(error.toString());
+  }
+  return (result[1] as List).cast<String>();
+}
+
+List<Object?> _parsePreambleDocumentTask(List<Object?> input) {
+  final ext = input[0] as String;
+  final bytes = input[1] as Uint8List;
+  try {
+    return [null, parsePreambleDocument(ext, bytes)];
+  } on FormatException catch (e) {
+    return [e.message, null];
+  }
+}
 
 List<String> parsePreambleDocument(String ext, Uint8List bytes) {
   if (bytes.length > maxPreambleDocumentBytes) {

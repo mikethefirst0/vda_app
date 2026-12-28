@@ -161,9 +161,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Закладки и заметки'), findsOneWidget);
     expect(
-      Theme.of(
-        t.element(find.text('Закладки и заметки')),
-      ).scaffoldBackgroundColor,
+      Theme.of(t.element(find.text('Закладки и заметки')))
+          .scaffoldBackgroundColor,
       const Color(0xff48484b),
     );
   });

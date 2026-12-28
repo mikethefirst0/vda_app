@@ -256,8 +256,7 @@ class _PracticeTabsState extends State<PracticeTabs> {
           ],
         ),
       ),
-      if (hits.isEmpty)
-        head(all.isEmpty ? L.historyEmpty : L.historyNoMatch),
+      if (hits.isEmpty) head(all.isEmpty ? L.historyEmpty : L.historyNoMatch),
       for (final id in hits)
         Card(
           child: ListTile(
@@ -439,9 +438,8 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
                   labelText: L.counterNameLabel,
                   hintText: L.counterNameHint,
                 ),
-                validator: (s) => s == null || s.trim().isEmpty
-                    ? L.counterNameError
-                    : null,
+                validator: (s) =>
+                    s == null || s.trim().isEmpty ? L.counterNameError : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -484,10 +482,7 @@ class _CountersState extends State<Counters> with WidgetsBindingObserver {
               },
               icon: const Icon(Icons.delete_outline),
             ),
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: Text(L.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(L.cancel)),
           FilledButton(
             onPressed: () {
               if (formKey.currentState!.validate()) {

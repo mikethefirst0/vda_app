@@ -4,13 +4,14 @@ const homeBlocks = <String, String>{
   'day': 'Ежедневник',
   'crisis': 'Кризисная и поддержка',
   'quick': 'Быстрые действия',
-  'step': 'Текущая работа по шагу',
+  'step': 'Шаг дня',
   'ritual': 'Практика по времени суток',
   'quiet': 'Тихая пауза',
   'calm': 'Карточки самоуспокоения',
   'week': 'Обзор недели',
   'parts': 'Карта внутренних частей',
   'tree': 'Дерево опор',
+  'evening': 'Итог дня',
 };
 const homeDefault = [
   'day',
@@ -88,6 +89,14 @@ void homeBuilder() => page(() => L.homeBuilderTitle, () {
                   onChanged: (on) => setHomeBlock(id, on),
                 ),
                 title: Text(homeBlockLabel(id)),
+                subtitle: id == 'evening'
+                    ? Text(
+                        'После ${eveningHourLabel(eveningHour())} • изменить время',
+                      )
+                    : id == 'step'
+                    ? const Text('Следующий вопрос шага и ответ в одно касание')
+                    : null,
+                onTap: id == 'evening' ? eveningSettings : null,
                 trailing: ReorderableDragStartListener(
                   index: i,
                   child: const Padding(
@@ -165,7 +174,7 @@ Widget home(VoidCallback toSteps) {
   }
 
   if (!order.contains('day')) {
-    out.add(const TodayPrompts());
+    out.add(TodayPrompts(onStep: toSteps));
   }
   for (final id in order) {
     switch (id) {
@@ -173,7 +182,7 @@ Widget home(VoidCallback toSteps) {
         flush();
         out
           ..add(dayCard(DateTime.now()))
-          ..add(const TodayPrompts());
+          ..add(TodayPrompts(onStep: toSteps));
       case 'crisis':
         flush();
         out.add(crisisButtons());
@@ -181,14 +190,8 @@ Widget home(VoidCallback toSteps) {
         flush();
         out.add(quickAccess());
       case 'step':
-        tiles.add(
-          ListTile(
-            leading: const Icon(Icons.edit_note_rounded),
-            title: Text(L.homeBlockStep),
-            subtitle: stepSummary(),
-            onTap: toSteps,
-          ),
-        );
+        flush();
+        out.add(StepTodayCard(onOpen: toSteps));
       case 'ritual':
         tiles.add(ritualTile());
       case 'quiet':
@@ -231,6 +234,11 @@ Widget home(VoidCallback toSteps) {
             children: const [Tree()],
           ),
         );
+      case 'evening':
+        flush();
+        // Not const on purpose: a fresh instance on every home rebuild lets
+        // the card pick up new entries and settings from the vault.
+        out.add(EveningSummary());
     }
   }
   flush();

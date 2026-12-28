@@ -56,6 +56,9 @@ void main() {
     await t.tap(find.text('Я новичок'));
     await t.pumpAndSettle();
     expect(homeOrder(), newcomerHome);
+    // Новичок получает мягкий «Итог дня» на главной вместе с главным набором.
+    expect(homeOrder(), contains('evening'));
+    expect(find.textContaining('вечерний «Итог дня»'), findsOneWidget);
     await t.tap(find.text('Начать'));
     await t.pumpAndSettle();
     expect(v.get('_welcomed'), true);
@@ -73,5 +76,6 @@ void main() {
     await t.tap(find.text('Я в программе'));
     await t.pumpAndSettle();
     expect(homeOrder(), homeDefault);
+    expect(homeOrder(), isNot(contains('evening')));
   });
 }

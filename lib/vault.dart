@@ -85,6 +85,20 @@ const tooLargeStatus =
     'Данные больше 64 МБ • выключите обмен EPUB на обоих устройствах';
 
 class Vault extends ChangeNotifier {
+  /// Book records whose volumes could not be read at startup. They stay out of
+  /// the loaded rows so the rest of the journal opens; the banner asks to
+  /// re-import them.
+  final List<String> _unreadable = [];
+  List<String> get unreadableBooks => List.unmodifiable(_unreadable);
+
+  void dismissUnreadableBooks() {
+    if (_unreadable.isEmpty) {
+      return;
+    }
+    _unreadable.clear();
+    notifyListeners();
+  }
+
   File _volume(String id) {
     if (!RegExp(r'^[a-zA-Z0-9_=-]{40,50}$').hasMatch(id)) {
       throw const FormatException();
@@ -94,21 +108,36 @@ class Vault extends ChangeNotifier {
 
   Future<Data> readJournal() async {
     final root = await openBox(key, await file.readAsString()) as Data;
+    final broken = <String>[];
     for (final e in root.entries) {
-      if (!e.key.startsWith('book:') || e.value['volume'] == null) {
+      if (!e.key.startsWith('book:')) {
         continue;
       }
-      final record = await openBox(
-        key,
-        await _volume(e.value['volume']).readAsString(),
-      );
-      if (record['u'] != e.value['volume']) {
-        throw const FormatException();
+      try {
+        final value = e.value as Map;
+        if (value['volume'] == null) {
+          continue;
+        }
+        final record = await openBox(
+          key,
+          await _volume(value['volume']).readAsString(),
+        );
+        if (record['u'] != value['volume']) {
+          throw const FormatException();
+        }
+        if (record['v'] is Map) {
+          (record['v'] as Map).remove('raw');
+        }
+        root[e.key] = record;
+      } catch (_) {
+        broken.add(e.key);
       }
-      if (record['v'] is Map) {
-        (record['v'] as Map).remove('raw');
+    }
+    for (final id in broken) {
+      root.remove(id);
+      if (!_unreadable.contains(id)) {
+        _unreadable.add(id);
       }
-      root[e.key] = record;
     }
     return root;
   }
@@ -159,7 +188,9 @@ class Vault extends ChangeNotifier {
     }
   }
 
-  final secure = const FlutterSecureStorage(
+  /// Mutable so tests can substitute an in-memory storage; production keeps
+  /// the platform secure storage with the same options.
+  FlutterSecureStorage secure = const FlutterSecureStorage(
     aOptions: AndroidOptions(resetOnError: false),
   );
   late String key;
@@ -211,6 +242,7 @@ class Vault extends ChangeNotifier {
     if (saved == null) {
       await secure.write(key: 'local.v1', value: key);
     }
+    _unreadable.clear();
     if (file.existsSync()) {
       rows = await readJournal();
     }
@@ -222,6 +254,7 @@ class Vault extends ChangeNotifier {
         ..sort((a, b) => rows[b]['t'].compareTo(rows[a]['t']));
   void put(String id, dynamic value, {bool history = true}) {
     final prev = rows[id];
+    _unreadable.remove(id);
     rows[id] = {
       'v': value,
       't': max(
@@ -370,6 +403,84 @@ class Vault extends ChangeNotifier {
     );
     if (merge(await openBox(k, b['data']), true)) {
       save();
+    }
+  }
+
+  /// Erases every local record, book and history entry, then rotates the
+  /// local vault key so leftover encrypted files cannot be opened. External
+  /// backups and files chosen by the user are never touched.
+  ///
+  /// If the new empty journal cannot be put in place, the old key is restored
+  /// and the old rows and journal stay intact before the error is rethrown.
+  Future<void> wipe() async {
+    await stop();
+    await queue;
+    final oldKey = key;
+    final newKey = randomKey();
+    await secure.write(key: 'local.v1', value: newKey);
+    try {
+      await _replaceWithEmptyJournal(newKey);
+    } catch (_) {
+      try {
+        await secure.write(key: 'local.v1', value: oldKey);
+      } catch (_) {}
+      rethrow;
+    }
+    key = newKey;
+    rows = {};
+    _unreadable.clear();
+    failed = false;
+    await _removeLeftovers();
+    notifyListeners();
+  }
+
+  Future<void> _replaceWithEmptyJournal(String newKey) async {
+    final tmp = File('${file.path}.tmp');
+    final old = File('${file.path}.old');
+    await tmp.writeAsString(
+      await seal(newKey, <String, dynamic>{}),
+      flush: true,
+    );
+    if (await old.exists()) {
+      await old.delete();
+    }
+    if (await file.exists()) {
+      await file.rename(old.path);
+    }
+    try {
+      await tmp.rename(file.path);
+    } catch (_) {
+      if (!await file.exists() && await old.exists()) {
+        await old.rename(file.path);
+      }
+      rethrow;
+    }
+    try {
+      if (await old.exists()) {
+        await old.delete();
+      }
+    } catch (_) {
+      // The new empty journal is already in place; any old copy is
+      // unreadable with the rotated key and is removed by the cleanup below.
+    }
+  }
+
+  Future<void> _removeLeftovers() async {
+    final prefix = '${file.uri.pathSegments.last}.';
+    try {
+      if (!await file.parent.exists()) {
+        return;
+      }
+      await for (final f in file.parent.list()) {
+        final name = f.uri.pathSegments.last;
+        if (f is File && name.startsWith(prefix)) {
+          try {
+            await f.delete();
+          } catch (_) {}
+        }
+      }
+    } catch (_) {
+      // Leftover encrypted files are unreadable after the key rotation.
     }
   }
 

@@ -162,7 +162,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get welcomeNewcomerDesc =>
-      'Только главное: чтение дня, кризисная, тихая пауза и карточки самоуспокоения.';
+      'Только главное: чтение дня, кризисная, тихая пауза, карточки самоуспокоения и вечерний «Итог дня».';
 
   @override
   String get welcomeProgramDesc =>
@@ -636,6 +636,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get checkTitle => 'Как я сейчас?';
 
   @override
+  String stepContextLine(String unit, int week) {
+    return '$unit • неделя $week';
+  }
+
+  @override
   String stepSummaryLine(String unit, int week, int done, int total) {
     return '$unit • неделя $week • $done из $total';
   }
@@ -689,6 +694,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reminderSlot1 => 'Вечерняя инвентаризация';
+
+  @override
+  String get reminderSlot2 => 'Итог дня';
+
+  @override
+  String get reminderSlot3 => 'Шаг дня';
 
   @override
   String get statusOff => 'Выключено';

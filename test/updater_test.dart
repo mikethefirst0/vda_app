@@ -19,13 +19,15 @@ Map<String, dynamic> _release({
       [
         {
           'name': 'moya-opora-$tag-android-arm64-v8a.apk',
-          'browser_download_url': '$_base/moya-opora-$tag-android-arm64-v8a.apk',
+          'browser_download_url':
+              '$_base/moya-opora-$tag-android-arm64-v8a.apk',
           'size': 100,
           'digest': 'sha256:ABCDEF',
         },
         {
           'name': 'moya-opora-$tag-android-universal.apk',
-          'browser_download_url': '$_base/moya-opora-$tag-android-universal.apk',
+          'browser_download_url':
+              '$_base/moya-opora-$tag-android-universal.apk',
           'size': 300,
         },
         {

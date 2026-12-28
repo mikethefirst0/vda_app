@@ -148,19 +148,20 @@ void main() {
     expect(find.text('Сегодня'), findsOneWidget);
   });
 
-  testWidgets('system locale: English system shows English, German shows Russian', (
-    t,
-  ) async {
-    _setSystemLocale(const [Locale('en')]);
-    await start(t);
-    expect(find.text('Today'), findsOneWidget);
-    expect(find.byTooltip('Settings'), findsOneWidget);
+  testWidgets(
+    'system locale: English system shows English, German shows Russian',
+    (t) async {
+      _setSystemLocale(const [Locale('en')]);
+      await start(t);
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
 
-    _setSystemLocale(const [Locale('de')]);
-    await start(t);
-    expect(find.text('Сегодня'), findsOneWidget);
-    expect(find.byTooltip('Настройки'), findsOneWidget);
-  });
+      _setSystemLocale(const [Locale('de')]);
+      await start(t);
+      expect(find.text('Сегодня'), findsOneWidget);
+      expect(find.byTooltip('Настройки'), findsOneWidget);
+    },
+  );
 
   testWidgets('welcome tour in English', (t) async {
     welcomeEnabled = true;

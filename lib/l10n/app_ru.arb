@@ -54,7 +54,7 @@
   "welcomeHomeBody": "Выбор можно поменять в любой момент.",
   "welcomeNewcomer": "Я новичок",
   "welcomeProgram": "Я в программе",
-  "welcomeNewcomerDesc": "Только главное: чтение дня, кризисная, тихая пауза и карточки самоуспокоения.",
+  "welcomeNewcomerDesc": "Только главное: чтение дня, кризисная, тихая пауза, карточки самоуспокоения и вечерний «Итог дня».",
   "welcomeProgramDesc": "Все блоки: шаги, практики, обзор недели и дерево опор.",
   "welcomeTune": "Настроить подробно",
   "welcomeNext": "Далее",
@@ -232,6 +232,17 @@
   "quickQuotes": "Цитаты",
   "quickCritic": "Критик",
   "checkTitle": "Как я сейчас?",
+  "stepContextLine": "{unit} • неделя {week}",
+  "@stepContextLine": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "week": {
+        "type": "int"
+      }
+    }
+  },
   "stepSummaryLine": "{unit} • неделя {week} • {done} из {total}",
   "@stepSummaryLine": {
     "placeholders": {
@@ -284,6 +295,8 @@
   "remindersOtherNote": "Напоминания появятся на вкладке «Сегодня» при открытом приложении. Системных уведомлений на этой платформе нет.",
   "reminderSlot0": "Чтение дня",
   "reminderSlot1": "Вечерняя инвентаризация",
+  "reminderSlot2": "Итог дня",
+  "reminderSlot3": "Шаг дня",
   "statusOff": "Выключено",
   "reminderDailyAt": "Ежедневно в {time} • изменить",
   "@reminderDailyAt": {

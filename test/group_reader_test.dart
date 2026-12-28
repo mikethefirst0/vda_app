@@ -115,9 +115,8 @@ void main() {
     expect(editor.colorScheme.onSurface, const Color(0xffeeeeee));
     await tap(t, find.byType(BackButton));
     expect(
-      Theme.of(
-        t.element(find.text('Закладки и заметки')),
-      ).scaffoldBackgroundColor,
+      Theme.of(t.element(find.text('Закладки и заметки')))
+          .scaffoldBackgroundColor,
       const Color(0xff48484b),
     );
   });

@@ -175,8 +175,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
     ),
     const SizedBox(height: 8),
     if (query.length >= 2 && hits.isEmpty) Text(L.searchEmpty),
-    if (query.length < 2)
-      Text(L.searchPrompt),
+    if (query.length < 2) Text(L.searchPrompt),
     for (final group in searchGroups)
       if (hits.any((h) => h.group == group)) ...[
         head(searchGroupLabel(group)),

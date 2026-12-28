@@ -15,6 +15,12 @@ class MeetingTimer extends ChangeNotifier {
   bool _overlayShown = false;
   bool _channelBound = false;
 
+  /// Whether the Android foreground service is expected to be running. The
+  /// service keeps the process alive and holds a wake lock while the timer
+  /// counts down, so the countdown and the "time is up" alert fire on time
+  /// with the screen off (`opora/timer`: timerForegroundStart/Update/Stop).
+  bool _foregroundActive = false;
+
   int total = ((v.get('_timer') ?? 180) as int).clamp(30, 1800);
   int speaker = 1;
 
@@ -50,6 +56,7 @@ class MeetingTimer extends ChangeNotifier {
     _invoke('timerOverlayHide');
     if (!active) {
       _invoke('timerNotifyClear');
+      _invoke('timerForegroundStop');
     }
     unawaited(refreshOverlayPermission());
   }
@@ -244,8 +251,40 @@ class MeetingTimer extends ChangeNotifier {
     }
   }
 
+  /// Keeps the Android foreground service in sync with the countdown: starts
+  /// it when the timer starts running, refreshes the notification on every
+  /// change while running (new speaker, new duration), stops it on pause,
+  /// reset or finish.
+  void _syncForeground() {
+    if (!Platform.isAndroid) {
+      return;
+    }
+    final args = {
+      'remainingMs': remainingMs,
+      'totalMs': total * 1000,
+      'speaker': speaker,
+    };
+    if (running) {
+      _invoke(
+        _foregroundActive ? 'timerForegroundUpdate' : 'timerForegroundStart',
+        args,
+      );
+      _foregroundActive = true;
+    } else if (_foregroundActive) {
+      _foregroundActive = false;
+      _invoke('timerForegroundStop');
+    }
+  }
+
   void _syncNotification({bool finished = false}) {
     if (!Platform.isAndroid) {
+      return;
+    }
+    _syncForeground();
+    // While the timer runs, the foreground service owns the status
+    // notification: Android requires it to stay visible for as long as the
+    // service lives, even when the "Уведомления" switch is off.
+    if (running) {
       return;
     }
     if (!notificationsEnabled || !active) {

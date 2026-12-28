@@ -1,11 +1,29 @@
 part of 'main.dart';
 
 const _reminderChannel = MethodChannel('opora/reminders');
-const _slots = ['Чтение дня', 'Вечерняя инвентаризация'];
+
+/// Labels of daily reminder slots; the index is the slot id stored in
+/// `_reminder:<slot>`. Android `DailyReminder` supports the same 0..3 range.
+const _slots = ['Чтение дня', 'Вечерняя инвентаризация', 'Итог дня', 'Шаг дня'];
+
+/// Minute of day offered in the time picker when a slot is switched on.
+/// Slots 0 and 1 keep their fixed defaults; «Итог дня» starts at the hour
+/// configured for the evening card (`_evening_hour`, 19:00 by default).
+int reminderDefaultMinute(int slot) => switch (slot) {
+  0 => 540,
+  1 => 1260,
+  2 => eveningHour() * 60,
+  3 => 600,
+  _ => 540,
+};
 
 /// Localized name of a reminder slot; stored _reminder:N keys stay numeric.
-String reminderSlotLabel(int slot) =>
-    slot == 0 ? L.reminderSlot0 : L.reminderSlot1;
+String reminderSlotLabel(int slot) => switch (slot) {
+  0 => L.reminderSlot0,
+  1 => L.reminderSlot1,
+  2 => L.reminderSlot2,
+  _ => L.reminderSlot3,
+};
 String timeLabel(int minute) =>
     '${(minute ~/ 60).toString().padLeft(2, "0")}:${(minute % 60).toString().padLeft(2, "0")}';
 bool isDue(int slot, DateTime date) {
@@ -42,7 +60,7 @@ Future<void> setReminder(int slot, int minute) async {
 
 Future<void> pickReminder(int slot) async {
   final old = v.get('_reminder:$slot');
-  final n = old is int && old >= 0 ? old : (slot == 0 ? 540 : 1260);
+  final n = old is int && old >= 0 ? old : reminderDefaultMinute(slot);
   final t = await showTimePicker(
     context: nav.currentContext!,
     initialTime: TimeOfDay(hour: n ~/ 60, minute: n % 60),
@@ -85,7 +103,8 @@ void reminders() => page(
 );
 
 class TodayPrompts extends StatefulWidget {
-  const TodayPrompts({super.key});
+  const TodayPrompts({super.key, this.onStep});
+  final VoidCallback? onStep;
   @override
   State<TodayPrompts> createState() => _TodayPromptsState();
 }
@@ -139,6 +158,10 @@ class _TodayPromptsState extends State<TodayPrompts>
                   pref('_seen:$i', dayNumber(d));
                   if (i == 1) {
                     startExercise('review');
+                  } else if (i == 2) {
+                    eveningPage();
+                  } else if (i == 3) {
+                    openStepFocus(onOpen: widget.onStep);
                   } else if (enabledFeeds().firstOrNull == 'Мой EPUB') {
                     readBook(2, v.get('book:2')?['dates']?[dateLabel(d)]);
                   } else if (enabledFeeds().isEmpty) {

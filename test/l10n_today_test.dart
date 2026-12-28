@@ -168,7 +168,9 @@ void main() {
       expect(find.text('Reminders'), findsOneWidget);
       expect(find.text('Daily reading'), findsOneWidget);
       expect(find.text('Evening inventory'), findsOneWidget);
-      expect(find.text('Off'), findsNWidgets(2));
+      expect(find.text('Day summary'), findsOneWidget);
+      expect(find.text('Step of the day'), findsOneWidget);
+      expect(find.text('Off'), findsNWidgets(4));
       expect(
         find.text(
           'Reminders appear on the Today tab while the app is open. '
@@ -177,7 +179,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Выключено'), findsNothing);
-      expect(find.byType(Switch), findsNWidgets(2));
+      expect(find.byType(Switch), findsNWidgets(4));
     });
   });
 

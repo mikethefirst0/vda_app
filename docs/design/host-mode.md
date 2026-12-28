@@ -1,6 +1,6 @@
 # Design: «Провести собрание» (host mode)
 
-Status: design spike (plan 014). Prototype: branch `spike/host-mode`, commit `a117cdf` (not for merge).
+Status: implemented in `lib/host_mode.dart` (see «Decisions (implemented)» below). Prototype: branch `spike/host-mode`, commit `a117cdf` (not for merge).
 
 ## Problem
 
@@ -71,3 +71,59 @@ Recommendation: start with option 1 plus an optional sharing-time preset per mee
 ## Screenshots
 
 Not taken: both test devices were behind a system screen lock during the spike. Install the spike build (`git switch spike/host-mode && flutter build apk --release --split-per-abi`) and take 3–5 screenshots on a 360×780 screen for `docs/design/host-mode/`.
+
+## Decisions (implemented)
+
+1. Stage order, extra buttons, preamble choice (`_host_preamble`), sharing-time presets and the
+   final card are implemented as in feature 1; «Провести собрание» is the first tile of the
+   Groups tab.
+2. Checklist progress is saved under the device-only `_host` pref (option 2):
+   `{ts, done: [stage indexes], current}`. The `_` prefix keeps it out of export, backup and
+   LAN sync.
+3. TTL is six hours from the last change: a record older than six hours or stamped in the
+   future is ignored, so an old meeting never leaks into the next one.
+4. Loading validates the record: broken types give an empty checklist, unknown or non-integer
+   stage indexes are dropped, duplicates collapse, `current` is clamped to `0..6`.
+5. Saving happens on every change (mark/unmark a stage, tap a stage to make it current);
+   «Сбросить отметки» deletes `_host`.
+6. Public (locked) mode neither reads nor writes `_host`: there the marks stay session-only,
+   so the lock screen never reveals that a private meeting was in progress.
+
+## Implementation notes (`lib/host_mode.dart`)
+
+- `hostProgressTtl`, `HostProgress`, `loadHostProgress([now])`, `saveHostProgress(done, current, [now])`,
+  `clearHostProgress()`.
+- `_HostModeState` restores the saved marks and current stage in `initState` (regular mode only),
+  persists them in `toggleDone`/`selectCurrent`, and clears them in `resetProgress`.
+- The hint under the progress row differs: «Отметки хранятся 6 часов.» in the regular mode,
+  «Отметки живут до выхода с экрана.» in public mode. Both stay on one line on a 360 dp
+  screen so the first stage card keeps its place above the fold.
+- Tests: `test/host_mode_test.dart` — TTL boundary, corrupt records, export exclusion,
+  restoration after leaving the screen, expired record, reset, and public-mode isolation.
+
+## Templates (implemented, option 3)
+
+A group template is a named pair of preamble choice and sharing-time preset. It is stored per
+device in the encrypted vault under `hostTemplate:<random id>` and, unlike `_` prefs, is included
+in export/backup like custom preambles.
+
+1. Fields: `name` (required, trimmed), `preamble` (normalized host choice, official or the id of
+   a custom preamble), `share` (one of `hostSharePresets`, otherwise the 180 s fallback).
+2. Ids come from `randomKey()` so two templates saved within the same clock tick never collide.
+3. The last applied template is remembered as the device-only `_host_template` pref so the screen
+   entry icon can show its name; a deleted or missing template clears it.
+4. Applying a template sets the preamble choice (and remembers `_host_preamble`) and resets the
+   sharing timer with `applyHostSharePreset(t.share)`. A running timer is never reset; the snag
+   says the preamble changed and the timer keeps going.
+5. Public (locked) mode hides the templates entry, ignores `_host_template` and never writes
+   template prefs; templates still apply preamble only through `hostChoices(public)`.
+6. Entry is an icon button (`Icons.groups_outlined`) in the «Преамбула собрания» header so the
+   first stage card stays above the fold on a 360×780 screen.
+
+- Implementation: `HostTemplate`, `hostTemplates()`, `saveHostTemplate(...)`,
+  `deleteHostTemplate(id)`, `selectedHostTemplate()`, `hostTemplatesPage()`, `editHostTemplate()`,
+  `hostShareFallback`, `hostTemplatePrefix`; `_HostModeState.template`, `openTemplates()`,
+  `applyTemplate(t)`.
+- Tests: `test/host_mode_test.dart` — normalization/corrupt records, empty name rejection,
+  update keeps id, delete clears the selected template, apply/restore, running timer untouched,
+  create/edit/delete through the screen, public-mode hiding, accessibility guidelines.

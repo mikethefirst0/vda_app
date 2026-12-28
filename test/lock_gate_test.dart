@@ -151,6 +151,13 @@ void main() {
     expect(find.textContaining('Тайный текст группы'), findsNothing);
 
     await unlock(t);
+    // Parsing runs on a background isolate, so wait for the real async work.
+    for (var i = 0; i < 50 && find.text('Название').evaluate().isEmpty; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pump();
+    }
     expect(find.text('Название'), findsOneWidget);
     expect(find.textContaining('Тайный текст группы'), findsWidgets);
   });

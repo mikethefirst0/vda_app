@@ -164,7 +164,11 @@ void parentPath() => page(
                 'любящим родителем',
               ) &&
               ch['title'].length < 100)
-            tile(ch['title'], () => readBook(slot, i), sub: bookSlotLabel(slot)),
+            tile(
+              ch['title'],
+              () => readBook(slot, i),
+              sub: bookSlotLabel(slot),
+            ),
   ]),
 );
 
@@ -262,7 +266,7 @@ void dayReading(DateTime day) {
   final cached = v.get('_reading:$date');
   Future<Data> result =
       cached == null && enabledFeeds().any((f) => f != 'Мой EPUB')
-      ? getDay(day)
+      ? (getDay(day)..ignore())
       : Future<Data>.value(cached ?? {});
   page(
     L.dayTitle(shown),
@@ -314,11 +318,13 @@ void dayReading(DateTime day) {
                   ),
                 ],
             if (names.any((n) => n != 'Мой EPUB'))
-              tile(L.dayRefresh, () => set(() => result = getDay(day))),
-            tile(
-              L.dayOpenChannel,
-              () => link(dayUrl(day).toString()),
-            ),
+              tile(
+                L.dayRefresh,
+                () => set(() {
+                  result = getDay(day)..ignore();
+                }),
+              ),
+            tile(L.dayOpenChannel, () => link(dayUrl(day).toString())),
             tile(
               L.dayOfficial,
               () => link('https://adultchildren.org/literature/meditation/'),

@@ -355,6 +355,15 @@ void main() {
     pref('_public', true);
     await start(t);
     await press(t, find.text('Группы'));
+    if (find.text('12 Шагов').evaluate().isEmpty) {
+      await t.scrollUntilVisible(
+        find.text('12 Шагов'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
+    await t.ensureVisible(find.text('12 Шагов'));
+    await t.pumpAndSettle();
     await press(t, find.text('12 Шагов'));
     expect(find.text('1 / 12'), findsOneWidget);
     expect(find.byTooltip('Закладки и заметки'), findsNothing);
@@ -362,7 +371,11 @@ void main() {
   });
   testWidgets('Дерево: опоры зелёные по умолчанию, черты красные', (t) async {
     await start(t);
-    await t.ensureVisible(find.text('Дерево опор'));
+    await t.scrollUntilVisible(
+      find.text('Дерево опор'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.pumpAndSettle();
     await press(t, find.text('Дерево опор'));
     final leaf = find.byKey(const ValueKey('leaf-0'));
@@ -405,7 +418,11 @@ void main() {
     await start(t);
     expect(find.text('Первый текст'), findsOneWidget);
     expect(find.text('14'), findsNothing);
-    await t.ensureVisible(find.text('Дерево опор'));
+    await t.scrollUntilVisible(
+      find.text('Дерево опор'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.pumpAndSettle();
     await press(t, find.text('Дерево опор'));
     final last = find.byKey(const ValueKey('leaf-13'));

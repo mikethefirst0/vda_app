@@ -416,9 +416,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
     };
     final matches =
         words
-            .where(
-              (w) => feelingWordLabel(w).toLowerCase().contains(query),
-            )
+            .where((w) => feelingWordLabel(w).toLowerCase().contains(query))
             .toList()
           ..sort((a, b) => feelingWordLabel(a).compareTo(feelingWordLabel(b)));
     return SafeArea(
@@ -450,10 +448,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
               key: ValueKey(mode),
               child: list([
                 if (mode == 0) ...[
-                  Text(
-                    L.feelWheelHint,
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(L.feelWheelHint, textAlign: TextAlign.center),
                   const SizedBox(height: 10),
                   circle(),
                   AnimatedSize(

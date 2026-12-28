@@ -380,7 +380,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeNewcomerDesc.
   ///
   /// In ru, this message translates to:
-  /// **'Только главное: чтение дня, кризисная, тихая пауза и карточки самоуспокоения.'**
+  /// **'Только главное: чтение дня, кризисная, тихая пауза, карточки самоуспокоения и вечерний «Итог дня».'**
   String get welcomeNewcomerDesc;
 
   /// No description provided for @welcomeProgramDesc.
@@ -1259,6 +1259,12 @@ abstract class AppLocalizations {
   /// **'Как я сейчас?'**
   String get checkTitle;
 
+  /// No description provided for @stepContextLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'{unit} • неделя {week}'**
+  String stepContextLine(String unit, int week);
+
   /// No description provided for @stepSummaryLine.
   ///
   /// In ru, this message translates to:
@@ -1348,6 +1354,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вечерняя инвентаризация'**
   String get reminderSlot1;
+
+  /// No description provided for @reminderSlot2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог дня'**
+  String get reminderSlot2;
+
+  /// No description provided for @reminderSlot3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг дня'**
+  String get reminderSlot3;
 
   /// No description provided for @statusOff.
   ///
