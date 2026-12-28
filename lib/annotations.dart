@@ -62,40 +62,45 @@ void openAnnotations(
                   intro: quote,
                   reader: reader,
                 );
-                return Card(
-                  child: ListTile(
-                    title: Text(
-                      data['title'],
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                return SwipeToRemove(
+                  key: ValueKey(k),
+                  label: L.annRemove,
+                  onRemove: () => removeWithUndo(k, L.annRemoved),
+                  child: Card(
+                    child: ListTile(
+                      title: Text(
+                        data['title'],
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        note ? '$quote\n${data["Комментарий"] ?? ""}' : quote,
+                        maxLines: 5,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onTap: note
+                          ? change
+                          : jump != null
+                          ? open
+                          : () => page(
+                              L.annFragment,
+                              () => list([SelectableText(quote)]),
+                              reader: reader,
+                            ),
+                      trailing: note && jump != null
+                          ? IconButton(
+                              tooltip: L.annToText,
+                              onPressed: open,
+                              icon: const Icon(Icons.arrow_forward),
+                            )
+                          : note
+                          ? null
+                          : IconButton(
+                              tooltip: L.annRemove,
+                              onPressed: () => removeWithUndo(k, L.annRemoved),
+                              icon: const Icon(Icons.close),
+                            ),
                     ),
-                    subtitle: Text(
-                      note ? '$quote\n${data["Комментарий"] ?? ""}' : quote,
-                      maxLines: 5,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    onTap: note
-                        ? change
-                        : jump != null
-                        ? open
-                        : () => page(
-                            L.annFragment,
-                            () => list([SelectableText(quote)]),
-                            reader: reader,
-                          ),
-                    trailing: note && jump != null
-                        ? IconButton(
-                            tooltip: L.annToText,
-                            onPressed: open,
-                            icon: const Icon(Icons.arrow_forward),
-                          )
-                        : note
-                        ? null
-                        : IconButton(
-                            tooltip: L.annRemove,
-                            onPressed: () => removeWithUndo(k, L.annRemoved),
-                            icon: const Icon(Icons.close),
-                          ),
                   ),
                 );
               },

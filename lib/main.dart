@@ -286,7 +286,7 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
   );
 }
 
-const appVersion = '3.1.0';
+const appVersion = '3.2.0';
 const green = Color(0xff255948);
 const books = [
   'Большая красная книга',
@@ -341,9 +341,12 @@ String stamp(int n) =>
     DateTime.fromMicrosecondsSinceEpoch(n).toString().substring(0, 16);
 Widget head(String s) => Padding(
   padding: const EdgeInsets.fromLTRB(6, 10, 4, 5),
-  child: Text(
-    s,
-    style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
+  child: Semantics(
+    header: true,
+    child: Text(
+      s,
+      style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
+    ),
   ),
 );
 Widget tile(
@@ -370,7 +373,9 @@ Widget list(List<Widget> items) => Align(
     constraints: const BoxConstraints(maxWidth: 840),
     child: ListView(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 70),
-      children: items,
+      children: [
+        for (final (i, w) in items.indexed) Entrance(index: i, child: w),
+      ],
     ),
   ),
 );
