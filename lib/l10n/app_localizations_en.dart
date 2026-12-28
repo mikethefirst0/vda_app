@@ -4095,4 +4095,108 @@ class AppLocalizationsEn extends AppLocalizations {
   String grSource(String title) {
     return 'RKO (RU) • $title';
   }
+
+  @override
+  String get updateTitle => 'Updates';
+
+  @override
+  String updateTileSub(String version) {
+    return 'Installed version $version';
+  }
+
+  @override
+  String updateAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String updateUpToDate(String version) {
+    return 'You have the latest version $version';
+  }
+
+  @override
+  String updateLastChecked(String date) {
+    return 'Checked: $date';
+  }
+
+  @override
+  String get updateNeverChecked => 'Not checked yet';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Downloading: $percent%';
+  }
+
+  @override
+  String updateInstall(String version) {
+    return 'Download and install $version';
+  }
+
+  @override
+  String get updateWhatsNew => 'What\'s new';
+
+  @override
+  String get updateOpenPage => 'Open the release page on GitHub';
+
+  @override
+  String get updateNoneFound => 'No new versions.';
+
+  @override
+  String get updateCheckFailed =>
+      'Could not check: GitHub is unreachable. Try again later.';
+
+  @override
+  String get updateChecking => 'Checking…';
+
+  @override
+  String get updateCheckNow => 'Check now';
+
+  @override
+  String get updateAutoTitle => 'Check for updates automatically';
+
+  @override
+  String get updateAutoSub => 'Once a day when the app opens';
+
+  @override
+  String get updateHelp =>
+      'The app only asks GitHub for the latest version number; your entries are never sent anywhere. The file is downloaded from the official releases page and checked by size and checksum, then Android asks you to confirm the install. Your entries are kept: the new version installs over the old one.';
+
+  @override
+  String updateCardText(String version) {
+    return 'Version $version is installed now. Updating keeps all your entries.';
+  }
+
+  @override
+  String get updateLater => 'Skip';
+
+  @override
+  String get updateAction => 'Update';
+
+  @override
+  String get updateNoApk =>
+      'This release has no Android file. Opening the release page.';
+
+  @override
+  String get updateAllowInstall =>
+      'Allow installs from this app, then come back and tap again.';
+
+  @override
+  String get updateBadFile =>
+      'The file is damaged or replaced: the checksum did not match. Install cancelled.';
+
+  @override
+  String get updateDownloadFailed =>
+      'Could not download the update. Check your connection and try again.';
+
+  @override
+  String get updateConflict =>
+      'Android cannot update: the installed version is signed with a different key (for example, a test build). Download the file from the release page and install it manually.';
+
+  @override
+  String get updateAborted => 'Install cancelled.';
+
+  @override
+  String updateInstallFailed(String message) {
+    return 'Install failed. $message';
+  }
 }
