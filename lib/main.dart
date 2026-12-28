@@ -52,6 +52,7 @@ part 'settings.dart';
 part 'wipe.dart';
 part 'journey.dart';
 part 'style.dart';
+part 'tokens.dart';
 part 'annotations.dart';
 part 'emotions.dart';
 part 'step_tools.dart';

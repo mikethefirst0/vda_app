@@ -25,7 +25,7 @@ double get typeSize => (v.get('_size') ?? 19).toDouble();
 double get leading => (v.get('_leading') ?? 1.38).toDouble();
 bool get motion => v.get('_motion') != false;
 Duration get transition =>
-    motion ? const Duration(milliseconds: 280) : Duration.zero;
+    Motion.of(const Duration(milliseconds: 280));
 String? get familyName => switch (v.get('_font')) {
   'Книжный' =>
     Platform.isWindows
@@ -57,7 +57,27 @@ ThemeData appTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surfaceContainerLow,
-      border: const OutlineInputBorder(),
+      border: const OutlineInputBorder(borderRadius: Radii.chipR),
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: scheme.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(borderRadius: Radii.cardR),
+      margin: const EdgeInsets.symmetric(vertical: Space.xs / 2),
+    ),
+    chipTheme: const ChipThemeData(
+      shape: RoundedRectangleBorder(borderRadius: Radii.chipR),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      shape: RoundedRectangleBorder(borderRadius: Radii.sheetR),
+      showDragHandle: true,
+    ),
+    dialogTheme: const DialogThemeData(
+      shape: RoundedRectangleBorder(borderRadius: Radii.sheetR),
+    ),
+    listTileTheme: const ListTileThemeData(
+      minVerticalPadding: Space.xs,
+      contentPadding: EdgeInsets.symmetric(horizontal: Space.md),
     ),
   );
 }
@@ -67,7 +87,7 @@ void pref(String id, dynamic x) => v.put(id, x, history: false);
 /// Stored values (`labels`) never change with the language; `shown` is only
 /// the visible text. Without `shown` the stored value is displayed as is.
 Widget options(String key, List<String> labels, {List<String>? shown}) => Wrap(
-  spacing: 8,
+  spacing: Space.xs,
   children: [
     for (final (i, l) in labels.indexed)
       ChoiceChip(
@@ -82,7 +102,7 @@ void appearance() => page(
   () => list([
     head(L.appearanceLanguageHead),
     Wrap(
-      spacing: 8,
+      spacing: Space.xs,
       children: [
         for (final (value, label) in [
           (null, L.languageSystem),
@@ -97,7 +117,7 @@ void appearance() => page(
       ],
     ),
     Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: Space.xs),
       child: Text(L.languageNote),
     ),
     head(L.appearanceThemeHead),
@@ -108,7 +128,7 @@ void appearance() => page(
     ),
     head(L.appearancePaletteHead),
     Wrap(
-      spacing: 8,
+      spacing: Space.xs,
       children: [
         for (final e in palettes.entries)
           ChoiceChip(
