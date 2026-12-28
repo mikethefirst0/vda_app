@@ -278,7 +278,7 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
   );
 }
 
-const appVersion = '3.0.0';
+const appVersion = '3.0.1';
 const green = Color(0xff255948);
 const books = [
   'Большая красная книга',
