@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vda_app/main.dart';
+import 'package:vda_app/vault.dart';
 
 const shots = bool.fromEnvironment('SHOTS');
 
@@ -42,6 +43,13 @@ Future<void> fonts() async {
 }
 
 void main() {
+  late Map<String, dynamic> lockRow;
+
+  setUpAll(() async {
+    final salt = randomKey();
+    lockRow = {'salt': salt, 'hash': await password('secret', salt)};
+  });
+
   setUp(() {
     v.rows = {};
     v.queue = Completer<void>().future;
@@ -338,5 +346,107 @@ void main() {
     await t.drag(find.byType(ListView).last, const Offset(0, -420));
     await t.pumpAndSettle();
     await shot(t, 'en-33-request');
+  }, skip: !shots);
+
+  testWidgets('en-34 Host mode', (t) async {
+    await start(t);
+    await press(t, find.text('Groups'));
+    await press(t, find.text('Run a meeting'));
+    await press(t, find.byTooltip('Mark as done').first);
+    // Scroll just enough to bring the progress row and the first stage card
+    // under the app bar.
+    final firstStage = find.textContaining('1. ');
+    for (var i = 0; i < 20; i++) {
+      if (firstStage.evaluate().isNotEmpty &&
+          t.getTopLeft(firstStage.first).dy >= 150) {
+        break;
+      }
+      await t.drag(find.byType(Scrollable).first, const Offset(0, 40));
+      await t.pumpAndSettle();
+    }
+    await shot(t, 'en-34-host');
+  }, skip: !shots);
+
+  testWidgets('en-35 My meetings', (t) async {
+    v.put('meetingplan:1', {
+      'title': 'Evening group',
+      'day': 3,
+      'minute': 19 * 60,
+      'place': 'https://meet.example.org/evening',
+      'note': 'Step four sharing',
+      'lead': 30,
+    });
+    v.put('meetingplan:2', {
+      'title': 'Saturday morning group',
+      'day': 6,
+      'minute': 10 * 60 + 30,
+      'place': 'Library, 2nd floor',
+      'note': '',
+      'lead': -1,
+    });
+    await start(t);
+    await press(t, find.text('Groups'));
+    await press(t, find.text('My meetings'));
+    await shot(t, 'en-35-meetings');
+  }, skip: !shots);
+
+  testWidgets('en-36 Step of the day', (t) async {
+    const questions = [
+      'What can I no longer control?',
+      'Where do I still take on someone else’s responsibility?',
+      'Who can I tell about this without fear of judgment?',
+    ];
+    pref('pool:first:1', [
+      for (int i = 0; i < questions.length; i++)
+        {'key': 'q$i', 'text': questions[i]},
+    ]);
+    pref('_home', ['step', 'day']);
+    await start(t);
+    await shot(t, 'en-36-step');
+  }, skip: !shots);
+
+  testWidgets('en-37 Day summary', (t) async {
+    pref('_evening_hour', 0);
+    pref('_home', ['evening', 'day']);
+    final at8 = weekStart(DateTime.now())
+        .add(const Duration(hours: 8))
+        .microsecondsSinceEpoch;
+    v.put('check:$at8', {
+      'Мои чувства': 'Calm, gratitude',
+      '_topics': ['Work', 'Evening'],
+    });
+    v.put('favorite:a', {'preview': 'One quiet evening is already self-care.'});
+    await start(t);
+    await shot(t, 'en-37-evening');
+  }, skip: !shots);
+
+  testWidgets('en-38 Erase all data', (t) async {
+    await start(t);
+    await press(t, find.byTooltip('Settings'));
+    await t.scrollUntilVisible(
+      find.text('Erase all data'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pumpAndSettle();
+    await press(t, find.byKey(const ValueKey('wipe-data')));
+    await shot(t, 'en-38-wipe');
+  }, skip: !shots);
+
+  testWidgets('en-39 Fingerprint unlock', (t) async {
+    v.put('_lock', lockRow);
+    pref(biometricKey, true);
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      biometricChannel,
+      (call) async => call.method == 'available' ? true : 'cancelled',
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        biometricChannel,
+        null,
+      ),
+    );
+    await start(t);
+    await shot(t, 'en-39-lock');
   }, skip: !shots);
 }

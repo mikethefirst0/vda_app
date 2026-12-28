@@ -458,6 +458,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceMotionSub => 'Cards, themes and the tree';
 
   @override
+  String get appearanceHapticsTitle => 'Haptic feedback';
+
+  @override
+  String get appearanceHapticsSub =>
+      'Gentle vibration on taps and completed steps';
+
+  @override
   String get appearanceSwipeHead => 'Swipe in a book';
 
   @override
@@ -639,11 +646,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String stepContextLine(String unit, int week) {
     return '$unit • week $week';
-  }
-
-  @override
-  String stepSummaryLine(String unit, int week, int done, int total) {
-    return '$unit • week $week • $done of $total';
   }
 
   @override
@@ -4339,4 +4341,552 @@ class AppLocalizationsEn extends AppLocalizations {
   String updateInstallFailed(String message) {
     return 'Install failed. $message';
   }
+
+  @override
+  String get hostStageOpenTitle => 'Opening';
+
+  @override
+  String get hostStageOpenHint =>
+      'Welcome, phones, the meeting purpose, a minute of silence';
+
+  @override
+  String get hostStageReadingsTitle => 'Readings';
+
+  @override
+  String get hostStageReadingsHint => 'Who to ask to read';
+
+  @override
+  String get hostStageRulesTitle => 'Newcomers and ground rules';
+
+  @override
+  String get hostStageRulesHint =>
+      'Welcoming newcomers, anonymity, no cross talk';
+
+  @override
+  String get hostStageSharingTitle => 'Sharing';
+
+  @override
+  String get hostStageSharingHint => 'The meeting topic and the sharing order';
+
+  @override
+  String get hostStageTraditionTitle => 'The Seventh Tradition';
+
+  @override
+  String get hostStageTraditionHint =>
+      'The basket and reading the 12 Traditions';
+
+  @override
+  String get hostStageAnnouncementsTitle => 'Announcements';
+
+  @override
+  String get hostStageAnnouncementsHint => 'Secretary, treasurer, intergroup';
+
+  @override
+  String get hostStageClosingTitle => 'Closing';
+
+  @override
+  String get hostStageClosingHint => 'The Promises and the closing prayer';
+
+  @override
+  String get hostClosingPrayer => 'Closing prayer';
+
+  @override
+  String get hostPreambleOfficial => 'Official';
+
+  @override
+  String get hostPreambleSpeaker => 'Speaker';
+
+  @override
+  String get hostPreambleCustom => 'Custom preamble';
+
+  @override
+  String get hostModeTitle => 'Run a meeting';
+
+  @override
+  String get hostModeSub =>
+      'The stages of the official format: host scripts and a timer';
+
+  @override
+  String get hostPreambleCardTitle => 'Meeting preamble';
+
+  @override
+  String get hostOfficialHint =>
+      'The host script on each stage opens at the right place in the official format.';
+
+  @override
+  String get hostPreambleHint =>
+      'The “Preamble” button on each stage opens the selected text in full.';
+
+  @override
+  String get hostShareTimeTitle => 'Sharing time';
+
+  @override
+  String get hostTimerRunningNote =>
+      'The timer is running. You can pick another time when it stops.';
+
+  @override
+  String get hostTimerStartNote =>
+      'The “Timer” button on the sharing stage starts the countdown from this time.';
+
+  @override
+  String hostProgress(int done, int total) {
+    return 'Completed $done of $total';
+  }
+
+  @override
+  String get hostResetMarks => 'Reset marks';
+
+  @override
+  String get hostMarksPublicNote => 'Marks last until you leave this screen.';
+
+  @override
+  String get hostMarksSavedNote => 'Marks are kept for 6 hours.';
+
+  @override
+  String get hostMarkDone => 'Mark as done';
+
+  @override
+  String get hostMarkUndone => 'Mark as not done';
+
+  @override
+  String get hostHostText => 'Host script';
+
+  @override
+  String get hostAllDone => 'All stages completed.';
+
+  @override
+  String get hostAllDoneNote => 'Keep coming back! It works!';
+
+  @override
+  String get hostTemplatesTitle => 'Group templates';
+
+  @override
+  String get hostTemplatesIntro =>
+      'A template keeps the preamble and the sharing time for one group. Apply it before the meeting and the choices fill in at once.';
+
+  @override
+  String get hostTemplateNew => 'New template';
+
+  @override
+  String get hostTemplateEdit => 'Edit template';
+
+  @override
+  String get hostTemplatesEmpty =>
+      'No templates yet. Create the first one, for example for a Tuesday meeting.';
+
+  @override
+  String get hostTemplateApply => 'Apply';
+
+  @override
+  String hostTemplateDeleteConfirm(String name) {
+    return 'Delete the template “$name”?';
+  }
+
+  @override
+  String get hostTemplatesNote =>
+      'Templates are stored encrypted on the device and are included in backups. They are hidden while the app is locked.';
+
+  @override
+  String get hostTemplateNameRequired => 'Enter a group name';
+
+  @override
+  String get hostTemplateNameLabel => 'Group name';
+
+  @override
+  String get hostTemplateNameHint => 'For example, “Tuesday” or “Speaker”';
+
+  @override
+  String get hostTemplateEditorNote =>
+      'The template fills in the selected preamble and timer time when you apply it in host mode.';
+
+  @override
+  String hostTemplateTooltip(String name) {
+    return 'Template: $name';
+  }
+
+  @override
+  String hostTemplateApplied(String name) {
+    return 'Template “$name” applied';
+  }
+
+  @override
+  String hostTemplateAppliedRunning(String name) {
+    return 'Template “$name”: the preamble is selected, the timer is already running';
+  }
+
+  @override
+  String get meetingNoPermission =>
+      'Allow notifications in Android settings. The meeting was saved without a reminder.';
+
+  @override
+  String get meetingReminderFailed =>
+      'The meeting was saved, but the reminder could not be turned on. Try again.';
+
+  @override
+  String get meetingWhenNow => 'happening now';
+
+  @override
+  String meetingTodayAt(String time) {
+    return 'today at $time';
+  }
+
+  @override
+  String meetingTomorrowAt(String time) {
+    return 'tomorrow at $time';
+  }
+
+  @override
+  String meetingWeekdayAt(String day, String time) {
+    return '$day at $time';
+  }
+
+  @override
+  String meetingDateAt(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get meetingSummaryEmpty => 'Add your group\'s day, time and link';
+
+  @override
+  String meetingSummaryNext(String when, String title) {
+    return 'Nearest: $when • $title';
+  }
+
+  @override
+  String get meetingReminderOn => 'Reminder is on';
+
+  @override
+  String get meetingLead1h => '1 hour';
+
+  @override
+  String meetingLeadMinutes(int n) {
+    return '$n minutes';
+  }
+
+  @override
+  String get meetingPlanTitle => 'My meetings';
+
+  @override
+  String get meetingNewTitle => 'New meeting';
+
+  @override
+  String get meetingEditTitle => 'Meeting';
+
+  @override
+  String get meetingNextTitle => 'Next meeting';
+
+  @override
+  String get meetingHappening => 'Happening now';
+
+  @override
+  String get meetingOpenLink => 'Open link';
+
+  @override
+  String get meetingInfoReminders =>
+      'The schedule is stored only on this device and is included in backups. Meeting reminders arrive on Android.';
+
+  @override
+  String get meetingInfoNoReminders =>
+      'The schedule is stored only on this device and is included in backups. This platform has no system reminders.';
+
+  @override
+  String get meetingInfo =>
+      'The schedule is stored only on this device and is included in backups.';
+
+  @override
+  String get meetingAdd => 'Add a meeting';
+
+  @override
+  String get meetingEmptyTitle => 'No meetings yet';
+
+  @override
+  String get meetingEmptyBody =>
+      'Add your group: the day of the week, the time and a place or link. The next meeting will show up here, and on Android a reminder arrives before it starts.';
+
+  @override
+  String get meetingAll => 'All meetings';
+
+  @override
+  String meetingReminderSem(String lead) {
+    return 'Reminder $lead before';
+  }
+
+  @override
+  String get meetingStartTime => 'Start time';
+
+  @override
+  String get meetingTitleRequired => 'Enter a meeting name';
+
+  @override
+  String get meetingDeleteConfirm => 'Delete the meeting from the schedule?';
+
+  @override
+  String get meetingDeleted => 'Meeting deleted';
+
+  @override
+  String get meetingEditorNoReminders =>
+      'The schedule is stored only on this device. System meeting reminders are available on Android.';
+
+  @override
+  String get meetingTitleLabel => 'Name';
+
+  @override
+  String get meetingTitleHint => 'For example, “Evening group”';
+
+  @override
+  String get meetingWeekdayHead => 'Day of the week';
+
+  @override
+  String get meetingPlaceLabel => 'Place or link';
+
+  @override
+  String get meetingPlaceHint => 'Address or https://…';
+
+  @override
+  String get meetingNoteHint => 'Passcode, phone, what to bring';
+
+  @override
+  String get meetingRemind => 'Remind me about the meeting';
+
+  @override
+  String meetingLeadBefore(String lead) {
+    return '$lead before start';
+  }
+
+  @override
+  String meetingLeadChip(String lead) {
+    return '$lead before';
+  }
+
+  @override
+  String get meetingRemindAndroidOnly =>
+      'The reminder for this meeting is set on Android; it will not fire on this device.';
+
+  @override
+  String get meetingSaving => 'Saving…';
+
+  @override
+  String get meetingSave => 'Save meeting';
+
+  @override
+  String get meetingDelete => 'Delete meeting';
+
+  @override
+  String get eveningTitle => 'Day summary';
+
+  @override
+  String get eveningWhenHead => 'When to show';
+
+  @override
+  String get eveningShowOnHome => 'Show on home';
+
+  @override
+  String get eveningShowOnHomeYes =>
+      'The card appears on home after the chosen hour until you hide it. It is not shown during the day.';
+
+  @override
+  String get eveningShowOnHomeNo =>
+      'The card is currently turned off on home. Turn on the switch above and it will appear after the chosen hour.';
+
+  @override
+  String eveningNowAfter(String time) {
+    return 'Now: after $time. This setting applies to this device only.';
+  }
+
+  @override
+  String get eveningPastSummaries => 'Past summaries';
+
+  @override
+  String get eveningSetReminder => 'Set a reminder';
+
+  @override
+  String get eveningWhenOnHome => 'When to show on home';
+
+  @override
+  String get eveningPastEmptyHead => 'Nothing here yet';
+
+  @override
+  String get eveningPastEmptyBody =>
+      'Summaries of past days will appear here once those days have entries.';
+
+  @override
+  String get eveningPastIntro =>
+      'Summaries are built from your entries for the day. You can reread them at any time.';
+
+  @override
+  String get eveningEmptyToday => 'No entries today — that\'s okay too.';
+
+  @override
+  String eveningMarked(String feelings) {
+    return 'You noted: $feelings';
+  }
+
+  @override
+  String get eveningFoundTimeToday => 'You made time for yourself today.';
+
+  @override
+  String get eveningFoundTimePast => 'You made time for yourself that day.';
+
+  @override
+  String eveningTags(String topics) {
+    return 'Tags: $topics';
+  }
+
+  @override
+  String eveningQuote(String quote) {
+    return '“$quote”';
+  }
+
+  @override
+  String get eveningWhatHelped => 'What helped today?';
+
+  @override
+  String get eveningHide => 'Hide until tomorrow';
+
+  @override
+  String get homeBlockEvening => 'Day summary';
+
+  @override
+  String homeBlockEveningSub(String time) {
+    return 'After $time • change time';
+  }
+
+  @override
+  String get homeBlockStepSub => 'The next step question with a one-tap answer';
+
+  @override
+  String get stepDayTitle => 'Step of the day';
+
+  @override
+  String stepDayProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get stepDayAllAnswered => 'All step questions are answered';
+
+  @override
+  String get stepDayForReflection => 'For reflection';
+
+  @override
+  String get stepDayOpenStep => 'Open step';
+
+  @override
+  String get stepDayWriteReflection => 'Write a reflection';
+
+  @override
+  String get stepDayAnswer => 'Answer';
+
+  @override
+  String get wipeConfirmWord => 'ERASE';
+
+  @override
+  String get wipeTitleQuestion => 'Erase all data?';
+
+  @override
+  String get wipeIntroBody =>
+      'This device will lose all entries, books, history, password, reminders and settings.\n\nBackup files you saved yourself will remain. Data cannot be restored after erasing.';
+
+  @override
+  String get wipeContinue => 'Continue';
+
+  @override
+  String get wipeConfirmTitle => 'Confirm erasing';
+
+  @override
+  String wipeConfirmBody(String word) {
+    return 'Type $word to confirm. This action cannot be undone.';
+  }
+
+  @override
+  String get wipeConfirmButton => 'Erase forever';
+
+  @override
+  String get wipeTitle => 'Erase all data';
+
+  @override
+  String get wipeBusy => 'Erasing data…';
+
+  @override
+  String get wipeTileSub =>
+      'Delete entries, books, password and settings on this device';
+
+  @override
+  String get wipeFailed =>
+      'Could not erase the data. Your entries are unchanged.';
+
+  @override
+  String get wipeDone => 'All data on this device has been erased';
+
+  @override
+  String get retryAction => 'Try again';
+
+  @override
+  String get biometricOn => 'Fingerprint unlock is on';
+
+  @override
+  String get biometricOff => 'Fingerprint unlock was not turned on';
+
+  @override
+  String get biometricNotConfirmed =>
+      'Fingerprint not confirmed. Password unlock works as before.';
+
+  @override
+  String get biometricTitle => 'Fingerprint unlock';
+
+  @override
+  String get biometricSubReady =>
+      'Quick unlock on this device. Your password still works as a fallback.';
+
+  @override
+  String get biometricSubUnavailable =>
+      'Fingerprint is unavailable right now. Password unlock works as before.';
+
+  @override
+  String get biometricConfirming => 'Confirm your fingerprint…';
+
+  @override
+  String get biometricOpen => 'Unlock with fingerprint';
+
+  @override
+  String get biometricFailedPassword =>
+      'Could not confirm. Enter your password.';
+
+  @override
+  String get backupToday => 'today';
+
+  @override
+  String get backupYesterday => 'yesterday';
+
+  @override
+  String get backupStatusNever => 'No backup has been saved yet';
+
+  @override
+  String backupStatusLast(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String get backupSaving => 'Saving a backup…';
+
+  @override
+  String eveningTileOn(String time) {
+    return 'On home after $time';
+  }
+
+  @override
+  String get eveningTileOff => 'Turned off on home';
+
+  @override
+  String get preBusyPreparing => 'Preparing the text…';
+
+  @override
+  String get preBusyReadingDoc => 'Reading the document…';
+
+  @override
+  String get preBusyReadingClipboard => 'Reading the clipboard…';
+
+  @override
+  String get preBusyPreparingText => 'Getting the text ready…';
 }

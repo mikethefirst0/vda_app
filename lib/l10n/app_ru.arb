@@ -152,6 +152,8 @@
   "appearancePaperSub": "В светлом режиме",
   "appearanceMotionTitle": "Плавные переходы",
   "appearanceMotionSub": "Карточки, темы и дерево",
+  "appearanceHapticsTitle": "Тактильный отклик",
+  "appearanceHapticsSub": "Лёгкая вибрация на касания и завершённые шаги",
   "appearanceSwipeHead": "Свайп в книге",
   "swipeScreen": "Экран",
   "swipeSection": "Раздел",
@@ -239,23 +241,6 @@
         "type": "String"
       },
       "week": {
-        "type": "int"
-      }
-    }
-  },
-  "stepSummaryLine": "{unit} • неделя {week} • {done} из {total}",
-  "@stepSummaryLine": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      },
-      "week": {
-        "type": "int"
-      },
-      "done": {
-        "type": "int"
-      },
-      "total": {
         "type": "int"
       }
     }
@@ -2032,5 +2017,338 @@
         "type": "String"
       }
     }
-  }
+  },
+  "hostStageOpenTitle": "Открытие",
+  "hostStageOpenHint": "Приветствие, телефоны, цель встречи, минута молчания",
+  "hostStageReadingsTitle": "Чтения",
+  "hostStageReadingsHint": "Кого попросить прочитать",
+  "hostStageRulesTitle": "Новичкам и правила",
+  "hostStageRulesHint": "Приветствие новичков, анонимность, без перекрёстных высказываний",
+  "hostStageSharingTitle": "Высказывания",
+  "hostStageSharingHint": "Тема собрания и порядок высказываний",
+  "hostStageTraditionTitle": "Седьмая Традиция",
+  "hostStageTraditionHint": "Корзинка и чтение 12 Традиций",
+  "hostStageAnnouncementsTitle": "Объявления",
+  "hostStageAnnouncementsHint": "Секретарь, казначей, интергруппа",
+  "hostStageClosingTitle": "Завершение",
+  "hostStageClosingHint": "Обещания и заключительная молитва",
+  "hostClosingPrayer": "Заключительная молитва",
+  "hostPreambleOfficial": "Официальная",
+  "hostPreambleSpeaker": "Спикерская",
+  "hostPreambleCustom": "Своя преамбула",
+  "hostModeTitle": "Провести собрание",
+  "hostModeSub": "Этапы по официальному формату: тексты ведущего и таймер",
+  "hostPreambleCardTitle": "Преамбула собрания",
+  "hostOfficialHint": "Текст ведущего на каждом этапе открывается с нужного места официального формата.",
+  "hostPreambleHint": "Кнопка «Преамбула» на каждом этапе открывает выбранный текст целиком.",
+  "hostShareTimeTitle": "Время высказывания",
+  "hostTimerRunningNote": "Таймер уже идёт. Другое время можно выбрать, когда он остановится.",
+  "hostTimerStartNote": "Кнопка «Таймер» на этапе высказываний начнёт отсчёт с этого времени.",
+  "hostProgress": "Пройдено {done} из {total}",
+  "@hostProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hostResetMarks": "Сбросить отметки",
+  "hostMarksPublicNote": "Отметки живут до выхода с экрана.",
+  "hostMarksSavedNote": "Отметки хранятся 6 часов.",
+  "hostMarkDone": "Отметить пройденным",
+  "hostMarkUndone": "Отметить не пройденным",
+  "hostHostText": "Текст ведущего",
+  "hostAllDone": "Все этапы пройдены.",
+  "hostAllDoneNote": "Возвращайтесь! Программа работает!",
+  "hostTemplatesTitle": "Шаблоны группы",
+  "hostTemplatesIntro": "Шаблон хранит преамбулу и время высказываний для одной группы. Примените его перед собранием — выбор подставится сразу.",
+  "hostTemplateNew": "Новый шаблон",
+  "hostTemplateEdit": "Изменить шаблон",
+  "hostTemplatesEmpty": "Пока нет шаблонов. Создайте первый — например, для собрания во вторник.",
+  "hostTemplateApply": "Применить",
+  "hostTemplateDeleteConfirm": "Удалить шаблон «{name}»?",
+  "@hostTemplateDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostTemplatesNote": "Шаблоны хранятся в зашифрованном виде на устройстве и входят в резервную копию. В заблокированном приложении они не показываются.",
+  "hostTemplateNameRequired": "Введите название группы",
+  "hostTemplateNameLabel": "Название группы",
+  "hostTemplateNameHint": "Например, «Вторник» или «Спикерское»",
+  "hostTemplateEditorNote": "Шаблон подставит выбранную преамбулу и время таймера, когда вы примените его в режиме ведущего.",
+  "hostTemplateTooltip": "Шаблон: {name}",
+  "@hostTemplateTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostTemplateApplied": "Шаблон «{name}» применён",
+  "@hostTemplateApplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostTemplateAppliedRunning": "Шаблон «{name}»: преамбула выбрана, таймер уже идёт",
+  "@hostTemplateAppliedRunning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingNoPermission": "Разрешите уведомления в настройках Android. Собрание сохранено без напоминания.",
+  "meetingReminderFailed": "Собрание сохранено, но напоминание не включилось. Попробуйте ещё раз.",
+  "meetingWhenNow": "сейчас идёт",
+  "meetingTodayAt": "сегодня в {time}",
+  "@meetingTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingTomorrowAt": "завтра в {time}",
+  "@meetingTomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingWeekdayAt": "{day} в {time}",
+  "@meetingWeekdayAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingDateAt": "{date} в {time}",
+  "@meetingDateAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingSummaryEmpty": "Добавьте день, время и ссылку своей группы",
+  "meetingSummaryNext": "Ближайшее: {when} • {title}",
+  "@meetingSummaryNext": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingReminderOn": "Напоминание включено",
+  "meetingLead1h": "1 час",
+  "meetingLeadMinutes": "{n} минут",
+  "@meetingLeadMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "meetingPlanTitle": "Мои собрания",
+  "meetingNewTitle": "Новое собрание",
+  "meetingEditTitle": "Собрание",
+  "meetingNextTitle": "Ближайшее собрание",
+  "meetingHappening": "Сейчас идёт",
+  "meetingOpenLink": "Открыть ссылку",
+  "meetingInfoReminders": "Расписание хранится только на этом устройстве и попадает в резервную копию. Напоминания о собраниях будут приходить на Android.",
+  "meetingInfoNoReminders": "Расписание хранится только на этом устройстве и попадает в резервную копию. Системных напоминаний на этой платформе нет.",
+  "meetingInfo": "Расписание хранится только на этом устройстве и попадает в резервную копию.",
+  "meetingAdd": "Добавить собрание",
+  "meetingEmptyTitle": "Пока нет собраний",
+  "meetingEmptyBody": "Добавьте свою группу: день недели, время и место или ссылку. Ближайшее собрание появится здесь, а на Android придёт напоминание до начала.",
+  "meetingAll": "Все собрания",
+  "meetingReminderSem": "Напоминание за {lead}",
+  "@meetingReminderSem": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingStartTime": "Время начала",
+  "meetingTitleRequired": "Укажите название собрания",
+  "meetingDeleteConfirm": "Удалить собрание из расписания?",
+  "meetingDeleted": "Собрание удалено",
+  "meetingEditorNoReminders": "Расписание хранится только на этом устройстве. Системные напоминания о собраниях доступны на Android.",
+  "meetingTitleLabel": "Название",
+  "meetingTitleHint": "Например, «Вечерняя группа»",
+  "meetingWeekdayHead": "День недели",
+  "meetingPlaceLabel": "Место или ссылка",
+  "meetingPlaceHint": "Адрес или https://…",
+  "meetingNoteHint": "Код входа, телефон, что взять",
+  "meetingRemind": "Напоминать о собрании",
+  "meetingLeadBefore": "За {lead} до начала",
+  "@meetingLeadBefore": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingLeadChip": "за {lead}",
+  "@meetingLeadChip": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingRemindAndroidOnly": "Напоминание об этом собрании настроено на Android; на этом устройстве оно не сработает.",
+  "meetingSaving": "Сохраняю…",
+  "meetingSave": "Сохранить собрание",
+  "meetingDelete": "Удалить собрание",
+  "eveningTitle": "Итог дня",
+  "eveningWhenHead": "Когда показывать",
+  "eveningShowOnHome": "Показывать на главной",
+  "eveningShowOnHomeYes": "Карточка появляется на главной после выбранного часа, пока вы её не скроете. Днём её не видно.",
+  "eveningShowOnHomeNo": "Сейчас карточка на главной выключена. Включите переключатель выше — и она будет появляться после выбранного часа.",
+  "eveningNowAfter": "Сейчас: после {time}. Настройка действует только на этом устройстве.",
+  "@eveningNowAfter": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningPastSummaries": "Прошлые итоги",
+  "eveningSetReminder": "Настроить напоминание",
+  "eveningWhenOnHome": "Когда показывать на главной",
+  "eveningPastEmptyHead": "Пока пусто",
+  "eveningPastEmptyBody": "Здесь появятся итоги прошлых дней, когда в них будут записи.",
+  "eveningPastIntro": "Итоги собираются из ваших записей за день. Их можно перечитать в любой момент.",
+  "eveningEmptyToday": "Сегодня без записей — это тоже нормально.",
+  "eveningMarked": "Вы отметили: {feelings}",
+  "@eveningMarked": {
+    "placeholders": {
+      "feelings": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningFoundTimeToday": "Вы сегодня нашли время для себя.",
+  "eveningFoundTimePast": "В этот день вы нашли время для себя.",
+  "eveningTags": "Метки: {topics}",
+  "@eveningTags": {
+    "placeholders": {
+      "topics": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningQuote": "«{quote}»",
+  "@eveningQuote": {
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningWhatHelped": "Что сегодня помогло?",
+  "eveningHide": "Скрыть до завтра",
+  "homeBlockEvening": "Итог дня",
+  "homeBlockEveningSub": "После {time} • изменить время",
+  "@homeBlockEveningSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBlockStepSub": "Следующий вопрос шага и ответ в одно касание",
+  "stepDayTitle": "Шаг дня",
+  "stepDayProgress": "{done} из {total}",
+  "@stepDayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepDayAllAnswered": "Все вопросы шага отвечены",
+  "stepDayForReflection": "Для размышления",
+  "stepDayOpenStep": "Открыть шаг",
+  "stepDayWriteReflection": "Записать размышление",
+  "stepDayAnswer": "Ответить",
+  "wipeConfirmWord": "СТЕРЕТЬ",
+  "wipeTitleQuestion": "Стереть все данные?",
+  "wipeIntroBody": "На этом устройстве будут удалены все записи, книги, история, пароль, напоминания и настройки.\n\nСохранённые вами файлы резервных копий останутся. Восстановить данные после стирания нельзя.",
+  "wipeContinue": "Продолжить",
+  "wipeConfirmTitle": "Подтвердите стирание",
+  "wipeConfirmBody": "Напишите слово {word}, чтобы подтвердить. Это действие нельзя отменить.",
+  "@wipeConfirmBody": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "wipeConfirmButton": "Стереть навсегда",
+  "wipeTitle": "Стереть все данные",
+  "wipeBusy": "Стираю данные…",
+  "wipeTileSub": "Удалить записи, книги, пароль и настройки на этом устройстве",
+  "wipeFailed": "Не удалось стереть данные. Записи не изменены.",
+  "wipeDone": "Все данные на этом устройстве стёрты",
+  "retryAction": "Повторить",
+  "biometricOn": "Вход по отпечатку включён",
+  "biometricOff": "Вход по отпечатку не включён",
+  "biometricNotConfirmed": "Отпечаток не подтверждён. Вход по паролю работает как раньше.",
+  "biometricTitle": "Вход по отпечатку",
+  "biometricSubReady": "Быстрый вход на этом устройстве. Пароль остаётся запасным входом.",
+  "biometricSubUnavailable": "Отпечаток сейчас недоступен. Вход по паролю работает как раньше.",
+  "biometricConfirming": "Подтвердите отпечаток…",
+  "biometricOpen": "Открыть по отпечатку",
+  "biometricFailedPassword": "Не удалось подтвердить. Введите пароль.",
+  "backupToday": "сегодня",
+  "backupYesterday": "вчера",
+  "backupStatusNever": "Копия ещё не создавалась",
+  "backupStatusLast": "Последняя копия: {date}",
+  "@backupStatusLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSaving": "Сохраняю копию…",
+  "eveningTileOn": "На главной после {time}",
+  "@eveningTileOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningTileOff": "На главной выключен",
+  "preBusyPreparing": "Подготавливаю текст…",
+  "preBusyReadingDoc": "Читаю документ…",
+  "preBusyReadingClipboard": "Читаю буфер обмена…",
+  "preBusyPreparingText": "Готовлю текст…"
 }

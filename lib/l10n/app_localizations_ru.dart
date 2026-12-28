@@ -456,6 +456,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appearanceMotionSub => 'Карточки, темы и дерево';
 
   @override
+  String get appearanceHapticsTitle => 'Тактильный отклик';
+
+  @override
+  String get appearanceHapticsSub =>
+      'Лёгкая вибрация на касания и завершённые шаги';
+
+  @override
   String get appearanceSwipeHead => 'Свайп в книге';
 
   @override
@@ -638,11 +645,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String stepContextLine(String unit, int week) {
     return '$unit • неделя $week';
-  }
-
-  @override
-  String stepSummaryLine(String unit, int week, int done, int total) {
-    return '$unit • неделя $week • $done из $total';
   }
 
   @override
@@ -4337,4 +4339,551 @@ class AppLocalizationsRu extends AppLocalizations {
   String updateInstallFailed(String message) {
     return 'Установка не удалась. $message';
   }
+
+  @override
+  String get hostStageOpenTitle => 'Открытие';
+
+  @override
+  String get hostStageOpenHint =>
+      'Приветствие, телефоны, цель встречи, минута молчания';
+
+  @override
+  String get hostStageReadingsTitle => 'Чтения';
+
+  @override
+  String get hostStageReadingsHint => 'Кого попросить прочитать';
+
+  @override
+  String get hostStageRulesTitle => 'Новичкам и правила';
+
+  @override
+  String get hostStageRulesHint =>
+      'Приветствие новичков, анонимность, без перекрёстных высказываний';
+
+  @override
+  String get hostStageSharingTitle => 'Высказывания';
+
+  @override
+  String get hostStageSharingHint => 'Тема собрания и порядок высказываний';
+
+  @override
+  String get hostStageTraditionTitle => 'Седьмая Традиция';
+
+  @override
+  String get hostStageTraditionHint => 'Корзинка и чтение 12 Традиций';
+
+  @override
+  String get hostStageAnnouncementsTitle => 'Объявления';
+
+  @override
+  String get hostStageAnnouncementsHint => 'Секретарь, казначей, интергруппа';
+
+  @override
+  String get hostStageClosingTitle => 'Завершение';
+
+  @override
+  String get hostStageClosingHint => 'Обещания и заключительная молитва';
+
+  @override
+  String get hostClosingPrayer => 'Заключительная молитва';
+
+  @override
+  String get hostPreambleOfficial => 'Официальная';
+
+  @override
+  String get hostPreambleSpeaker => 'Спикерская';
+
+  @override
+  String get hostPreambleCustom => 'Своя преамбула';
+
+  @override
+  String get hostModeTitle => 'Провести собрание';
+
+  @override
+  String get hostModeSub =>
+      'Этапы по официальному формату: тексты ведущего и таймер';
+
+  @override
+  String get hostPreambleCardTitle => 'Преамбула собрания';
+
+  @override
+  String get hostOfficialHint =>
+      'Текст ведущего на каждом этапе открывается с нужного места официального формата.';
+
+  @override
+  String get hostPreambleHint =>
+      'Кнопка «Преамбула» на каждом этапе открывает выбранный текст целиком.';
+
+  @override
+  String get hostShareTimeTitle => 'Время высказывания';
+
+  @override
+  String get hostTimerRunningNote =>
+      'Таймер уже идёт. Другое время можно выбрать, когда он остановится.';
+
+  @override
+  String get hostTimerStartNote =>
+      'Кнопка «Таймер» на этапе высказываний начнёт отсчёт с этого времени.';
+
+  @override
+  String hostProgress(int done, int total) {
+    return 'Пройдено $done из $total';
+  }
+
+  @override
+  String get hostResetMarks => 'Сбросить отметки';
+
+  @override
+  String get hostMarksPublicNote => 'Отметки живут до выхода с экрана.';
+
+  @override
+  String get hostMarksSavedNote => 'Отметки хранятся 6 часов.';
+
+  @override
+  String get hostMarkDone => 'Отметить пройденным';
+
+  @override
+  String get hostMarkUndone => 'Отметить не пройденным';
+
+  @override
+  String get hostHostText => 'Текст ведущего';
+
+  @override
+  String get hostAllDone => 'Все этапы пройдены.';
+
+  @override
+  String get hostAllDoneNote => 'Возвращайтесь! Программа работает!';
+
+  @override
+  String get hostTemplatesTitle => 'Шаблоны группы';
+
+  @override
+  String get hostTemplatesIntro =>
+      'Шаблон хранит преамбулу и время высказываний для одной группы. Примените его перед собранием — выбор подставится сразу.';
+
+  @override
+  String get hostTemplateNew => 'Новый шаблон';
+
+  @override
+  String get hostTemplateEdit => 'Изменить шаблон';
+
+  @override
+  String get hostTemplatesEmpty =>
+      'Пока нет шаблонов. Создайте первый — например, для собрания во вторник.';
+
+  @override
+  String get hostTemplateApply => 'Применить';
+
+  @override
+  String hostTemplateDeleteConfirm(String name) {
+    return 'Удалить шаблон «$name»?';
+  }
+
+  @override
+  String get hostTemplatesNote =>
+      'Шаблоны хранятся в зашифрованном виде на устройстве и входят в резервную копию. В заблокированном приложении они не показываются.';
+
+  @override
+  String get hostTemplateNameRequired => 'Введите название группы';
+
+  @override
+  String get hostTemplateNameLabel => 'Название группы';
+
+  @override
+  String get hostTemplateNameHint => 'Например, «Вторник» или «Спикерское»';
+
+  @override
+  String get hostTemplateEditorNote =>
+      'Шаблон подставит выбранную преамбулу и время таймера, когда вы примените его в режиме ведущего.';
+
+  @override
+  String hostTemplateTooltip(String name) {
+    return 'Шаблон: $name';
+  }
+
+  @override
+  String hostTemplateApplied(String name) {
+    return 'Шаблон «$name» применён';
+  }
+
+  @override
+  String hostTemplateAppliedRunning(String name) {
+    return 'Шаблон «$name»: преамбула выбрана, таймер уже идёт';
+  }
+
+  @override
+  String get meetingNoPermission =>
+      'Разрешите уведомления в настройках Android. Собрание сохранено без напоминания.';
+
+  @override
+  String get meetingReminderFailed =>
+      'Собрание сохранено, но напоминание не включилось. Попробуйте ещё раз.';
+
+  @override
+  String get meetingWhenNow => 'сейчас идёт';
+
+  @override
+  String meetingTodayAt(String time) {
+    return 'сегодня в $time';
+  }
+
+  @override
+  String meetingTomorrowAt(String time) {
+    return 'завтра в $time';
+  }
+
+  @override
+  String meetingWeekdayAt(String day, String time) {
+    return '$day в $time';
+  }
+
+  @override
+  String meetingDateAt(String date, String time) {
+    return '$date в $time';
+  }
+
+  @override
+  String get meetingSummaryEmpty =>
+      'Добавьте день, время и ссылку своей группы';
+
+  @override
+  String meetingSummaryNext(String when, String title) {
+    return 'Ближайшее: $when • $title';
+  }
+
+  @override
+  String get meetingReminderOn => 'Напоминание включено';
+
+  @override
+  String get meetingLead1h => '1 час';
+
+  @override
+  String meetingLeadMinutes(int n) {
+    return '$n минут';
+  }
+
+  @override
+  String get meetingPlanTitle => 'Мои собрания';
+
+  @override
+  String get meetingNewTitle => 'Новое собрание';
+
+  @override
+  String get meetingEditTitle => 'Собрание';
+
+  @override
+  String get meetingNextTitle => 'Ближайшее собрание';
+
+  @override
+  String get meetingHappening => 'Сейчас идёт';
+
+  @override
+  String get meetingOpenLink => 'Открыть ссылку';
+
+  @override
+  String get meetingInfoReminders =>
+      'Расписание хранится только на этом устройстве и попадает в резервную копию. Напоминания о собраниях будут приходить на Android.';
+
+  @override
+  String get meetingInfoNoReminders =>
+      'Расписание хранится только на этом устройстве и попадает в резервную копию. Системных напоминаний на этой платформе нет.';
+
+  @override
+  String get meetingInfo =>
+      'Расписание хранится только на этом устройстве и попадает в резервную копию.';
+
+  @override
+  String get meetingAdd => 'Добавить собрание';
+
+  @override
+  String get meetingEmptyTitle => 'Пока нет собраний';
+
+  @override
+  String get meetingEmptyBody =>
+      'Добавьте свою группу: день недели, время и место или ссылку. Ближайшее собрание появится здесь, а на Android придёт напоминание до начала.';
+
+  @override
+  String get meetingAll => 'Все собрания';
+
+  @override
+  String meetingReminderSem(String lead) {
+    return 'Напоминание за $lead';
+  }
+
+  @override
+  String get meetingStartTime => 'Время начала';
+
+  @override
+  String get meetingTitleRequired => 'Укажите название собрания';
+
+  @override
+  String get meetingDeleteConfirm => 'Удалить собрание из расписания?';
+
+  @override
+  String get meetingDeleted => 'Собрание удалено';
+
+  @override
+  String get meetingEditorNoReminders =>
+      'Расписание хранится только на этом устройстве. Системные напоминания о собраниях доступны на Android.';
+
+  @override
+  String get meetingTitleLabel => 'Название';
+
+  @override
+  String get meetingTitleHint => 'Например, «Вечерняя группа»';
+
+  @override
+  String get meetingWeekdayHead => 'День недели';
+
+  @override
+  String get meetingPlaceLabel => 'Место или ссылка';
+
+  @override
+  String get meetingPlaceHint => 'Адрес или https://…';
+
+  @override
+  String get meetingNoteHint => 'Код входа, телефон, что взять';
+
+  @override
+  String get meetingRemind => 'Напоминать о собрании';
+
+  @override
+  String meetingLeadBefore(String lead) {
+    return 'За $lead до начала';
+  }
+
+  @override
+  String meetingLeadChip(String lead) {
+    return 'за $lead';
+  }
+
+  @override
+  String get meetingRemindAndroidOnly =>
+      'Напоминание об этом собрании настроено на Android; на этом устройстве оно не сработает.';
+
+  @override
+  String get meetingSaving => 'Сохраняю…';
+
+  @override
+  String get meetingSave => 'Сохранить собрание';
+
+  @override
+  String get meetingDelete => 'Удалить собрание';
+
+  @override
+  String get eveningTitle => 'Итог дня';
+
+  @override
+  String get eveningWhenHead => 'Когда показывать';
+
+  @override
+  String get eveningShowOnHome => 'Показывать на главной';
+
+  @override
+  String get eveningShowOnHomeYes =>
+      'Карточка появляется на главной после выбранного часа, пока вы её не скроете. Днём её не видно.';
+
+  @override
+  String get eveningShowOnHomeNo =>
+      'Сейчас карточка на главной выключена. Включите переключатель выше — и она будет появляться после выбранного часа.';
+
+  @override
+  String eveningNowAfter(String time) {
+    return 'Сейчас: после $time. Настройка действует только на этом устройстве.';
+  }
+
+  @override
+  String get eveningPastSummaries => 'Прошлые итоги';
+
+  @override
+  String get eveningSetReminder => 'Настроить напоминание';
+
+  @override
+  String get eveningWhenOnHome => 'Когда показывать на главной';
+
+  @override
+  String get eveningPastEmptyHead => 'Пока пусто';
+
+  @override
+  String get eveningPastEmptyBody =>
+      'Здесь появятся итоги прошлых дней, когда в них будут записи.';
+
+  @override
+  String get eveningPastIntro =>
+      'Итоги собираются из ваших записей за день. Их можно перечитать в любой момент.';
+
+  @override
+  String get eveningEmptyToday => 'Сегодня без записей — это тоже нормально.';
+
+  @override
+  String eveningMarked(String feelings) {
+    return 'Вы отметили: $feelings';
+  }
+
+  @override
+  String get eveningFoundTimeToday => 'Вы сегодня нашли время для себя.';
+
+  @override
+  String get eveningFoundTimePast => 'В этот день вы нашли время для себя.';
+
+  @override
+  String eveningTags(String topics) {
+    return 'Метки: $topics';
+  }
+
+  @override
+  String eveningQuote(String quote) {
+    return '«$quote»';
+  }
+
+  @override
+  String get eveningWhatHelped => 'Что сегодня помогло?';
+
+  @override
+  String get eveningHide => 'Скрыть до завтра';
+
+  @override
+  String get homeBlockEvening => 'Итог дня';
+
+  @override
+  String homeBlockEveningSub(String time) {
+    return 'После $time • изменить время';
+  }
+
+  @override
+  String get homeBlockStepSub => 'Следующий вопрос шага и ответ в одно касание';
+
+  @override
+  String get stepDayTitle => 'Шаг дня';
+
+  @override
+  String stepDayProgress(int done, int total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get stepDayAllAnswered => 'Все вопросы шага отвечены';
+
+  @override
+  String get stepDayForReflection => 'Для размышления';
+
+  @override
+  String get stepDayOpenStep => 'Открыть шаг';
+
+  @override
+  String get stepDayWriteReflection => 'Записать размышление';
+
+  @override
+  String get stepDayAnswer => 'Ответить';
+
+  @override
+  String get wipeConfirmWord => 'СТЕРЕТЬ';
+
+  @override
+  String get wipeTitleQuestion => 'Стереть все данные?';
+
+  @override
+  String get wipeIntroBody =>
+      'На этом устройстве будут удалены все записи, книги, история, пароль, напоминания и настройки.\n\nСохранённые вами файлы резервных копий останутся. Восстановить данные после стирания нельзя.';
+
+  @override
+  String get wipeContinue => 'Продолжить';
+
+  @override
+  String get wipeConfirmTitle => 'Подтвердите стирание';
+
+  @override
+  String wipeConfirmBody(String word) {
+    return 'Напишите слово $word, чтобы подтвердить. Это действие нельзя отменить.';
+  }
+
+  @override
+  String get wipeConfirmButton => 'Стереть навсегда';
+
+  @override
+  String get wipeTitle => 'Стереть все данные';
+
+  @override
+  String get wipeBusy => 'Стираю данные…';
+
+  @override
+  String get wipeTileSub =>
+      'Удалить записи, книги, пароль и настройки на этом устройстве';
+
+  @override
+  String get wipeFailed => 'Не удалось стереть данные. Записи не изменены.';
+
+  @override
+  String get wipeDone => 'Все данные на этом устройстве стёрты';
+
+  @override
+  String get retryAction => 'Повторить';
+
+  @override
+  String get biometricOn => 'Вход по отпечатку включён';
+
+  @override
+  String get biometricOff => 'Вход по отпечатку не включён';
+
+  @override
+  String get biometricNotConfirmed =>
+      'Отпечаток не подтверждён. Вход по паролю работает как раньше.';
+
+  @override
+  String get biometricTitle => 'Вход по отпечатку';
+
+  @override
+  String get biometricSubReady =>
+      'Быстрый вход на этом устройстве. Пароль остаётся запасным входом.';
+
+  @override
+  String get biometricSubUnavailable =>
+      'Отпечаток сейчас недоступен. Вход по паролю работает как раньше.';
+
+  @override
+  String get biometricConfirming => 'Подтвердите отпечаток…';
+
+  @override
+  String get biometricOpen => 'Открыть по отпечатку';
+
+  @override
+  String get biometricFailedPassword =>
+      'Не удалось подтвердить. Введите пароль.';
+
+  @override
+  String get backupToday => 'сегодня';
+
+  @override
+  String get backupYesterday => 'вчера';
+
+  @override
+  String get backupStatusNever => 'Копия ещё не создавалась';
+
+  @override
+  String backupStatusLast(String date) {
+    return 'Последняя копия: $date';
+  }
+
+  @override
+  String get backupSaving => 'Сохраняю копию…';
+
+  @override
+  String eveningTileOn(String time) {
+    return 'На главной после $time';
+  }
+
+  @override
+  String get eveningTileOff => 'На главной выключен';
+
+  @override
+  String get preBusyPreparing => 'Подготавливаю текст…';
+
+  @override
+  String get preBusyReadingDoc => 'Читаю документ…';
+
+  @override
+  String get preBusyReadingClipboard => 'Читаю буфер обмена…';
+
+  @override
+  String get preBusyPreparingText => 'Готовлю текст…';
 }

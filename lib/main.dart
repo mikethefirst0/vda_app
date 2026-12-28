@@ -52,6 +52,9 @@ part 'settings.dart';
 part 'wipe.dart';
 part 'journey.dart';
 part 'style.dart';
+part 'tokens.dart';
+part 'haptics.dart';
+part 'pressable.dart';
 part 'annotations.dart';
 part 'emotions.dart';
 part 'step_tools.dart';
@@ -120,6 +123,11 @@ Future<bool> openVault() async {
     await v.init();
   } catch (_) {
     return false;
+  }
+  try {
+    migrateBackupPrefs();
+  } catch (_) {
+    debugPrint('Backup preferences migration postponed');
   }
   try {
     await importPersonalBooks();
@@ -278,7 +286,7 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
   );
 }
 
-const appVersion = '3.0.1';
+const appVersion = '3.1.0';
 const green = Color(0xff255948);
 const books = [
   'Большая красная книга',
@@ -344,13 +352,16 @@ Widget tile(
   String? sub,
   IconData icon = Icons.chevron_right,
   bool enabled = true,
-}) => Card(
-  child: ListTile(
-    enabled: enabled,
-    title: Text(title),
-    subtitle: sub == null ? null : Text(sub),
-    trailing: Icon(icon),
-    onTap: enabled ? tap : null,
+}) => Pressable(
+  enabled: enabled,
+  child: Card(
+    child: ListTile(
+      enabled: enabled,
+      title: Text(title),
+      subtitle: sub == null ? null : Text(sub),
+      trailing: Icon(icon),
+      onTap: enabled ? withTap(tap) : null,
+    ),
   ),
 );
 Widget list(List<Widget> items) => Align(
@@ -887,7 +898,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         unlock();
       }
     } else if (outcome == BiometricOutcome.error && announce) {
-      say('Не удалось подтвердить. Введите пароль.');
+      say(L.biometricFailedPassword);
     }
   }
 
@@ -917,7 +928,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       }
       unlock();
     } else if (p != null) {
-      say('Неверный пароль');
+      say(L.wrongPassword);
     }
   }
 
@@ -1096,9 +1107,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                       onPressed: bioBusy ? null : () => runBiometric(),
                       icon: const Icon(Icons.fingerprint),
                       label: Text(
-                        bioBusy
-                            ? 'Подтвердите отпечаток…'
-                            : 'Открыть по отпечатку',
+                        bioBusy ? L.biometricConfirming : L.biometricOpen,
                       ),
                     ),
                   ],

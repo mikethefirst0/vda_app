@@ -24,8 +24,7 @@ List<String> enabledFeeds() => feedOrder()
 double get typeSize => (v.get('_size') ?? 19).toDouble();
 double get leading => (v.get('_leading') ?? 1.38).toDouble();
 bool get motion => v.get('_motion') != false;
-Duration get transition =>
-    motion ? const Duration(milliseconds: 280) : Duration.zero;
+Duration get transition => Motion.of(const Duration(milliseconds: 280));
 String? get familyName => switch (v.get('_font')) {
   'Книжный' =>
     Platform.isWindows
@@ -57,7 +56,43 @@ ThemeData appTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surfaceContainerLow,
-      border: const OutlineInputBorder(),
+      border: const OutlineInputBorder(borderRadius: Radii.chipR),
+    ),
+    pageTransitionsTheme: motion
+        ? const PageTransitionsTheme(
+            builders: {
+              TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+              TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+              TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+              TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+              TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+            },
+          )
+        : PageTransitionsTheme(
+            builders: {
+              for (final p in TargetPlatform.values)
+                p: const _InstantTransitions(),
+            },
+          ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: scheme.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(borderRadius: Radii.cardR),
+      margin: const EdgeInsets.symmetric(vertical: Space.xs / 2),
+    ),
+    chipTheme: const ChipThemeData(
+      shape: RoundedRectangleBorder(borderRadius: Radii.chipR),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      shape: RoundedRectangleBorder(borderRadius: Radii.sheetR),
+      showDragHandle: true,
+    ),
+    dialogTheme: const DialogThemeData(
+      shape: RoundedRectangleBorder(borderRadius: Radii.sheetR),
+    ),
+    listTileTheme: const ListTileThemeData(
+      minVerticalPadding: Space.xs,
+      contentPadding: EdgeInsets.symmetric(horizontal: Space.md),
     ),
   );
 }
@@ -67,13 +102,16 @@ void pref(String id, dynamic x) => v.put(id, x, history: false);
 /// Stored values (`labels`) never change with the language; `shown` is only
 /// the visible text. Without `shown` the stored value is displayed as is.
 Widget options(String key, List<String> labels, {List<String>? shown}) => Wrap(
-  spacing: 8,
+  spacing: Space.xs,
   children: [
     for (final (i, l) in labels.indexed)
       ChoiceChip(
         label: Text(shown?[i] ?? l),
         selected: (v.get(key) ?? labels.first) == l,
-        onSelected: (_) => pref(key, l),
+        onSelected: (_) {
+          Haptic.select();
+          pref(key, l);
+        },
       ),
   ],
 );
@@ -82,7 +120,7 @@ void appearance() => page(
   () => list([
     head(L.appearanceLanguageHead),
     Wrap(
-      spacing: 8,
+      spacing: Space.xs,
       children: [
         for (final (value, label) in [
           (null, L.languageSystem),
@@ -97,7 +135,7 @@ void appearance() => page(
       ],
     ),
     Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: Space.xs),
       child: Text(L.languageNote),
     ),
     head(L.appearanceThemeHead),
@@ -108,7 +146,7 @@ void appearance() => page(
     ),
     head(L.appearancePaletteHead),
     Wrap(
-      spacing: 8,
+      spacing: Space.xs,
       children: [
         for (final e in palettes.entries)
           ChoiceChip(
@@ -130,6 +168,15 @@ void appearance() => page(
       subtitle: Text(L.appearanceMotionSub),
       value: motion,
       onChanged: (x) => pref('_motion', x),
+    ),
+    SwitchListTile(
+      title: Text(L.appearanceHapticsTitle),
+      subtitle: Text(L.appearanceHapticsSub),
+      value: Haptic.enabled,
+      onChanged: (x) {
+        pref('_haptics', x);
+        if (x) Haptic.select();
+      },
     ),
     head(L.appearanceSwipeHead),
     options(
@@ -499,3 +546,16 @@ Widget dayCard(DateTime d) => Builder(
     );
   },
 );
+
+/// Used when the in-app motion switch is off: screens swap without animation.
+class _InstantTransitions extends PageTransitionsBuilder {
+  const _InstantTransitions();
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
+}

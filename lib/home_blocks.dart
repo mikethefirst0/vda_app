@@ -91,10 +91,10 @@ void homeBuilder() => page(() => L.homeBuilderTitle, () {
                 title: Text(homeBlockLabel(id)),
                 subtitle: id == 'evening'
                     ? Text(
-                        'После ${eveningHourLabel(eveningHour())} • изменить время',
+                        L.homeBlockEveningSub(eveningHourLabel(eveningHour())),
                       )
                     : id == 'step'
-                    ? const Text('Следующий вопрос шага и ответ в одно касание')
+                    ? Text(L.homeBlockStepSub)
                     : null,
                 onTap: id == 'evening' ? eveningSettings : null,
                 trailing: ReorderableDragStartListener(
@@ -199,7 +199,7 @@ Widget home(VoidCallback toSteps) {
           ListTile(
             leading: const Icon(Icons.air_rounded),
             title: Text(L.homeBlockQuiet),
-            onTap: quiet,
+            onTap: withTap(quiet),
           ),
         );
       case 'calm':
@@ -207,7 +207,7 @@ Widget home(VoidCallback toSteps) {
           ListTile(
             leading: const Icon(Icons.style_outlined),
             title: Text(L.homeBlockCalm),
-            onTap: calmDeck,
+            onTap: withTap(calmDeck),
           ),
         );
       case 'week':
@@ -215,7 +215,7 @@ Widget home(VoidCallback toSteps) {
           ListTile(
             leading: const Icon(Icons.insights_outlined),
             title: Text(L.homeBlockWeek),
-            onTap: weekReview,
+            onTap: withTap(weekReview),
           ),
         );
       case 'parts':
@@ -223,7 +223,7 @@ Widget home(VoidCallback toSteps) {
           ListTile(
             leading: const Icon(Icons.hub_outlined),
             title: Text(L.homeBlockParts),
-            onTap: innerMap,
+            onTap: withTap(innerMap),
           ),
         );
       case 'tree':

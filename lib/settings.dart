@@ -1,23 +1,45 @@
 part of 'main.dart';
 
+/// Device-only preference holding the timestamp (microseconds since epoch) of
+/// the last backup file saved on this device. The underscore prefix keeps it
+/// out of exports, backup files and LAN exchange.
 const backupSavedKey = '_backup_at';
 
-/// Last time a backup file was saved on this device; private and never exported.
-DateTime? lastBackupAt([DateTime? now]) {
-  final raw = v.get(backupSavedKey);
+/// Whether [raw] can be a stored preference time: a positive integer that fits
+/// the DateTime range. Future values pass; readers decide whether to trust them.
+bool _isPrefTime(dynamic raw) {
   if (raw is! int || raw <= 0) {
-    return null;
+    return false;
   }
   try {
-    final at = DateTime.fromMicrosecondsSinceEpoch(raw);
-    return at.isAfter(now ?? DateTime.now()) ? null : at;
+    DateTime.fromMicrosecondsSinceEpoch(raw);
+    return true;
   } on ArgumentError {
-    return null;
+    return false;
   }
 }
 
-void markBackupSaved([DateTime? now]) =>
-    pref(backupSavedKey, (now ?? DateTime.now()).microsecondsSinceEpoch);
+/// Last time a backup file was saved on this device; private and never exported.
+/// The single reader for [backupSavedKey]: missing, corrupted, out-of-range or
+/// future values read as «no backup».
+DateTime? lastBackupAt([DateTime? now]) {
+  final raw = v.get(backupSavedKey);
+  if (!_isPrefTime(raw)) {
+    return null;
+  }
+  final at = DateTime.fromMicrosecondsSinceEpoch(raw as int);
+  return at.isAfter(now ?? DateTime.now()) ? null : at;
+}
+
+/// The single writer for [backupSavedKey]: remembers that a backup file was
+/// saved and clears a pending reminder snooze, because a fresh backup makes it
+/// obsolete.
+void markBackupSaved([DateTime? now]) {
+  pref(backupSavedKey, (now ?? DateTime.now()).microsecondsSinceEpoch);
+  if (v.get(backupLaterKey) != null) {
+    pref(backupLaterKey, null);
+  }
+}
 
 String backupSavedLabel(DateTime at, [DateTime? now]) {
   final current = now ?? DateTime.now();
@@ -27,10 +49,10 @@ String backupSavedLabel(DateTime at, [DateTime? now]) {
     current.day,
   ).difference(DateTime.utc(at.year, at.month, at.day)).inDays;
   final day = days == 0
-      ? 'сегодня'
+      ? L.backupToday
       : days == 1
-      ? 'вчера'
-      : '${dateLabel(at)}${at.year == current.year ? '' : ' ${at.year}'}';
+      ? L.backupYesterday
+      : '${dateText(at)}${at.year == current.year ? '' : ' ${at.year}'}';
   String two(int n) => n.toString().padLeft(2, '0');
   return '$day, ${two(at.hour)}:${two(at.minute)}';
 }
@@ -38,8 +60,8 @@ String backupSavedLabel(DateTime at, [DateTime? now]) {
 String backupStatusLabel([DateTime? now]) {
   final at = lastBackupAt(now);
   return at == null
-      ? 'Копия ещё не создавалась'
-      : 'Последняя копия: ${backupSavedLabel(at, now)}';
+      ? L.backupStatusNever
+      : L.backupStatusLast(backupSavedLabel(at, now));
 }
 
 void backupKeyPage(String code) => page(
@@ -118,7 +140,6 @@ Future<bool> createBackup({VoidCallback? onRetry}) async {
       return false;
     }
     await afterUnlock();
-    recordBackup();
     markBackupSaved();
     backupKeyPage(code);
     return true;
@@ -131,7 +152,7 @@ Future<bool> createBackup({VoidCallback? onRetry}) async {
         ..showSnackBar(
           SnackBar(
             content: Text(L.backupNotSaved),
-            action: SnackBarAction(label: 'Повторить', onPressed: onRetry),
+            action: SnackBarAction(label: L.retryAction, onPressed: onRetry),
           ),
         );
     }
@@ -193,11 +214,9 @@ void settings({VoidCallback? onWiped}) {
               ?..hideCurrentSnackBar()
               ..showSnackBar(
                 SnackBar(
-                  content: const Text(
-                    'Не удалось стереть данные. Записи не изменены.',
-                  ),
+                  content: Text(L.wipeFailed),
                   action: SnackBarAction(
-                    label: 'Повторить',
+                    label: L.retryAction,
                     onPressed: startWipe,
                   ),
                 ),
@@ -205,7 +224,7 @@ void settings({VoidCallback? onWiped}) {
             return;
           }
           nav.currentState?.popUntil((r) => r.isFirst);
-          say('Все данные на этом устройстве стёрты');
+          say(L.wipeDone);
         }
 
         return list([
@@ -226,12 +245,12 @@ void settings({VoidCallback? onWiped}) {
             icon: Icons.notifications_none,
           ),
           tile(
-            'Итог дня',
+            L.eveningTitle,
             eveningSettings,
             icon: Icons.nights_stay_outlined,
             sub: eveningOnHome()
-                ? 'На главной после ${eveningHourLabel(eveningHour())}'
-                : 'На главной выключен',
+                ? L.eveningTileOn(eveningHourLabel(eveningHour()))
+                : L.eveningTileOff,
           ),
           tile(
             L.updateTitle,
@@ -304,7 +323,7 @@ void settings({VoidCallback? onWiped}) {
             saveBackup,
             enabled: !savingBackup,
             icon: savingBackup ? Icons.hourglass_top : Icons.chevron_right,
-            sub: savingBackup ? 'Сохраняю копию…' : backupStatusLabel(),
+            sub: savingBackup ? L.backupSaving : backupStatusLabel(),
           ),
           for (final code in [false, true])
             tile(

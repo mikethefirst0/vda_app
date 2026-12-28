@@ -1058,7 +1058,8 @@ void main() {
     );
     expect(find.text('“Vesna” group • today'), findsOneWidget);
     expect(find.text('My thoughts'), findsOneWidget);
-    expect(find.text('Refresh from t.me'), findsOneWidget);
+    // The reading is already saved, so no t.me refresh prompt.
+    expect(find.text('Refresh from t.me'), findsNothing);
     expect(find.text('View posts in the channel'), findsOneWidget);
     expect(find.text('Official ACA daily reading • English'), findsOneWidget);
     expect(find.text(L.dayLoadError), findsNothing);

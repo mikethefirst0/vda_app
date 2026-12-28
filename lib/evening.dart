@@ -143,7 +143,7 @@ List<DateTime> eveningHistory(DateTime today, {int days = eveningHistoryDays}) {
 /// Day heading for «Прошлые итоги»: adds the year when the day is not in
 /// [today]'s year (for example, the first days of January).
 String eveningDayLabel(DateTime day, DateTime today) {
-  final label = dateLabel(day);
+  final label = dateText(day);
   return day.year == today.year ? label : '$label ${day.year}';
 }
 
@@ -167,22 +167,18 @@ Widget _eveningLink(IconData icon, String label, VoidCallback tap) =>
       label: Text(label),
     );
 
-void eveningSettings() => page('Итог дня', () {
+void eveningSettings() => page(L.eveningTitle, () {
   final onHome = eveningOnHome();
   return list([
-    head('Когда показывать'),
+    head(L.eveningWhenHead),
     SwitchListTile(
       key: const ValueKey('evening-home'),
       contentPadding: EdgeInsets.zero,
-      title: const Text('Показывать на главной'),
+      title: Text(L.eveningShowOnHome),
       value: onHome,
       onChanged: (on) => setHomeBlock('evening', on),
     ),
-    Text(
-      onHome
-          ? 'Карточка появляется на главной после выбранного часа, пока вы её не скроете. Днём её не видно.'
-          : 'Сейчас карточка на главной выключена. Включите переключатель выше — и она будет появляться после выбранного часа.',
-    ),
+    Text(onHome ? L.eveningShowOnHomeYes : L.eveningShowOnHomeNo),
     const SizedBox(height: 8),
     Wrap(
       spacing: 8,
@@ -197,19 +193,21 @@ void eveningSettings() => page('Итог дня', () {
       ],
     ),
     const SizedBox(height: 8),
-    Text(
-      'Сейчас: после ${eveningHourLabel(eveningHour())}. Настройка действует только на этом устройстве.',
-    ),
+    Text(L.eveningNowAfter(eveningHourLabel(eveningHour()))),
     Align(
       alignment: Alignment.centerLeft,
       child: Wrap(
         spacing: 4,
         runSpacing: 0,
         children: [
-          _eveningLink(Icons.history, 'Прошлые итоги', eveningHistoryPage),
+          _eveningLink(
+            Icons.history,
+            L.eveningPastSummaries,
+            eveningHistoryPage,
+          ),
           _eveningLink(
             Icons.notifications_none,
-            'Настроить напоминание',
+            L.eveningSetReminder,
             reminders,
           ),
         ],
@@ -221,7 +219,7 @@ void eveningSettings() => page('Итог дня', () {
 /// Focused page opened from the «Итог дня» reminder prompt. Shows the same
 /// summary regardless of the evening hour or whether the home block is on.
 void eveningPage() => page(
-  'Итог дня',
+  L.eveningTitle,
   () => list([
     EveningCard(summary: daySummary(DateTime.now()), showHeader: false),
     const SizedBox(height: 8),
@@ -231,10 +229,14 @@ void eveningPage() => page(
         spacing: 4,
         runSpacing: 0,
         children: [
-          _eveningLink(Icons.history, 'Прошлые итоги', eveningHistoryPage),
+          _eveningLink(
+            Icons.history,
+            L.eveningPastSummaries,
+            eveningHistoryPage,
+          ),
           _eveningLink(
             Icons.schedule_outlined,
-            'Когда показывать на главной',
+            L.eveningWhenOnHome,
             eveningSettings,
           ),
         ],
@@ -246,21 +248,14 @@ void eveningPage() => page(
 /// «Прошлые итоги»: one gentle card per previous day that has journal
 /// entries. Nothing is saved separately — every card is rebuilt from the
 /// encrypted journal, so the page works offline and leaves no new data.
-void eveningHistoryPage() => page('Прошлые итоги', () {
+void eveningHistoryPage() => page(L.eveningPastSummaries, () {
   final today = DateTime.now();
   final days = eveningHistory(today);
   if (days.isEmpty) {
-    return list([
-      head('Пока пусто'),
-      const Text(
-        'Здесь появятся итоги прошлых дней, когда в них будут записи.',
-      ),
-    ]);
+    return list([head(L.eveningPastEmptyHead), Text(L.eveningPastEmptyBody)]);
   }
   return list([
-    const Text(
-      'Итоги собираются из ваших записей за день. Их можно перечитать в любой момент.',
-    ),
+    Text(L.eveningPastIntro),
     for (final day in days) ...[
       Semantics(header: true, child: head(eveningDayLabel(day, today))),
       EveningCard(summary: daySummary(day), showHeader: false, past: true),
@@ -378,7 +373,7 @@ class EveningCard extends StatelessWidget {
                       child: Semantics(
                         header: true,
                         child: Text(
-                          'Итог дня',
+                          L.eveningTitle,
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
@@ -394,23 +389,25 @@ class EveningCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (summary.empty)
-                    const Text('Сегодня без записей — это тоже нормально.')
+                    Text(L.eveningEmptyToday)
                   else ...[
                     if (summary.feelings.isNotEmpty)
                       Text(
-                        'Вы отметили: $feelings'
-                        '${summary.feelings.length > 6 ? '…' : '.'}',
+                        L.eveningMarked(
+                          '$feelings'
+                          '${summary.feelings.length > 6 ? '…' : '.'}',
+                        ),
                       )
                     else
                       Text(
-                        past
-                            ? 'В этот день вы нашли время для себя.'
-                            : 'Вы сегодня нашли время для себя.',
+                        past ? L.eveningFoundTimePast : L.eveningFoundTimeToday,
                       ),
                     if (summary.topics.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Метки: $topics${summary.topics.length > 6 ? ' …' : ''}',
+                        L.eveningTags(
+                          '$topics${summary.topics.length > 6 ? ' …' : ''}',
+                        ),
                         style: small,
                       ),
                     ],
@@ -418,7 +415,7 @@ class EveningCard extends StatelessWidget {
                   if (summary.quote != null) ...[
                     const SizedBox(height: 12),
                     Text(
-                      '«${summary.quote}»',
+                      L.eveningQuote(summary.quote!),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -445,13 +442,13 @@ class EveningCard extends StatelessWidget {
                           Icons.volunteer_activism_outlined,
                           size: 18,
                         ),
-                        label: const Text('Что сегодня помогло?'),
+                        label: Text(L.eveningWhatHelped),
                       ),
                     if (onHide != null)
                       TextButton(
                         style: action,
                         onPressed: onHide,
-                        child: const Text('Скрыть до завтра'),
+                        child: Text(L.eveningHide),
                       ),
                   ],
                 ),

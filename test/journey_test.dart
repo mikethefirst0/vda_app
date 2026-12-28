@@ -206,7 +206,8 @@ void main() {
     );
     expect(find.text('Группа «Весна» • 2026-12-27'), findsOneWidget);
     expect(find.text('Мои мысли'), findsOneWidget);
-    expect(find.text('Обновить с t.me'), findsOneWidget);
+    // The reading is cached, so the t.me refresh prompt is hidden.
+    expect(find.text('Обновить с t.me'), findsNothing);
     expect(find.text('Посмотреть публикации в канале'), findsOneWidget);
     expect(find.text('Официальное чтение ACA • английский'), findsOneWidget);
     expect(find.textContaining('Не удалось получить чтение'), findsNothing);

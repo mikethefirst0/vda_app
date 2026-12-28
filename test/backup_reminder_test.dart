@@ -175,7 +175,7 @@ void main() {
   });
 
   test(
-    'recordBackup и snoozeBackupReminder хранят настройки только локально',
+    'markBackupSaved и snoozeBackupReminder хранят настройки только локально',
     () {
       final now = DateTime(2026, 12, 27, 12);
       seedRecord('cr:old', now.subtract(const Duration(days: 10)));
@@ -190,7 +190,7 @@ void main() {
       expect(backupReminderDueNow(now.add(const Duration(days: 8))), isTrue);
 
       final saved = now.add(const Duration(days: 8));
-      recordBackup(saved);
+      markBackupSaved(saved);
       expect(v.get('_backup_at'), saved.microsecondsSinceEpoch);
       expect(v.get('_backup_later'), isNull);
       expect(

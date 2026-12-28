@@ -28,10 +28,11 @@ const meetingDefaultLead = 30;
 /// How long after the start a meeting still counts as ongoing.
 const meetingOngoingSpan = Duration(minutes: 90);
 
-const meetingNoPermissionMessage =
-    'Разрешите уведомления в настройках Android. Собрание сохранено без напоминания.';
-const meetingReminderFailedMessage =
-    'Собрание сохранено, но напоминание не включилось. Попробуйте ещё раз.';
+/// Shown when the plans are saved but Android notifications are not allowed.
+String get meetingNoPermissionMessage => L.meetingNoPermission;
+
+/// Shown when the plan is saved but its reminder could not be armed.
+String get meetingReminderFailedMessage => L.meetingReminderFailed;
 
 class MeetingPlan {
   const MeetingPlan({
@@ -197,24 +198,24 @@ bool meetingStarted(DateTime at, DateTime now) =>
 /// «сейчас идёт», «сегодня в 19:00», «в среду в 19:00», «04.01 в 19:00».
 String meetingWhenLabel(DateTime at, DateTime now) {
   if (meetingStarted(at, now)) {
-    return 'сейчас идёт';
+    return L.meetingWhenNow;
   }
   final today = DateTime.utc(now.year, now.month, now.day);
   final day = DateTime.utc(at.year, at.month, at.day);
   final diff = day.difference(today).inDays;
   final clock = timeLabel(at.hour * 60 + at.minute);
   if (diff == 0) {
-    return 'сегодня в $clock';
+    return L.meetingTodayAt(clock);
   }
   if (diff == 1) {
-    return 'завтра в $clock';
+    return L.meetingTomorrowAt(clock);
   }
   if (diff > 1 && diff < 7) {
-    return '${meetingWeekdayIn[at.weekday - 1]} в $clock';
+    return L.meetingWeekdayAt(meetingWeekdayInLabel(at.weekday), clock);
   }
   final dd = at.day.toString().padLeft(2, '0');
   final mm = at.month.toString().padLeft(2, '0');
-  return '$dd.$mm в $clock';
+  return L.meetingDateAt('$dd.$mm', clock);
 }
 
 /// Subtitle for the «Мои собрания» tile on the Groups tab.
@@ -222,9 +223,12 @@ String meetingPlanSummary([DateTime? now]) {
   final current = now ?? DateTime.now();
   final next = nextMeeting(current);
   if (next == null) {
-    return 'Добавьте день, время и ссылку своей группы';
+    return L.meetingSummaryEmpty;
   }
-  return 'Ближайшее: ${meetingWhenLabel(next.at, current)} • ${next.plan.title}';
+  return L.meetingSummaryNext(
+    meetingWhenLabel(next.at, current),
+    next.plan.title,
+  );
 }
 
 /// Whether the platform provides weekly meeting reminders (Android only).
@@ -295,7 +299,7 @@ void meetingReminderNotice(String message, MeetingPlan plan) {
       SnackBar(
         content: Text(message),
         action: SnackBarAction(
-          label: 'Повторить',
+          label: L.storageRetry,
           onPressed: () => retryMeetingReminder(plan),
         ),
       ),
@@ -311,15 +315,15 @@ Future<void> retryMeetingReminder(MeetingPlan plan) async {
   if (error != null) {
     meetingReminderNotice(error, plan);
   } else {
-    say('Напоминание включено');
+    say(L.meetingReminderOn);
   }
 }
 
 String meetingLeadLabel(int minutes) =>
-    minutes == 60 ? '1 час' : '$minutes минут';
+    minutes == 60 ? L.meetingLead1h : L.meetingLeadMinutes(minutes);
 
 void meetingPlanPage() => page(
-  'Мои собрания',
+  L.meetingPlanTitle,
   // Not const on purpose: a fresh instance on every vault change rebuilds the
   // list after the editor saves or deletes a meeting.
   () => MeetingPlanList(),
@@ -328,7 +332,7 @@ void meetingPlanPage() => page(
 void meetingPlanEdit([String? id]) {
   final existing = id == null ? null : MeetingPlan.fromRecord(id, v.get(id));
   page<void>(
-    existing == null ? 'Новое собрание' : 'Собрание',
+    existing == null ? L.meetingNewTitle : L.meetingEditTitle,
     () => MeetingPlanEditor(initial: existing),
   );
 }
@@ -373,7 +377,7 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Ближайшее собрание',
+                    L.meetingNextTitle,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: scheme.onPrimaryContainer,
@@ -394,12 +398,12 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
             ),
             const SizedBox(height: 4),
             Text(
-              started ? 'Сейчас идёт' : meetingWhenLabel(at, now),
+              started ? L.meetingHappening : meetingWhenLabel(at, now),
               style: TextStyle(color: scheme.onPrimaryContainer),
             ),
             const SizedBox(height: 2),
             Text(
-              '${meetingDaysShort[plan.day - 1]}, ${timeLabel(plan.minute)}',
+              '${weekdayShort(plan.day - 1)}, ${timeLabel(plan.minute)}',
               style: TextStyle(color: scheme.onPrimaryContainer),
             ),
             if (plan.place.isNotEmpty) ...[
@@ -453,7 +457,7 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: () => link(url),
                 icon: const Icon(Icons.open_in_new),
-                label: const Text('Открыть ссылку'),
+                label: Text(L.meetingOpenLink),
               ),
             ],
           ],
@@ -469,9 +473,9 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
     final now = DateTime.now();
     final next = nextMeeting(now);
     final info = switch (reminders) {
-      true => 'Расписание хранится только на этом устройстве и попадает в резервную копию. Напоминания о собраниях будут приходить на Android.',
-      false => 'Расписание хранится только на этом устройстве и попадает в резервную копию. Системных напоминаний на этой платформе нет.',
-      null => 'Расписание хранится только на этом устройстве и попадает в резервную копию.',
+      true => L.meetingInfoReminders,
+      false => L.meetingInfoNoReminders,
+      null => L.meetingInfo,
     };
     final addButton = plans.isEmpty
         ? FilledButton.icon(
@@ -479,14 +483,14 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
             style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
             onPressed: meetingPlanEdit,
             icon: const Icon(Icons.add),
-            label: const Text('Добавить собрание'),
+            label: Text(L.meetingAdd),
           )
         : OutlinedButton.icon(
             key: const ValueKey('meeting-add-bottom'),
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
             onPressed: meetingPlanEdit,
             icon: const Icon(Icons.add),
-            label: const Text('Добавить собрание'),
+            label: Text(L.meetingAdd),
           );
     return list([
       Text(info),
@@ -504,22 +508,22 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
                   color: scheme.primary,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Пока нет собраний',
+                Text(
+                  L.meetingEmptyTitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Добавьте свою группу: день недели, время и место или ссылку. Ближайшее собрание появится здесь, а на Android придёт напоминание до начала.',
-                  textAlign: TextAlign.center,
-                ),
+                Text(L.meetingEmptyBody, textAlign: TextAlign.center),
               ],
             ),
           ),
         ),
       if (plans.isNotEmpty) ...[
-        head('Все собрания'),
+        head(L.meetingAll),
         for (final plan in plans)
           Card(
             child: ListTile(
@@ -528,7 +532,7 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
               title: Text(plan.title),
               subtitle: Text(
                 [
-                  '${meetingDaysShort[plan.day - 1]}, ${timeLabel(plan.minute)}',
+                  '${weekdayShort(plan.day - 1)}, ${timeLabel(plan.minute)}',
                   if (plan.place.isNotEmpty) plan.place,
                 ].join(' • '),
                 maxLines: 2,
@@ -542,8 +546,9 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
                       Icons.notifications_active_outlined,
                       size: 20,
                       color: scheme.primary,
-                      semanticLabel:
-                          'Напоминание за ${meetingLeadLabel(plan.lead)}',
+                      semanticLabel: L.meetingReminderSem(
+                        meetingLeadLabel(plan.lead),
+                      ),
                     ),
                     const SizedBox(width: 4),
                   ],
@@ -609,7 +614,7 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
     final t = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
-      helpText: 'Время начала',
+      helpText: L.meetingStartTime,
       builder: (c, child) => MediaQuery(
         data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true),
         child: child!,
@@ -626,7 +631,7 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
     }
     final name = title.text.trim();
     if (name.isEmpty) {
-      say('Укажите название собрания');
+      say(L.meetingTitleRequired);
       return;
     }
     final plan = MeetingPlan(
@@ -659,7 +664,7 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
     if (id == null || saving) {
       return;
     }
-    if (!await confirm('Удалить собрание из расписания?')) {
+    if (!await confirm(L.meetingDeleteConfirm)) {
       return;
     }
     await removeMeetingPlan(id);
@@ -667,7 +672,7 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
       return;
     }
     Navigator.pop(context);
-    say('Собрание удалено');
+    say(L.meetingDeleted);
   }
 
   @override
@@ -675,24 +680,20 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
     final scheme = Theme.of(context).colorScheme;
     final leadOn = lead >= 0;
     return list([
-      Text(
-        reminders == false
-            ? 'Расписание хранится только на этом устройстве. Системные напоминания о собраниях доступны на Android.'
-            : 'Расписание хранится только на этом устройстве и попадает в резервную копию.',
-      ),
+      Text(reminders == false ? L.meetingEditorNoReminders : L.meetingInfo),
       const SizedBox(height: 8),
       TextField(
         key: const ValueKey('meeting-title'),
         controller: title,
         textCapitalization: TextCapitalization.sentences,
         maxLength: 60,
-        decoration: const InputDecoration(
-          labelText: 'Название',
-          hintText: 'Например, «Вечерняя группа»',
+        decoration: InputDecoration(
+          labelText: L.meetingTitleLabel,
+          hintText: L.meetingTitleHint,
         ),
       ),
       const SizedBox(height: 4),
-      head('День недели'),
+      head(L.meetingWeekdayHead),
       Wrap(
         spacing: 6,
         runSpacing: 6,
@@ -700,7 +701,7 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
           for (var d = 1; d <= 7; d++)
             ChoiceChip(
               key: ValueKey('meeting-day-$d'),
-              label: Text(meetingDaysShort[d - 1]),
+              label: Text(weekdayShort(d - 1)),
               selected: day == d,
               onSelected: (_) => setState(() => day = d),
             ),
@@ -711,7 +712,7 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
         child: ListTile(
           key: const ValueKey('meeting-time'),
           leading: const Icon(Icons.schedule_outlined),
-          title: const Text('Время начала'),
+          title: Text(L.meetingStartTime),
           subtitle: Text(timeLabel(minute)),
           trailing: const Icon(Icons.edit_outlined),
           onTap: pickTime,
@@ -721,9 +722,9 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
       TextField(
         key: const ValueKey('meeting-place'),
         controller: place,
-        decoration: const InputDecoration(
-          labelText: 'Место или ссылка',
-          hintText: 'Адрес или https://…',
+        decoration: InputDecoration(
+          labelText: L.meetingPlaceLabel,
+          hintText: L.meetingPlaceHint,
         ),
       ),
       const SizedBox(height: 8),
@@ -732,9 +733,9 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
         controller: note,
         minLines: 1,
         maxLines: 3,
-        decoration: const InputDecoration(
-          labelText: 'Заметка',
-          hintText: 'Код входа, телефон, что взять',
+        decoration: InputDecoration(
+          labelText: L.annNote,
+          hintText: L.meetingNoteHint,
         ),
       ),
       if (reminders == true) ...[
@@ -742,9 +743,11 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
         Card(
           child: SwitchListTile(
             key: const ValueKey('meeting-remind'),
-            title: const Text('Напоминать о собрании'),
+            title: Text(L.meetingRemind),
             subtitle: Text(
-              leadOn ? 'За ${meetingLeadLabel(lead)} до начала' : 'Выключено',
+              leadOn
+                  ? L.meetingLeadBefore(meetingLeadLabel(lead))
+                  : L.statusOff,
             ),
             value: leadOn,
             onChanged: (on) => setState(
@@ -764,7 +767,7 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
               for (final m in meetingLeadOptions)
                 ChoiceChip(
                   key: ValueKey('meeting-lead-$m'),
-                  label: Text('за ${meetingLeadLabel(m)}'),
+                  label: Text(L.meetingLeadChip(meetingLeadLabel(m))),
                   selected: lead == m,
                   onSelected: (_) => setState(() => lead = m),
                 ),
@@ -772,16 +775,14 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
           ),
       ] else if (reminders == false && leadOn) ...[
         const SizedBox(height: 8),
-        const Text(
-          'Напоминание об этом собрании настроено на Android; на этом устройстве оно не сработает.',
-        ),
+        Text(L.meetingRemindAndroidOnly),
       ],
       const SizedBox(height: 16),
       FilledButton(
         key: const ValueKey('meeting-save'),
         style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
         onPressed: saving ? null : save,
-        child: Text(saving ? 'Сохраняю…' : 'Сохранить собрание'),
+        child: Text(saving ? L.meetingSaving : L.meetingSave),
       ),
       if (widget.initial != null) ...[
         const SizedBox(height: 8),
@@ -792,7 +793,7 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
             minimumSize: const Size(0, 48),
           ),
           onPressed: saving ? null : remove,
-          child: const Text('Удалить собрание'),
+          child: Text(L.meetingDelete),
         ),
       ],
     ]);

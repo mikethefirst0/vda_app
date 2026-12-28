@@ -180,37 +180,6 @@ void quoteShelf() {
   );
 }
 
-Widget stepSummary() {
-  final id = current();
-  final rows = id == null ? null : v.get(id);
-  if (rows is! List || rows.isEmpty) {
-    return Text('${unitShort()} • ${roundName()}');
-  }
-  final week = weekIndex(scope(), weeksOf(scope())) + 1;
-  final done = List.generate(rows.length, (i) => v.get('a:$id:$i'))
-      .where(
-        (a) =>
-            a is Map &&
-            a.values.whereType<String>().any((s) => s.trim().isNotEmpty),
-      )
-      .length;
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        L.stepSummaryLine(unitShort(), week, done, rows.length),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      const SizedBox(height: 5),
-      LinearProgressIndicator(
-        value: done / rows.length,
-        borderRadius: BorderRadius.circular(6),
-      ),
-    ],
-  );
-}
-
 Widget quickAccess() => Builder(
   builder: (c) {
     final scheme = Theme.of(c).colorScheme;

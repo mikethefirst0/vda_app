@@ -576,10 +576,10 @@ class _PreambleSourcePage extends StatefulWidget {
 
 class _PreambleSourcePageState extends State<_PreambleSourcePage> {
   bool _busy = false;
-  String _busyLabel = 'Подготавливаю текст…';
+  String _busyLabel = L.preBusyPreparing;
   String? _error;
   Future<_PreambleDraft?> Function()? _lastPrepare;
-  String _lastLabel = 'Подготавливаю текст…';
+  String _lastLabel = L.preBusyPreparing;
 
   Future<void> _start(
     Future<_PreambleDraft?> Function() prepare, {
@@ -692,7 +692,7 @@ class _PreambleSourcePageState extends State<_PreambleSourcePage> {
                       foregroundColor: scheme.onErrorContainer,
                     ),
                     icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('Повторить'),
+                    label: Text(L.retryAction),
                   ),
                 ),
               ],
@@ -701,7 +701,7 @@ class _PreambleSourcePageState extends State<_PreambleSourcePage> {
         ),
       tile(
         L.preFromFile,
-        () => _start(pickPreambleFile, label: 'Читаю документ…'),
+        () => _start(pickPreambleFile, label: L.preBusyReadingDoc),
         sub: L.preFromFileSub,
         icon: Icons.upload_file_outlined,
         enabled: !_busy,
@@ -710,7 +710,7 @@ class _PreambleSourcePageState extends State<_PreambleSourcePage> {
         L.preFromClipboard,
         () => _start(
           () => preambleClipboardDraft(speaker: widget.speaker),
-          label: 'Читаю буфер обмена…',
+          label: L.preBusyReadingClipboard,
         ),
         sub: L.preFromClipboardSub,
         icon: Icons.content_paste_rounded,
@@ -726,7 +726,7 @@ class _PreambleSourcePageState extends State<_PreambleSourcePage> {
             text: '',
             source: 'manual',
           ),
-          label: 'Готовлю текст…',
+          label: L.preBusyPreparingText,
         ),
         sub: L.preWriteSub,
         icon: Icons.edit_outlined,

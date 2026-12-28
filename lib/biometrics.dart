@@ -94,11 +94,11 @@ class _BiometricTileState extends State<BiometricTile> {
     switch (outcome) {
       case BiometricOutcome.success:
         pref(biometricKey, true);
-        say('Вход по отпечатку включён');
+        say(L.biometricOn);
       case BiometricOutcome.cancelled:
-        say('Вход по отпечатку не включён');
+        say(L.biometricOff);
       case BiometricOutcome.error:
-        say('Отпечаток не подтверждён. Вход по паролю работает как раньше.');
+        say(L.biometricNotConfirmed);
     }
   }
 
@@ -111,12 +111,8 @@ class _BiometricTileState extends State<BiometricTile> {
     final ready = available == true;
     return SwitchListTile(
       key: const ValueKey('biometric-switch'),
-      title: const Text('Вход по отпечатку'),
-      subtitle: Text(
-        ready
-            ? 'Быстрый вход на этом устройстве. Пароль остаётся запасным входом.'
-            : 'Отпечаток сейчас недоступен. Вход по паролю работает как раньше.',
-      ),
+      title: Text(L.biometricTitle),
+      subtitle: Text(ready ? L.biometricSubReady : L.biometricSubUnavailable),
       value: on,
       onChanged: busy ? null : toggle,
     );

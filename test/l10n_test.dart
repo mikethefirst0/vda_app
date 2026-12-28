@@ -110,6 +110,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await t.ensureVisible(backupHelp);
+    await t.pumpAndSettle();
     await t.tap(backupHelp);
     await t.pumpAndSettle();
     expect(find.text('How does it work?'), findsWidgets);
