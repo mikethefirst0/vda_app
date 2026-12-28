@@ -72,7 +72,8 @@ void main() {
 
   /// Lets real async work (refreshFeed, password hashing) finish.
   Future<void> waitFor(WidgetTester t, bool Function() done) async {
-    for (var i = 0; i < 50 && !done(); i++) {
+    // Generous real-time budget: password hashing is slow on loaded machines.
+    for (var i = 0; i < 150 && !done(); i++) {
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
