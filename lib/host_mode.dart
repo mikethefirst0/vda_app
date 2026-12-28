@@ -5,85 +5,125 @@ part of 'main.dart';
 // each stage opens the right text or tool in one tap.
 // Design notes: docs/design/host-mode.md.
 
-class HostStage {
-  const HostStage(this.title, this.hint, this.formatLine, this.actions);
+/// One extra tool of a host stage. [id] is stable: it drives the localized
+/// label ([hostActionLabel]) and the public-mode filter.
+class HostAction {
+  const HostAction(this.id, this.icon, this.open);
 
-  final String title, hint;
+  final String id;
+  final IconData icon;
+
+  /// Opener that receives the public-mode flag (public keeps only built-in
+  /// texts and the timer).
+  final void Function(bool) open;
+
+  String get label => hostActionLabel(id);
+}
+
+/// Action id of the personal notebook: hidden in public (locked) mode.
+const hostActionNotebook = 'notebook';
+
+String hostActionLabel(String id) => switch (id) {
+  'serenity' => L.acaSerenityTitle,
+  'problem' => L.acaProblemTitle,
+  'traits' => L.kitTraits,
+  'solution' => L.acaSolutionTitle,
+  'steps' => L.kitTwelveSteps,
+  'timer' => L.groupsTimer,
+  hostActionNotebook => L.groupsNotebook,
+  'traditions' => L.grTraditions,
+  'promises' => L.grPromises,
+  _ => L.hostClosingPrayer,
+};
+
+class HostStage {
+  const HostStage(this.id, this.formatLine, this.actions);
+
+  /// Stable stage id; the title and hint follow the UI language.
+  final String id;
 
   /// Index of the first item of this stage in the official meeting format
   /// (`sample-meeting-format` in lib/group_texts.dart).
   final int formatLine;
 
-  /// Extra tools of the stage: label, icon and an opener that receives the
-  /// public-mode flag (public keeps only built-in texts and the timer).
-  final List<(String, IconData, void Function(bool))> actions;
+  /// Extra tools of the stage.
+  final List<HostAction> actions;
+
+  String get title => hostStageTitle(id);
+  String get hint => hostStageHint(id);
 }
 
+String hostStageTitle(String id) => switch (id) {
+  'open' => L.hostStageOpenTitle,
+  'readings' => L.hostStageReadingsTitle,
+  'rules' => L.hostStageRulesTitle,
+  'sharing' => L.hostStageSharingTitle,
+  'tradition' => L.hostStageTraditionTitle,
+  'announcements' => L.hostStageAnnouncementsTitle,
+  _ => L.hostStageClosingTitle,
+};
+
+String hostStageHint(String id) => switch (id) {
+  'open' => L.hostStageOpenHint,
+  'readings' => L.hostStageReadingsHint,
+  'rules' => L.hostStageRulesHint,
+  'sharing' => L.hostStageSharingHint,
+  'tradition' => L.hostStageTraditionHint,
+  'announcements' => L.hostStageAnnouncementsHint,
+  _ => L.hostStageClosingHint,
+};
+
 final hostStages = <HostStage>[
-  HostStage(
-    'Открытие',
-    'Приветствие, телефоны, цель встречи, минута молчания',
-    0,
-    [
-      (
-        'Молитва о душевном покое',
-        Icons.self_improvement,
-        (p) => openGroup('aca-serenity-prayer', public: p),
-      ),
-    ],
-  ),
-  HostStage('Чтения', 'Кого попросить прочитать', 4, [
-    (
-      'Проблема',
+  HostStage('open', 0, [
+    HostAction(
+      'serenity',
+      Icons.self_improvement,
+      (p) => openGroup('aca-serenity-prayer', public: p),
+    ),
+  ]),
+  HostStage('readings', 4, [
+    HostAction(
+      'problem',
       Icons.menu_book_outlined,
       (p) => openGroup('the_problem', public: p),
     ),
-    (
-      '14 характерных особенностей',
-      Icons.menu_book_outlined,
-      (p) => traitHub(public: p),
-    ),
-    (
-      'Решение',
+    HostAction('traits', Icons.menu_book_outlined, (p) => traitHub(public: p)),
+    HostAction(
+      'solution',
       Icons.menu_book_outlined,
       (p) => openGroup('the_solution', public: p),
     ),
-    (
-      '12 Шагов',
+    HostAction(
+      'steps',
       Icons.menu_book_outlined,
       (p) => openGroup('12steps', public: p),
     ),
   ]),
-  HostStage(
-    'Новичкам и правила',
-    'Приветствие новичков, анонимность, без перекрёстных высказываний',
-    5,
-    [],
-  ),
-  HostStage('Высказывания', 'Тема собрания и порядок высказываний', 11, [
-    ('Таймер', Icons.timer_outlined, (_) => openTimer()),
-    (
-      'Личный блокнот',
+  HostStage('rules', 5, []),
+  HostStage('sharing', 11, [
+    HostAction('timer', Icons.timer_outlined, (_) => openTimer()),
+    HostAction(
+      hostActionNotebook,
       Icons.edit_note_rounded,
       (p) => p ? null : meetingNotes(),
     ),
   ]),
-  HostStage('Седьмая Традиция', 'Корзинка и чтение 12 Традиций', 15, [
-    (
-      '12 Традиций',
+  HostStage('tradition', 15, [
+    HostAction(
+      'traditions',
       Icons.menu_book_outlined,
       (p) => openGroup('12traditions', public: p),
     ),
   ]),
-  HostStage('Объявления', 'Секретарь, казначей, интергруппа', 17, []),
-  HostStage('Завершение', 'Обещания и заключительная молитва', 22, [
-    (
-      '12 Обещаний',
+  HostStage('announcements', 17, []),
+  HostStage('closing', 22, [
+    HostAction(
+      'promises',
       Icons.menu_book_outlined,
       (p) => openGroup('promises', public: p),
     ),
-    (
-      'Заключительная молитва',
+    HostAction(
+      'closing',
       Icons.self_improvement,
       (p) => openGroup('aca-serenity-prayer', public: p),
     ),
@@ -106,9 +146,9 @@ List<String> hostChoices({bool public = false}) => [
 ];
 
 String hostChoiceLabel(String choice) => switch (choice) {
-  hostOfficial => 'Официальная',
-  hostSpeaker => 'Спикерская',
-  _ => '${((v.get(choice) as Map?)?['title'] ?? 'Своя преамбула')}',
+  hostOfficial => L.hostPreambleOfficial,
+  hostSpeaker => L.hostPreambleSpeaker,
+  _ => '${((v.get(choice) as Map?)?['title'] ?? L.hostPreambleCustom)}',
 };
 
 /// The saved choice (`_host_preamble`), falling back to the official format
@@ -297,27 +337,21 @@ HostTemplate? selectedHostTemplate() {
 }
 
 Future<HostTemplate?> hostTemplatesPage() => page<HostTemplate>(
-  'Шаблоны группы',
+  L.hostTemplatesTitle,
   () => Builder(
     builder: (context) {
       final theme = Theme.of(context);
       final templates = hostTemplates();
       return list([
-        Text(
-          'Шаблон хранит преамбулу и время высказываний для одной группы. Примените его перед собранием — выбор подставится сразу.',
-          style: theme.textTheme.bodyMedium,
-        ),
+        Text(L.hostTemplatesIntro, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 12),
         FilledButton.icon(
           onPressed: () => editHostTemplate(),
           icon: const Icon(Icons.add),
-          label: const Text('Новый шаблон'),
+          label: Text(L.hostTemplateNew),
         ),
         const SizedBox(height: 8),
-        if (templates.isEmpty)
-          head(
-            'Пока нет шаблонов. Создайте первый — например, для собрания во вторник.',
-          ),
+        if (templates.isEmpty) head(L.hostTemplatesEmpty),
         for (final t in templates)
           Card(
             child: Padding(
@@ -341,21 +375,23 @@ Future<HostTemplate?> hostTemplatesPage() => page<HostTemplate>(
                         FilledButton.tonalIcon(
                           onPressed: () => Navigator.pop(context, t),
                           icon: const Icon(Icons.check, size: 18),
-                          label: const Text('Применить'),
+                          label: Text(L.hostTemplateApply),
                         ),
                         TextButton.icon(
                           onPressed: () => editHostTemplate(t),
                           icon: const Icon(Icons.edit_outlined, size: 18),
-                          label: const Text('Изменить'),
+                          label: Text(L.editAction),
                         ),
                         TextButton.icon(
                           onPressed: () async {
-                            if (await confirm('Удалить шаблон «${t.name}»?')) {
+                            if (await confirm(
+                              L.hostTemplateDeleteConfirm(t.name),
+                            )) {
                               deleteHostTemplate(t.id);
                             }
                           },
                           icon: const Icon(Icons.delete_outline, size: 18),
-                          label: const Text('Удалить'),
+                          label: Text(L.deleteAction),
                         ),
                       ],
                     ),
@@ -365,17 +401,14 @@ Future<HostTemplate?> hostTemplatesPage() => page<HostTemplate>(
             ),
           ),
         const SizedBox(height: 10),
-        Text(
-          'Шаблоны хранятся в зашифрованном виде на устройстве и входят в резервную копию. В заблокированном приложении они не показываются.',
-          style: theme.textTheme.bodySmall,
-        ),
+        Text(L.hostTemplatesNote, style: theme.textTheme.bodySmall),
       ]);
     },
   ),
 );
 
 Future<void> editHostTemplate([HostTemplate? template]) => page<void>(
-  template == null ? 'Новый шаблон' : 'Изменить шаблон',
+  template == null ? L.hostTemplateNew : L.hostTemplateEdit,
   () => _HostTemplateEditor(template: template),
 );
 
@@ -409,7 +442,7 @@ class _HostTemplateEditorState extends State<_HostTemplateEditor> {
   void finish() {
     final name = nameCtrl.text.trim();
     if (name.isEmpty) {
-      setState(() => error = 'Введите название группы');
+      setState(() => error = L.hostTemplateNameRequired);
       return;
     }
     saveHostTemplate(
@@ -430,8 +463,8 @@ class _HostTemplateEditorState extends State<_HostTemplateEditor> {
         autofocus: widget.template == null,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
-          labelText: 'Название группы',
-          hintText: 'Например, «Вторник» или «Спикерское»',
+          labelText: L.hostTemplateNameLabel,
+          hintText: L.hostTemplateNameHint,
           errorText: error,
         ),
         onChanged: (_) {
@@ -441,7 +474,7 @@ class _HostTemplateEditorState extends State<_HostTemplateEditor> {
         },
       ),
       const SizedBox(height: 16),
-      Text('Преамбула', style: theme.textTheme.titleMedium),
+      Text(L.preFallback, style: theme.textTheme.titleMedium),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
@@ -456,7 +489,7 @@ class _HostTemplateEditorState extends State<_HostTemplateEditor> {
         ],
       ),
       const SizedBox(height: 16),
-      Text('Время высказывания', style: theme.textTheme.titleMedium),
+      Text(L.hostShareTimeTitle, style: theme.textTheme.titleMedium),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
@@ -471,22 +504,19 @@ class _HostTemplateEditorState extends State<_HostTemplateEditor> {
         ],
       ),
       const SizedBox(height: 8),
-      Text(
-        'Шаблон подставит выбранную преамбулу и время таймера, когда вы примените его в режиме ведущего.',
-        style: theme.textTheme.bodySmall,
-      ),
+      Text(L.hostTemplateEditorNote, style: theme.textTheme.bodySmall),
       const SizedBox(height: 14),
       FilledButton.icon(
         onPressed: finish,
         icon: const Icon(Icons.check),
-        label: const Text('Сохранить'),
+        label: Text(L.save),
       ),
     ]);
   }
 }
 
 void hostMode({bool public = false}) =>
-    page('Провести собрание', () => HostMode(public: public));
+    page(L.hostModeTitle, () => HostMode(public: public));
 
 class HostMode extends StatefulWidget {
   const HostMode({super.key, this.public = false});
@@ -549,8 +579,8 @@ class _HostModeState extends State<HostMode> {
     }
     say(
       timed
-          ? 'Шаблон «${t.name}» применён'
-          : 'Шаблон «${t.name}»: преамбула выбрана, таймер уже идёт',
+          ? L.hostTemplateApplied(t.name)
+          : L.hostTemplateAppliedRunning(t.name),
     );
   }
 
@@ -608,15 +638,15 @@ class _HostModeState extends State<HostMode> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Преамбула собрания',
+                      L.hostPreambleCardTitle,
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
                   if (!widget.public)
                     IconButton(
                       tooltip: template == null
-                          ? 'Шаблоны группы'
-                          : 'Шаблон: ${template!.name}',
+                          ? L.hostTemplatesTitle
+                          : L.hostTemplateTooltip(template!.name),
                       onPressed: openTemplates,
                       icon: const Icon(Icons.groups_outlined),
                     ),
@@ -638,8 +668,8 @@ class _HostModeState extends State<HostMode> {
               const SizedBox(height: 8),
               Text(
                 choice == hostOfficial
-                    ? 'Текст ведущего на каждом этапе открывается с нужного места официального формата.'
-                    : 'Кнопка «Преамбула» на каждом этапе открывает выбранный текст целиком.',
+                    ? L.hostOfficialHint
+                    : L.hostPreambleHint,
                 style: theme.textTheme.bodySmall,
               ),
               const Divider(height: 28),
@@ -651,7 +681,7 @@ class _HostModeState extends State<HostMode> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Время высказывания',
+                        L.hostShareTimeTitle,
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
@@ -672,8 +702,8 @@ class _HostModeState extends State<HostMode> {
                       const SizedBox(height: 8),
                       Text(
                         t.running
-                            ? 'Таймер уже идёт. Другое время можно выбрать, когда он остановится.'
-                            : 'Кнопка «Таймер» на этапе высказываний начнёт отсчёт с этого времени.',
+                            ? L.hostTimerRunningNote
+                            : L.hostTimerStartNote,
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -690,13 +720,13 @@ class _HostModeState extends State<HostMode> {
           children: [
             Expanded(
               child: Text(
-                'Пройдено ${done.length} из ${hostStages.length}',
+                L.hostProgress(done.length, hostStages.length),
                 style: theme.textTheme.titleSmall,
               ),
             ),
             TextButton(
               onPressed: done.isEmpty ? null : resetProgress,
-              child: const Text('Сбросить отметки'),
+              child: Text(L.hostResetMarks),
             ),
           ],
         ),
@@ -704,9 +734,7 @@ class _HostModeState extends State<HostMode> {
       Padding(
         padding: const EdgeInsets.only(left: 6),
         child: Text(
-          widget.public
-              ? 'Отметки живут до выхода с экрана.'
-              : 'Отметки хранятся 6 часов.',
+          widget.public ? L.hostMarksPublicNote : L.hostMarksSavedNote,
           style: theme.textTheme.bodySmall,
         ),
       ),
@@ -722,8 +750,8 @@ class _HostModeState extends State<HostMode> {
                 ListTile(
                   leading: IconButton(
                     tooltip: done.contains(i)
-                        ? 'Отметить не пройденным'
-                        : 'Отметить пройденным',
+                        ? L.hostMarkUndone
+                        : L.hostMarkDone,
                     onPressed: () => toggleDone(i),
                     icon: Icon(
                       done.contains(i)
@@ -754,16 +782,16 @@ class _HostModeState extends State<HostMode> {
                         ),
                         label: Text(
                           choice == hostOfficial
-                              ? 'Текст ведущего'
-                              : 'Преамбула',
+                              ? L.hostHostText
+                              : L.preFallback,
                         ),
                       ),
-                      for (final (label, icon, open) in s.actions)
-                        if (!(widget.public && label == 'Личный блокнот'))
+                      for (final a in s.actions)
+                        if (!(widget.public && a.id == hostActionNotebook))
                           OutlinedButton.icon(
-                            onPressed: () => open(widget.public),
-                            icon: Icon(icon, size: 18),
-                            label: Text(label),
+                            onPressed: () => a.open(widget.public),
+                            icon: Icon(a.icon, size: 18),
+                            label: Text(a.label),
                           ),
                     ],
                   ),
@@ -775,16 +803,13 @@ class _HostModeState extends State<HostMode> {
       if (allDone)
         Card(
           color: scheme.primaryContainer,
-          child: const Padding(
-            padding: EdgeInsets.all(16),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                Text('Все этапы пройдены.', textAlign: TextAlign.center),
-                SizedBox(height: 4),
-                Text(
-                  'Возвращайтесь! Программа работает!',
-                  textAlign: TextAlign.center,
-                ),
+                Text(L.hostAllDone, textAlign: TextAlign.center),
+                const SizedBox(height: 4),
+                Text(L.hostAllDoneNote, textAlign: TextAlign.center),
               ],
             ),
           ),

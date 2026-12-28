@@ -360,6 +360,22 @@ String weekdayShort(int index) => switch (index) {
   _ => L.weekdaySun,
 };
 
+/// English prepositional weekday phrases for labels like «on Wednesday at
+/// 19:00»; the Russian originals stay in [meetingWeekdayIn].
+const _meetingWeekdayInEn = [
+  'on Monday',
+  'on Tuesday',
+  'on Wednesday',
+  'on Thursday',
+  'on Friday',
+  'on Saturday',
+  'on Sunday',
+];
+
+/// Prepositional weekday phrase for a meeting label (ISO weekday 1–7).
+String meetingWeekdayInLabel(int weekday) =>
+    _isEn ? _meetingWeekdayInEn[weekday - 1] : meetingWeekdayIn[weekday - 1];
+
 /// Field tips for a crisis entry; RU keeps the canonical [hints] list.
 List<String> get crisisHints => _isEn
     ? [

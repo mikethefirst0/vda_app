@@ -4339,4 +4339,334 @@ class AppLocalizationsEn extends AppLocalizations {
   String updateInstallFailed(String message) {
     return 'Install failed. $message';
   }
+
+  @override
+  String get hostStageOpenTitle => 'Opening';
+
+  @override
+  String get hostStageOpenHint =>
+      'Welcome, phones, the meeting purpose, a minute of silence';
+
+  @override
+  String get hostStageReadingsTitle => 'Readings';
+
+  @override
+  String get hostStageReadingsHint => 'Who to ask to read';
+
+  @override
+  String get hostStageRulesTitle => 'Newcomers and ground rules';
+
+  @override
+  String get hostStageRulesHint =>
+      'Welcoming newcomers, anonymity, no cross talk';
+
+  @override
+  String get hostStageSharingTitle => 'Sharing';
+
+  @override
+  String get hostStageSharingHint => 'The meeting topic and the sharing order';
+
+  @override
+  String get hostStageTraditionTitle => 'The Seventh Tradition';
+
+  @override
+  String get hostStageTraditionHint =>
+      'The basket and reading the 12 Traditions';
+
+  @override
+  String get hostStageAnnouncementsTitle => 'Announcements';
+
+  @override
+  String get hostStageAnnouncementsHint => 'Secretary, treasurer, intergroup';
+
+  @override
+  String get hostStageClosingTitle => 'Closing';
+
+  @override
+  String get hostStageClosingHint => 'The Promises and the closing prayer';
+
+  @override
+  String get hostClosingPrayer => 'Closing prayer';
+
+  @override
+  String get hostPreambleOfficial => 'Official';
+
+  @override
+  String get hostPreambleSpeaker => 'Speaker';
+
+  @override
+  String get hostPreambleCustom => 'Custom preamble';
+
+  @override
+  String get hostModeTitle => 'Run a meeting';
+
+  @override
+  String get hostModeSub =>
+      'The stages of the official format: host scripts and a timer';
+
+  @override
+  String get hostPreambleCardTitle => 'Meeting preamble';
+
+  @override
+  String get hostOfficialHint =>
+      'The host script on each stage opens at the right place in the official format.';
+
+  @override
+  String get hostPreambleHint =>
+      'The “Preamble” button on each stage opens the selected text in full.';
+
+  @override
+  String get hostShareTimeTitle => 'Sharing time';
+
+  @override
+  String get hostTimerRunningNote =>
+      'The timer is running. You can pick another time when it stops.';
+
+  @override
+  String get hostTimerStartNote =>
+      'The “Timer” button on the sharing stage starts the countdown from this time.';
+
+  @override
+  String hostProgress(int done, int total) {
+    return 'Completed $done of $total';
+  }
+
+  @override
+  String get hostResetMarks => 'Reset marks';
+
+  @override
+  String get hostMarksPublicNote => 'Marks last until you leave this screen.';
+
+  @override
+  String get hostMarksSavedNote => 'Marks are kept for 6 hours.';
+
+  @override
+  String get hostMarkDone => 'Mark as done';
+
+  @override
+  String get hostMarkUndone => 'Mark as not done';
+
+  @override
+  String get hostHostText => 'Host script';
+
+  @override
+  String get hostAllDone => 'All stages completed.';
+
+  @override
+  String get hostAllDoneNote => 'Keep coming back! It works!';
+
+  @override
+  String get hostTemplatesTitle => 'Group templates';
+
+  @override
+  String get hostTemplatesIntro =>
+      'A template keeps the preamble and the sharing time for one group. Apply it before the meeting and the choices fill in at once.';
+
+  @override
+  String get hostTemplateNew => 'New template';
+
+  @override
+  String get hostTemplateEdit => 'Edit template';
+
+  @override
+  String get hostTemplatesEmpty =>
+      'No templates yet. Create the first one, for example for a Tuesday meeting.';
+
+  @override
+  String get hostTemplateApply => 'Apply';
+
+  @override
+  String hostTemplateDeleteConfirm(String name) {
+    return 'Delete the template “$name”?';
+  }
+
+  @override
+  String get hostTemplatesNote =>
+      'Templates are stored encrypted on the device and are included in backups. They are hidden while the app is locked.';
+
+  @override
+  String get hostTemplateNameRequired => 'Enter a group name';
+
+  @override
+  String get hostTemplateNameLabel => 'Group name';
+
+  @override
+  String get hostTemplateNameHint => 'For example, “Tuesday” or “Speaker”';
+
+  @override
+  String get hostTemplateEditorNote =>
+      'The template fills in the selected preamble and timer time when you apply it in host mode.';
+
+  @override
+  String hostTemplateTooltip(String name) {
+    return 'Template: $name';
+  }
+
+  @override
+  String hostTemplateApplied(String name) {
+    return 'Template “$name” applied';
+  }
+
+  @override
+  String hostTemplateAppliedRunning(String name) {
+    return 'Template “$name”: the preamble is selected, the timer is already running';
+  }
+
+  @override
+  String get meetingNoPermission =>
+      'Allow notifications in Android settings. The meeting was saved without a reminder.';
+
+  @override
+  String get meetingReminderFailed =>
+      'The meeting was saved, but the reminder could not be turned on. Try again.';
+
+  @override
+  String get meetingWhenNow => 'happening now';
+
+  @override
+  String meetingTodayAt(String time) {
+    return 'today at $time';
+  }
+
+  @override
+  String meetingTomorrowAt(String time) {
+    return 'tomorrow at $time';
+  }
+
+  @override
+  String meetingWeekdayAt(String day, String time) {
+    return '$day at $time';
+  }
+
+  @override
+  String meetingDateAt(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get meetingSummaryEmpty => 'Add your group\'s day, time and link';
+
+  @override
+  String meetingSummaryNext(String when, String title) {
+    return 'Nearest: $when • $title';
+  }
+
+  @override
+  String get meetingReminderOn => 'Reminder is on';
+
+  @override
+  String get meetingLead1h => '1 hour';
+
+  @override
+  String meetingLeadMinutes(int n) {
+    return '$n minutes';
+  }
+
+  @override
+  String get meetingPlanTitle => 'My meetings';
+
+  @override
+  String get meetingNewTitle => 'New meeting';
+
+  @override
+  String get meetingEditTitle => 'Meeting';
+
+  @override
+  String get meetingNextTitle => 'Next meeting';
+
+  @override
+  String get meetingHappening => 'Happening now';
+
+  @override
+  String get meetingOpenLink => 'Open link';
+
+  @override
+  String get meetingInfoReminders =>
+      'The schedule is stored only on this device and is included in backups. Meeting reminders arrive on Android.';
+
+  @override
+  String get meetingInfoNoReminders =>
+      'The schedule is stored only on this device and is included in backups. This platform has no system reminders.';
+
+  @override
+  String get meetingInfo =>
+      'The schedule is stored only on this device and is included in backups.';
+
+  @override
+  String get meetingAdd => 'Add a meeting';
+
+  @override
+  String get meetingEmptyTitle => 'No meetings yet';
+
+  @override
+  String get meetingEmptyBody =>
+      'Add your group: the day of the week, the time and a place or link. The next meeting will show up here, and on Android a reminder arrives before it starts.';
+
+  @override
+  String get meetingAll => 'All meetings';
+
+  @override
+  String meetingReminderSem(String lead) {
+    return 'Reminder $lead before';
+  }
+
+  @override
+  String get meetingStartTime => 'Start time';
+
+  @override
+  String get meetingTitleRequired => 'Enter a meeting name';
+
+  @override
+  String get meetingDeleteConfirm => 'Delete the meeting from the schedule?';
+
+  @override
+  String get meetingDeleted => 'Meeting deleted';
+
+  @override
+  String get meetingEditorNoReminders =>
+      'The schedule is stored only on this device. System meeting reminders are available on Android.';
+
+  @override
+  String get meetingTitleLabel => 'Name';
+
+  @override
+  String get meetingTitleHint => 'For example, “Evening group”';
+
+  @override
+  String get meetingWeekdayHead => 'Day of the week';
+
+  @override
+  String get meetingPlaceLabel => 'Place or link';
+
+  @override
+  String get meetingPlaceHint => 'Address or https://…';
+
+  @override
+  String get meetingNoteHint => 'Passcode, phone, what to bring';
+
+  @override
+  String get meetingRemind => 'Remind me about the meeting';
+
+  @override
+  String meetingLeadBefore(String lead) {
+    return '$lead before start';
+  }
+
+  @override
+  String meetingLeadChip(String lead) {
+    return '$lead before';
+  }
+
+  @override
+  String get meetingRemindAndroidOnly =>
+      'The reminder for this meeting is set on Android; it will not fire on this device.';
+
+  @override
+  String get meetingSaving => 'Saving…';
+
+  @override
+  String get meetingSave => 'Save meeting';
+
+  @override
+  String get meetingDelete => 'Delete meeting';
 }

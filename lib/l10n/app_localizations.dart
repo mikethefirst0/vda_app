@@ -8038,6 +8038,570 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Установка не удалась. {message}'**
   String updateInstallFailed(String message);
+
+  /// No description provided for @hostStageOpenTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытие'**
+  String get hostStageOpenTitle;
+
+  /// No description provided for @hostStageOpenHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приветствие, телефоны, цель встречи, минута молчания'**
+  String get hostStageOpenHint;
+
+  /// No description provided for @hostStageReadingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтения'**
+  String get hostStageReadingsTitle;
+
+  /// No description provided for @hostStageReadingsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кого попросить прочитать'**
+  String get hostStageReadingsHint;
+
+  /// No description provided for @hostStageRulesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новичкам и правила'**
+  String get hostStageRulesTitle;
+
+  /// No description provided for @hostStageRulesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приветствие новичков, анонимность, без перекрёстных высказываний'**
+  String get hostStageRulesHint;
+
+  /// No description provided for @hostStageSharingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Высказывания'**
+  String get hostStageSharingTitle;
+
+  /// No description provided for @hostStageSharingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема собрания и порядок высказываний'**
+  String get hostStageSharingHint;
+
+  /// No description provided for @hostStageTraditionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Седьмая Традиция'**
+  String get hostStageTraditionTitle;
+
+  /// No description provided for @hostStageTraditionHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корзинка и чтение 12 Традиций'**
+  String get hostStageTraditionHint;
+
+  /// No description provided for @hostStageAnnouncementsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объявления'**
+  String get hostStageAnnouncementsTitle;
+
+  /// No description provided for @hostStageAnnouncementsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Секретарь, казначей, интергруппа'**
+  String get hostStageAnnouncementsHint;
+
+  /// No description provided for @hostStageClosingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершение'**
+  String get hostStageClosingTitle;
+
+  /// No description provided for @hostStageClosingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обещания и заключительная молитва'**
+  String get hostStageClosingHint;
+
+  /// No description provided for @hostClosingPrayer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заключительная молитва'**
+  String get hostClosingPrayer;
+
+  /// No description provided for @hostPreambleOfficial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Официальная'**
+  String get hostPreambleOfficial;
+
+  /// No description provided for @hostPreambleSpeaker.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спикерская'**
+  String get hostPreambleSpeaker;
+
+  /// No description provided for @hostPreambleCustom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Своя преамбула'**
+  String get hostPreambleCustom;
+
+  /// No description provided for @hostModeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Провести собрание'**
+  String get hostModeTitle;
+
+  /// No description provided for @hostModeSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этапы по официальному формату: тексты ведущего и таймер'**
+  String get hostModeSub;
+
+  /// No description provided for @hostPreambleCardTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Преамбула собрания'**
+  String get hostPreambleCardTitle;
+
+  /// No description provided for @hostOfficialHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст ведущего на каждом этапе открывается с нужного места официального формата.'**
+  String get hostOfficialHint;
+
+  /// No description provided for @hostPreambleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кнопка «Преамбула» на каждом этапе открывает выбранный текст целиком.'**
+  String get hostPreambleHint;
+
+  /// No description provided for @hostShareTimeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время высказывания'**
+  String get hostShareTimeTitle;
+
+  /// No description provided for @hostTimerRunningNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таймер уже идёт. Другое время можно выбрать, когда он остановится.'**
+  String get hostTimerRunningNote;
+
+  /// No description provided for @hostTimerStartNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кнопка «Таймер» на этапе высказываний начнёт отсчёт с этого времени.'**
+  String get hostTimerStartNote;
+
+  /// No description provided for @hostProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пройдено {done} из {total}'**
+  String hostProgress(int done, int total);
+
+  /// No description provided for @hostResetMarks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить отметки'**
+  String get hostResetMarks;
+
+  /// No description provided for @hostMarksPublicNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметки живут до выхода с экрана.'**
+  String get hostMarksPublicNote;
+
+  /// No description provided for @hostMarksSavedNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметки хранятся 6 часов.'**
+  String get hostMarksSavedNote;
+
+  /// No description provided for @hostMarkDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить пройденным'**
+  String get hostMarkDone;
+
+  /// No description provided for @hostMarkUndone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить не пройденным'**
+  String get hostMarkUndone;
+
+  /// No description provided for @hostHostText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст ведущего'**
+  String get hostHostText;
+
+  /// No description provided for @hostAllDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все этапы пройдены.'**
+  String get hostAllDone;
+
+  /// No description provided for @hostAllDoneNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возвращайтесь! Программа работает!'**
+  String get hostAllDoneNote;
+
+  /// No description provided for @hostTemplatesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблоны группы'**
+  String get hostTemplatesTitle;
+
+  /// No description provided for @hostTemplatesIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон хранит преамбулу и время высказываний для одной группы. Примените его перед собранием — выбор подставится сразу.'**
+  String get hostTemplatesIntro;
+
+  /// No description provided for @hostTemplateNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый шаблон'**
+  String get hostTemplateNew;
+
+  /// No description provided for @hostTemplateEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить шаблон'**
+  String get hostTemplateEdit;
+
+  /// No description provided for @hostTemplatesEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет шаблонов. Создайте первый — например, для собрания во вторник.'**
+  String get hostTemplatesEmpty;
+
+  /// No description provided for @hostTemplateApply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Применить'**
+  String get hostTemplateApply;
+
+  /// No description provided for @hostTemplateDeleteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить шаблон «{name}»?'**
+  String hostTemplateDeleteConfirm(String name);
+
+  /// No description provided for @hostTemplatesNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблоны хранятся в зашифрованном виде на устройстве и входят в резервную копию. В заблокированном приложении они не показываются.'**
+  String get hostTemplatesNote;
+
+  /// No description provided for @hostTemplateNameRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название группы'**
+  String get hostTemplateNameRequired;
+
+  /// No description provided for @hostTemplateNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название группы'**
+  String get hostTemplateNameLabel;
+
+  /// No description provided for @hostTemplateNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, «Вторник» или «Спикерское»'**
+  String get hostTemplateNameHint;
+
+  /// No description provided for @hostTemplateEditorNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон подставит выбранную преамбулу и время таймера, когда вы примените его в режиме ведущего.'**
+  String get hostTemplateEditorNote;
+
+  /// No description provided for @hostTemplateTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон: {name}'**
+  String hostTemplateTooltip(String name);
+
+  /// No description provided for @hostTemplateApplied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон «{name}» применён'**
+  String hostTemplateApplied(String name);
+
+  /// No description provided for @hostTemplateAppliedRunning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон «{name}»: преамбула выбрана, таймер уже идёт'**
+  String hostTemplateAppliedRunning(String name);
+
+  /// No description provided for @meetingNoPermission.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешите уведомления в настройках Android. Собрание сохранено без напоминания.'**
+  String get meetingNoPermission;
+
+  /// No description provided for @meetingReminderFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Собрание сохранено, но напоминание не включилось. Попробуйте ещё раз.'**
+  String get meetingReminderFailed;
+
+  /// No description provided for @meetingWhenNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'сейчас идёт'**
+  String get meetingWhenNow;
+
+  /// No description provided for @meetingTodayAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'сегодня в {time}'**
+  String meetingTodayAt(String time);
+
+  /// No description provided for @meetingTomorrowAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'завтра в {time}'**
+  String meetingTomorrowAt(String time);
+
+  /// No description provided for @meetingWeekdayAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'{day} в {time}'**
+  String meetingWeekdayAt(String day, String time);
+
+  /// No description provided for @meetingDateAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date} в {time}'**
+  String meetingDateAt(String date, String time);
+
+  /// No description provided for @meetingSummaryEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте день, время и ссылку своей группы'**
+  String get meetingSummaryEmpty;
+
+  /// No description provided for @meetingSummaryNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшее: {when} • {title}'**
+  String meetingSummaryNext(String when, String title);
+
+  /// No description provided for @meetingReminderOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание включено'**
+  String get meetingReminderOn;
+
+  /// No description provided for @meetingLead1h.
+  ///
+  /// In ru, this message translates to:
+  /// **'1 час'**
+  String get meetingLead1h;
+
+  /// No description provided for @meetingLeadMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} минут'**
+  String meetingLeadMinutes(int n);
+
+  /// No description provided for @meetingPlanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои собрания'**
+  String get meetingPlanTitle;
+
+  /// No description provided for @meetingNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое собрание'**
+  String get meetingNewTitle;
+
+  /// No description provided for @meetingEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Собрание'**
+  String get meetingEditTitle;
+
+  /// No description provided for @meetingNextTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшее собрание'**
+  String get meetingNextTitle;
+
+  /// No description provided for @meetingHappening.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас идёт'**
+  String get meetingHappening;
+
+  /// No description provided for @meetingOpenLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть ссылку'**
+  String get meetingOpenLink;
+
+  /// No description provided for @meetingInfoReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расписание хранится только на этом устройстве и попадает в резервную копию. Напоминания о собраниях будут приходить на Android.'**
+  String get meetingInfoReminders;
+
+  /// No description provided for @meetingInfoNoReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расписание хранится только на этом устройстве и попадает в резервную копию. Системных напоминаний на этой платформе нет.'**
+  String get meetingInfoNoReminders;
+
+  /// No description provided for @meetingInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расписание хранится только на этом устройстве и попадает в резервную копию.'**
+  String get meetingInfo;
+
+  /// No description provided for @meetingAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить собрание'**
+  String get meetingAdd;
+
+  /// No description provided for @meetingEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет собраний'**
+  String get meetingEmptyTitle;
+
+  /// No description provided for @meetingEmptyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте свою группу: день недели, время и место или ссылку. Ближайшее собрание появится здесь, а на Android придёт напоминание до начала.'**
+  String get meetingEmptyBody;
+
+  /// No description provided for @meetingAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все собрания'**
+  String get meetingAll;
+
+  /// No description provided for @meetingReminderSem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание за {lead}'**
+  String meetingReminderSem(String lead);
+
+  /// No description provided for @meetingStartTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время начала'**
+  String get meetingStartTime;
+
+  /// No description provided for @meetingTitleRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите название собрания'**
+  String get meetingTitleRequired;
+
+  /// No description provided for @meetingDeleteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить собрание из расписания?'**
+  String get meetingDeleteConfirm;
+
+  /// No description provided for @meetingDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Собрание удалено'**
+  String get meetingDeleted;
+
+  /// No description provided for @meetingEditorNoReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расписание хранится только на этом устройстве. Системные напоминания о собраниях доступны на Android.'**
+  String get meetingEditorNoReminders;
+
+  /// No description provided for @meetingTitleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get meetingTitleLabel;
+
+  /// No description provided for @meetingTitleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, «Вечерняя группа»'**
+  String get meetingTitleHint;
+
+  /// No description provided for @meetingWeekdayHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'День недели'**
+  String get meetingWeekdayHead;
+
+  /// No description provided for @meetingPlaceLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место или ссылка'**
+  String get meetingPlaceLabel;
+
+  /// No description provided for @meetingPlaceHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес или https://…'**
+  String get meetingPlaceHint;
+
+  /// No description provided for @meetingNoteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код входа, телефон, что взять'**
+  String get meetingNoteHint;
+
+  /// No description provided for @meetingRemind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминать о собрании'**
+  String get meetingRemind;
+
+  /// No description provided for @meetingLeadBefore.
+  ///
+  /// In ru, this message translates to:
+  /// **'За {lead} до начала'**
+  String meetingLeadBefore(String lead);
+
+  /// No description provided for @meetingLeadChip.
+  ///
+  /// In ru, this message translates to:
+  /// **'за {lead}'**
+  String meetingLeadChip(String lead);
+
+  /// No description provided for @meetingRemindAndroidOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание об этом собрании настроено на Android; на этом устройстве оно не сработает.'**
+  String get meetingRemindAndroidOnly;
+
+  /// No description provided for @meetingSaving.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраняю…'**
+  String get meetingSaving;
+
+  /// No description provided for @meetingSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить собрание'**
+  String get meetingSave;
+
+  /// No description provided for @meetingDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить собрание'**
+  String get meetingDelete;
 }
 
 class _AppLocalizationsDelegate

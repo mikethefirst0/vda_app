@@ -962,14 +962,14 @@ Widget resources({bool public = false}) =>
     : russianResources(public: public);
 Widget russianResources({bool public = false}) => list([
   tile(
-    'Провести собрание',
+    L.hostModeTitle,
     () => hostMode(public: public),
-    sub: 'Этапы по официальному формату: тексты ведущего и таймер',
+    sub: L.hostModeSub,
     icon: Icons.playlist_play_rounded,
   ),
   if (!public)
     tile(
-      'Мои собрания',
+      L.meetingPlanTitle,
       meetingPlanPage,
       sub: meetingPlanSummary(),
       icon: Icons.event_note_outlined,
@@ -1131,6 +1131,20 @@ Widget englishResources({bool public = false}) {
       padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
       child: Text(L.groupsEnNote),
     ),
+    tile(
+      L.hostModeTitle,
+      () => hostMode(public: public),
+      sub: L.hostModeSub,
+      icon: Icons.playlist_play_rounded,
+    ),
+    if (!public)
+      tile(
+        L.meetingPlanTitle,
+        meetingPlanPage,
+        sub: meetingPlanSummary(),
+        icon: Icons.event_note_outlined,
+      ),
+    const Divider(height: 28, thickness: 1.5),
     head(L.groupsEnReadingsHead),
     for (final e in readings) linkTile(e),
     const Divider(height: 28, thickness: 1.5),
