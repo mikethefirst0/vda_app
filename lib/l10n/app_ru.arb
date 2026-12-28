@@ -1936,5 +1936,88 @@
         "type": "String"
       }
     }
+  },
+  "updateTitle": "Обновления",
+  "updateTileSub": "Установлена версия {version}",
+  "@updateTileSub": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Доступна версия {version}",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateUpToDate": "У вас последняя версия {version}",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLastChecked": "Проверено: {date}",
+  "@updateLastChecked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNeverChecked": "Ещё не проверялось",
+  "updateDownloading": "Скачивание: {percent}%",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateInstall": "Скачать и установить {version}",
+  "@updateInstall": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateWhatsNew": "Что нового",
+  "updateOpenPage": "Открыть страницу выпуска на GitHub",
+  "updateNoneFound": "Новых версий нет.",
+  "updateCheckFailed": "Не удалось проверить: нет связи с GitHub. Попробуйте позже.",
+  "updateChecking": "Проверяем…",
+  "updateCheckNow": "Проверить сейчас",
+  "updateAutoTitle": "Проверять обновления автоматически",
+  "updateAutoSub": "Раз в сутки при открытии приложения",
+  "updateHelp": "Приложение спрашивает у GitHub только номер последней версии, ваши записи никуда не отправляются. Файл скачивается с официальной страницы выпусков, проверяется по размеру и контрольной сумме, затем Android попросит подтвердить установку. Записи сохраняются: новая версия ставится поверх старой.",
+  "updateCardText": "Сейчас установлена {version}. Обновление сохранит все записи.",
+  "@updateCardText": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLater": "Пропустить",
+  "updateAction": "Обновить",
+  "updateNoApk": "В выпуске нет файла для Android. Открываю страницу выпуска.",
+  "updateAllowInstall": "Разрешите установку из этого приложения, затем вернитесь и нажмите ещё раз.",
+  "updateBadFile": "Файл повреждён или подменён: контрольная сумма не совпала. Установка отменена.",
+  "updateDownloadFailed": "Не удалось скачать обновление. Проверьте интернет и попробуйте ещё раз.",
+  "updateConflict": "Android не может обновить: установленная версия подписана другим ключом (например, тестовая сборка). Скачайте файл со страницы выпуска и установите вручную.",
+  "updateAborted": "Установка отменена.",
+  "updateInstallFailed": "Установка не удалась. {message}",
+  "@updateInstallFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
   }
 }

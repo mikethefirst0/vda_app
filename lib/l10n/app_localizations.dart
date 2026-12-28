@@ -7858,6 +7858,168 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{n} МБ'**
   String qrSizeMb(String n);
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновления'**
+  String get updateTitle;
+
+  /// No description provided for @updateTileSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установлена версия {version}'**
+  String updateTileSub(String version);
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна версия {version}'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас последняя версия {version}'**
+  String updateUpToDate(String version);
+
+  /// No description provided for @updateLastChecked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверено: {date}'**
+  String updateLastChecked(String date);
+
+  /// No description provided for @updateNeverChecked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё не проверялось'**
+  String get updateNeverChecked;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачивание: {percent}%'**
+  String updateDownloading(int percent);
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать и установить {version}'**
+  String updateInstall(String version);
+
+  /// No description provided for @updateWhatsNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нового'**
+  String get updateWhatsNew;
+
+  /// No description provided for @updateOpenPage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть страницу выпуска на GitHub'**
+  String get updateOpenPage;
+
+  /// No description provided for @updateNoneFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новых версий нет.'**
+  String get updateNoneFound;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось проверить: нет связи с GitHub. Попробуйте позже.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем…'**
+  String get updateChecking;
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить сейчас'**
+  String get updateCheckNow;
+
+  /// No description provided for @updateAutoTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверять обновления автоматически'**
+  String get updateAutoTitle;
+
+  /// No description provided for @updateAutoSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раз в сутки при открытии приложения'**
+  String get updateAutoSub;
+
+  /// No description provided for @updateHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение спрашивает у GitHub только номер последней версии, ваши записи никуда не отправляются. Файл скачивается с официальной страницы выпусков, проверяется по размеру и контрольной сумме, затем Android попросит подтвердить установку. Записи сохраняются: новая версия ставится поверх старой.'**
+  String get updateHelp;
+
+  /// No description provided for @updateCardText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас установлена {version}. Обновление сохранит все записи.'**
+  String updateCardText(String version);
+
+  /// No description provided for @updateLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить'**
+  String get updateLater;
+
+  /// No description provided for @updateAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить'**
+  String get updateAction;
+
+  /// No description provided for @updateNoApk.
+  ///
+  /// In ru, this message translates to:
+  /// **'В выпуске нет файла для Android. Открываю страницу выпуска.'**
+  String get updateNoApk;
+
+  /// No description provided for @updateAllowInstall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешите установку из этого приложения, затем вернитесь и нажмите ещё раз.'**
+  String get updateAllowInstall;
+
+  /// No description provided for @updateBadFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл повреждён или подменён: контрольная сумма не совпала. Установка отменена.'**
+  String get updateBadFile;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось скачать обновление. Проверьте интернет и попробуйте ещё раз.'**
+  String get updateDownloadFailed;
+
+  /// No description provided for @updateConflict.
+  ///
+  /// In ru, this message translates to:
+  /// **'Android не может обновить: установленная версия подписана другим ключом (например, тестовая сборка). Скачайте файл со страницы выпуска и установите вручную.'**
+  String get updateConflict;
+
+  /// No description provided for @updateAborted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установка отменена.'**
+  String get updateAborted;
+
+  /// No description provided for @updateInstallFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установка не удалась. {message}'**
+  String updateInstallFailed(String message);
 }
 
 class _AppLocalizationsDelegate

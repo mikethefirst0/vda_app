@@ -77,6 +77,14 @@ void settings() {
           reminders,
           icon: Icons.notifications_none,
         ),
+        tile(
+          L.updateTitle,
+          updatesPage,
+          sub: pendingUpdate() == null
+              ? L.updateTileSub(appVersion)
+              : L.updateAvailable(pendingUpdate()!.version),
+          icon: Icons.system_update_outlined,
+        ),
         head(L.settingsPrivacyHead),
         tile(
           v.get('_lock') == null
