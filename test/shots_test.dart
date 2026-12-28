@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vda_app/main.dart';
+import 'package:vda_app/vault.dart';
 
 const shots = bool.fromEnvironment('SHOTS');
 
@@ -44,6 +45,13 @@ const demo = [
 ];
 
 void main() {
+  late Map<String, dynamic> lockRow;
+
+  setUpAll(() async {
+    final salt = randomKey();
+    lockRow = {'salt': salt, 'hash': await password('secret', salt)};
+  });
+
   setUp(() {
     v.rows = {};
     v.queue = Completer<void>().future;
@@ -180,5 +188,99 @@ void main() {
     await t.drag(find.byType(ListView).first, const Offset(0, -600));
     await t.pumpAndSettle();
     await shot(t, '12-tree');
+  }, skip: !shots);
+
+  testWidgets('13 Ведущий', (t) async {
+    await start(t);
+    await press(t, find.text('Группы'));
+    await press(t, find.text('Провести собрание'));
+    await press(t, find.byTooltip('Отметить пройденным').first);
+    // Scroll just enough to bring the first stage card under the app bar.
+    final firstStage = find.textContaining('1. ');
+    for (var i = 0; i < 20; i++) {
+      if (firstStage.evaluate().isNotEmpty &&
+          t.getTopLeft(firstStage.first).dy >= 150) {
+        break;
+      }
+      await t.drag(find.byType(Scrollable).first, const Offset(0, 40));
+      await t.pumpAndSettle();
+    }
+    await shot(t, '13-host');
+  }, skip: !shots);
+
+  testWidgets('14 Мои собрания', (t) async {
+    v.put('meetingplan:1', {
+      'title': 'Вечерняя группа',
+      'day': 3,
+      'minute': 19 * 60,
+      'place': 'https://meet.example.org/evening',
+      'note': 'Тема недели: шаг 4',
+      'lead': 30,
+    });
+    v.put('meetingplan:2', {
+      'title': 'Утренняя группа',
+      'day': 6,
+      'minute': 10 * 60 + 30,
+      'place': 'Библиотека, 2 этаж',
+      'note': '',
+      'lead': -1,
+    });
+    await start(t);
+    await press(t, find.text('Группы'));
+    await press(t, find.text('Мои собрания'));
+    await shot(t, '14-meetings');
+  }, skip: !shots);
+
+  testWidgets('15 Шаг дня', (t) async {
+    pref('_home', ['step', 'day']);
+    await start(t);
+    await shot(t, '15-step');
+  }, skip: !shots);
+
+  testWidgets('16 Итог дня', (t) async {
+    pref('_evening_hour', 0);
+    pref('_home', ['evening', 'day']);
+    final at8 = weekStart(DateTime.now())
+        .add(const Duration(hours: 8))
+        .microsecondsSinceEpoch;
+    v.put('check:$at8', {
+      'Мои чувства': 'Благодарность',
+      '_topics': ['Работа', 'Вечер'],
+    });
+    v.put('favorite:a', {
+      'preview': 'Один спокойный вечер — уже забота о себе.',
+    });
+    await start(t);
+    await shot(t, '16-evening');
+  }, skip: !shots);
+
+  testWidgets('17 Стереть все данные', (t) async {
+    await start(t);
+    await press(t, find.byTooltip('Настройки'));
+    await t.scrollUntilVisible(
+      find.text('Стереть все данные'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pumpAndSettle();
+    await press(t, find.byKey(const ValueKey('wipe-data')));
+    await shot(t, '17-wipe');
+  }, skip: !shots);
+
+  testWidgets('18 Вход по отпечатку', (t) async {
+    v.put('_lock', lockRow);
+    pref(biometricKey, true);
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      biometricChannel,
+      (call) async => call.method == 'available' ? true : 'cancelled',
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        biometricChannel,
+        null,
+      ),
+    );
+    await start(t);
+    await shot(t, '18-lock');
   }, skip: !shots);
 }

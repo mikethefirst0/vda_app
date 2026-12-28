@@ -25,12 +25,43 @@ void main() {
       '10-groups',
       '11-timer',
       '12-tree',
+      '13-host',
+      '14-meetings',
+      '15-step',
+      '16-evening',
+      '17-wipe',
+      '18-lock',
     ]) {
       expect(images, contains('docs/screenshots/$name.png'));
     }
     expect(readme, contains('## По-английски'));
+    for (final name in [
+      'en-34-host',
+      'en-35-meetings',
+      'en-36-step',
+      'en-37-evening',
+      'en-38-wipe',
+      'en-39-lock',
+    ]) {
+      expect(images, contains('docs/screenshots/$name.png'));
+    }
     final english = images.where((p) => p.contains('/en-')).toList();
-    expect(english.length, greaterThanOrEqualTo(3));
+    expect(english.length, greaterThanOrEqualTo(12));
+  });
+
+  test('README: возможности 3.0.1 описаны', () {
+    for (final phrase in [
+      '«Провести собрание»',
+      '«Мои собрания»',
+      'Шаг дня',
+      'Итог дня',
+      'в фоне',
+      'вход по отпечатку пальца',
+      '«Стереть все данные»',
+      'время последней копии',
+    ]) {
+      expect(readme, contains(phrase), reason: phrase);
+    }
   });
 
   test('README: обязательные пользовательские сведения на месте', () {
