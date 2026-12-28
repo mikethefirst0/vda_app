@@ -52,7 +52,14 @@ git tag -a "v$Version" (git rev-parse origin/main) -m "Моя опора $Versio
 Run "git push origin v$Version"
 Start-Sleep 20
 $run = gh run list -w release -L 1 --json databaseId -q '.[0].databaseId'
-Run "gh run watch $run --exit-status --interval 60"
+& gh run watch $run --exit-status --interval 60
+if ($LASTEXITCODE) {
+  # macOS runners sometimes get cancelled in the queue: retry failed/cancelled jobs once.
+  Write-Host 'release run failed, rerunning failed/cancelled jobs once'
+  Run "gh run rerun $run --failed"
+  Start-Sleep 10
+  Run "gh run watch $run --exit-status --interval 60"
+}
 
 Step 'install on connected Android devices'
 $dir = Join-Path $env:TEMP "vda-release-$Version"
@@ -60,5 +67,5 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 Run "gh release download v$Version -p *android-arm64-v8a.apk -D `"$dir`" --clobber"
 $apk = Get-ChildItem $dir -Filter *.apk | Select-Object -First 1
 $devices = adb devices | Select-String '\tdevice$' | ForEach-Object { ($_ -split '\t')[0] }
-foreach ($d in $devices) { Write-Host "installing on $d"; adb -s $d install -r $apk.FullName }
+foreach ($d in $devices) { Write-Host "installing on $d"; adb -s $d install -r $apk.FullName; if ($LASTEXITCODE) { Write-Warning "install failed on $d (signature mismatch? uninstall the old build manually)" } }
 Step "done: v$Version"
