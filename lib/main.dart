@@ -887,7 +887,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         unlock();
       }
     } else if (outcome == BiometricOutcome.error && announce) {
-      say('Не удалось подтвердить. Введите пароль.');
+      say(L.biometricFailedPassword);
     }
   }
 
@@ -917,7 +917,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       }
       unlock();
     } else if (p != null) {
-      say('Неверный пароль');
+      say(L.wrongPassword);
     }
   }
 
@@ -1096,9 +1096,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                       onPressed: bioBusy ? null : () => runBiometric(),
                       icon: const Icon(Icons.fingerprint),
                       label: Text(
-                        bioBusy
-                            ? 'Подтвердите отпечаток…'
-                            : 'Открыть по отпечатку',
+                        bioBusy ? L.biometricConfirming : L.biometricOpen,
                       ),
                     ),
                   ],

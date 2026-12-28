@@ -135,7 +135,7 @@ class StepTodayCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Шаг дня',
+                    L.stepDayTitle,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: scheme.primary,
@@ -145,7 +145,7 @@ class StepTodayCard extends StatelessWidget {
                 if (f.total > 0)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: Text('${f.done} из ${f.total}'),
+                    child: Text(L.stepDayProgress(f.done, f.total)),
                   ),
               ],
             ),
@@ -195,7 +195,7 @@ class StepTodayCard extends StatelessWidget {
                   const SizedBox(height: 12),
                   if (f.finished)
                     Text(
-                      'Все вопросы шага отвечены',
+                      L.stepDayAllAnswered,
                       style: TextStyle(
                         fontSize: typeSize,
                         height: leading,
@@ -204,9 +204,9 @@ class StepTodayCard extends StatelessWidget {
                     )
                   else ...[
                     if (f.reflection)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 4),
-                        child: Text('Для размышления'),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(L.stepDayForReflection),
                       ),
                     Text(
                       f.text,
@@ -235,10 +235,10 @@ class StepTodayCard extends StatelessWidget {
                     },
                     child: Text(
                       f.finished
-                          ? 'Открыть шаг'
+                          ? L.stepDayOpenStep
                           : f.reflection
-                          ? 'Записать размышление'
-                          : 'Ответить',
+                          ? L.stepDayWriteReflection
+                          : L.stepDayAnswer,
                       textAlign: TextAlign.center,
                     ),
                   ),

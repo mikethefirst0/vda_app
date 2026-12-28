@@ -8602,6 +8602,384 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Удалить собрание'**
   String get meetingDelete;
+
+  /// No description provided for @eveningTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог дня'**
+  String get eveningTitle;
+
+  /// No description provided for @eveningWhenHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда показывать'**
+  String get eveningWhenHead;
+
+  /// No description provided for @eveningShowOnHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать на главной'**
+  String get eveningShowOnHome;
+
+  /// No description provided for @eveningShowOnHomeYes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка появляется на главной после выбранного часа, пока вы её не скроете. Днём её не видно.'**
+  String get eveningShowOnHomeYes;
+
+  /// No description provided for @eveningShowOnHomeNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас карточка на главной выключена. Включите переключатель выше — и она будет появляться после выбранного часа.'**
+  String get eveningShowOnHomeNo;
+
+  /// No description provided for @eveningNowAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас: после {time}. Настройка действует только на этом устройстве.'**
+  String eveningNowAfter(String time);
+
+  /// No description provided for @eveningPastSummaries.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прошлые итоги'**
+  String get eveningPastSummaries;
+
+  /// No description provided for @eveningSetReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настроить напоминание'**
+  String get eveningSetReminder;
+
+  /// No description provided for @eveningWhenOnHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда показывать на главной'**
+  String get eveningWhenOnHome;
+
+  /// No description provided for @eveningPastEmptyHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока пусто'**
+  String get eveningPastEmptyHead;
+
+  /// No description provided for @eveningPastEmptyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся итоги прошлых дней, когда в них будут записи.'**
+  String get eveningPastEmptyBody;
+
+  /// No description provided for @eveningPastIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги собираются из ваших записей за день. Их можно перечитать в любой момент.'**
+  String get eveningPastIntro;
+
+  /// No description provided for @eveningEmptyToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня без записей — это тоже нормально.'**
+  String get eveningEmptyToday;
+
+  /// No description provided for @eveningMarked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы отметили: {feelings}'**
+  String eveningMarked(String feelings);
+
+  /// No description provided for @eveningFoundTimeToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы сегодня нашли время для себя.'**
+  String get eveningFoundTimeToday;
+
+  /// No description provided for @eveningFoundTimePast.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этот день вы нашли время для себя.'**
+  String get eveningFoundTimePast;
+
+  /// No description provided for @eveningTags.
+  ///
+  /// In ru, this message translates to:
+  /// **'Метки: {topics}'**
+  String eveningTags(String topics);
+
+  /// No description provided for @eveningQuote.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{quote}»'**
+  String eveningQuote(String quote);
+
+  /// No description provided for @eveningWhatHelped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сегодня помогло?'**
+  String get eveningWhatHelped;
+
+  /// No description provided for @eveningHide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть до завтра'**
+  String get eveningHide;
+
+  /// No description provided for @homeBlockEvening.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог дня'**
+  String get homeBlockEvening;
+
+  /// No description provided for @homeBlockEveningSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'После {time} • изменить время'**
+  String homeBlockEveningSub(String time);
+
+  /// No description provided for @homeBlockStepSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий вопрос шага и ответ в одно касание'**
+  String get homeBlockStepSub;
+
+  /// No description provided for @stepDayTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг дня'**
+  String get stepDayTitle;
+
+  /// No description provided for @stepDayProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{done} из {total}'**
+  String stepDayProgress(int done, int total);
+
+  /// No description provided for @stepDayAllAnswered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все вопросы шага отвечены'**
+  String get stepDayAllAnswered;
+
+  /// No description provided for @stepDayForReflection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для размышления'**
+  String get stepDayForReflection;
+
+  /// No description provided for @stepDayOpenStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть шаг'**
+  String get stepDayOpenStep;
+
+  /// No description provided for @stepDayWriteReflection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записать размышление'**
+  String get stepDayWriteReflection;
+
+  /// No description provided for @stepDayAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответить'**
+  String get stepDayAnswer;
+
+  /// No description provided for @wipeConfirmWord.
+  ///
+  /// In ru, this message translates to:
+  /// **'СТЕРЕТЬ'**
+  String get wipeConfirmWord;
+
+  /// No description provided for @wipeTitleQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стереть все данные?'**
+  String get wipeTitleQuestion;
+
+  /// No description provided for @wipeIntroBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этом устройстве будут удалены все записи, книги, история, пароль, напоминания и настройки.\n\nСохранённые вами файлы резервных копий останутся. Восстановить данные после стирания нельзя.'**
+  String get wipeIntroBody;
+
+  /// No description provided for @wipeContinue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get wipeContinue;
+
+  /// No description provided for @wipeConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите стирание'**
+  String get wipeConfirmTitle;
+
+  /// No description provided for @wipeConfirmBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите слово {word}, чтобы подтвердить. Это действие нельзя отменить.'**
+  String wipeConfirmBody(String word);
+
+  /// No description provided for @wipeConfirmButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стереть навсегда'**
+  String get wipeConfirmButton;
+
+  /// No description provided for @wipeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стереть все данные'**
+  String get wipeTitle;
+
+  /// No description provided for @wipeBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стираю данные…'**
+  String get wipeBusy;
+
+  /// No description provided for @wipeTileSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить записи, книги, пароль и настройки на этом устройстве'**
+  String get wipeTileSub;
+
+  /// No description provided for @wipeFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось стереть данные. Записи не изменены.'**
+  String get wipeFailed;
+
+  /// No description provided for @wipeDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все данные на этом устройстве стёрты'**
+  String get wipeDone;
+
+  /// No description provided for @retryAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get retryAction;
+
+  /// No description provided for @biometricOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход по отпечатку включён'**
+  String get biometricOn;
+
+  /// No description provided for @biometricOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход по отпечатку не включён'**
+  String get biometricOff;
+
+  /// No description provided for @biometricNotConfirmed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отпечаток не подтверждён. Вход по паролю работает как раньше.'**
+  String get biometricNotConfirmed;
+
+  /// No description provided for @biometricTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход по отпечатку'**
+  String get biometricTitle;
+
+  /// No description provided for @biometricSubReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрый вход на этом устройстве. Пароль остаётся запасным входом.'**
+  String get biometricSubReady;
+
+  /// No description provided for @biometricSubUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отпечаток сейчас недоступен. Вход по паролю работает как раньше.'**
+  String get biometricSubUnavailable;
+
+  /// No description provided for @biometricConfirming.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите отпечаток…'**
+  String get biometricConfirming;
+
+  /// No description provided for @biometricOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть по отпечатку'**
+  String get biometricOpen;
+
+  /// No description provided for @biometricFailedPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подтвердить. Введите пароль.'**
+  String get biometricFailedPassword;
+
+  /// No description provided for @backupToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'сегодня'**
+  String get backupToday;
+
+  /// No description provided for @backupYesterday.
+  ///
+  /// In ru, this message translates to:
+  /// **'вчера'**
+  String get backupYesterday;
+
+  /// No description provided for @backupStatusNever.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия ещё не создавалась'**
+  String get backupStatusNever;
+
+  /// No description provided for @backupStatusLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя копия: {date}'**
+  String backupStatusLast(String date);
+
+  /// No description provided for @backupSaving.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраняю копию…'**
+  String get backupSaving;
+
+  /// No description provided for @eveningTileOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'На главной после {time}'**
+  String eveningTileOn(String time);
+
+  /// No description provided for @eveningTileOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'На главной выключен'**
+  String get eveningTileOff;
+
+  /// No description provided for @preBusyPreparing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготавливаю текст…'**
+  String get preBusyPreparing;
+
+  /// No description provided for @preBusyReadingDoc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Читаю документ…'**
+  String get preBusyReadingDoc;
+
+  /// No description provided for @preBusyReadingClipboard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Читаю буфер обмена…'**
+  String get preBusyReadingClipboard;
+
+  /// No description provided for @preBusyPreparingText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готовлю текст…'**
+  String get preBusyPreparingText;
 }
 
 class _AppLocalizationsDelegate

@@ -65,6 +65,7 @@ String homeBlockLabel(String id) => switch (id) {
   'week' => L.homeBlockWeek,
   'parts' => L.homeBlockParts,
   'tree' => L.homeBlockTree,
+  'evening' => L.homeBlockEvening,
   _ => homeBlocks[id] ?? id,
 };
 

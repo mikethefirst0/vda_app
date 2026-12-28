@@ -4667,4 +4667,221 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get meetingDelete => 'Удалить собрание';
+
+  @override
+  String get eveningTitle => 'Итог дня';
+
+  @override
+  String get eveningWhenHead => 'Когда показывать';
+
+  @override
+  String get eveningShowOnHome => 'Показывать на главной';
+
+  @override
+  String get eveningShowOnHomeYes =>
+      'Карточка появляется на главной после выбранного часа, пока вы её не скроете. Днём её не видно.';
+
+  @override
+  String get eveningShowOnHomeNo =>
+      'Сейчас карточка на главной выключена. Включите переключатель выше — и она будет появляться после выбранного часа.';
+
+  @override
+  String eveningNowAfter(String time) {
+    return 'Сейчас: после $time. Настройка действует только на этом устройстве.';
+  }
+
+  @override
+  String get eveningPastSummaries => 'Прошлые итоги';
+
+  @override
+  String get eveningSetReminder => 'Настроить напоминание';
+
+  @override
+  String get eveningWhenOnHome => 'Когда показывать на главной';
+
+  @override
+  String get eveningPastEmptyHead => 'Пока пусто';
+
+  @override
+  String get eveningPastEmptyBody =>
+      'Здесь появятся итоги прошлых дней, когда в них будут записи.';
+
+  @override
+  String get eveningPastIntro =>
+      'Итоги собираются из ваших записей за день. Их можно перечитать в любой момент.';
+
+  @override
+  String get eveningEmptyToday => 'Сегодня без записей — это тоже нормально.';
+
+  @override
+  String eveningMarked(String feelings) {
+    return 'Вы отметили: $feelings';
+  }
+
+  @override
+  String get eveningFoundTimeToday => 'Вы сегодня нашли время для себя.';
+
+  @override
+  String get eveningFoundTimePast => 'В этот день вы нашли время для себя.';
+
+  @override
+  String eveningTags(String topics) {
+    return 'Метки: $topics';
+  }
+
+  @override
+  String eveningQuote(String quote) {
+    return '«$quote»';
+  }
+
+  @override
+  String get eveningWhatHelped => 'Что сегодня помогло?';
+
+  @override
+  String get eveningHide => 'Скрыть до завтра';
+
+  @override
+  String get homeBlockEvening => 'Итог дня';
+
+  @override
+  String homeBlockEveningSub(String time) {
+    return 'После $time • изменить время';
+  }
+
+  @override
+  String get homeBlockStepSub => 'Следующий вопрос шага и ответ в одно касание';
+
+  @override
+  String get stepDayTitle => 'Шаг дня';
+
+  @override
+  String stepDayProgress(int done, int total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get stepDayAllAnswered => 'Все вопросы шага отвечены';
+
+  @override
+  String get stepDayForReflection => 'Для размышления';
+
+  @override
+  String get stepDayOpenStep => 'Открыть шаг';
+
+  @override
+  String get stepDayWriteReflection => 'Записать размышление';
+
+  @override
+  String get stepDayAnswer => 'Ответить';
+
+  @override
+  String get wipeConfirmWord => 'СТЕРЕТЬ';
+
+  @override
+  String get wipeTitleQuestion => 'Стереть все данные?';
+
+  @override
+  String get wipeIntroBody =>
+      'На этом устройстве будут удалены все записи, книги, история, пароль, напоминания и настройки.\n\nСохранённые вами файлы резервных копий останутся. Восстановить данные после стирания нельзя.';
+
+  @override
+  String get wipeContinue => 'Продолжить';
+
+  @override
+  String get wipeConfirmTitle => 'Подтвердите стирание';
+
+  @override
+  String wipeConfirmBody(String word) {
+    return 'Напишите слово $word, чтобы подтвердить. Это действие нельзя отменить.';
+  }
+
+  @override
+  String get wipeConfirmButton => 'Стереть навсегда';
+
+  @override
+  String get wipeTitle => 'Стереть все данные';
+
+  @override
+  String get wipeBusy => 'Стираю данные…';
+
+  @override
+  String get wipeTileSub =>
+      'Удалить записи, книги, пароль и настройки на этом устройстве';
+
+  @override
+  String get wipeFailed => 'Не удалось стереть данные. Записи не изменены.';
+
+  @override
+  String get wipeDone => 'Все данные на этом устройстве стёрты';
+
+  @override
+  String get retryAction => 'Повторить';
+
+  @override
+  String get biometricOn => 'Вход по отпечатку включён';
+
+  @override
+  String get biometricOff => 'Вход по отпечатку не включён';
+
+  @override
+  String get biometricNotConfirmed =>
+      'Отпечаток не подтверждён. Вход по паролю работает как раньше.';
+
+  @override
+  String get biometricTitle => 'Вход по отпечатку';
+
+  @override
+  String get biometricSubReady =>
+      'Быстрый вход на этом устройстве. Пароль остаётся запасным входом.';
+
+  @override
+  String get biometricSubUnavailable =>
+      'Отпечаток сейчас недоступен. Вход по паролю работает как раньше.';
+
+  @override
+  String get biometricConfirming => 'Подтвердите отпечаток…';
+
+  @override
+  String get biometricOpen => 'Открыть по отпечатку';
+
+  @override
+  String get biometricFailedPassword =>
+      'Не удалось подтвердить. Введите пароль.';
+
+  @override
+  String get backupToday => 'сегодня';
+
+  @override
+  String get backupYesterday => 'вчера';
+
+  @override
+  String get backupStatusNever => 'Копия ещё не создавалась';
+
+  @override
+  String backupStatusLast(String date) {
+    return 'Последняя копия: $date';
+  }
+
+  @override
+  String get backupSaving => 'Сохраняю копию…';
+
+  @override
+  String eveningTileOn(String time) {
+    return 'На главной после $time';
+  }
+
+  @override
+  String get eveningTileOff => 'На главной выключен';
+
+  @override
+  String get preBusyPreparing => 'Подготавливаю текст…';
+
+  @override
+  String get preBusyReadingDoc => 'Читаю документ…';
+
+  @override
+  String get preBusyReadingClipboard => 'Читаю буфер обмена…';
+
+  @override
+  String get preBusyPreparingText => 'Готовлю текст…';
 }

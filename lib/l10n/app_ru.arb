@@ -2236,5 +2236,134 @@
   "meetingRemindAndroidOnly": "Напоминание об этом собрании настроено на Android; на этом устройстве оно не сработает.",
   "meetingSaving": "Сохраняю…",
   "meetingSave": "Сохранить собрание",
-  "meetingDelete": "Удалить собрание"
+  "meetingDelete": "Удалить собрание",
+  "eveningTitle": "Итог дня",
+  "eveningWhenHead": "Когда показывать",
+  "eveningShowOnHome": "Показывать на главной",
+  "eveningShowOnHomeYes": "Карточка появляется на главной после выбранного часа, пока вы её не скроете. Днём её не видно.",
+  "eveningShowOnHomeNo": "Сейчас карточка на главной выключена. Включите переключатель выше — и она будет появляться после выбранного часа.",
+  "eveningNowAfter": "Сейчас: после {time}. Настройка действует только на этом устройстве.",
+  "@eveningNowAfter": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningPastSummaries": "Прошлые итоги",
+  "eveningSetReminder": "Настроить напоминание",
+  "eveningWhenOnHome": "Когда показывать на главной",
+  "eveningPastEmptyHead": "Пока пусто",
+  "eveningPastEmptyBody": "Здесь появятся итоги прошлых дней, когда в них будут записи.",
+  "eveningPastIntro": "Итоги собираются из ваших записей за день. Их можно перечитать в любой момент.",
+  "eveningEmptyToday": "Сегодня без записей — это тоже нормально.",
+  "eveningMarked": "Вы отметили: {feelings}",
+  "@eveningMarked": {
+    "placeholders": {
+      "feelings": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningFoundTimeToday": "Вы сегодня нашли время для себя.",
+  "eveningFoundTimePast": "В этот день вы нашли время для себя.",
+  "eveningTags": "Метки: {topics}",
+  "@eveningTags": {
+    "placeholders": {
+      "topics": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningQuote": "«{quote}»",
+  "@eveningQuote": {
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningWhatHelped": "Что сегодня помогло?",
+  "eveningHide": "Скрыть до завтра",
+  "homeBlockEvening": "Итог дня",
+  "homeBlockEveningSub": "После {time} • изменить время",
+  "@homeBlockEveningSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBlockStepSub": "Следующий вопрос шага и ответ в одно касание",
+  "stepDayTitle": "Шаг дня",
+  "stepDayProgress": "{done} из {total}",
+  "@stepDayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepDayAllAnswered": "Все вопросы шага отвечены",
+  "stepDayForReflection": "Для размышления",
+  "stepDayOpenStep": "Открыть шаг",
+  "stepDayWriteReflection": "Записать размышление",
+  "stepDayAnswer": "Ответить",
+  "wipeConfirmWord": "СТЕРЕТЬ",
+  "wipeTitleQuestion": "Стереть все данные?",
+  "wipeIntroBody": "На этом устройстве будут удалены все записи, книги, история, пароль, напоминания и настройки.\n\nСохранённые вами файлы резервных копий останутся. Восстановить данные после стирания нельзя.",
+  "wipeContinue": "Продолжить",
+  "wipeConfirmTitle": "Подтвердите стирание",
+  "wipeConfirmBody": "Напишите слово {word}, чтобы подтвердить. Это действие нельзя отменить.",
+  "@wipeConfirmBody": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "wipeConfirmButton": "Стереть навсегда",
+  "wipeTitle": "Стереть все данные",
+  "wipeBusy": "Стираю данные…",
+  "wipeTileSub": "Удалить записи, книги, пароль и настройки на этом устройстве",
+  "wipeFailed": "Не удалось стереть данные. Записи не изменены.",
+  "wipeDone": "Все данные на этом устройстве стёрты",
+  "retryAction": "Повторить",
+  "biometricOn": "Вход по отпечатку включён",
+  "biometricOff": "Вход по отпечатку не включён",
+  "biometricNotConfirmed": "Отпечаток не подтверждён. Вход по паролю работает как раньше.",
+  "biometricTitle": "Вход по отпечатку",
+  "biometricSubReady": "Быстрый вход на этом устройстве. Пароль остаётся запасным входом.",
+  "biometricSubUnavailable": "Отпечаток сейчас недоступен. Вход по паролю работает как раньше.",
+  "biometricConfirming": "Подтвердите отпечаток…",
+  "biometricOpen": "Открыть по отпечатку",
+  "biometricFailedPassword": "Не удалось подтвердить. Введите пароль.",
+  "backupToday": "сегодня",
+  "backupYesterday": "вчера",
+  "backupStatusNever": "Копия ещё не создавалась",
+  "backupStatusLast": "Последняя копия: {date}",
+  "@backupStatusLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSaving": "Сохраняю копию…",
+  "eveningTileOn": "На главной после {time}",
+  "@eveningTileOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningTileOff": "На главной выключен",
+  "preBusyPreparing": "Подготавливаю текст…",
+  "preBusyReadingDoc": "Читаю документ…",
+  "preBusyReadingClipboard": "Читаю буфер обмена…",
+  "preBusyPreparingText": "Готовлю текст…"
 }

@@ -91,10 +91,10 @@ void homeBuilder() => page(() => L.homeBuilderTitle, () {
                 title: Text(homeBlockLabel(id)),
                 subtitle: id == 'evening'
                     ? Text(
-                        'После ${eveningHourLabel(eveningHour())} • изменить время',
+                        L.homeBlockEveningSub(eveningHourLabel(eveningHour())),
                       )
                     : id == 'step'
-                    ? const Text('Следующий вопрос шага и ответ в одно касание')
+                    ? Text(L.homeBlockStepSub)
                     : null,
                 onTap: id == 'evening' ? eveningSettings : null,
                 trailing: ReorderableDragStartListener(

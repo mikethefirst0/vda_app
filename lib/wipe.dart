@@ -3,9 +3,13 @@ part of 'main.dart';
 /// The word a person types to confirm the irreversible local wipe.
 const wipeConfirmWord = 'СТЕРЕТЬ';
 
-/// Case-insensitive check that ignores surrounding whitespace.
-bool wipeConfirmMatches(String input) =>
-    input.trim().toUpperCase() == wipeConfirmWord;
+/// Case-insensitive check that ignores surrounding whitespace. Accepts both
+/// the canonical word and the word shown in the current UI language, so the
+/// English UI (`ERASE`) and the Russian one keep working.
+bool wipeConfirmMatches(String input) {
+  final typed = input.trim().toUpperCase();
+  return typed == wipeConfirmWord || typed == L.wipeConfirmWord.toUpperCase();
+}
 
 Future<bool> _confirmWipeIntro() async =>
     await showDialog<bool>(
@@ -14,17 +18,12 @@ Future<bool> _confirmWipeIntro() async =>
         final scheme = Theme.of(c).colorScheme;
         return AlertDialog(
           scrollable: true,
-          title: const Text('Стереть все данные?'),
-          content: const Text(
-            'На этом устройстве будут удалены все записи, книги, история, '
-            'пароль, напоминания и настройки.\n\n'
-            'Сохранённые вами файлы резервных копий останутся. '
-            'Восстановить данные после стирания нельзя.',
-          ),
+          title: Text(L.wipeTitleQuestion),
+          content: Text(L.wipeIntroBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
-              child: const Text('Отмена'),
+              child: Text(L.cancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -32,7 +31,7 @@ Future<bool> _confirmWipeIntro() async =>
                 foregroundColor: scheme.onError,
               ),
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Продолжить'),
+              child: Text(L.wipeContinue),
             ),
           ],
         );
@@ -51,28 +50,25 @@ Future<bool> _confirmWipeTyping() async =>
             final ok = wipeConfirmMatches(value);
             return AlertDialog(
               scrollable: true,
-              title: const Text('Подтвердите стирание'),
+              title: Text(L.wipeConfirmTitle),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Напишите слово СТЕРЕТЬ, чтобы подтвердить. '
-                    'Это действие нельзя отменить.',
-                  ),
+                  Text(L.wipeConfirmBody(L.wipeConfirmWord)),
                   const SizedBox(height: 12),
                   TextFormField(
                     key: const ValueKey('wipe-confirm-field'),
                     autofocus: true,
                     onChanged: (s) => set(() => value = s),
-                    decoration: const InputDecoration(labelText: 'СТЕРЕТЬ'),
+                    decoration: InputDecoration(labelText: L.wipeConfirmWord),
                   ),
                 ],
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(c, false),
-                  child: const Text('Отмена'),
+                  child: Text(L.cancel),
                 ),
                 FilledButton(
                   key: const ValueKey('wipe-confirm-button'),
@@ -81,7 +77,7 @@ Future<bool> _confirmWipeTyping() async =>
                     foregroundColor: scheme.onError,
                   ),
                   onPressed: ok ? () => Navigator.pop(c, true) : null,
-                  child: const Text('Стереть навсегда'),
+                  child: Text(L.wipeConfirmButton),
                 ),
               ],
             );
@@ -138,16 +134,14 @@ Widget _wipeTile(BuildContext context, bool wiping, VoidCallback startWipe) {
       key: const ValueKey('wipe-data'),
       enabled: !wiping,
       leading: Icon(Icons.delete_forever_outlined, color: error),
-      title: Text('Стереть все данные', style: TextStyle(color: error)),
+      title: Text(L.wipeTitle, style: TextStyle(color: error)),
       subtitle: wiping
           ? Semantics(
               key: const ValueKey('wipe-busy'),
               liveRegion: true,
-              child: const Text('Стираю данные…'),
+              child: Text(L.wipeBusy),
             )
-          : const Text(
-              'Удалить записи, книги, пароль и настройки на этом устройстве',
-            ),
+          : Text(L.wipeTileSub),
       trailing: wiping
           ? const SizedBox(
               width: 20,

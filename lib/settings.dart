@@ -27,10 +27,10 @@ String backupSavedLabel(DateTime at, [DateTime? now]) {
     current.day,
   ).difference(DateTime.utc(at.year, at.month, at.day)).inDays;
   final day = days == 0
-      ? 'сегодня'
+      ? L.backupToday
       : days == 1
-      ? 'вчера'
-      : '${dateLabel(at)}${at.year == current.year ? '' : ' ${at.year}'}';
+      ? L.backupYesterday
+      : '${dateText(at)}${at.year == current.year ? '' : ' ${at.year}'}';
   String two(int n) => n.toString().padLeft(2, '0');
   return '$day, ${two(at.hour)}:${two(at.minute)}';
 }
@@ -38,8 +38,8 @@ String backupSavedLabel(DateTime at, [DateTime? now]) {
 String backupStatusLabel([DateTime? now]) {
   final at = lastBackupAt(now);
   return at == null
-      ? 'Копия ещё не создавалась'
-      : 'Последняя копия: ${backupSavedLabel(at, now)}';
+      ? L.backupStatusNever
+      : L.backupStatusLast(backupSavedLabel(at, now));
 }
 
 void backupKeyPage(String code) => page(
@@ -131,7 +131,7 @@ Future<bool> createBackup({VoidCallback? onRetry}) async {
         ..showSnackBar(
           SnackBar(
             content: Text(L.backupNotSaved),
-            action: SnackBarAction(label: 'Повторить', onPressed: onRetry),
+            action: SnackBarAction(label: L.retryAction, onPressed: onRetry),
           ),
         );
     }
@@ -193,11 +193,9 @@ void settings({VoidCallback? onWiped}) {
               ?..hideCurrentSnackBar()
               ..showSnackBar(
                 SnackBar(
-                  content: const Text(
-                    'Не удалось стереть данные. Записи не изменены.',
-                  ),
+                  content: Text(L.wipeFailed),
                   action: SnackBarAction(
-                    label: 'Повторить',
+                    label: L.retryAction,
                     onPressed: startWipe,
                   ),
                 ),
@@ -205,7 +203,7 @@ void settings({VoidCallback? onWiped}) {
             return;
           }
           nav.currentState?.popUntil((r) => r.isFirst);
-          say('Все данные на этом устройстве стёрты');
+          say(L.wipeDone);
         }
 
         return list([
@@ -226,12 +224,12 @@ void settings({VoidCallback? onWiped}) {
             icon: Icons.notifications_none,
           ),
           tile(
-            'Итог дня',
+            L.eveningTitle,
             eveningSettings,
             icon: Icons.nights_stay_outlined,
             sub: eveningOnHome()
-                ? 'На главной после ${eveningHourLabel(eveningHour())}'
-                : 'На главной выключен',
+                ? L.eveningTileOn(eveningHourLabel(eveningHour()))
+                : L.eveningTileOff,
           ),
           tile(
             L.updateTitle,
@@ -304,7 +302,7 @@ void settings({VoidCallback? onWiped}) {
             saveBackup,
             enabled: !savingBackup,
             icon: savingBackup ? Icons.hourglass_top : Icons.chevron_right,
-            sub: savingBackup ? 'Сохраняю копию…' : backupStatusLabel(),
+            sub: savingBackup ? L.backupSaving : backupStatusLabel(),
           ),
           for (final code in [false, true])
             tile(

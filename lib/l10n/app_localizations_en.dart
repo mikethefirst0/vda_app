@@ -4669,4 +4669,222 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meetingDelete => 'Delete meeting';
+
+  @override
+  String get eveningTitle => 'Day summary';
+
+  @override
+  String get eveningWhenHead => 'When to show';
+
+  @override
+  String get eveningShowOnHome => 'Show on home';
+
+  @override
+  String get eveningShowOnHomeYes =>
+      'The card appears on home after the chosen hour until you hide it. It is not shown during the day.';
+
+  @override
+  String get eveningShowOnHomeNo =>
+      'The card is currently turned off on home. Turn on the switch above and it will appear after the chosen hour.';
+
+  @override
+  String eveningNowAfter(String time) {
+    return 'Now: after $time. This setting applies to this device only.';
+  }
+
+  @override
+  String get eveningPastSummaries => 'Past summaries';
+
+  @override
+  String get eveningSetReminder => 'Set a reminder';
+
+  @override
+  String get eveningWhenOnHome => 'When to show on home';
+
+  @override
+  String get eveningPastEmptyHead => 'Nothing here yet';
+
+  @override
+  String get eveningPastEmptyBody =>
+      'Summaries of past days will appear here once those days have entries.';
+
+  @override
+  String get eveningPastIntro =>
+      'Summaries are built from your entries for the day. You can reread them at any time.';
+
+  @override
+  String get eveningEmptyToday => 'No entries today — that\'s okay too.';
+
+  @override
+  String eveningMarked(String feelings) {
+    return 'You noted: $feelings';
+  }
+
+  @override
+  String get eveningFoundTimeToday => 'You made time for yourself today.';
+
+  @override
+  String get eveningFoundTimePast => 'You made time for yourself that day.';
+
+  @override
+  String eveningTags(String topics) {
+    return 'Tags: $topics';
+  }
+
+  @override
+  String eveningQuote(String quote) {
+    return '“$quote”';
+  }
+
+  @override
+  String get eveningWhatHelped => 'What helped today?';
+
+  @override
+  String get eveningHide => 'Hide until tomorrow';
+
+  @override
+  String get homeBlockEvening => 'Day summary';
+
+  @override
+  String homeBlockEveningSub(String time) {
+    return 'After $time • change time';
+  }
+
+  @override
+  String get homeBlockStepSub => 'The next step question with a one-tap answer';
+
+  @override
+  String get stepDayTitle => 'Step of the day';
+
+  @override
+  String stepDayProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get stepDayAllAnswered => 'All step questions are answered';
+
+  @override
+  String get stepDayForReflection => 'For reflection';
+
+  @override
+  String get stepDayOpenStep => 'Open step';
+
+  @override
+  String get stepDayWriteReflection => 'Write a reflection';
+
+  @override
+  String get stepDayAnswer => 'Answer';
+
+  @override
+  String get wipeConfirmWord => 'ERASE';
+
+  @override
+  String get wipeTitleQuestion => 'Erase all data?';
+
+  @override
+  String get wipeIntroBody =>
+      'This device will lose all entries, books, history, password, reminders and settings.\n\nBackup files you saved yourself will remain. Data cannot be restored after erasing.';
+
+  @override
+  String get wipeContinue => 'Continue';
+
+  @override
+  String get wipeConfirmTitle => 'Confirm erasing';
+
+  @override
+  String wipeConfirmBody(String word) {
+    return 'Type $word to confirm. This action cannot be undone.';
+  }
+
+  @override
+  String get wipeConfirmButton => 'Erase forever';
+
+  @override
+  String get wipeTitle => 'Erase all data';
+
+  @override
+  String get wipeBusy => 'Erasing data…';
+
+  @override
+  String get wipeTileSub =>
+      'Delete entries, books, password and settings on this device';
+
+  @override
+  String get wipeFailed =>
+      'Could not erase the data. Your entries are unchanged.';
+
+  @override
+  String get wipeDone => 'All data on this device has been erased';
+
+  @override
+  String get retryAction => 'Try again';
+
+  @override
+  String get biometricOn => 'Fingerprint unlock is on';
+
+  @override
+  String get biometricOff => 'Fingerprint unlock was not turned on';
+
+  @override
+  String get biometricNotConfirmed =>
+      'Fingerprint not confirmed. Password unlock works as before.';
+
+  @override
+  String get biometricTitle => 'Fingerprint unlock';
+
+  @override
+  String get biometricSubReady =>
+      'Quick unlock on this device. Your password still works as a fallback.';
+
+  @override
+  String get biometricSubUnavailable =>
+      'Fingerprint is unavailable right now. Password unlock works as before.';
+
+  @override
+  String get biometricConfirming => 'Confirm your fingerprint…';
+
+  @override
+  String get biometricOpen => 'Unlock with fingerprint';
+
+  @override
+  String get biometricFailedPassword =>
+      'Could not confirm. Enter your password.';
+
+  @override
+  String get backupToday => 'today';
+
+  @override
+  String get backupYesterday => 'yesterday';
+
+  @override
+  String get backupStatusNever => 'No backup has been saved yet';
+
+  @override
+  String backupStatusLast(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String get backupSaving => 'Saving a backup…';
+
+  @override
+  String eveningTileOn(String time) {
+    return 'On home after $time';
+  }
+
+  @override
+  String get eveningTileOff => 'Turned off on home';
+
+  @override
+  String get preBusyPreparing => 'Preparing the text…';
+
+  @override
+  String get preBusyReadingDoc => 'Reading the document…';
+
+  @override
+  String get preBusyReadingClipboard => 'Reading the clipboard…';
+
+  @override
+  String get preBusyPreparingText => 'Getting the text ready…';
 }
