@@ -1957,3 +1957,23 @@ service таймера, парсинг DOCX/ODT вне UI-изолята) либ
 - UI: Settings > ������������ (check now, auto-check toggle `_upd_auto` default on, once per 24h on start/resume), Today card `UpdateCard` with ������������ (`_upd_skip`). Non-Android opens the release page.
 - Caveat: Android updates only over a build signed with the same key and lower versionCode. Debug builds on devices (versionCode 2013�2015, debug key) cannot be updated from release APKs (versionCode = pubspec build number 12, release key) > user sees `updateConflict`. Next releases must raise the pubspec build number above installed ones.
 - Verified: analyze clean, flutter test 257 passed / 25 skipped (+7 in test/updater_test.dart), Kotlin unit tests green, debug APK builds. Not tested on device end to end (needs a newer release).
+
+## Autopilot session 2 (2026-12-28)
+This section overrides every older Autopilot section above.
+- Branch `auto/session-2` in worktree `C:\src\vda_auto`, based on `origin/main` after release v3.0.1 (merge of PR #12). The only extra commit at start is the cherry-picked `fix(daily): hide the t.me refresh prompt when the reading is already saved`.
+- Goal: up to 10 features in 8 hours, fully autonomous. The user gives no hints or approvals: when something is ambiguous, pick the smallest safe option and record the decision and the rejected alternative in this section.
+- Model: only `pplx_asi_deepseek_v4_1_flash_1214`.
+- Git: local commits only (Conventional Commits). Never push, merge, tag, release, open or edit PRs/issues, never run gh write commands, never use `--no-verify`. Do not kill processes you did not start.
+- Version stays `3.0.1+2019` in `pubspec.yaml` and `appVersion`; do not bump it.
+- Each feature: plan here (goal, non-goals, files, acceptance criteria), implement following `skills/ui-ux-excellence/SKILL.md`, tests, then `flutter analyze`, `flutter test`, `flutter build apk --debug --target-platform android-arm64` (Android arm64 only, no other platforms), commit, log result and progress N/10 here. If build or tests are red, fix that first.
+- New user-visible strings go to `lib/l10n/app_ru.arb` and `lib/l10n/app_en.arb` (run `flutter gen-l10n`), not as Russian literals. Tests run in the Russian locale: use `find.byType(BackButton)` instead of `pageBack()`, «ОК» in the time picker.
+- Hard rules from the project stay: no books in the APK, local-only storage, no cloud, never commit `tool/`, `android/key.properties`, keystores or APKs, no adb.
+
+### Candidate pool (choose by user value and low risk; you may add your own)
+1. Localize the features added in 3.0.1 that still use Russian literals: host mode, «Мои собрания», «Итог дня» (evening card, settings, past summaries), «Шаг дня» card, wipe data, fingerprint unlock, backup save progress, preamble import progress.
+2. English «Groups» resources: show «Run a meeting» (host mode) and «My meetings» in `englishResources`, like `russianResources`.
+3. Audit pass over the 3.0.1 merge (`lib/settings.dart`, `lib/home_blocks.dart`, `lib/reminders.dart`, `lib/preambles.dart`): dead code such as the unused `stepSummary` in `lib/quotes.dart`, duplicate backup date keys (`_backup_at` via `recordBackup` and `backupSavedKey` via `markBackupSaved`) — unify with a migration, keep tests green.
+4. README and screenshots for the 3.0.1 features (Russian and English sections).
+
+### Queue and log
+- (empty — the first plan step picks from the pool)
