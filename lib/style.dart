@@ -24,8 +24,7 @@ List<String> enabledFeeds() => feedOrder()
 double get typeSize => (v.get('_size') ?? 19).toDouble();
 double get leading => (v.get('_leading') ?? 1.38).toDouble();
 bool get motion => v.get('_motion') != false;
-Duration get transition =>
-    Motion.of(const Duration(milliseconds: 280));
+Duration get transition => Motion.of(const Duration(milliseconds: 280));
 String? get familyName => switch (v.get('_font')) {
   'Книжный' =>
     Platform.isWindows
@@ -59,6 +58,22 @@ ThemeData appTheme(Brightness brightness) {
       fillColor: scheme.surfaceContainerLow,
       border: const OutlineInputBorder(borderRadius: Radii.chipR),
     ),
+    pageTransitionsTheme: motion
+        ? const PageTransitionsTheme(
+            builders: {
+              TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+              TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+              TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+              TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+              TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+            },
+          )
+        : PageTransitionsTheme(
+            builders: {
+              for (final p in TargetPlatform.values)
+                p: const _InstantTransitions(),
+            },
+          ),
     cardTheme: CardThemeData(
       elevation: 0,
       color: scheme.surfaceContainerLow,
@@ -531,3 +546,16 @@ Widget dayCard(DateTime d) => Builder(
     );
   },
 );
+
+/// Used when the in-app motion switch is off: screens swap without animation.
+class _InstantTransitions extends PageTransitionsBuilder {
+  const _InstantTransitions();
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
+}
