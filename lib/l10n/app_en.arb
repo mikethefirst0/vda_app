@@ -138,6 +138,8 @@
   "appearancePaperSub": "In light mode",
   "appearanceMotionTitle": "Smooth transitions",
   "appearanceMotionSub": "Cards, themes and the tree",
+  "appearanceHapticsTitle": "Haptic feedback",
+  "appearanceHapticsSub": "Gentle vibration on taps and completed steps",
   "appearanceSwipeHead": "Swipe in a book",
   "swipeScreen": "Screen",
   "swipeSection": "Section",

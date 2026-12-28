@@ -93,7 +93,10 @@ Widget options(String key, List<String> labels, {List<String>? shown}) => Wrap(
       ChoiceChip(
         label: Text(shown?[i] ?? l),
         selected: (v.get(key) ?? labels.first) == l,
-        onSelected: (_) => pref(key, l),
+        onSelected: (_) {
+          Haptic.select();
+          pref(key, l);
+        },
       ),
   ],
 );
@@ -150,6 +153,15 @@ void appearance() => page(
       subtitle: Text(L.appearanceMotionSub),
       value: motion,
       onChanged: (x) => pref('_motion', x),
+    ),
+    SwitchListTile(
+      title: Text(L.appearanceHapticsTitle),
+      subtitle: Text(L.appearanceHapticsSub),
+      value: Haptic.enabled,
+      onChanged: (x) {
+        pref('_haptics', x);
+        if (x) Haptic.select();
+      },
     ),
     head(L.appearanceSwipeHead),
     options(

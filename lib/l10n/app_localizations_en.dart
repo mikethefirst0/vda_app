@@ -458,6 +458,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceMotionSub => 'Cards, themes and the tree';
 
   @override
+  String get appearanceHapticsTitle => 'Haptic feedback';
+
+  @override
+  String get appearanceHapticsSub =>
+      'Gentle vibration on taps and completed steps';
+
+  @override
   String get appearanceSwipeHead => 'Swipe in a book';
 
   @override

@@ -456,6 +456,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appearanceMotionSub => 'Карточки, темы и дерево';
 
   @override
+  String get appearanceHapticsTitle => 'Тактильный отклик';
+
+  @override
+  String get appearanceHapticsSub =>
+      'Лёгкая вибрация на касания и завершённые шаги';
+
+  @override
   String get appearanceSwipeHead => 'Свайп в книге';
 
   @override

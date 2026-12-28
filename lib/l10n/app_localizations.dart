@@ -923,6 +923,18 @@ abstract class AppLocalizations {
   /// **'Карточки, темы и дерево'**
   String get appearanceMotionSub;
 
+  /// No description provided for @appearanceHapticsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тактильный отклик'**
+  String get appearanceHapticsTitle;
+
+  /// No description provided for @appearanceHapticsSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лёгкая вибрация на касания и завершённые шаги'**
+  String get appearanceHapticsSub;
+
   /// No description provided for @appearanceSwipeHead.
   ///
   /// In ru, this message translates to:

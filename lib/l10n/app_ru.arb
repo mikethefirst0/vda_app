@@ -152,6 +152,8 @@
   "appearancePaperSub": "В светлом режиме",
   "appearanceMotionTitle": "Плавные переходы",
   "appearanceMotionSub": "Карточки, темы и дерево",
+  "appearanceHapticsTitle": "Тактильный отклик",
+  "appearanceHapticsSub": "Лёгкая вибрация на касания и завершённые шаги",
   "appearanceSwipeHead": "Свайп в книге",
   "swipeScreen": "Экран",
   "swipeSection": "Раздел",
