@@ -341,9 +341,12 @@ String stamp(int n) =>
     DateTime.fromMicrosecondsSinceEpoch(n).toString().substring(0, 16);
 Widget head(String s) => Padding(
   padding: const EdgeInsets.fromLTRB(6, 10, 4, 5),
-  child: Text(
-    s,
-    style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
+  child: Semantics(
+    header: true,
+    child: Text(
+      s,
+      style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
+    ),
   ),
 );
 Widget tile(
