@@ -370,7 +370,9 @@ Widget list(List<Widget> items) => Align(
     constraints: const BoxConstraints(maxWidth: 840),
     child: ListView(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 70),
-      children: items,
+      children: [
+        for (final (i, w) in items.indexed) Entrance(index: i, child: w),
+      ],
     ),
   ),
 );

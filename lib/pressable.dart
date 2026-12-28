@@ -95,3 +95,108 @@ class _ProgressPulseState extends State<ProgressPulse> {
     ),
   );
 }
+
+/// Fades and slides list items in, staggered; only the first 8 items animate
+/// and only on first build, so long lists stay instant.
+class Entrance extends StatefulWidget {
+  const Entrance({super.key, required this.index, required this.child});
+  final int index;
+  final Widget child;
+
+  @override
+  State<Entrance> createState() => _EntranceState();
+}
+
+class _EntranceState extends State<Entrance> {
+  bool _shown = false;
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  bool get _animate =>
+      motion &&
+      widget.index < 8 &&
+      !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_shown) return;
+    if (!_animate) {
+      _shown = true;
+      return;
+    }
+    _timer = Timer(Duration(milliseconds: 35 * widget.index), () {
+      if (mounted) setState(() => _shown = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedSlide(
+    offset: _shown ? Offset.zero : const Offset(0, 0.08),
+    duration: Motion.state,
+    curve: Motion.enter,
+    child: AnimatedOpacity(
+      opacity: _shown ? 1 : 0,
+      duration: Motion.state,
+      curve: Motion.enter,
+      child: widget.child,
+    ),
+  );
+}
+
+/// Swipe left to remove. Resistance comes from Dismissible's threshold; a
+/// selection haptic marks the point of no return, a heavy one confirms.
+class SwipeToRemove extends StatefulWidget {
+  const SwipeToRemove({
+    required super.key,
+    required this.child,
+    required this.onRemove,
+    required this.label,
+  });
+  final Widget child;
+  final VoidCallback onRemove;
+  final String label;
+
+  @override
+  State<SwipeToRemove> createState() => _SwipeToRemoveState();
+}
+
+class _SwipeToRemoveState extends State<SwipeToRemove> {
+  bool _armed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Dismissible(
+      key: widget.key!,
+      direction: DismissDirection.endToStart,
+      dismissThresholds: const {DismissDirection.endToStart: 0.4},
+      onUpdate: (d) {
+        final armed = d.reached;
+        if (armed != _armed) {
+          _armed = armed;
+          Haptic.select();
+        }
+      },
+      onDismissed: (_) {
+        Haptic.heavy();
+        widget.onRemove();
+      },
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: Radii.cardR,
+        ),
+        child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
+      ),
+      child: widget.child,
+    );
+  }
+}
