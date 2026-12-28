@@ -4093,4 +4093,108 @@ class AppLocalizationsRu extends AppLocalizations {
   String grSource(String title) {
     return 'РКО • $title';
   }
+
+  @override
+  String get updateTitle => 'Обновления';
+
+  @override
+  String updateTileSub(String version) {
+    return 'Установлена версия $version';
+  }
+
+  @override
+  String updateAvailable(String version) {
+    return 'Доступна версия $version';
+  }
+
+  @override
+  String updateUpToDate(String version) {
+    return 'У вас последняя версия $version';
+  }
+
+  @override
+  String updateLastChecked(String date) {
+    return 'Проверено: $date';
+  }
+
+  @override
+  String get updateNeverChecked => 'Ещё не проверялось';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Скачивание: $percent%';
+  }
+
+  @override
+  String updateInstall(String version) {
+    return 'Скачать и установить $version';
+  }
+
+  @override
+  String get updateWhatsNew => 'Что нового';
+
+  @override
+  String get updateOpenPage => 'Открыть страницу выпуска на GitHub';
+
+  @override
+  String get updateNoneFound => 'Новых версий нет.';
+
+  @override
+  String get updateCheckFailed =>
+      'Не удалось проверить: нет связи с GitHub. Попробуйте позже.';
+
+  @override
+  String get updateChecking => 'Проверяем…';
+
+  @override
+  String get updateCheckNow => 'Проверить сейчас';
+
+  @override
+  String get updateAutoTitle => 'Проверять обновления автоматически';
+
+  @override
+  String get updateAutoSub => 'Раз в сутки при открытии приложения';
+
+  @override
+  String get updateHelp =>
+      'Приложение спрашивает у GitHub только номер последней версии, ваши записи никуда не отправляются. Файл скачивается с официальной страницы выпусков, проверяется по размеру и контрольной сумме, затем Android попросит подтвердить установку. Записи сохраняются: новая версия ставится поверх старой.';
+
+  @override
+  String updateCardText(String version) {
+    return 'Сейчас установлена $version. Обновление сохранит все записи.';
+  }
+
+  @override
+  String get updateLater => 'Пропустить';
+
+  @override
+  String get updateAction => 'Обновить';
+
+  @override
+  String get updateNoApk =>
+      'В выпуске нет файла для Android. Открываю страницу выпуска.';
+
+  @override
+  String get updateAllowInstall =>
+      'Разрешите установку из этого приложения, затем вернитесь и нажмите ещё раз.';
+
+  @override
+  String get updateBadFile =>
+      'Файл повреждён или подменён: контрольная сумма не совпала. Установка отменена.';
+
+  @override
+  String get updateDownloadFailed =>
+      'Не удалось скачать обновление. Проверьте интернет и попробуйте ещё раз.';
+
+  @override
+  String get updateConflict =>
+      'Android не может обновить: установленная версия подписана другим ключом (например, тестовая сборка). Скачайте файл со страницы выпуска и установите вручную.';
+
+  @override
+  String get updateAborted => 'Установка отменена.';
+
+  @override
+  String updateInstallFailed(String message) {
+    return 'Установка не удалась. $message';
+  }
 }

@@ -75,6 +75,14 @@ void settings() {
         ),
         tile(L.settingsFeedsTile, manageFeeds, icon: Icons.tune),
         tile(L.settingsRemindersTile, reminders, icon: Icons.notifications_none),
+        tile(
+          L.updateTitle,
+          updatesPage,
+          sub: pendingUpdate() == null
+              ? L.updateTileSub(appVersion)
+              : L.updateAvailable(pendingUpdate()!.version),
+          icon: Icons.system_update_outlined,
+        ),
         head(L.settingsPrivacyHead),
         tile(
           v.get('_lock') == null ? L.settingsSetPassword : L.settingsDisablePassword,

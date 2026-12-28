@@ -24,6 +24,7 @@ import 'package:flutter/services.dart'
         SystemUiOverlayStyle;
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:crypto/crypto.dart' show sha256, Digest;
 
 import 'l10n/app_localizations.dart';
 import 'vault.dart';
@@ -62,6 +63,7 @@ part 'search.dart';
 part 'welcome.dart';
 part 'privacy.dart';
 part 'backup_reminder.dart';
+part 'updater.dart';
 part 'l10n.dart';
 
 final v = Vault();
@@ -794,8 +796,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (!locked && needsWelcome()) {
       WidgetsBinding.instance.addPostFrameCallback((_) => showWelcome());
     }
+    listenUpdateStatus();
     if (!locked) {
       unawaited(refreshFeed());
+      unawaited(autoCheckUpdate());
     }
   }
 
@@ -828,6 +832,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed && !locked) {
       setState(() {});
       unawaited(refreshFeed());
+      unawaited(autoCheckUpdate());
     }
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
