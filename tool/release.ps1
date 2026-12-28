@@ -1,4 +1,4 @@
-# Full release pipeline: checks -> version bump -> push -> PR -> CI -> merge -> tag -> CI release -> install on devices.
+﻿# Full release pipeline: checks -> version bump -> push -> PR -> CI -> merge -> tag -> CI release -> install on devices.
 # Usage: powershell -File tool\release.ps1 -Version 3.2.0 [-SkipChecks]
 # RELEASE.md must already start with "## Моя опора <Version>".
 param(
