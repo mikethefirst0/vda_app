@@ -4095,6 +4095,135 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get qrHead => 'Перенос на другое устройство';
+
+  @override
+  String get qrSummary =>
+      'Самый простой способ: одно устройство показывает меняющийся QR-код, другое снимает его камерой. Интернет и Wi‑Fi не нужны.';
+
+  @override
+  String get helpQrHowTitle => 'Как это работает';
+
+  @override
+  String get helpQrHowText =>
+      'На устройстве, откуда переносите записи, нажмите «Отправить по QR-коду» и «Показать код». На втором нажмите «Получить по QR-коду» и наведите камеру на экран первого. Код меняется несколько раз в секунду — держите камеру неподвижно, пока полоска не заполнится. Чтобы данные совпали на обоих устройствах, повторите в обратную сторону.';
+
+  @override
+  String get helpQrPinTitle => 'Зачем PIN-код';
+
+  @override
+  String get helpQrPinText =>
+      'Данные в QR-коде зашифрованы. Расшифровать их можно только PIN-кодом из 6 цифр, который виден на экране отправителя. Введите его на втором устройстве. Если кто-то сфотографирует код, без PIN он ничего не прочитает.';
+
+  @override
+  String get helpQrBooksTitle => 'Книги EPUB';
+
+  @override
+  String get helpQrBooksText =>
+      'По умолчанию переносятся только ваши записи — это быстро, обычно несколько секунд. Книги можно добавить переключателем и выбрать нужные. Книги большие: каждый мегабайт занимает около минуты показа кода.';
+
+  @override
+  String get qrSendTitle => 'Отправить по QR-коду';
+
+  @override
+  String get qrSendSub => 'Показать код на этом устройстве';
+
+  @override
+  String get qrReceiveTitle => 'Получить по QR-коду';
+
+  @override
+  String get qrReceiveSub => 'Снять код камерой этого устройства';
+
+  @override
+  String get qrNoCamera =>
+      'На этом устройстве нет сканера. Получайте данные на телефоне или планшете.';
+
+  @override
+  String get settingsAdvancedTitle => 'Для продвинутых пользователей';
+
+  @override
+  String get qrSendIntro =>
+      'Записи будут зашифрованы. На втором устройстве откройте «Получить по QR-коду».';
+
+  @override
+  String get qrBooksTitle => 'Добавить книги EPUB';
+
+  @override
+  String get qrBooksSub => 'Выберите книги ниже. Передача займёт дольше.';
+
+  @override
+  String get qrBooksNone => 'Загруженных книг нет';
+
+  @override
+  String get qrBooksSlow =>
+      'Выбрано много: передача займёт несколько минут. Держите оба экрана включёнными.';
+
+  @override
+  String get qrShowCode => 'Показать код';
+
+  @override
+  String get qrPreparing => 'Шифруем…';
+
+  @override
+  String get qrPrepareFailed => 'Не удалось подготовить данные.';
+
+  @override
+  String get qrSendShowHint =>
+      'Наведите камеру второго устройства на этот код и держите, пока он не заполнит полоску.';
+
+  @override
+  String get qrPinLabel => 'PIN-код для второго устройства';
+
+  @override
+  String get qrStop => 'Остановить';
+
+  @override
+  String get qrReceiveIntro =>
+      'Наведите камеру на код на другом устройстве. Кадры можно ловить в любом порядке.';
+
+  @override
+  String get qrWaiting => 'Ищем код…';
+
+  @override
+  String get qrEnterPin => 'Ввести PIN-код';
+
+  @override
+  String get qrAskPin => 'PIN-код с экрана отправителя';
+
+  @override
+  String get qrWrongPin =>
+      'PIN-код не подошёл. Проверьте цифры и попробуйте снова.';
+
+  @override
+  String get qrDone =>
+      'Готово. Записи объединены с теми, что уже были на этом устройстве.';
+
+  @override
+  String qrFrameInfo(int i, int n, int s) {
+    return 'Кадр $i из $n • полный круг ≈ $s с';
+  }
+
+  @override
+  String qrProgress(int got, int n) {
+    return 'Получено $got из $n';
+  }
+
+  @override
+  String qrReceived(int n) {
+    return 'Получено записей: $n';
+  }
+
+  @override
+  String qrSizeKb(int n) {
+    return '$n КБ';
+  }
+
+  @override
+  String qrSizeMb(String n) {
+    return '$n МБ';
+  }
+
+  @override
   String get updateTitle => 'Обновления';
 
   @override

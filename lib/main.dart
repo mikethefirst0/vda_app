@@ -24,6 +24,9 @@ import 'package:flutter/services.dart'
         SystemUiOverlayStyle;
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:qr_flutter/qr_flutter.dart' as qr;
+import 'package:mobile_scanner/mobile_scanner.dart' as scan;
+import 'package:cryptography/cryptography.dart' show SecretKey, SecretBox;
 import 'package:crypto/crypto.dart' show sha256, Digest;
 
 import 'l10n/app_localizations.dart';
@@ -63,6 +66,7 @@ part 'search.dart';
 part 'welcome.dart';
 part 'privacy.dart';
 part 'backup_reminder.dart';
+part 'qr_transfer.dart';
 part 'updater.dart';
 part 'l10n.dart';
 
@@ -346,6 +350,7 @@ Widget list(List<Widget> items) => Align(
     ),
   ),
 );
+
 /// Pushes a page with a `ListenableBuilder` body. `title` may be a `String`
 /// or a `String Function()` for titles that follow the UI language.
 Future<T?> page<T>(
@@ -367,8 +372,7 @@ Future<T?> page<T>(
             if (annotations != null)
               IconButton(
                 tooltip: L.tooltipBookmarks,
-                onPressed: () =>
-                    openAnnotations(annotations, reader: reader),
+                onPressed: () => openAnnotations(annotations, reader: reader),
                 icon: const Icon(Icons.bookmarks_outlined),
               ),
           ],
@@ -407,10 +411,7 @@ Future<String?> ask(
           onChanged: (s) => value = s,
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: Text(L.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(L.cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(c, value.trim()),
             child: Text(L.done),
@@ -431,10 +432,7 @@ Future<bool> confirm(String title) async =>
       builder: (c) => AlertDialog(
         title: Text(title),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: Text(L.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(L.cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
             child: Text(L.yes),
@@ -503,10 +501,7 @@ void edit(
                 .where((x) => x.isNotEmpty),
             word,
           }.join(', ')
-        : [
-            if (ctrl.text.isNotEmpty) ctrl.text,
-            word,
-          ].join(' ');
+        : [if (ctrl.text.isNotEmpty) ctrl.text, word].join(' ');
     change();
   }
 
@@ -635,9 +630,7 @@ void edit(
               title: Text(meeting ? L.editTags : L.editSituationTags),
               subtitle: Text(
                 (data['_topics'] as List?)?.join(' • ') ??
-                    (meeting
-                        ? L.editTagsSubNotebook
-                        : L.editTagsSubReview),
+                    (meeting ? L.editTagsSubNotebook : L.editTagsSubReview),
               ),
               children: [
                 Wrap(
@@ -999,8 +992,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                   if (v.get('_public') == true)
                     tile(
                       L.titleGroups,
-                      () =>
-                          page(L.titleGroups, () => resources(public: true)),
+                      () => page(L.titleGroups, () => resources(public: true)),
                     ),
                   if (v.get('_quick') == true)
                     tile(
