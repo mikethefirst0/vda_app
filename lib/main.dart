@@ -24,6 +24,9 @@ import 'package:flutter/services.dart'
         SystemUiOverlayStyle;
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:qr_flutter/qr_flutter.dart' as qr;
+import 'package:mobile_scanner/mobile_scanner.dart' as scan;
+import 'package:cryptography/cryptography.dart' show SecretKey, SecretBox;
 
 import 'l10n/app_localizations.dart';
 import 'vault.dart';
@@ -62,6 +65,7 @@ part 'search.dart';
 part 'welcome.dart';
 part 'privacy.dart';
 part 'backup_reminder.dart';
+part 'qr_transfer.dart';
 part 'l10n.dart';
 
 final v = Vault();

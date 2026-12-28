@@ -79,6 +79,24 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  Future<void> openAdvanced(WidgetTester t) async {
+    final adv = find.byKey(settingsAdvancedKey);
+    await scrollTo(t, adv);
+    await t.tap(find.text('Для продвинутых пользователей'));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('QR-обмен идёт первым, локальная сеть спрятана', (t) async {
+    await openSettings(t);
+    await scrollTo(t, find.text('Отправить по QR-коду'));
+    expect(find.text('Получить по QR-коду'), findsOneWidget);
+    expect(find.byKey(settingsQrHelpKey), findsOneWidget);
+    expect(find.byKey(settingsLanHelpKey), findsNothing);
+    await openAdvanced(t);
+    expect(find.byKey(settingsLanHelpKey), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets(
     '«Как это работает?» раскрывает справку о копии и локальной сети',
     (t) async {
@@ -104,6 +122,7 @@ void main() {
       expect(find.textContaining('ничего не удаляется'), findsOneWidget);
       expect(find.textContaining('более новая версия'), findsOneWidget);
 
+      await openAdvanced(t);
       final lanHelp = find.byKey(settingsLanHelpKey);
       final lanTitle = find.descendant(
         of: lanHelp,
@@ -168,6 +187,7 @@ void main() {
     expect(find.text('Фраза копии'), findsNothing);
     expect(v.rows.keys.where((k) => !k.startsWith('_')), isEmpty);
 
+    await openAdvanced(t);
     // Local network: helper texts, EPUB switch and IP validation still work.
     final epub = find.widgetWithText(SwitchListTile, 'Разрешаю обмен EPUB');
     await scrollTo(t, epub);

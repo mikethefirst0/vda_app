@@ -23,10 +23,7 @@ Future<bool> setupLock({String? first}) async {
 /// Returns true when the file was saved.
 Future<bool> createBackup() async {
   try {
-    final p = await ask(
-      L.askBackupPhrase,
-      secret: true,
-    );
+    final p = await ask(L.askBackupPhrase, secret: true);
     if (p == null) {
       return false;
     }
@@ -48,10 +45,7 @@ Future<bool> createBackup() async {
     recordBackup();
     page(
       L.backupKeyTitle,
-      () => list([
-        Text(L.backupKeyNote),
-        SelectableText(code),
-      ]),
+      () => list([Text(L.backupKeyNote), SelectableText(code)]),
     );
     return true;
   } catch (_) {
@@ -67,17 +61,27 @@ void settings() {
     () => L.settingsTitle,
     () => StatefulBuilder(
       builder: (c, set) => list([
-        tile(L.settingsAppearanceTile, appearance, icon: Icons.palette_outlined),
+        tile(
+          L.settingsAppearanceTile,
+          appearance,
+          icon: Icons.palette_outlined,
+        ),
         tile(
           L.settingsHomeTile,
           homeBuilder,
           icon: Icons.dashboard_customize_outlined,
         ),
         tile(L.settingsFeedsTile, manageFeeds, icon: Icons.tune),
-        tile(L.settingsRemindersTile, reminders, icon: Icons.notifications_none),
+        tile(
+          L.settingsRemindersTile,
+          reminders,
+          icon: Icons.notifications_none,
+        ),
         head(L.settingsPrivacyHead),
         tile(
-          v.get('_lock') == null ? L.settingsSetPassword : L.settingsDisablePassword,
+          v.get('_lock') == null
+              ? L.settingsSetPassword
+              : L.settingsDisablePassword,
           () async {
             final l = v.get('_lock');
             final p = await ask(
@@ -143,8 +147,7 @@ void settings() {
                   code ? L.askBackupKey : L.askBackupPhraseShort,
                   secret: true,
                 );
-                if (p == null ||
-                    !await confirm(L.confirmMergeBackup)) {
+                if (p == null || !await confirm(L.confirmMergeBackup)) {
                   return;
                 }
                 await afterUnlock();
@@ -155,9 +158,7 @@ void settings() {
                 );
                 await v.restore(utf8.decode(data), p, code);
                 await v.queue;
-                say(
-                  v.failed ? L.backupWriteFailed : L.backupRead,
-                );
+                say(v.failed ? L.backupWriteFailed : L.backupRead);
               } on FileTooLargeException catch (e) {
                 say(e.message);
               } catch (_) {
@@ -165,59 +166,89 @@ void settings() {
               }
             },
           ),
-        head(L.settingsLanHead),
-        Text(L.settingsLanSummary),
-        _helpTile(settingsLanHelpKey, [
-          (L.helpLanWhyTitle, L.helpLanWhyText),
-          (L.helpLanKeyTitle, L.helpLanKeyText),
-          (L.helpLanHostTitle, L.helpLanHostText),
-          (L.helpLanBooksTitle, L.helpLanBooksText),
-          (L.helpLanFreqTitle, L.helpLanFreqText),
+        head(L.qrHead),
+        Text(L.qrSummary),
+        _helpTile(settingsQrHelpKey, [
+          (L.helpQrHowTitle, L.helpQrHowText),
+          (L.helpQrPinTitle, L.helpQrPinText),
+          (L.helpQrBooksTitle, L.helpQrBooksText),
         ]),
+        tile(
+          L.qrSendTitle,
+          qrSendPage,
+          sub: L.qrSendSub,
+          icon: Icons.qr_code_2,
+        ),
+        tile(
+          L.qrReceiveTitle,
+          qrReceivePage,
+          sub: qrCanScan ? L.qrReceiveSub : L.qrNoCamera,
+          icon: Icons.qr_code_scanner,
+        ),
         const SizedBox(height: 8),
-        Text(lanStatusLabel(v.status)),
-        const SizedBox(height: 8),
-        if (v.pairing == null) ...[
-          TextFormField(
-            initialValue: token,
-            onChanged: (s) => token = s.trim(),
-            decoration: InputDecoration(
-              labelText: L.settingsLanKeyLabel,
-              helperText: L.settingsLanKeyHelper,
-              helperMaxLines: 2,
-            ),
+        Card(
+          child: ExpansionTile(
+            key: settingsAdvancedKey,
+            title: Text(L.settingsAdvancedTitle),
+            subtitle: Text(L.settingsLanHead),
+            childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(L.settingsLanSummary),
+              _helpTile(settingsLanHelpKey, [
+                (L.helpLanWhyTitle, L.helpLanWhyText),
+                (L.helpLanKeyTitle, L.helpLanKeyText),
+                (L.helpLanHostTitle, L.helpLanHostText),
+                (L.helpLanBooksTitle, L.helpLanBooksText),
+                (L.helpLanFreqTitle, L.helpLanFreqText),
+              ]),
+              const SizedBox(height: 8),
+              Text(lanStatusLabel(v.status)),
+              const SizedBox(height: 8),
+              if (v.pairing == null) ...[
+                TextFormField(
+                  initialValue: token,
+                  onChanged: (s) => token = s.trim(),
+                  decoration: InputDecoration(
+                    labelText: L.settingsLanKeyLabel,
+                    helperText: L.settingsLanKeyHelper,
+                    helperMaxLines: 2,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  initialValue: host,
+                  onChanged: (s) => host = s.trim(),
+                  decoration: InputDecoration(
+                    labelText: L.settingsLanHostLabel,
+                    helperText: L.settingsLanHostHelper,
+                    helperMaxLines: 2,
+                  ),
+                ),
+                SwitchListTile(
+                  title: Text(L.settingsLanBooksTitle),
+                  subtitle: Text(L.settingsLanBooksSub),
+                  value: booksToo,
+                  onChanged: (x) => set(() => booksToo = x),
+                ),
+                FilledButton(
+                  onPressed: () async {
+                    try {
+                      await v.start(token, host, booksToo);
+                    } catch (_) {
+                      await v.stop();
+                      say(L.errorLanStart);
+                    }
+                  },
+                  child: Text(L.settingsLanStart),
+                ),
+              ] else ...[
+                SelectableText(v.pairing!),
+                FilledButton(onPressed: v.stop, child: Text(L.settingsLanStop)),
+              ],
+            ],
           ),
-          const SizedBox(height: 12),
-          TextFormField(
-            initialValue: host,
-            onChanged: (s) => host = s.trim(),
-            decoration: InputDecoration(
-              labelText: L.settingsLanHostLabel,
-              helperText: L.settingsLanHostHelper,
-              helperMaxLines: 2,
-            ),
-          ),
-          SwitchListTile(
-            title: Text(L.settingsLanBooksTitle),
-            subtitle: Text(L.settingsLanBooksSub),
-            value: booksToo,
-            onChanged: (x) => set(() => booksToo = x),
-          ),
-          FilledButton(
-            onPressed: () async {
-              try {
-                await v.start(token, host, booksToo);
-              } catch (_) {
-                await v.stop();
-                say(L.errorLanStart);
-              }
-            },
-            child: Text(L.settingsLanStart),
-          ),
-        ] else ...[
-          SelectableText(v.pairing!),
-          FilledButton(onPressed: v.stop, child: Text(L.settingsLanStop)),
-        ],
+        ),
         const SizedBox(height: 18),
         Text(
           L.aboutLine(appVersion),
@@ -232,6 +263,8 @@ void settings() {
 /// Keys of the expandable help blocks in Settings (also used by tests).
 const settingsBackupHelpKey = Key('settings-help-backup');
 const settingsLanHelpKey = Key('settings-help-lan');
+const settingsQrHelpKey = Key('settings-help-qr');
+const settingsAdvancedKey = Key('settings-advanced');
 
 /// One numbered help step: a short heading and a plain-language paragraph.
 typedef _HelpStep = (String title, String text);

@@ -4095,4 +4095,133 @@ class AppLocalizationsEn extends AppLocalizations {
   String grSource(String title) {
     return 'RKO (RU) • $title';
   }
+
+  @override
+  String get qrHead => 'Move to another device';
+
+  @override
+  String get qrSummary =>
+      'The simplest way: one device shows a changing QR code, the other films it with the camera. No internet or Wi‑Fi needed.';
+
+  @override
+  String get helpQrHowTitle => 'How it works';
+
+  @override
+  String get helpQrHowText =>
+      'On the device you are moving entries from, tap “Send by QR code” and “Show code”. On the other, tap “Receive by QR code” and point the camera at the first screen. The code changes several times a second — hold the camera still until the bar fills up. To have the same data on both devices, repeat in the other direction.';
+
+  @override
+  String get helpQrPinTitle => 'Why a PIN';
+
+  @override
+  String get helpQrPinText =>
+      'The data in the QR code is encrypted. It can only be opened with the 6-digit PIN shown on the sender’s screen. Type it on the second device. If someone photographs the code, they cannot read it without the PIN.';
+
+  @override
+  String get helpQrBooksTitle => 'EPUB books';
+
+  @override
+  String get helpQrBooksText =>
+      'By default only your entries are moved — that is quick, usually a few seconds. You can add books with the switch and pick which ones. Books are large: each megabyte takes about a minute of showing the code.';
+
+  @override
+  String get qrSendTitle => 'Send by QR code';
+
+  @override
+  String get qrSendSub => 'Show the code on this device';
+
+  @override
+  String get qrReceiveTitle => 'Receive by QR code';
+
+  @override
+  String get qrReceiveSub => 'Film the code with this device’s camera';
+
+  @override
+  String get qrNoCamera =>
+      'This device has no scanner. Receive data on a phone or tablet.';
+
+  @override
+  String get settingsAdvancedTitle => 'For advanced users';
+
+  @override
+  String get qrSendIntro =>
+      'Your entries will be encrypted. On the second device open “Receive by QR code”.';
+
+  @override
+  String get qrBooksTitle => 'Add EPUB books';
+
+  @override
+  String get qrBooksSub => 'Pick books below. The transfer will take longer.';
+
+  @override
+  String get qrBooksNone => 'No loaded books';
+
+  @override
+  String get qrBooksSlow =>
+      'That is a lot: the transfer will take several minutes. Keep both screens on.';
+
+  @override
+  String get qrShowCode => 'Show code';
+
+  @override
+  String get qrPreparing => 'Encrypting…';
+
+  @override
+  String get qrPrepareFailed => 'Could not prepare the data.';
+
+  @override
+  String get qrSendShowHint =>
+      'Point the second device’s camera at this code and hold until its bar fills up.';
+
+  @override
+  String get qrPinLabel => 'PIN for the second device';
+
+  @override
+  String get qrStop => 'Stop';
+
+  @override
+  String get qrReceiveIntro =>
+      'Point the camera at the code on the other device. Frames can be caught in any order.';
+
+  @override
+  String get qrWaiting => 'Looking for the code…';
+
+  @override
+  String get qrEnterPin => 'Enter PIN';
+
+  @override
+  String get qrAskPin => 'PIN from the sender’s screen';
+
+  @override
+  String get qrWrongPin =>
+      'The PIN did not match. Check the digits and try again.';
+
+  @override
+  String get qrDone =>
+      'Done. The entries were merged with the ones already on this device.';
+
+  @override
+  String qrFrameInfo(int i, int n, int s) {
+    return 'Frame $i of $n • full loop ≈ $s s';
+  }
+
+  @override
+  String qrProgress(int got, int n) {
+    return 'Received $got of $n';
+  }
+
+  @override
+  String qrReceived(int n) {
+    return 'Entries received: $n';
+  }
+
+  @override
+  String qrSizeKb(int n) {
+    return '$n KB';
+  }
+
+  @override
+  String qrSizeMb(String n) {
+    return '$n MB';
+  }
 }

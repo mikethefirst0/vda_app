@@ -7642,6 +7642,222 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'РКО • {title}'**
   String grSource(String title);
+
+  /// No description provided for @qrHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенос на другое устройство'**
+  String get qrHead;
+
+  /// No description provided for @qrSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Самый простой способ: одно устройство показывает меняющийся QR-код, другое снимает его камерой. Интернет и Wi‑Fi не нужны.'**
+  String get qrSummary;
+
+  /// No description provided for @helpQrHowTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как это работает'**
+  String get helpQrHowTitle;
+
+  /// No description provided for @helpQrHowText.
+  ///
+  /// In ru, this message translates to:
+  /// **'На устройстве, откуда переносите записи, нажмите «Отправить по QR-коду» и «Показать код». На втором нажмите «Получить по QR-коду» и наведите камеру на экран первого. Код меняется несколько раз в секунду — держите камеру неподвижно, пока полоска не заполнится. Чтобы данные совпали на обоих устройствах, повторите в обратную сторону.'**
+  String get helpQrHowText;
+
+  /// No description provided for @helpQrPinTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зачем PIN-код'**
+  String get helpQrPinTitle;
+
+  /// No description provided for @helpQrPinText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные в QR-коде зашифрованы. Расшифровать их можно только PIN-кодом из 6 цифр, который виден на экране отправителя. Введите его на втором устройстве. Если кто-то сфотографирует код, без PIN он ничего не прочитает.'**
+  String get helpQrPinText;
+
+  /// No description provided for @helpQrBooksTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книги EPUB'**
+  String get helpQrBooksTitle;
+
+  /// No description provided for @helpQrBooksText.
+  ///
+  /// In ru, this message translates to:
+  /// **'По умолчанию переносятся только ваши записи — это быстро, обычно несколько секунд. Книги можно добавить переключателем и выбрать нужные. Книги большие: каждый мегабайт занимает около минуты показа кода.'**
+  String get helpQrBooksText;
+
+  /// No description provided for @qrSendTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить по QR-коду'**
+  String get qrSendTitle;
+
+  /// No description provided for @qrSendSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать код на этом устройстве'**
+  String get qrSendSub;
+
+  /// No description provided for @qrReceiveTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить по QR-коду'**
+  String get qrReceiveTitle;
+
+  /// No description provided for @qrReceiveSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять код камерой этого устройства'**
+  String get qrReceiveSub;
+
+  /// No description provided for @qrNoCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этом устройстве нет сканера. Получайте данные на телефоне или планшете.'**
+  String get qrNoCamera;
+
+  /// No description provided for @settingsAdvancedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для продвинутых пользователей'**
+  String get settingsAdvancedTitle;
+
+  /// No description provided for @qrSendIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записи будут зашифрованы. На втором устройстве откройте «Получить по QR-коду».'**
+  String get qrSendIntro;
+
+  /// No description provided for @qrBooksTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить книги EPUB'**
+  String get qrBooksTitle;
+
+  /// No description provided for @qrBooksSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите книги ниже. Передача займёт дольше.'**
+  String get qrBooksSub;
+
+  /// No description provided for @qrBooksNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загруженных книг нет'**
+  String get qrBooksNone;
+
+  /// No description provided for @qrBooksSlow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрано много: передача займёт несколько минут. Держите оба экрана включёнными.'**
+  String get qrBooksSlow;
+
+  /// No description provided for @qrShowCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать код'**
+  String get qrShowCode;
+
+  /// No description provided for @qrPreparing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шифруем…'**
+  String get qrPreparing;
+
+  /// No description provided for @qrPrepareFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подготовить данные.'**
+  String get qrPrepareFailed;
+
+  /// No description provided for @qrSendShowHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите камеру второго устройства на этот код и держите, пока он не заполнит полоску.'**
+  String get qrSendShowHint;
+
+  /// No description provided for @qrPinLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN-код для второго устройства'**
+  String get qrPinLabel;
+
+  /// No description provided for @qrStop.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановить'**
+  String get qrStop;
+
+  /// No description provided for @qrReceiveIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите камеру на код на другом устройстве. Кадры можно ловить в любом порядке.'**
+  String get qrReceiveIntro;
+
+  /// No description provided for @qrWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем код…'**
+  String get qrWaiting;
+
+  /// No description provided for @qrEnterPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввести PIN-код'**
+  String get qrEnterPin;
+
+  /// No description provided for @qrAskPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN-код с экрана отправителя'**
+  String get qrAskPin;
+
+  /// No description provided for @qrWrongPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN-код не подошёл. Проверьте цифры и попробуйте снова.'**
+  String get qrWrongPin;
+
+  /// No description provided for @qrDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово. Записи объединены с теми, что уже были на этом устройстве.'**
+  String get qrDone;
+
+  /// No description provided for @qrFrameInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кадр {i} из {n} • полный круг ≈ {s} с'**
+  String qrFrameInfo(int i, int n, int s);
+
+  /// No description provided for @qrProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получено {got} из {n}'**
+  String qrProgress(int got, int n);
+
+  /// No description provided for @qrReceived.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получено записей: {n}'**
+  String qrReceived(int n);
+
+  /// No description provided for @qrSizeKb.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} КБ'**
+  String qrSizeKb(int n);
+
+  /// No description provided for @qrSizeMb.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} МБ'**
+  String qrSizeMb(String n);
 }
 
 class _AppLocalizationsDelegate
