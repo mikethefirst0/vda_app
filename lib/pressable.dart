@@ -50,3 +50,48 @@ VoidCallback withTap(VoidCallback f) => () {
   Haptic.tap();
   f();
 };
+
+/// Progress bar that glides to its new value; when progress grows it gives
+/// a soft scale pulse and the two-beat success haptic.
+class ProgressPulse extends StatefulWidget {
+  const ProgressPulse({super.key, required this.value});
+  final double value;
+
+  @override
+  State<ProgressPulse> createState() => _ProgressPulseState();
+}
+
+class _ProgressPulseState extends State<ProgressPulse> {
+  bool _pulse = false;
+
+  @override
+  void didUpdateWidget(ProgressPulse old) {
+    super.didUpdateWidget(old);
+    if (widget.value > old.value) {
+      unawaited(Haptic.success());
+      if (motion) {
+        _pulse = true;
+        Future<void>.delayed(Motion.tap, () {
+          if (mounted) setState(() => _pulse = false);
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedScale(
+    scale: _pulse ? 1.03 : 1,
+    duration: Motion.tap,
+    curve: Curves.easeOutBack,
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: widget.value),
+      duration: Motion.of(Motion.state),
+      curve: Motion.enter,
+      builder: (_, x, _) => LinearProgressIndicator(
+        value: x,
+        minHeight: 6,
+        borderRadius: Radii.chipR,
+      ),
+    ),
+  );
+}

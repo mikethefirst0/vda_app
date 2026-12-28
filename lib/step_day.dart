@@ -153,7 +153,7 @@ class StepTodayCard extends StatelessWidget {
             // cue only, so screen readers hear a single button.
             InkWell(
               borderRadius: BorderRadius.circular(8),
-              onTap: onOpen,
+              onTap: withTap(onOpen),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
@@ -187,10 +187,7 @@ class StepTodayCard extends StatelessWidget {
                   Text(stepContext),
                   if (f.total > 0) ...[
                     const SizedBox(height: 8),
-                    LinearProgressIndicator(
-                      value: f.done / f.total,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    ProgressPulse(value: f.done / f.total),
                   ],
                   const SizedBox(height: 12),
                   if (f.finished)
@@ -227,6 +224,7 @@ class StepTodayCard extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
+                      Haptic.tap();
                       if (f.finished) {
                         onOpen();
                       } else {
