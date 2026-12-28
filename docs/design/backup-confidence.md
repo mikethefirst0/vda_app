@@ -14,7 +14,12 @@ the key while moving text between apps.
 
 1. `_backup_at` is a device-only preference stored in the encrypted vault. Its underscore
    prefix excludes it from export, backup files and LAN sync. The value is the local timestamp
-   in microseconds of the last saved backup file.
+   in microseconds of the last saved backup file. `backupSavedKey` is the single constant,
+   `markBackupSaved()` the single writer (it also clears the «Позже» snooze `_backup_later`),
+   and `lastBackupAt()` the single reader for both the backup status in settings and the
+   reminder in `lib/backup_reminder.dart`. `migrateBackupPrefs()` runs once after the vault
+   opens: it drops stored values that can never be a time and a stale snooze pressed before
+   the last saved backup.
 2. `markBackupSaved()` runs only after `FilePicker.saveFile` returns a non-null path. Cancelling
    the picker or failing to build the backup leaves the previous status untouched.
 3. `lastBackupAt([now])` accepts only a positive integer that is not in the future and fits the

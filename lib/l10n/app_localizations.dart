@@ -1265,12 +1265,6 @@ abstract class AppLocalizations {
   /// **'{unit} • неделя {week}'**
   String stepContextLine(String unit, int week);
 
-  /// No description provided for @stepSummaryLine.
-  ///
-  /// In ru, this message translates to:
-  /// **'{unit} • неделя {week} • {done} из {total}'**
-  String stepSummaryLine(String unit, int week, int done, int total);
-
   /// No description provided for @unitStep.
   ///
   /// In ru, this message translates to:

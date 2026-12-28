@@ -641,11 +641,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String stepSummaryLine(String unit, int week, int done, int total) {
-    return '$unit • неделя $week • $done из $total';
-  }
-
-  @override
   String unitStep(int n) {
     return 'Шаг $n';
   }

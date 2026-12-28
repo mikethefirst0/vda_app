@@ -1,23 +1,45 @@
 part of 'main.dart';
 
+/// Device-only preference holding the timestamp (microseconds since epoch) of
+/// the last backup file saved on this device. The underscore prefix keeps it
+/// out of exports, backup files and LAN exchange.
 const backupSavedKey = '_backup_at';
 
-/// Last time a backup file was saved on this device; private and never exported.
-DateTime? lastBackupAt([DateTime? now]) {
-  final raw = v.get(backupSavedKey);
+/// Whether [raw] can be a stored preference time: a positive integer that fits
+/// the DateTime range. Future values pass; readers decide whether to trust them.
+bool _isPrefTime(dynamic raw) {
   if (raw is! int || raw <= 0) {
-    return null;
+    return false;
   }
   try {
-    final at = DateTime.fromMicrosecondsSinceEpoch(raw);
-    return at.isAfter(now ?? DateTime.now()) ? null : at;
+    DateTime.fromMicrosecondsSinceEpoch(raw);
+    return true;
   } on ArgumentError {
-    return null;
+    return false;
   }
 }
 
-void markBackupSaved([DateTime? now]) =>
-    pref(backupSavedKey, (now ?? DateTime.now()).microsecondsSinceEpoch);
+/// Last time a backup file was saved on this device; private and never exported.
+/// The single reader for [backupSavedKey]: missing, corrupted, out-of-range or
+/// future values read as «no backup».
+DateTime? lastBackupAt([DateTime? now]) {
+  final raw = v.get(backupSavedKey);
+  if (!_isPrefTime(raw)) {
+    return null;
+  }
+  final at = DateTime.fromMicrosecondsSinceEpoch(raw as int);
+  return at.isAfter(now ?? DateTime.now()) ? null : at;
+}
+
+/// The single writer for [backupSavedKey]: remembers that a backup file was
+/// saved and clears a pending reminder snooze, because a fresh backup makes it
+/// obsolete.
+void markBackupSaved([DateTime? now]) {
+  pref(backupSavedKey, (now ?? DateTime.now()).microsecondsSinceEpoch);
+  if (v.get(backupLaterKey) != null) {
+    pref(backupLaterKey, null);
+  }
+}
 
 String backupSavedLabel(DateTime at, [DateTime? now]) {
   final current = now ?? DateTime.now();
@@ -118,7 +140,6 @@ Future<bool> createBackup({VoidCallback? onRetry}) async {
       return false;
     }
     await afterUnlock();
-    recordBackup();
     markBackupSaved();
     backupKeyPage(code);
     return true;

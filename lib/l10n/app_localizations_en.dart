@@ -642,11 +642,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String stepSummaryLine(String unit, int week, int done, int total) {
-    return '$unit • week $week • $done of $total';
-  }
-
-  @override
   String unitStep(int n) {
     return 'Step $n';
   }

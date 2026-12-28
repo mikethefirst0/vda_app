@@ -122,6 +122,11 @@ Future<bool> openVault() async {
     return false;
   }
   try {
+    migrateBackupPrefs();
+  } catch (_) {
+    debugPrint('Backup preferences migration postponed');
+  }
+  try {
     await importPersonalBooks();
   } catch (_) {
     debugPrint('Personal import postponed');

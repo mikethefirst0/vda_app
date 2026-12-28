@@ -195,7 +195,6 @@
   "quickCritic": "Critic",
   "checkTitle": "How am I right now?",
   "stepContextLine": "{unit} • week {week}",
-  "stepSummaryLine": "{unit} • week {week} • {done} of {total}",
   "unitStep": "Step {n}",
   "unitChapter": "Chapter {n}",
   "unitTopic": "Topic {n}",

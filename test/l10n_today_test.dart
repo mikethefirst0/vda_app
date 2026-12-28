@@ -293,7 +293,6 @@ void main() {
       expect(homeBlockLabel('crisis'), 'Crisis and support');
       expect(homeBlockLabel('tree'), 'Tree of supports');
       expect(homeBlockLabel('unknown'), 'unknown');
-      expect(L.stepSummaryLine('Step 1', 2, 1, 3), 'Step 1 • week 2 • 1 of 3');
       expect(L.firstRound, 'First round');
       expect(reminderSlotLabel(0), 'Daily reading');
       expect(reminderSlotLabel(1), 'Evening inventory');

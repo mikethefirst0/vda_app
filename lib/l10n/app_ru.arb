@@ -243,23 +243,6 @@
       }
     }
   },
-  "stepSummaryLine": "{unit} • неделя {week} • {done} из {total}",
-  "@stepSummaryLine": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      },
-      "week": {
-        "type": "int"
-      },
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "unitStep": "Шаг {n}",
   "@unitStep": {
     "placeholders": {
