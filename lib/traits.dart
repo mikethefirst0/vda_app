@@ -86,23 +86,115 @@ const traitRows = [
     'Проверяю поведение на конкретных примерах',
   ],
 ];
+
+/// English leaf words for the tree of supports: app-authored paraphrases in
+/// the same order as [traitRows] (trait, support, other trait, other support).
+const traitRowsEn = [
+  [
+    'Isolation',
+    'I try safe contact',
+    'Intimidation',
+    'I speak about fear without pressure',
+  ],
+  [
+    'Seeking approval',
+    'I check in with my values',
+    'Walling off',
+    'I let people in gradually',
+  ],
+  [
+    'Fear of criticism',
+    'I tell feedback from threat',
+    'Humiliating others',
+    'I express anger without attacking',
+  ],
+  [
+    'Familiar dependency',
+    'I choose stable relationships',
+    'Rejecting first',
+    'I comfort my vulnerable part',
+  ],
+  [
+    'Feeling powerless',
+    'I look for the choice I have',
+    'Pushing others down',
+    "I respect others' choices",
+  ],
+  [
+    'Responsible for all',
+    'I share out the tasks',
+    'Avoiding responsibility',
+    'I notice what my actions cause',
+  ],
+  [
+    'Guilt for saying no',
+    'I allow myself to say no',
+    "Pushing others' boundaries",
+    'I accept a no',
+  ],
+  [
+    'Craving drama',
+    'I notice quiet joys',
+    'Emotional numbness',
+    'I make room for feelings',
+  ],
+  [
+    'Rescuing',
+    'I ask whether help is wanted',
+    'Contempt for weakness',
+    'I learn compassion',
+  ],
+  [
+    'Hidden feelings',
+    'I name what I feel',
+    'Denying the pain',
+    'I acknowledge past losses',
+  ],
+  [
+    'Harsh inner judge',
+    'I speak to myself kindly',
+    'Impossible rescuer role',
+    'I release my childhood role',
+  ],
+  [
+    'Fear of parting',
+    'I learn to lean on myself',
+    'Distance instead of closeness',
+    'I learn to ask for support',
+  ],
+  [
+    'Family reactions learned',
+    'I notice familiar patterns',
+    "Denying the family's impact",
+    'I explore my family history',
+  ],
+  [
+    'Automatic reaction',
+    'I pause before choosing',
+    'Sure I am nothing like them',
+    'I check my behaviour on facts',
+  ],
+];
+
+/// Leaf words in the current UI language.
+List<String> traitWords(int i) =>
+    effectiveLocale().languageCode == 'en' ? traitRowsEn[i] : traitRows[i];
 void traits() {
-  const rows = traitRows;
   page(
-    '14 черт',
+    L.traitsTitle,
     () => list([
-      const Text(
-        'Авторские ориентиры для размышления, не официальный перевод. Полный текст доступен в таблице РКО.',
-      ),
-      for (final (i, r) in rows.indexed)
+      Text(L.traitsIntro),
+      for (final (i, r) in [
+        for (var i = 0; i < traitRows.length; i++) (i, traitWords(i)),
+      ])
         Card(
           child: ExpansionTile(
             title: Text('${i + 1}. ${r[0]}'),
-            subtitle: Text('Оборотная сторона: ${r[1]}'),
+            subtitle: Text(L.traitsFlip(r[1])),
             children: [
               ListTile(
-                title: Text('Другой список: ${r[2]}'),
-                subtitle: Text('Оборотная сторона: ${r[3]}'),
+                title: Text(L.traitsOther(r[2])),
+                subtitle: Text(L.traitsFlip(r[3])),
               ),
             ],
           ),

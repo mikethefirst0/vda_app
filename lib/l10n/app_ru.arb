@@ -1,0 +1,1860 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Моя опора",
+  "cancel": "Отмена",
+  "done": "Готово",
+  "yes": "Да",
+  "undo": "Отменить",
+  "wrongPassword": "Неверный пароль",
+  "diskWriteError": "Ошибка записи на диск. Не закрывайте приложение.",
+  "storageOpenError": "Хранилище не открыто. Проверьте системную связку ключей. Данные не перезаписаны.",
+  "storageRetry": "Повторить",
+  "storageOpenRetryHint": "Данные на устройстве не изменены. Повторите попытку или перезапустите приложение.",
+  "storageOpenRetryFailed": "Хранилище всё ещё не открывается. Попробуйте ещё раз.",
+  "aboutLine": "Моя опора {version} • независимое приложение, не официальный материал ВДА (ACA)",
+  "@aboutLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "titleHome": "Моя опора",
+  "titleLibrary": "Библиотека",
+  "titleSteps": "Шаги",
+  "titleGroups": "Группы",
+  "titlePractices": "Практики",
+  "navToday": "Сегодня",
+  "navBooks": "Книги",
+  "navSteps": "Шаги",
+  "navGroups": "Группы",
+  "navPractices": "Практики",
+  "tooltipQuiet": "Тихая пауза",
+  "tooltipNotebook": "Личный блокнот",
+  "tooltipSearch": "Поиск",
+  "tooltipLock": "Заблокировать",
+  "tooltipSettings": "Настройки",
+  "tooltipBookmarks": "Закладки и заметки",
+  "lockSpaceTitle": "Личное пространство",
+  "lockPasswordPrompt": "Пароль приложения",
+  "lockUnlock": "Открыть",
+  "lockCrisisTile": "Новая кризисная",
+  "crisisTitle": "Кризисная",
+  "welcomeSkip": "Пропустить",
+  "welcomeSpaceTitle": "Ваше личное пространство",
+  "welcomeSpaceLocal": "Записи хранятся только на этом устройстве и зашифрованы.",
+  "welcomeSpaceNoAccount": "Без аккаунтов и рекламы. Перенести данные на другое устройство можно через вашу сеть Wi‑Fi, без интернета.",
+  "welcomeSpaceIndependent": "Независимое приложение, не официальный материал ВДА (ACA).",
+  "welcomeLockTitle": "Защитить вход?",
+  "welcomeLockBody": "Пароль на вход спрашивается при запуске и при возвращении в приложение. Запомните его: восстановить пароль нельзя. Поставить или выключить его можно в настройках.",
+  "welcomeSetPassword": "Задать пароль",
+  "welcomeLater": "Позже",
+  "welcomePasswordSet": "Пароль задан",
+  "welcomeHomeTitle": "Что показывать на главной?",
+  "welcomeHomeBody": "Выбор можно поменять в любой момент.",
+  "welcomeNewcomer": "Я новичок",
+  "welcomeProgram": "Я в программе",
+  "welcomeNewcomerDesc": "Только главное: чтение дня, кризисная, тихая пауза и карточки самоуспокоения.",
+  "welcomeProgramDesc": "Все блоки: шаги, практики, обзор недели и дерево опор.",
+  "welcomeTune": "Настроить подробно",
+  "welcomeNext": "Далее",
+  "welcomeStart": "Начать",
+  "askNewPassword": "Новый пароль • от 8 символов",
+  "askRepeatPassword": "Повторите пароль",
+  "passwordShortOrMismatch": "Пароль слишком короткий или не совпал",
+  "settingsTitle": "Данные и доступ",
+  "settingsAppearanceTile": "Внешний вид и шрифт",
+  "settingsHomeTile": "Главный экран",
+  "settingsFeedsTile": "Мои ежедневники",
+  "settingsRemindersTile": "Напоминания",
+  "settingsPrivacyHead": "Приватность",
+  "settingsSetPassword": "Установить пароль",
+  "settingsDisablePassword": "Выключить пароль",
+  "settingsCurrentPassword": "Текущий пароль",
+  "settingsPasswordSub": "Блокировка интерфейса при запуске и паузе. На компьютере блокируйте вручную.",
+  "settingsGroupsBeforeUnlock": "Группы до входа",
+  "settingsCrisisBeforeUnlock": "Новая кризисная до входа",
+  "settingsHidePreview": "Скрывать экран в недавних",
+  "settingsHidePreviewSubAndroid": "В списке открытых приложений не видно записей. На Android 12 и более ранних версиях также запрещает снимки экрана.",
+  "settingsHidePreviewSub": "В списке открытых приложений не видно записей.",
+  "settingsBackupHead": "Резервная копия",
+  "settingsBackupSummary": "Запасная копия записей, книг и истории. Настройки в неё не входят.",
+  "helpTitle": "Как это работает?",
+  "helpBackupWhatTitle": "Что такое файл копии",
+  "helpBackupWhatText": "Это зашифрованный файл, в котором лежат ваши книги, записи и история. Настройки приложения в него не входят. Без фразы или ключа файл не открыть.",
+  "helpBackupWhereTitle": "Где хранить файл",
+  "helpBackupWhereText": "Не держите копию только в телефоне. Сохраните её в другое место: например, на компьютер или на флешку.",
+  "helpBackupKeyTitle": "Фраза и ключ",
+  "helpBackupKeyText": "Фразу придумываете вы сами — не короче 12 символов. Ключ программа создаёт сама и показывает один раз после сохранения файла. Копию открывает любой из них: и фраза, и ключ. Храните их отдельно от файла.",
+  "helpBackupMergeTitle": "«Восстановить» и «объединить»",
+  "helpBackupMergeText": "При восстановлении записи из копии добавляются к вашим: ничего не удаляется. Если одна и та же запись есть и в телефоне, и в копии, остаётся более новая версия.",
+  "settingsCreateBackup": "Создать защищённый файл",
+  "askBackupPhrase": "Фраза для копии • от 12 символов",
+  "askRepeatPhrase": "Повторите фразу",
+  "errorBackupPhrase": "Проверьте длину и совпадение",
+  "backupKeyTitle": "Ключ для этой копии",
+  "backupKeyNote": "Сохраните отдельно. Подойдёт или этот ключ, или фраза.",
+  "backupNotSaved": "Копия не сохранена",
+  "settingsRestoreByKey": "Восстановить по ключу",
+  "settingsRestoreByPhrase": "Восстановить по фразе",
+  "askBackupKey": "Резервный ключ",
+  "askBackupPhraseShort": "Фраза копии",
+  "confirmMergeBackup": "Объединить записи с этой копией?",
+  "backupTooLarge": "Копия больше 128 МБ",
+  "backupWriteFailed": "Не удалось записать на диск",
+  "backupRead": "Копия прочитана",
+  "backupOpenFailed": "Не удалось открыть копию. Проверьте файл и ключ.",
+  "backupReminderTitle": "Сделайте резервную копию",
+  "backupReminderNever": "Записи пока хранятся только на этом устройстве. Сохраните зашифрованную копию на компьютер или флешку.",
+  "backupReminderLast": "Последняя копия: {date}. Сохраните новую копию на компьютер или флешку.",
+  "@backupReminderLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReminderLater": "Позже",
+  "backupReminderAction": "Создать копию",
+  "settingsLanHead": "Локальная сеть • экспериментально",
+  "settingsLanSummary": "Обмен записями между вашими устройствами в одной сети Wi‑Fi, без интернета.",
+  "helpLanWhyTitle": "Зачем доступ к сети",
+  "helpLanWhyText": "Приложение использует локальную сеть только для того, чтобы передавать записи между двумя вашими устройствами в одной сети Wi‑Fi. В интернет и разработчику ничего не отправляется. Доступ нужен, только пока включён обмен. Если Android попросит разрешение на поиск устройств в локальной сети — это именно для этого.",
+  "helpLanKeyTitle": "Общий секретный ключ",
+  "helpLanKeyText": "На обоих устройствах должен быть один и тот же ключ: скопируйте ключ с первого устройства на второе. Ключ защищает обмен, поэтому не отправляйте его посторонним.",
+  "helpLanHostTitle": "IPv4 первого устройства",
+  "helpLanHostText": "На первом устройстве оставьте поле пустым. На втором укажите IPv4 первого устройства — его адрес в сети Wi‑Fi. Первое устройство показывает свой адрес в строке состояния, когда обмен включён, например 192.168.1.5.",
+  "helpLanBooksTitle": "Разрешаю обмен EPUB",
+  "helpLanBooksText": "Включите этот переключатель на обоих устройствах, если хотите передавать не только записи, но и книги EPUB.",
+  "helpLanFreqTitle": "Как часто идёт обмен",
+  "helpLanFreqText": "Устройства обмениваются данными каждые 45 секунд через порт 47631, пока обе программы открыты. После перезапуска программы нажмите «Включить обмен» заново.",
+  "settingsLanKeyLabel": "Общий секретный ключ",
+  "settingsLanKeyHelper": "Один и тот же ключ на обоих устройствах",
+  "settingsLanHostLabel": "IPv4 первого устройства",
+  "settingsLanHostHelper": "На первом устройстве оставьте пустым: оно покажет свой адрес после включения обмена.",
+  "settingsLanBooksTitle": "Разрешаю обмен EPUB",
+  "settingsLanBooksSub": "Включить на обоих устройствах",
+  "errorLanStart": "Проверьте IP, ключ и порт 47631",
+  "settingsLanStart": "Включить обмен",
+  "settingsLanStop": "Остановить",
+  "appearanceTitle": "Внешний вид",
+  "appearanceThemeHead": "Тема",
+  "themeSystem": "Системная",
+  "themeLight": "Светлая",
+  "themeDark": "Тёмная",
+  "appearancePaletteHead": "Палитра",
+  "paletteCherry": "Вишня",
+  "paletteForest": "Лес",
+  "paletteLavender": "Лаванда",
+  "paletteSea": "Море",
+  "paletteTerracotta": "Терракота",
+  "appearancePaperTitle": "Тёплый фон бумаги",
+  "appearancePaperSub": "В светлом режиме",
+  "appearanceMotionTitle": "Плавные переходы",
+  "appearanceMotionSub": "Карточки, темы и дерево",
+  "appearanceSwipeHead": "Свайп в книге",
+  "swipeScreen": "Экран",
+  "swipeSection": "Раздел",
+  "appearanceFontHead": "Шрифт",
+  "fontSystem": "Системный",
+  "fontBook": "Книжный",
+  "fontMono": "Моно",
+  "appearanceScaleHead": "Масштаб интерфейса",
+  "appearanceReadingHead": "Чтение • {size} пт",
+  "@appearanceReadingHead": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "appearanceLeading": "Межстрочный интервал  {value}",
+  "@appearanceLeading": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "appearancePreview": "Мне можно двигаться в своём темпе. Даже маленький шаг имеет значение.",
+  "appearanceLanguageHead": "Язык",
+  "languageSystem": "Система",
+  "languageRussian": "Русский",
+  "languageEnglish": "English",
+  "languageNote": "Английская версия переводится постепенно: навигация, знакомство, настройки, внешний вид, все вкладки, журнал, инструменты групп (чувства, блокнот, преамбулы, таймер, тексты), формы, путеводитель и поддержка уже на английском, остальное — следом.",
+  "homeBuilderTitle": "Главный экран",
+  "homeBuilderIntro": "Включите нужные блоки. Порядок меняется перетаскиванием за значок справа. Настройка действует только на этом устройстве.",
+  "homeBuilderReset": "Вернуть как было",
+  "homeBlockDay": "Ежедневник",
+  "homeBlockCrisis": "Кризисная и поддержка",
+  "homeBlockQuick": "Быстрые действия",
+  "homeBlockStep": "Текущая работа по шагу",
+  "homeBlockRitual": "Практика по времени суток",
+  "homeBlockQuiet": "Тихая пауза",
+  "homeBlockCalm": "Карточки самоуспокоения",
+  "homeBlockWeek": "Обзор недели",
+  "homeBlockParts": "Карта внутренних частей",
+  "homeBlockTree": "Дерево опор",
+  "homeCrisisFill": "Заполнить кризисную",
+  "homeNeedSupport": "Мне нужна поддержка",
+  "homeCustomize": "Настроить главный экран",
+  "feedsTitle": "Мои ежедневники",
+  "feedsOrderHead": "Порядок чтения",
+  "feedsAutoTitle": "Загружать при открытии приложения",
+  "feedsAutoSub": "Раз в день запрашивать чтения у t.me. Сервис увидит IP и дату, но не личные записи.",
+  "feedsDragHint": "Перетащите за ручку. Первый включённый источник с доступным изданием будет на главной. Скрытие не удаляет записи.",
+  "feedNotLoaded": "Книга не загружена",
+  "feedPrimary": "Основной",
+  "feedHidden": "Скрыт",
+  "feedEnabled": "Включён",
+  "feedsTapHint": "Нажмите на название, чтобы поставить источник первым.",
+  "feedsLoadOwn": "Загрузить свой EPUB",
+  "feedVda": "ВДА",
+  "feedInnerChild": "Внутренний ребёнок",
+  "feedMyEpub": "Мой EPUB",
+  "dayCardSetup": "Настроить ежедневники",
+  "dayCardToday": "Сегодня, {date}  ·  {name}",
+  "@dayCardToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dayCardReadFull": "Читать полностью →",
+  "dayCardOpenBook": "Открыть книгу →",
+  "dayCardLoadFeed": "Загрузить чтение с t.me →",
+  "quickHowAmI": "Как я?",
+  "quickCalendar": "Календарь",
+  "quickQuotes": "Цитаты",
+  "quickCritic": "Критик",
+  "checkTitle": "Как я сейчас?",
+  "stepSummaryLine": "{unit} • неделя {week} • {done} из {total}",
+  "@stepSummaryLine": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "week": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "unitStep": "Шаг {n}",
+  "@unitStep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unitChapter": "Глава {n}",
+  "@unitChapter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unitTopic": "Тема {n}",
+  "@unitTopic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "firstRound": "Первый круг",
+  "ritualMorning": "Утреннее намерение",
+  "ritualThanks": "Список благодарностей",
+  "ritualReview": "Вечерняя инвентаризация",
+  "ritualDone": "Сегодня записано • можно дополнить",
+  "ritualShort": "Короткая запись",
+  "remindersTitle": "Напоминания",
+  "remindersAndroidNote": "Местное время. Android может задержать уведомление для экономии заряда. В нём не будет записей, имён или названий практик.",
+  "remindersOtherNote": "Напоминания появятся на вкладке «Сегодня» при открытом приложении. Системных уведомлений на этой платформе нет.",
+  "reminderSlot0": "Чтение дня",
+  "reminderSlot1": "Вечерняя инвентаризация",
+  "statusOff": "Выключено",
+  "reminderDailyAt": "Ежедневно в {time} • изменить",
+  "@reminderDailyAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderHide": "Скрыть до завтра",
+  "reminderNeedPermission": "Разрешите уведомления в настройках Android. Время не изменено.",
+  "reminderFailed": "Не удалось настроить напоминание. Попробуйте ещё раз.",
+  "treeHint": "Зелёный лист — опора. Нажатие покажет черту красным. Удержание открывает полный текст.",
+  "treeShowTraits": "Показать все черты",
+  "treeShowSupports": "Показать все опоры",
+  "treeSupportLabel": "Опора {n}",
+  "@treeSupportLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "treeTraitLabel": "Черта {n}",
+  "@treeTraitLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lanStatusConnecting": "Соединение",
+  "lanStatusWaiting": "Ожидание • {addresses}",
+  "@lanStatusWaiting": {
+    "placeholders": {
+      "addresses": {
+        "type": "String"
+      }
+    }
+  },
+  "lanStatusUpdated": "Обновлено {time}",
+  "@lanStatusUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lanStatusNoLink": "Нет связи • повтор через 45 с",
+  "lanStatusTooLarge": "Данные больше 64 МБ • выключите обмен EPUB на обоих устройствах",
+  "groupsEnNote": "Тексты ACA на английском не входят в приложение: кнопки ниже открывают официальные страницы adultchildren.org во внешнем браузере.",
+  "groupsEnReadingsHead": "Тексты ACA на английском",
+  "acaProblemTitle": "Проблема",
+  "acaProblemSub": "Описание семейной болезни",
+  "acaSolutionTitle": "Решение",
+  "acaSolutionSub": "Что даёт выздоровление",
+  "acaLaundryTitle": "Список характерных черт",
+  "acaLaundrySub": "14 черт взрослого ребёнка",
+  "acaStepsTitle": "Двенадцать шагов",
+  "acaStepsSub": "Программа выздоровления",
+  "acaTraditionsTitle": "Двенадцать традиций",
+  "acaTraditionsSub": "Как работают группы и сообщество",
+  "acaPromisesTitle": "Обещания",
+  "acaPromisesSub": "Что обещает программа",
+  "acaSerenityTitle": "Молитва о душевном покое",
+  "acaSerenitySub": "Молитва, которую часто читают на собраниях",
+  "acaReadingsTitle": "Тексты для собраний",
+  "acaReadingsSub": "Все тексты собраний на одной странице",
+  "groupsEnMeetingsHead": "Найти группу",
+  "groupsMeetingSearch": "Поиск собраний",
+  "groupsMeetingSearchSub": "Очные и онлайн-группы по всему миру",
+  "groupsDailyMeditation": "Ежедневное чтение ACA",
+  "groupsDailyMeditationSub": "Официальный ежедневник на английском",
+  "groupsFreeLiterature": "Бесплатные материалы",
+  "groupsFreeLiteratureSub": "Официальные брошюры и тексты",
+  "groupsEnToolsHead": "Раздел для участников",
+  "groupsTimer": "Таймер",
+  "groupsTimerSub": "Минута молчания и высказывания",
+  "groupsFeelings": "Список чувств",
+  "groupsNotebook": "Личный блокнот",
+  "groupsNotebookSub": "Заметки с групп, теги и мысли в цитаты",
+  "groupsEnToolsNote": "Остальные разделы приложения пока на русском.",
+  "quietBody": "Почувствуйте опору под ногами.\nДышите в своём темпе.",
+  "quietStopMotion": "Остановить движение",
+  "quietResumeMotion": "Продолжить движение",
+  "quietFinish": "Завершить",
+  "linkError": "Не удалось открыть ссылку",
+  "ok": "Понятно",
+  "replaceAction": "Заменить",
+  "loadAction": "Загрузить",
+  "bookSlot0": "Большая красная книга",
+  "bookSlot1": "Жёлтая тетрадь",
+  "bookSlot2": "Ежедневник",
+  "bookSlot3": "Путеводитель по любящему родителю",
+  "bookGeneric": "Книга",
+  "bookNumbered": "Книга {n}",
+  "@bookNumbered": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transferTitle": "Перенос книг",
+  "transferTileSub": "Инструкция, свои EPUB и пакетный импорт",
+  "libraryQuotesTile": "Мои цитаты и закладки",
+  "libraryDailyTile": "Ежедневники • читать по дате",
+  "libraryContinue": "Продолжить • раздел {section} из {total}",
+  "@libraryContinue": {
+    "placeholders": {
+      "section": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryBookActions": "Действия с книгой",
+  "libraryReplaceEpub": "Заменить EPUB",
+  "libraryOtherBooks": "Другие книги",
+  "libraryDeleteBook": "Удалить книгу",
+  "libraryParentMaterials": "Материалы любящего родителя",
+  "libraryNote": "Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.",
+  "dailyTitle": "Ежедневник",
+  "dailyManageSub": "Настроить порядок и видимость",
+  "dailyReadToday": "Читать сегодня • {date}",
+  "@dailyReadToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReadTodaySub": "Два текста группы «Весна» • загрузка с t.me по нажатию",
+  "dailyPickDate": "Выбрать день",
+  "dailyNote": "Групповые публикации, редакция перевода не подтверждена. Поиск по дню и месяцу, возможны публикации предыдущих лет.",
+  "dailyLoadEpub": "Загрузить своё издание EPUB",
+  "dailyRkoTitle": "Литература РКО",
+  "dailyRkoSub": "Каталог, не автоматическая проверка редакции",
+  "dailyEnglishTitle": "Ежедневное чтение ACA • английский",
+  "epubChoose": "Выберите EPUB",
+  "epubTooLarge": "EPUB больше 12 МБ",
+  "epubReplaceConfirm": "Заменить книгу? Заметки привязаны к прежнему файлу.",
+  "epubReadFailed": "Не удалось прочитать EPUB. Нужен текстовый файл без DRM до 12 МБ.",
+  "readerEndOfSection": "конец раздела",
+  "readerMinutesLeft": "ещё {n} мин",
+  "@readerMinutesLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readerHoursLeft": "ещё {n} ч",
+  "@readerHoursLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readerContents": "Оглавление",
+  "readerSearchTitle": "Найти в книге",
+  "readerSearchFound": "Найдено: {n}",
+  "@readerSearchFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readerSearchEmpty": "В книге нет такой фразы",
+  "readerIllustration": "Иллюстрация",
+  "readerEndOfBook": "Конец книги",
+  "readerAppearance": "Оформление",
+  "readerMarks": "Закладки",
+  "readerFullscreen": "Во весь экран",
+  "readerPrevSection": "Предыдущий раздел",
+  "readerNextSection": "Следующий раздел",
+  "readerSectionOf": "Раздел {n} из {total} · {remaining}",
+  "@readerSectionOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "readerShowBars": "Показать панель",
+  "readerFontSmaller": "Уменьшить шрифт",
+  "readerFontLarger": "Увеличить шрифт",
+  "readerPageTone": "Тема страницы",
+  "readerToneAuto": "Авто",
+  "readerToneWhite": "Белая",
+  "readerTonePaper": "Бумага",
+  "readerToneGray": "Серая",
+  "readerToneNight": "Ночь",
+  "readerToneLabel": "Тема страницы: {name}",
+  "@readerToneLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readerLineHeight": "Межстрочный интервал",
+  "readerSpacingTight": "Плотно",
+  "readerSpacingNormal": "Обычно",
+  "readerSpacingLoose": "Свободно",
+  "readerMarginsHead": "Поля",
+  "readerMarginNarrow": "Узкие",
+  "readerMarginNormal": "Обычные",
+  "readerMarginWide": "Широкие",
+  "readerJustifyTitle": "Выравнивание по ширине",
+  "readerSwipeSectionTitle": "Свайп листает раздел",
+  "readerSwipeScreenSub": "Иначе — экран",
+  "transferIntro": "Приложение не содержит книг и не скачивает их из сети. Сюда можно перенести свои файлы EPUB, купленные в официальных магазинах, например на ЛитРес.",
+  "transferImporting": "Импорт…",
+  "transferImportOne": "Импортировать EPUB",
+  "transferImportMany": "Импортировать несколько EPUB",
+  "transferHowHead": "Как перенести книгу",
+  "transferStep1": "1. Купите книгу в официальном магазине, например на ЛитРес.",
+  "transferStep2": "2. Скачайте свой файл EPUB без защиты DRM на устройство.",
+  "transferStep3": "3. Нажмите «Импортировать EPUB» или «Импортировать несколько EPUB» и выберите один или несколько файлов.",
+  "transferStep4": "4. Приложение предложит раздел для каждой знакомой книги; при совпадении лишние можно положить в «Другие книги». Незнакомые книги добавляются в «Другие книги» сразу.",
+  "transferNote": "Поддерживаются файлы EPUB до 12 МБ без DRM. Файлы читаются локально и не отправляются в сеть. Заметки привязаны к конкретному файлу; при замене книги они остаются у прежнего файла.",
+  "transferBuyHead": "Купить книги",
+  "transferLitresCatalog": "ЛитРес • каталог",
+  "transferLitresCatalogSub": "Официальный магазин электронных книг",
+  "transferLitresSearch": "ЛитРес • поиск книг ВДА",
+  "transferLitresSearchSub": "Поиск по названию или автору",
+  "transferNoneLoaded": "Книги не загружены",
+  "transferDone": "Импорт завершён",
+  "transferLoaded": "Загружено: {n}",
+  "@transferLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transferNotLoaded": "Не загружено: {n}",
+  "@transferNotLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transferBusy": "Импорт уже выполняется",
+  "transferPickerFailed": "Не удалось открыть выбор файлов",
+  "transferNeedEpub": "{file}: нужен файл EPUB",
+  "@transferNeedEpub": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFileTooLarge": "файл больше 12 МБ",
+  "transferFileUnreadable": "{file}: не удалось прочитать EPUB (нужен файл без DRM до 12 МБ)",
+  "@transferFileUnreadable": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "transferCancelled": "Импорт отменён",
+  "transferBookLoaded": "Книга загружена",
+  "transferBooksLoaded": "Загружено книг: {n}",
+  "@transferBooksLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transferAlreadyInLibrary": "{file}: книга уже в библиотеке",
+  "@transferAlreadyInLibrary": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDuplicateFile": "{file}: этот файл выбран дважды",
+  "@transferDuplicateFile": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "transferSlotTaken": "{file}: для «{slot}» уже выбран другой файл",
+  "@transferSlotTaken": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDeleteConfirm": "Удалить книгу из библиотеки? Заметки и цитаты сохранятся.",
+  "transferBookDeleted": "Книга удалена",
+  "transferReplaceTitle": "Заменить книги?",
+  "transferReplaceBody": "Новые файлы займут места уже загруженных книг. Заметки и цитаты останутся привязаны к прежним файлам.",
+  "transferWhereTitle": "Куда добавить книги?",
+  "transferWhereBody": "Выберите раздел для каждой книги. Если несколько книг претендуют на одно место, лишние можно положить в «Другие книги».",
+  "quotesTitle": "Мои цитаты",
+  "quotesFavorites": "Избранное",
+  "quotesBookmarks": "Закладки",
+  "quotesSearchHint": "Текст или источник",
+  "quotesNoMatches": "Совпадений нет",
+  "quotesEmptyFavorites": "Выделите слова в книге, ежедневнике или тексте группы. В меню выделения выберите «В избранное». Или отметьте заметку звёздочкой в «Личном блокноте».",
+  "quotesEmptyBookmarks": "Пока нет закладок. Их можно добавить через выделение текста.",
+  "quotesStar": "В избранное",
+  "quotesUnstar": "Убрать из избранного",
+  "quotesOpenInBook": "Открыть в книге",
+  "quotesOpenInGroup": "Открыть на группе",
+  "quotesOpenNote": "Открыть заметку",
+  "quotesOpenPreamble": "Открыть преамбулу",
+  "quotesSaved": "Сохранено в «Мои цитаты»",
+  "quotesUnstarred": "Убрано из избранного",
+  "sourceGroups": "Группы",
+  "sourceMeetingNotes": "Заметки с группы",
+  "sourcePreambles": "Преамбулы",
+  "sourceDaily": "Ежедневник",
+  "sourceBook": "Книга",
+  "annTitle": "Закладки и заметки",
+  "annEmpty": "Выделите фразу в тексте и выберите «Закладка», «Заметка» или «Маркер».",
+  "annBookmarks": "Закладки",
+  "annNotes": "Заметки",
+  "annMarks": "Маркер",
+  "annFragment": "Фрагмент",
+  "annNote": "Заметка",
+  "annToText": "К тексту",
+  "annRemove": "Убрать",
+  "annRemoved": "Отметка убрана",
+  "annAddBookmark": "Закладка",
+  "annRemoveBookmark": "Убрать закладку",
+  "annRemoveMark": "Снять маркер",
+  "annBookmarkAdded": "Закладка добавлена",
+  "annBookmarkRemoved": "Закладка убрана",
+  "annToTopicQuestions": "В вопросы темы",
+  "annToStep": "В шаг {n}",
+  "@annToStep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldComment": "Комментарий",
+  "searchTitle": "Поиск",
+  "searchHint": "Поиск по записям, цитатам и книгам",
+  "searchEmpty": "Ничего не найдено",
+  "searchPrompt": "Введите хотя бы две буквы. Поиск идёт только на устройстве.",
+  "searchGroupEntries": "Записи",
+  "searchGroupQuotes": "Цитаты и заметки",
+  "searchGroupPreambles": "Преамбулы",
+  "searchGroupBooks": "Книги",
+  "searchFragment": "Фрагмент",
+  "searchPreamble": "Преамбула",
+  "calmTitle": "Самоуспокоение",
+  "calmOwnCard": "Моя карточка",
+  "calmRemoveConfirm": "Убрать эту карточку?",
+  "calmRemove": "Убрать",
+  "calmPrev": "Предыдущая карточка",
+  "calmNext": "Следующая карточка",
+  "calmCounter": "{n} из {total}",
+  "@calmCounter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "calmChipPeers": "Попутчики",
+  "calmChipOwn": "Своя карточка",
+  "calmOwnPrompt": "Что помогает именно мне",
+  "calmFooter": "Короткие подсказки, не медицинская помощь.",
+  "calmBreathTitle": "Выдох длиннее вдоха",
+  "calmBreathBody": "Вдохни носом на четыре счёта. Выдохни ртом на шесть. Повтори пять раз. Плечи можно опустить.",
+  "calmFiveTitle": "Пять опор вокруг",
+  "calmFiveBody": "Назови про себя пять предметов, которые видишь. Четыре звука. Три ощущения в теле. Два запаха. Один вкус.",
+  "calmFeetTitle": "Стопы на полу",
+  "calmFeetBody": "Поставь обе стопы на пол. Почувствуй, как пол держит тебя. Слегка надави пятками и отпусти.",
+  "calmHereTitle": "Где я и сколько мне лет",
+  "calmHereBody": "Назови сегодняшнюю дату, место, где находишься, и свой возраст. То, что всплыло, могло случиться давно. Сейчас ты взрослый и можешь выбирать.",
+  "calmParentTitle": "Слова любящего родителя",
+  "calmParentBody": "Я с тобой. Тебе не нужно справляться в одиночку. Это чувство сильное, и оно пройдёт. Чувствовать это не стыдно.",
+  "calmWaterTitle": "Прохладная вода",
+  "calmWaterBody": "Умойся прохладной водой или подержи руки под струёй полминуты. Заметь температуру и ощущение на коже.",
+  "calmWaitTitle": "Не решать сейчас",
+  "calmWaitBody": "Важное решение может подождать двадцать минут. Выпей воды, пройдись, подыши. Потом вернись к вопросу.",
+  "calmHelpTitle": "Позвать на помощь",
+  "calmHelpBody": "Напиши или позвони тому, кому доверяешь. Можно начать с одной фразы: «Мне сейчас трудно, можешь побыть на связи?»",
+  "reviewTitle": "Обзор недели",
+  "reviewPrev": "Предыдущая неделя",
+  "reviewNext": "Следующая неделя",
+  "reviewEmpty": "За эту неделю записей нет. Это не оценка: обзор просто собирает то, что уже записано.",
+  "reviewSummary": "Записей: {entries} • дней с записями: {days} из 7 • ответов по шагам: {answers}",
+  "@reviewSummary": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "answers": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewFeelings": "Чувства",
+  "reviewThemes": "Метки ситуаций",
+  "reviewNotes": "Итоги недель по шагам",
+  "reviewTile": "Что я замечаю",
+  "reviewCalendar": "Календарь чувств",
+  "reviewFooter": "Подсчёт выполняется на устройстве. Причины и диагнозы не определяются.",
+  "weekdayMon": "Пн",
+  "weekdayTue": "Вт",
+  "weekdayWed": "Ср",
+  "weekdayThu": "Чт",
+  "weekdayFri": "Пт",
+  "weekdaySat": "Сб",
+  "weekdaySun": "Вс",
+  "fieldAnswer": "Ответ",
+  "fieldEntry": "Запись",
+  "fieldSituation": "Ситуация",
+  "fieldMyFeelings": "Мои чувства",
+  "fieldThoughts": "Мысли",
+  "fieldInnerCritic": "Внутренний Критик",
+  "fieldLovingParent": "Любящий родитель",
+  "fieldWhatCanIDo": "Что можно сделать",
+  "fieldReviewRepeated": "Что повторялось",
+  "fieldReviewHelped": "Что помогало",
+  "fieldReviewNext": "Что возьму в следующую неделю",
+  "fieldWeekNoteLearned": "Что я понял за эту неделю",
+  "fieldWeekNoteNext": "Что беру в следующую",
+  "fieldPartWhen": "Когда появляется",
+  "fieldPartFeels": "Что чувствует",
+  "fieldPartProtects": "От чего защищает",
+  "fieldPartNeeds": "Что ей нужно от меня",
+  "partsTitle": "Внутренние части",
+  "partsIntro": "Нажмите на часть, чтобы поговорить с ней от лица любящего родителя. Авторская практика, не текст литературы ВДА.",
+  "partsAdd": "Добавить часть",
+  "partsAddSub": "Например: Контролёр, Спасатель",
+  "partsNamePrompt": "Название части",
+  "partsExists": "Такая часть уже есть",
+  "partsKid": "Внутренний ребёнок",
+  "partsTeen": "Внутренний подросток",
+  "partsCritic": "Внутренний Критик",
+  "partsParent": "Любящий родитель",
+  "partsOpener1": "Я рядом. Что ты сейчас чувствуешь?",
+  "partsOpener2": "Чего ты боишься?",
+  "partsOpener3": "Что тебе сейчас нужно?",
+  "partsOpener4": "Спасибо, что бережёшь меня.",
+  "partsAbout": "О части",
+  "partsAboutSub": "Когда появляется, что чувствует, от чего защищает",
+  "partsQuestions": "Запись по вопросам",
+  "partsPast": "Прошлые диалоги • {n}",
+  "@partsPast": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "partsRemoveConfirm": "Убрать часть с карты? Диалоги останутся в журнале.",
+  "partsRemove": "Убрать с карты",
+  "partsSpeaks": "Говорит: {name}",
+  "@partsSpeaks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partsSend": "Добавить реплику",
+  "stepAlreadyAdded": "Уже добавлено",
+  "stepAdded": "Добавлено • {unit}",
+  "@stepAdded": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stepLoadGuideFirst": "Сначала загрузите путеводитель в разделе «Книги» или добавьте вопросы вручную",
+  "stepLoadWorkbookFirst": "Сначала загрузите Жёлтую тетрадь или добавьте вопросы вручную",
+  "stepItemsTitle": "Пункты • {unit}",
+  "@stepItemsTitle": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stepItemsIntro": "Проверьте распознавание. Отметьте пункты своего шага по порядку книги. Отдельный абзац можно добавить из читалки.",
+  "stepAddCount": "Добавить: {n}",
+  "@stepAddCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "meetingSmallGroup": "Малая группа • {unit}",
+  "@meetingSmallGroup": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingReadyToRead": "Что я готов прочитать",
+  "meetingNoteSub": "Записать мысль с группы • теги и цитаты",
+  "meetingAllSheet": "Общий лист",
+  "meetingHideAnswers": "Скрыть ответы",
+  "stepItemN": "Пункт {n}",
+  "@stepItemN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "meetingAnswerOrAdd": "Ответить или дополнить",
+  "meetingAfterTitle": "Заметка после встречи",
+  "meetingAfterPage": "После встречи",
+  "meetingAfterResonated": "Что откликнулось",
+  "meetingAfterTry": "Что хочу попробовать",
+  "stepItemTextPrompt": "Текст пункта",
+  "stepPickGuideQuestions": "Выбрать вопросы из путеводителя",
+  "stepPickWorkbook": "Разобрать пункты Жёлтой тетради",
+  "stepAddQuestionManual": "Добавить вопрос вручную",
+  "stepAddOwnTopic": "Добавить свою тему",
+  "stepTopicName": "Название темы",
+  "stepCheckQueue": "Проверить очередь • {n}",
+  "@stepCheckQueue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stepQueueTitle": "Очередь",
+  "stepEditOrClear": "Изменить или очистить для удаления",
+  "stepPrompt1": "Что я больше не могу контролировать?",
+  "stepPrompt2": "Где я нахожу поддержку?",
+  "stepPrompt3": "Какой выбор я могу сделать сегодня?",
+  "stepPrompt4": "Что я замечаю в истории семьи?",
+  "stepPrompt5": "С кем мне безопасно поделиться?",
+  "stepPrompt6": "Какая защита мне больше не нужна?",
+  "stepPrompt7": "О какой помощи я хочу попросить?",
+  "stepPrompt8": "Какой ущерб я причинил и к чему готов?",
+  "stepPrompt9": "Как исправить последствия, не причиняя нового вреда?",
+  "stepPrompt10": "Что сегодня требует внимания?",
+  "stepPrompt11": "Что помогает мне остановиться и прислушаться?",
+  "stepPrompt12": "Чем я могу поделиться, уважая границы?",
+  "stepRoundsTitle": "Продолжить или начать заново",
+  "stepNewRound": "Новый круг",
+  "stepRoundName": "Название круга",
+  "stepWeekOf": "Неделя {n} из {total}",
+  "@stepWeekOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepPlanButton": "План",
+  "stepAnswersLine": "Ответы: {done} из {total}",
+  "@stepAnswersLine": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepAnswersOverall": " • всего {filled} из {total}",
+  "@stepAnswersOverall": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "meetingReadAtMeeting": "Читать на встрече",
+  "stepWeekDoneNext": "Неделя завершена • к неделе {n}",
+  "@stepWeekDoneNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stepGoToWeek": "Перейти к неделе {n}",
+  "@stepGoToWeek": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stepAddOwnQuestion": "Добавить свой вопрос",
+  "stepParentPractices": "Практики любящего родителя",
+  "stepToolsTitle": "Инструменты шага {n}",
+  "@stepToolsTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stepFamilyEx1": "Упражнение 1 • семейное дерево",
+  "stepWorkbookForms": "Упражнения и таблицы из тетради",
+  "stepFamilyTree": "Семейное дерево",
+  "stepResentments": "Инвентаризация обид",
+  "stepAmends": "Ущерб и возмещение",
+  "stepEveningReview": "Вечерний обзор",
+  "stepEveningQ1": "За что я себе благодарен?",
+  "stepEveningQ2": "Где мне было трудно?",
+  "stepEveningQ3": "Что можно исправить завтра?",
+  "stepMyAnswers": "Мои ответы • {unit}",
+  "@stepMyAnswers": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stepMyAnswersSub": "Всё по порядку недель, только чтение",
+  "stepSetupQuestions": "Настроить вопросы",
+  "stepMaterials": "Материалы по шагу",
+  "stepMaterialsShort": "Материалы",
+  "stepParentMaterials": "Материалы любящего родителя",
+  "stepReflections": "Мои размышления",
+  "stepAuthorPrompt": "Авторская подсказка",
+  "stepReflectionHint": "Для размышления • авторская подсказка",
+  "stepMyAnswerHint": "Мой ответ",
+  "stepExpandAnswer": "Развернуть ответ",
+  "stepGuidedAnswer": "Ответ по схеме",
+  "stepUntitled": "Без названия",
+  "kitLimitsTitle": "Что в моих силах",
+  "kitLimitsQ1": "Что произошло",
+  "kitLimitsQ2": "На что я не могу повлиять",
+  "kitLimitsQ3": "Что мне доступно сегодня",
+  "kitLimitsQ4": "К кому я могу обратиться",
+  "kitSupportTitle": "Список опор",
+  "kitSupportQ1": "Кто или что помогает мне вернуться к ясности",
+  "kitSupportQ2": "Какую помощь мне трудно принять",
+  "kitSupportQ3": "Как я попрошу о поддержке",
+  "kitChoiceTitle": "Отпустить контроль",
+  "kitChoiceQ1": "Что я пытаюсь контролировать",
+  "kitChoiceQ2": "Что я готов доверить Высшей Силе в моём понимании",
+  "kitChoiceQ3": "Какой шаг остаётся за мной",
+  "kitFearTitle": "Инвентаризация страхов",
+  "kitFearQ1": "Чего я боюсь",
+  "kitFearQ2": "Что я знаю точно",
+  "kitFearQ3": "Что я предполагаю",
+  "kitFearQ4": "Что поможет мне позаботиться о себе",
+  "kitShareTitle": "Подготовка к разговору",
+  "kitShareQ1": "С кем мне безопасно говорить",
+  "kitShareQ2": "Чем я хочу поделиться",
+  "kitShareQ3": "О чём пока не готов говорить",
+  "kitShareQ4": "Как я позабочусь о себе после разговора",
+  "kitPatternsTitle": "Черта выживания и её цена",
+  "kitPatternsQ1": "Какая черта проявилась",
+  "kitPatternsQ2": "Как она защищала меня раньше",
+  "kitPatternsQ3": "Как она мешает сейчас",
+  "kitPatternsQ4": "Что я хочу попробовать вместо неё",
+  "kitRequestTitle": "Моя просьба о помощи",
+  "kitRequestQ1": "С чем мне трудно справиться",
+  "kitRequestQ2": "О чём я хочу попросить",
+  "kitRequestQ3": "Как я замечу даже небольшую перемену",
+  "kitReadyTitle": "Список готовности",
+  "kitReadyQ1": "Псевдоним или инициалы",
+  "kitReadyQ2": "Какой вред причинил я",
+  "kitReadyQ3": "К чему я готов сейчас",
+  "kitReadyQ4": "Что нужно обсудить до действий",
+  "kitSafeTitle": "Проверка перед возмещением",
+  "kitSafeQ1": "Что я хочу исправить",
+  "kitSafeQ2": "Кому контакт может навредить",
+  "kitSafeQ3": "Какая есть безопасная альтернатива",
+  "kitSafeQ4": "Что я сначала обсужу с попутчиком",
+  "kitPauseTitle": "Самоанализ в моменте",
+  "kitPauseQ1": "Что сейчас со мной",
+  "kitPauseQ3": "Как я отреагировал",
+  "kitPauseQ4": "Где моя ответственность",
+  "kitPauseQ5": "Что можно исправить сейчас",
+  "kitReviewTitle": "Ежедневная инвентаризация",
+  "kitReviewQ1": "Что сегодня получилось",
+  "kitReviewQ3": "Где я действовал по привычке",
+  "kitReviewQ4": "Где я ошибся и что могу признать",
+  "kitReviewQ5": "Что стоит исправить без нового вреда",
+  "kitReviewQ6": "За что похвалю себя",
+  "kitReviewQ7": "Что попробую завтра",
+  "kitThanksTitle": "Список благодарностей",
+  "kitThanksQ1": "Что хорошего я заметил",
+  "kitThanksQ2": "Кому я благодарен",
+  "kitThanksQ3": "За что я благодарен себе",
+  "kitMorningTitle": "Утреннее намерение",
+  "kitMorningQ1": "Что я чувствую после пробуждения",
+  "kitMorningQ2": "О чём я хочу помолиться или поразмышлять",
+  "kitMorningQ3": "Какой принцип я применю сегодня",
+  "kitCardTitle": "Карточка поддержки",
+  "kitCardQ1": "Что важно помнить",
+  "kitCardQ2": "Мои слова поддержки",
+  "kitCardQ3": "Кому могу позвонить",
+  "kitStoryTitle": "Поделиться опытом",
+  "kitStoryQ1": "Что было трудно раньше",
+  "kitStoryQ2": "Что помогло мне в ВДА",
+  "kitStoryQ3": "Что изменилось на конкретном примере",
+  "kitStoryQ4": "Чем хочу поделиться от первого лица",
+  "kitStoryQ5": "Что оставлю личным",
+  "kitServiceTitle": "Моё служение",
+  "kitServiceQ1": "Что нужно группе",
+  "kitServiceQ2": "Какую конкретную задачу я могу взять",
+  "kitServiceQ3": "Сколько времени и сил у меня есть",
+  "kitServiceQ4": "Когда я пересмотрю обязательство",
+  "kitServiceQ5": "Как я сохраню свои границы",
+  "kitPrincipleTitle": "Принципы в повседневной жизни",
+  "kitPrincipleQ1": "Какой принцип я выбрал",
+  "kitPrincipleQ2": "Где сегодня я его применил",
+  "kitPrincipleQ3": "Что изменилось",
+  "kitPrincipleQ4": "Что хочу повторить",
+  "prayersTitle": "Молитвы и медитации",
+  "prayersSerenity": "Молитва о душевном покое",
+  "prayersSerenitySub": "Базовый текст ВДА",
+  "prayersStepsHead": "Молитвы по шагам",
+  "prayersLoadNote": "Загрузите свою БКК или Жёлтую тетрадь, чтобы открыть молитвы шагов 3, 5 и 7.",
+  "prayersSilenceHead": "Тишина и размышление",
+  "inventoryTitle": "Инвентаризация • шаг 10",
+  "kit12ShareHead": "Как передавать опыт",
+  "kit12ShareText": "Говорите о том, что помогло именно вам. Можно начать с одной ситуации: что случилось, какой инструмент вы попробовали и что изменилось. Не обязательно рассказывать всю историю семьи.",
+  "kit12GroupHead": "Что можно сделать для группы",
+  "kit12GroupText": "Встретить новичка, показать расписание, зачитать текст или помочь подготовить помещение. Сначала уточните, нужна ли помощь. Можно выбрать небольшую задачу и договориться о сроке.",
+  "kit12BoundsHead": "Где проходит граница",
+  "kit12BoundsText": "Спросите, хочет ли человек услышать ваш опыт. Уважайте отказ и анонимность, не пересказывайте чужие истории. Служение не требует быть доступным постоянно.",
+  "kit9Note": "При риске вреда можно отложить контакт. Запись в списке не обязывает связываться с человеком.",
+  "kitPracticesHead": "Авторские практики",
+  "kitWorkbookTables": "Таблицы из тетради",
+  "kitTraits": "14 характерных особенностей",
+  "kitAmendsList": "Список возмещения ущерба",
+  "kitWorkbookQuestions": "Вопросы Жёлтой тетради",
+  "kitMeetingFormat": "Пример ведения собрания",
+  "kitReadingHead": "Чтение",
+  "kitBookStep": "{book} • шаг {n}",
+  "@kitBookStep": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "kitTwelveSteps": "12 Шагов",
+  "kitsTitle": "Инструменты 12 шагов",
+  "weeksPlanTitle": "План недель • {label}",
+  "@weeksPlanTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "weeksShuffle": "Перемешать",
+  "weeksShuffledMsg": "Вопросы без ответа перемешаны",
+  "weeksInOrder": "По порядку",
+  "weeksQuestionChip": "Вопрос",
+  "weeksQuestionText": "Текст вопроса",
+  "weeksPerWeekTooltip": "Вопросов в неделе",
+  "weeksPerWeekN": "По {n} в неделе",
+  "@weeksPerWeekN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksPlanHint": "Удерживайте вопрос, чтобы перетащить его в любую неделю. Стрелки сдвигают на одну позицию. Ответ переезжает вместе с вопросом.",
+  "weeksPlanEmpty": "Вопросов пока нет. Добавьте свой или выберите из книги.",
+  "weeksWeekHeading": "Неделя {n}",
+  "@weeksWeekHeading": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksWeekCurrent": " • текущая",
+  "weeksOpen": "Открыть",
+  "weeksHasAnswer": "Есть ответ",
+  "weeksNoAnswer": "Без ответа",
+  "weeksUp": "Выше",
+  "weeksDown": "Ниже",
+  "weeksQuestionMenu": "Действия с вопросом",
+  "weeksRemoveConfirm": "Убрать вопрос вместе с ответом?",
+  "weeksToWeek": "В неделю {n}",
+  "@weeksToWeek": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksToNewWeek": "В новую неделю",
+  "weeksEditText": "Изменить текст",
+  "weeksDropNewWeek": "Перетащите вопрос сюда, чтобы начать новую неделю",
+  "weeksWeekNote": "Итог недели",
+  "weeksWeekNoteN": "Итог недели {n}",
+  "@weeksWeekNoteN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksCopiedMsg": "Ответы скопированы. Буфер обмена виден другим приложениям.",
+  "weeksCopyAnswers": "Скопировать ответы",
+  "weeksParentPrompt": "Что сейчас нужно моему внутреннему ребёнку и как я могу о нём позаботиться?",
+  "parentQ1": "Где и рядом с кем я чувствую себя в безопасности? Что именно даёт мне это ощущение?",
+  "parentQ2": "По каким сигналам тела я замечаю, что мне небезопасно?",
+  "parentQ3": "Что помогает мне успокоиться, когда я встревожен, и при этом не вредит мне?",
+  "parentQ4": "Какое место, настоящее или воображаемое, я могу сделать своим убежищем? Как оно выглядит?",
+  "parentQ5": "Какие обстоятельства или люди сейчас отнимают у меня ощущение безопасности?",
+  "parentQ6": "Какой один шаг я могу сделать на этой неделе, чтобы мне стало спокойнее?",
+  "parentQ7": "Какие внутренние голоса или части я замечаю в себе чаще всего?",
+  "parentQ8": "В каких ситуациях во мне включается ребёнок, подросток, критик?",
+  "parentQ9": "Какая часть обычно принимает решения, когда мне страшно?",
+  "parentQ10": "Что каждая из этих частей пытается для меня сделать?",
+  "parentQ11": "К какой части мне труднее всего относиться с теплом? Почему?",
+  "parentQ12": "Как я могу дать понять своим частям, что готов их слушать?",
+  "parentQ13": "Что я помню о себе маленьком: что я любил, чего боялся?",
+  "parentQ14": "Чего мне больше всего не хватало в детстве?",
+  "parentQ15": "В каких сегодняшних ситуациях я чувствую себя маленьким и беспомощным?",
+  "parentQ16": "Что мой внутренний ребёнок хотел бы услышать от взрослого?",
+  "parentQ17": "Что приносит моему внутреннему ребёнку радость и как давно я это делал?",
+  "parentQ18": "Какое обещание я могу дать ему и выполнить на этой неделе?",
+  "parentQ19": "Что вызывало во мне протест или злость в подростковом возрасте?",
+  "parentQ20": "Как мой внутренний подросток защищает меня сегодня: сарказмом, бунтом, уходом?",
+  "parentQ21": "От чего он пытается меня уберечь?",
+  "parentQ22": "Где мне сейчас не хватает права на собственный выбор?",
+  "parentQ23": "Как я могу признать его злость, не позволяя ей управлять моими поступками?",
+  "parentQ24": "О чём я хочу с ним договориться?",
+  "parentQ25": "Какие фразы внутреннего критика я слышу чаще всего?",
+  "parentQ26": "Чей голос или чьи слова они мне напоминают?",
+  "parentQ27": "В какие моменты критик становится громче?",
+  "parentQ28": "От чего критик пытается меня защитить?",
+  "parentQ29": "Что я чувствую в теле, когда верю его словам?",
+  "parentQ30": "Как сказать себе то же самое по существу, но с уважением?",
+  "parentQ31": "Каким я представляю любящего родителя: как он говорит, смотрит, поступает?",
+  "parentQ32": "Кто в моей жизни относился ко мне так и что я из этого запомнил?",
+  "parentQ33": "В чём я уже сегодня забочусь о себе по-родительски?",
+  "parentQ34": "Что мешает мне говорить с собой мягко?",
+  "parentQ35": "Какие слова поддержки мне важно слышать каждый день?",
+  "parentQ36": "Каким поступком я подтвержу эти слова на этой неделе?",
+  "parentQ37": "В каких ситуациях я соглашаюсь, хотя хочу отказаться?",
+  "parentQ38": "Что я чувствую, когда мои границы нарушают?",
+  "parentQ39": "Чего я боюсь, когда говорю «нет»?",
+  "parentQ40": "Какая граница нужна мне сейчас в первую очередь?",
+  "parentQ41": "Какими словами я могу спокойно о ней сказать?",
+  "parentQ42": "Как я позабочусь о себе, если мою границу не примут?",
+  "parentQ43": "Как я сейчас забочусь о сне, еде, отдыхе и движении?",
+  "parentQ44": "Какие мои потребности чаще всего остаются без внимания?",
+  "parentQ45": "Что помогает мне в течение дня возвращаться к себе?",
+  "parentQ46": "Как я отмечаю свои успехи, даже небольшие?",
+  "parentQ47": "С кем я могу делиться тем, что со мной происходит?",
+  "parentQ48": "Какую одну привычку заботы я хочу закрепить?",
+  "weeksPlan": "План недель",
+  "kitPageTitle": "Шаг {n} • инструменты",
+  "@kitPageTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "entryMeetingNote": "Заметка с группы",
+  "practiceRequestTitle": "От чувства к просьбе",
+  "practiceParentPathTitle": "Путь любящего родителя",
+  "practiceAmendsTitle": "Возмещение ущерба",
+  "practiceStep4ExTitle": "Упражнения шага 4",
+  "practiceStep4TablesTitle": "Таблицы шага 4",
+  "practiceReflectionTitle": "Размышления по шагу",
+  "practiceReadingThoughtsTitle": "Мысли о чтении",
+  "practiceStepToolsTitle": "Практики шагов",
+  "practicePartTalkTitle": "Диалог с частью",
+  "practiceFullInventoryTitle": "Инвентаризация по тетради",
+  "parentStageTitle1": "Безопасное место",
+  "parentStageTitle2": "Знакомство с внутренней семьёй",
+  "parentStageTitle3": "Утешить ребёнка",
+  "parentStageTitle4": "Поддержать подростка",
+  "parentStageTitle5": "Голос критика",
+  "parentStageTitle6": "Слова и поступки родителя",
+  "parentStageTitle7": "Мои границы",
+  "parentStageTitle8": "Ежедневная забота",
+  "practiceTabOverview": "Обзор",
+  "practiceTabJournal": "Журнал",
+  "practiceTabCounters": "Счётчики",
+  "practiceCalendarSub": "Дни, чувства и повторяющиеся ситуации",
+  "practiceSecState": "Моё состояние",
+  "practiceSecFamily": "Внутренняя семья",
+  "practiceSecSupport": "Поддержка",
+  "practiceSecParent": "Путь любящего родителя",
+  "practiceSecTools": "Инструменты шагов",
+  "practiceFeelingsCircle": "Круг и список чувств",
+  "practicePartsHint": "Диалог от лица любящего родителя",
+  "practiceSupportPlan": "Мой план поддержки",
+  "practicePeers": "Попутчики",
+  "practiceNotebookHint": "Заметки с групп, теги и мысли в цитаты",
+  "practiceAllSteps": "Все 12 шагов",
+  "practiceAllStepsHint": "Упражнения и тексты по каждому шагу",
+  "practiceDailyInventory": "Ежедневная инвентаризация",
+  "practiceDailyInventoryHint": "Шаг 10 • короткий самоанализ",
+  "practiceFullInventoryHint": "Шаг 10 • вопросы из вашего EPUB",
+  "practiceStep12Service": "Шаг 12 • опыт и служение",
+  "practiceStep12ServiceHint": "Как делиться опытом и сохранять границы",
+  "practiceSteps89": "Шаги 8 и 9",
+  "parentStageQ1": "Где я могу выдохнуть?",
+  "parentStageQ2": "Что я могу изменить вокруг себя прямо сейчас?",
+  "parentStageQ3": "Какая часть меня сейчас говорит?",
+  "parentStageQ4": "Что она пытается защитить?",
+  "parentStageQ5": "Что меня огорчило или напугало?",
+  "parentStageQ6": "Что мне хотелось услышать от взрослого?",
+  "parentStageQ7": "Какого выбора мне не хватает?",
+  "parentStageQ8": "Как можно отстоять своё решение без нападения?",
+  "parentStageQ9": "Какая фраза звучит во мне?",
+  "parentStageQ10": "Как сказать то же самое с уважением к себе?",
+  "parentStageQ11": "Что я хочу сказать себе сейчас?",
+  "parentStageQ12": "Каким поступком я могу подтвердить эти слова?",
+  "parentStageQ13": "На что я не готов соглашаться?",
+  "parentStageQ14": "Моя короткая фраза для отказа",
+  "parentStageQ15": "Что сегодня помогло?",
+  "parentStageQ16": "Что я повторю завтра?",
+  "historySearchHint": "Поиск по записям",
+  "historyChipAll": "Все",
+  "historyChipCrisis": "Кризисные",
+  "historyEmpty": "Здесь появятся ваши записи",
+  "historyNoMatch": "Нет подходящих записей",
+  "historyRemoved": "Недавно убранные",
+  "historyRemovedSub": "Вернуть запись, убранную из списка",
+  "removedEmpty": "Здесь появятся записи, которые вы убрали из списка.",
+  "removedNoText": "Без текста",
+  "removedRestore": "Вернуть",
+  "removedRestoredMsg": "Запись возвращена",
+  "counterNew": "Новый счётчик",
+  "counterEdit": "Изменить счётчик",
+  "counterNameLabel": "Подпись",
+  "counterNameHint": "Например, трезвость",
+  "counterNameError": "Укажите, что отслеживать",
+  "counterDateError": "Введите дату не позже сегодня",
+  "counterDateLabel": "Дата начала",
+  "counterDateHelper": "ДД.ММ.ГГГГ",
+  "counterDelete": "Удалить счётчик",
+  "counterDeleteConfirm": "Удалить этот счётчик?",
+  "save": "Сохранить",
+  "counterAdd": "Добавить счётчик",
+  "counterNote": "Считаются календарные дни. В день начала счётчик показывает 0.",
+  "counterSince": "С {date}",
+  "@counterSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editOneActionHint": "Одно конкретное действие",
+  "editAllFeelings": "Все чувства",
+  "editTags": "Теги",
+  "editSituationTags": "Метки ситуации",
+  "editTagsSubNotebook": "Необязательно • для поиска в блокноте",
+  "editTagsSubReview": "Необязательно • для личного обзора",
+  "editOwnTag": "Свой тег",
+  "editOwnLabel": "Своя метка",
+  "editTagPrompt": "Короткая метка",
+  "editMyWording": "Моя формулировка",
+  "editRequestEmpty": "Выберите слова или напишите свои.",
+  "editRequestNote": "Текст остаётся в журнале. Автоматической отправки нет.",
+  "editSaveClose": "Сохранить и закрыть",
+  "editAppendPast": "Дополнить прошлую запись",
+  "editHistoryTitle": "История",
+  "editRestoreVersion": "Вернуть эту версию?",
+  "editVersionHistory": "История версий",
+  "editRemoveConfirm": "Убрать запись из списка? История сохранится.",
+  "editRemove": "Убрать из списка",
+  "crisisHint1": "Кратко: что произошло.",
+  "crisisHint2": "Страх, обида, беспомощность, стыд, пустота.",
+  "crisisHint3": "Что именно промелькнуло в голове в этот момент.",
+  "crisisHint4": "Как в этой ситуации проявляется критика к самому себе.",
+  "crisisHint5": "Какая поддержка или ресурс могла бы помочь прямо сейчас.",
+  "crisisHint6": "Конкретный шаг, фраза или мысль для снижения напряжения.",
+  "feeling1": "Страх",
+  "feeling2": "Обида",
+  "feeling3": "Беспомощность",
+  "feeling4": "Стыд",
+  "feeling5": "Пустота",
+  "feeling6": "Злость",
+  "feeling7": "Тревога",
+  "feeling8": "Грусть",
+  "feeling9": "Одиночество",
+  "feeling10": "Вина",
+  "feeling11": "Растерянность",
+  "feeling12": "Боль",
+  "feeling13": "Усталость",
+  "feeling14": "Недоверие",
+  "feeling15": "Зависть",
+  "feeling16": "Разочарование",
+  "feeling17": "Спокойствие",
+  "feeling18": "Облегчение",
+  "feeling19": "Радость",
+  "feeling20": "Нежность",
+  "feeling21": "Гордость",
+  "feeling22": "Интерес",
+  "feeling23": "Надежда",
+  "feeling24": "Благодарность",
+  "topic1": "Критика",
+  "topic2": "Конфликт",
+  "topic3": "Отказ",
+  "topic4": "Одиночество",
+  "topic5": "Спешка",
+  "topic6": "Усталость",
+  "topic7": "Границы",
+  "topic8": "Неопределённость",
+  "topic9": "Работа",
+  "topic10": "Семья",
+  "topic11": "Отношения",
+  "topic12": "Деньги",
+  "need1": "Безопасность",
+  "need2": "Отдых",
+  "need3": "Принятие",
+  "need4": "Ясность",
+  "need5": "Близость",
+  "need6": "Пространство",
+  "need7": "Уважение",
+  "need8": "Поддержка",
+  "need9": "Выбор",
+  "need10": "Тишина",
+  "need11": "Забота",
+  "need12": "Движение",
+  "requestPhrase1": "Можешь послушать меня пять минут без советов?",
+  "requestPhrase2": "Можем договориться о времени для разговора?",
+  "requestPhrase3": "Мне нужна пауза. Давай вернёмся к этому позже.",
+  "requestPhrase4": "Можешь просто побыть рядом?",
+  "requestTextFeel": "Сейчас я чувствую: {v}.",
+  "@requestTextFeel": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "requestTextNeed": "Мне важно: {v}.",
+  "@requestTextNeed": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarTitle": "Мои наблюдения",
+  "month1": "Январь",
+  "month2": "Февраль",
+  "month3": "Март",
+  "month4": "Апрель",
+  "month5": "Май",
+  "month6": "Июнь",
+  "month7": "Июль",
+  "month8": "Август",
+  "month9": "Сентябрь",
+  "month10": "Октябрь",
+  "month11": "Ноябрь",
+  "month12": "Декабрь",
+  "calendarPrevMonth": "Прошлый месяц",
+  "calendarNextMonth": "Следующий месяц",
+  "calendarReport": "За месяц",
+  "calendarDaySemantics": "{date}, записей: {n}",
+  "@calendarDaySemantics": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarDotsTitle": "Что означают точки",
+  "calendarDotsNote": "До трёх групп чувств за день. Однотонная метка означает запись без распознанной группы.",
+  "calendarToday": "К сегодня",
+  "calendarDayEmpty": "На этот день записей нет.",
+  "calendarMarkFeelings": "Отметить чувства",
+  "calendarStats": "Записей: {entries} • дней: {days}",
+  "@calendarStats": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarReportNote": "Считаются только указанные вами слова и метки, один раз на запись. Это не оценка и не вывод о причинах. Нажмите строку, чтобы увидеть примеры.",
+  "calendarSituations": "Ситуации и триггеры",
+  "calendarSituationsEmpty": "Добавьте метки в кризисной, самопроверке или дневнике Критика.",
+  "calendarFeelingsEmpty": "Заполните поле «Мои чувства», чтобы увидеть сводку.",
+  "calendarCountOf": "{n} из {total}",
+  "@calendarCountOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldWhatINeed": "Что мне нужно",
+  "fieldWhatICanAskFor": "О чём могу попросить",
+  "fieldKidAfraid": "Чего я испугался?",
+  "fieldKidHear": "Что я хочу услышать?",
+  "fieldKidCare": "Как я позабочусь о себе?",
+  "fieldTeenFreedom": "Где мне нужна свобода?",
+  "fieldTeenBoundary": "Какую границу обозначить?",
+  "fieldTeenAlly": "Кто на моей стороне?",
+  "fieldLoveWords": "Тёплые слова себе",
+  "fieldLoveAction": "Действие на сегодня",
+  "fieldCriticWhat": "Что произошло",
+  "fieldCriticSaid": "Что сказал Внутренний Критик",
+  "fieldCriticFacts": "Что я знаю точно, без оценок",
+  "fieldCriticParent": "Как ответит Любящий Родитель",
+  "fieldCriticNext": "Мой следующий шаг",
+  "fieldNeedNow": "Что мне сейчас нужно",
+  "fieldAskFor": "О чём я хочу попросить",
+  "fieldHurtWho": "Кто",
+  "fieldHurtConsequences": "Последствия",
+  "fieldHurtNeeded": "Что мне было нужно",
+  "fieldHurtBounds": "Мои границы",
+  "fieldAmendsTo": "Кому",
+  "fieldAmendsHarm": "Какой ущерб причинил я",
+  "fieldAmendsReady": "Готовность",
+  "fieldAmendsRisks": "Риски для меня и других",
+  "fieldAmendsSafe": "Безопасный способ или отказ от контакта",
+  "fieldAmendsDone": "Что сделано",
+  "fieldAmendsResult": "Результат",
+  "fieldPersonAlias": "Псевдоним",
+  "fieldPersonGen": "Поколение",
+  "fieldPersonRole": "Роль",
+  "fieldPersonPatterns": "Повторяющиеся модели",
+  "fieldPersonStrengths": "Сильные стороны",
+  "fieldPersonNotes": "Наблюдения",
+  "fieldEdgeKin": "Родство",
+  "fieldEdgeContact": "Близость, конфликт, контакт",
+  "fieldGroup": "Группа",
+  "fieldSupportNotice": "Как я замечаю, что мне трудно",
+  "fieldSupportGround": "Что помогает мне вернуться в настоящее",
+  "fieldSupportSafe": "Куда я могу перейти, чтобы быть в безопасности",
+  "fieldSupportWords": "Какие слова мне важно услышать",
+  "fieldSupportStep": "Мой следующий небольшой шаг",
+  "fieldPeerName": "Имя или псевдоним",
+  "fieldPeerPhone": "Телефон",
+  "fieldPeerWhen": "Когда можно связаться",
+  "fieldPeerAsk": "О чём можно попросить",
+  "editAction": "Изменить",
+  "exportAction": "Экспортировать",
+  "deleteAction": "Удалить",
+  "backAction": "Назад",
+  "nextAction": "Далее",
+  "feelSelectHint": "Отмечайте чувства — они появятся крупными буквами сверху и сохранятся.",
+  "feelOwn": "Своё чувство",
+  "feelDetails": "{name}: подробнее",
+  "@feelDetails": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feelChosen": "Выбранные чувства",
+  "feelClear": "Очистить выбранные",
+  "feelTabWheel": "Круг",
+  "feelTabBranches": "Ветви",
+  "feelTabSearch": "Поиск",
+  "feelWheelHint": "Нажмите на лепесток: откроются его чувства.",
+  "feelSearchHint": "Найти чувство",
+  "feelNoMatches": "Нет совпадений",
+  "feelTip": "Это подсказки, а не оценка. Можно испытывать несколько чувств одновременно.",
+  "feelCompose": "Подобрать потребность и просьбу",
+  "feelAddToEntry": "Добавить в запись • {n}",
+  "@feelAddToEntry": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "feelFamilyDislike": "Неприязнь",
+  "feelFamilyCalm": "Покой",
+  "feelFamilyWarmth": "Тепло",
+  "feelW1": "Настороженность",
+  "feelW2": "Беспокойство",
+  "feelW3": "Испуг",
+  "feelW4": "Ужас",
+  "feelW5": "Паника",
+  "feelW6": "Недовольство",
+  "feelW7": "Досада",
+  "feelW8": "Раздражение",
+  "feelW9": "Возмущение",
+  "feelW10": "Гнев",
+  "feelW11": "Ярость",
+  "feelW12": "Сожаление",
+  "feelW13": "Печаль",
+  "feelW14": "Тоска",
+  "feelW15": "Горе",
+  "feelW16": "Неловкость",
+  "feelW17": "Смущение",
+  "feelW18": "Замешательство",
+  "feelW19": "Уязвимость",
+  "feelW20": "Раскаяние",
+  "feelW21": "Унижение",
+  "feelW22": "Стыд за себя",
+  "feelW23": "Скованность",
+  "feelW24": "Сомнение",
+  "feelW25": "Отстранённость",
+  "feelW26": "Раздосадованность",
+  "feelW27": "Отторжение",
+  "feelW28": "Брезгливость",
+  "feelW29": "Отвращение",
+  "feelW30": "Умиротворение",
+  "feelW31": "Расслабленность",
+  "feelW32": "Безопасность",
+  "feelW33": "Уверенность",
+  "feelW34": "Принятие",
+  "feelW35": "Безмятежность",
+  "feelW36": "Симпатия",
+  "feelW37": "Доверие",
+  "feelW38": "Сочувствие",
+  "feelW39": "Близость",
+  "feelW40": "Признательность",
+  "feelW41": "Любовь",
+  "feelW42": "Удовольствие",
+  "feelW43": "Воодушевление",
+  "feelW44": "Вдохновение",
+  "feelW45": "Восторг",
+  "feelW46": "Ликование",
+  "feelX1": "Оцепенение",
+  "feelX2": "Опустошённость",
+  "feelX3": "Не знаю, что чувствую",
+  "noteWriteFirst": "Сначала напишите мысль",
+  "noteQuoteRemoved": "Убрано из «Моих цитат»",
+  "notePlace": "Группы • {date}",
+  "@notePlace": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noteQuoteAdd": "В цитаты",
+  "noteQuoteAddedBtn": "В цитатах",
+  "noteNew": "Новая заметка",
+  "noteSearchHint": "Поиск по заметкам и тегам",
+  "noteEmpty": "Здесь появятся заметки с групп. Нажмите «Новая заметка», чтобы записать мысль.",
+  "noteFooter": "Заметки хранятся только на устройстве. Их можно дополнить или убрать. Звёздочка переносит мысль в «Мои цитаты».",
+  "tagStep": "Шаг",
+  "tagTradition": "Традиция",
+  "tagExperience": "Опыт",
+  "tagFeelings": "Чувства",
+  "tagQuestion": "Вопрос",
+  "tagGratitude": "Благодарность",
+  "tagService": "Служение",
+  "tagSponsor": "Спонсор",
+  "traitsTitle": "14 черт",
+  "traitsIntro": "Авторские ориентиры для размышления, не официальный перевод. Полный текст доступен в таблице РКО.",
+  "traitsFlip": "Оборотная сторона: {v}",
+  "@traitsFlip": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "traitsOther": "Другой список: {v}",
+  "@traitsOther": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "famOpenMap": "Открыть схему и связи",
+  "famPersonTitle": "Человек",
+  "famIntro": "Используйте псевдонимы. Поколение: 0 для себя, 1 для родителей, 2 для бабушек и дедушек, −1 для детей.",
+  "famNoName": "Без имени",
+  "famAdd": "Добавить человека",
+  "famFilter": "Фильтр по семейной модели",
+  "famGeneration": "Поколение {n}",
+  "@famGeneration": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "famLinkTwo": "Связать двух людей",
+  "famWho": "Кто?",
+  "famWithWhom": "С кем?",
+  "famEdgeTitle": "Связь",
+  "invAll": "Все ситуации и таблица",
+  "invNew": "Новая ситуация",
+  "invTable": "Таблица",
+  "invAddColumn": "Добавить колонку",
+  "invColumnName": "Название",
+  "invRowTitle": "Инвентаризация",
+  "invPageTitle": "Шаг 4 • обиды",
+  "amendQuickIntro": "Если есть риск вреда, можно отложить контакт.",
+  "amendList": "Список и выбор имени",
+  "amendIntro": "Это не требование связаться с человеком. Если есть риск вреда, можно отложить действие и обсудить альтернативы.",
+  "amendFresh": "С чистого листа",
+  "amendOnlyName": "Выбрать только имя",
+  "amendNoBlame": "Без переноса обиды",
+  "wbTitle": "Шаг 4 • упражнения",
+  "wbOpenInBook": "Открыть в тетради",
+  "wbFillTable": "Заполнить таблицу {n}",
+  "@wbFillTable": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "wbMyEntries": "Мои записи",
+  "fieldWhatINoticed": "Что я заметил",
+  "fieldTryToday": "Что попробую сегодня",
+  "pathIntro": "Авторский маршрут для самостоятельной работы, не текст и не перевод книги ACA. Можно выбрать любую практику, прерваться или вернуться позже.",
+  "pathOpenGuide": "Открыть мой путеводитель",
+  "pathImportGuide": "Импортировать путеводитель • EPUB",
+  "pathGuideQuestions": "Вопросы по главам путеводителя",
+  "pathGuideQuestionsSub": "Выключено — авторские темы. Ответы обоих вариантов хранятся отдельно и не пропадают при переключении.",
+  "pathWorksheets": "Рабочие листы и аудио ACA",
+  "pathWorksheetsSub": "Официальные дополнительные материалы на английском",
+  "dayTitle": "Чтение • {date}",
+  "@dayTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayLoadError": "Не удалось получить чтение на эту дату. Проверьте подключение или откройте канал.",
+  "dayChannelPost": "Группа «Весна» • {published}",
+  "@dayChannelPost": {
+    "placeholders": {
+      "published": {
+        "type": "String"
+      }
+    }
+  },
+  "dayMyThoughts": "Мои мысли",
+  "dayRefresh": "Обновить с t.me",
+  "dayOpenChannel": "Посмотреть публикации в канале",
+  "dayOfficial": "Официальное чтение ACA • английский",
+  "supCall112": "Позвонить 112",
+  "supBadNumber": "Проверьте номер в карточке контакта",
+  "supNoApp": "Нет подходящего приложения. Номер можно скопировать из карточки.",
+  "supPeerTitle": "Контакт поддержки",
+  "supPeerIntro": "Указывайте только согласованные контакты. Данные остаются на этом устройстве и не входят в резервную копию.",
+  "supDraftTitle": "Черновик SMS • проверьте текст",
+  "supFallbackContact": "Контакт",
+  "supEditContact": "Изменить контакт",
+  "supDial": "Набрать",
+  "supSms": "Черновик SMS",
+  "supAddContact": "Добавить контакт",
+  "supPeersIntro": "Только на этом устройстве. Звонок и отправка сообщения требуют вашего действия в приложении связи.",
+  "supEmptyHint": "Если удобно, почувствуйте опору под ногами. Назовите три предмета вокруг. Что могло бы помочь прямо сейчас?",
+  "supPlanCreate": "Составить план поддержки",
+  "supPlanEdit": "Изменить план поддержки",
+  "supFooter": "При угрозе жизни или здоровью звоните 112. Кнопка открывает телефон, приложение само помощь не вызывает.",
+  "tmrSilentVibrate": "Без звука • вибрация, когда время вышло.",
+  "tmrSilent": "Без звука и вибрации.",
+  "tmrSeconds": "{n} с",
+  "@tmrSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tmrMinutes": "{n} мин",
+  "@tmrMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tmrTimeUp": "Время вышло",
+  "tmrRemaining": "Осталось не больше {n} секунд",
+  "@tmrRemaining": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tmrMinuteSilence": "Минута молчания",
+  "tmrSharing": "Высказывание {n}",
+  "@tmrSharing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tmrTimeToShare": "Время для высказывания",
+  "tmrPause": "Пауза",
+  "tmrAgain": "Ещё раз",
+  "tmrResume": "Продолжить",
+  "tmrStart": "Начать",
+  "tmrNextSpeaker": "Следующий выступающий",
+  "tmrReset": "Сбросить",
+  "tmrBubble": "Плавающий кружок",
+  "tmrBubbleBoth": "Внутри приложения и поверх других приложений",
+  "tmrBubbleAllow": "Внутри приложения • разрешите показ поверх других приложений",
+  "tmrBubbleInApp": "Внутри приложения • остаётся после выхода с экрана таймера",
+  "tmrVibrate": "Вибрация в конце",
+  "tmrVibrateSub": "Только на этом устройстве, без звука",
+  "tmrBubbleControls": "Управление кружком",
+  "tmrBubbleControlsSub": "Одно нажатие ставит таймер на паузу, ещё одно — возобновляет. Двойное нажатие сбрасывает время и переключает на следующего выступающего. Долгое нажатие открывает таймер.",
+  "tmrOverlay": "Разрешить поверх других приложений",
+  "tmrOverlaySub": "Нужно, чтобы кружок был виден вне приложения",
+  "tmrNotify": "Уведомления",
+  "tmrNotifySub": "Отсчёт и сигнал «Время вышло» в шторке, без звука",
+  "tmrDesktopNote": "Системные уведомления и кружок поверх других приложений доступны на Android. Кружок внутри приложения работает везде.",
+  "prepIntro": "Отметьте только нужные абзацы. Ничего не отправляется. Выбор действует до закрытия этого экрана.",
+  "prepEmpty": "В подборке пока нет ответов.",
+  "prepReadingTitle": "Для чтения",
+  "prepReadChosen": "Читать выбранное • {n}",
+  "@prepReadChosen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tmrNotifyDenied": "Разрешите уведомления в настройках Android",
+  "tmrSemPause": "Нажмите, чтобы поставить на паузу.",
+  "tmrSemResume": "Нажмите, чтобы возобновить.",
+  "tmrSemantics": "Таймер {label}, высказывание {speaker}. {state} Двойное нажатие сбрасывает время и переключает на следующего выступающего. Долгое нажатие открывает таймер.",
+  "@tmrSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "speaker": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "preSpeakerTitle": "Преамбула спикерского собрания",
+  "preHintSpeaker": "Шаблон ведущего спикерского собрания, а не официальный текст сообщества. Свою версию можно добавить в разделе «Преамбулы».",
+  "preSpeakerBadge": "Спикерское собрание",
+  "preFallback": "Преамбула",
+  "preSourceDocx": "из DOCX",
+  "preSourceOdt": "из ODT",
+  "preSourceClipboard": "из буфера обмена",
+  "preSourceOwn": "своя",
+  "preTileSpeaker": "Своя спикерская",
+  "preTileOwn": "Своя",
+  "preExportNotFound": "Преамбула не найдена",
+  "preExportSaved": "Преамбула сохранена",
+  "preExportFailed": "Преамбула не сохранена",
+  "preNoneYet": "Своих преамбул пока нет",
+  "preChooseExport": "Какую преамбулу экспортировать?",
+  "preDeleteConfirm": "Удалить преамбулу?",
+  "preDeleted": "Преамбула удалена",
+  "preEmptyReader": "Текст преамбулы пока пуст. Нажмите «Изменить».",
+  "preNewSpeakerTitle": "Новая спикерская преамбула",
+  "preNewOwnTitle": "Новая преамбула",
+  "preEditTitle": "Изменить преамбулу",
+  "preNeedText": "Добавьте текст преамбулы",
+  "preDefaultSpeakerTitle": "Моя спикерская преамбула",
+  "preDefaultOwnTitle": "Моя преамбула",
+  "preSpeakerEditorNote": "Спикерская преамбула • для собрания со спикером",
+  "preTitleLabel": "Название",
+  "preTitleHint": "Например, преамбула нашей группы",
+  "preTextLabel": "Текст преамбулы",
+  "preTextHint": "Каждый абзац — с новой строки",
+  "preDeleteBtn": "Удалить преамбулу",
+  "preAddSpeakerTitle": "Своя спикерская преамбула",
+  "preAddOwnTitle": "Своя преамбула",
+  "preErrReadDoc": "Не удалось прочитать документ",
+  "preWhereFrom": "Откуда взять текст",
+  "preFromFile": "Из файла DOCX или ODT",
+  "preFromFileSub": "Текст документа станет абзацами преамбулы",
+  "preFromClipboard": "Из буфера обмена",
+  "preFromClipboardSub": "Вставьте скопированный текст",
+  "preWrite": "Написать текстом",
+  "preWriteSub": "Пустая преамбула с нуля",
+  "preStorageNote": "Файлы читаются на устройстве. Преамбула хранится только в зашифрованном журнале и попадает в резервную копию.",
+  "preErrType": "Поддерживаются файлы DOCX и ODT",
+  "preErrTooLarge": "Файл больше 5 МБ",
+  "preErrNoText": "В документе не найден текст",
+  "preErrClipboardEmpty": "В буфере обмена нет текста",
+  "preErrOpenFile": "Не удалось открыть файл",
+  "preErrArchiveBig": "Слишком большой архив",
+  "preErrOpenDoc": "Не удалось открыть документ",
+  "preErrTextBig": "Текст документа слишком большой",
+  "grTraditions": "12 Традиций",
+  "grPromises": "12 Обещаний",
+  "grSolution": "Решение • любящий родитель",
+  "grFlipLaundry": "Оборотная сторона",
+  "grOtherList": "Другой список",
+  "grFlipOther": "Оборотная сторона Другого списка",
+  "grFormat": "Официальная преамбула",
+  "grPairs": "14 черт попарно",
+  "grPairsSub": "Черта и её оборотная сторона. Вторую пару можно раскрыть.",
+  "grBuilder": "Конструктор чтения",
+  "grBuilderSub": "Выберите варианты для каждого номера",
+  "grMyList": "Мой список",
+  "grReadChosen": "Читать выбранное",
+  "grTraitHints": "Авторские подсказки",
+  "grSummaryTable": "Сводная таблица РКО",
+  "grReadingNow": "Читаем сейчас",
+  "grHidePair": "Скрыть вторую пару",
+  "grShowPair": "Показать вторую пару",
+  "grWholeList": "Весь список",
+  "grOneByOne": "По одному",
+  "grToStart": "В начало",
+  "grNoPrev": "Предыдущего текста нет",
+  "grNoNext": "Следующего текста нет",
+  "grPrevText": "Предыдущий текст",
+  "grNextText": "Следующий текст",
+  "grPrevItem": "Предыдущий пункт",
+  "grNextItem": "Следующий пункт",
+  "grSource": "РКО • {title}",
+  "@grSource": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
+}

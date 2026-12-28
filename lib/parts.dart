@@ -12,11 +12,11 @@ const coreParts = {
   'critic': 'Внутренний Критик',
 };
 const parentVoice = 'Любящий родитель';
-const parentOpeners = [
-  'Я рядом. Что ты сейчас чувствуешь?',
-  'Чего ты боишься?',
-  'Что тебе сейчас нужно?',
-  'Спасибо, что бережёшь меня.',
+List<String> get parentOpeners => [
+  L.partsOpener1,
+  L.partsOpener2,
+  L.partsOpener3,
+  L.partsOpener4,
 ];
 
 /// Части на карте: три основные и добавленные вручную. (id, имя)
@@ -69,13 +69,13 @@ String addTalk(String name, String who, String text, [DateTime? now]) {
 }
 
 Future<void> addPart() async {
-  final raw = await ask('Название части');
+  final raw = await ask(L.partsNamePrompt);
   final name = (raw ?? '').replaceAll(RegExp(r'[:\n]'), ' ').trim();
   if (name.isEmpty) {
     return;
   }
   if (name == parentVoice || innerParts().any((p) => p.$2 == name)) {
-    say('Такая часть уже есть');
+    say(L.partsExists);
     return;
   }
   v.put('parts', [
@@ -85,18 +85,16 @@ Future<void> addPart() async {
 }
 
 void innerMap() => page(
-  'Внутренние части',
+  L.partsTitle,
   () => list([
-    const Text(
-      'Нажмите на часть, чтобы поговорить с ней от лица любящего родителя. Авторская практика, не текст литературы ВДА.',
-    ),
+    Text(L.partsIntro),
     const SizedBox(height: 8),
     PartsMap(innerParts()),
     const SizedBox(height: 8),
     tile(
-      'Добавить часть',
+      L.partsAdd,
       addPart,
-      sub: 'Например: Контролёр, Спасатель',
+      sub: L.partsAddSub,
       icon: Icons.add,
     ),
   ]),
@@ -182,7 +180,7 @@ class PartsMap extends StatelessWidget {
                 bubble(
                   Offset(size / 2, size / 2),
                   104,
-                  parentVoice,
+                  partLabel(parentVoice),
                   scheme.primaryContainer,
                   scheme.onPrimaryContainer,
                   () => journal(
@@ -196,7 +194,7 @@ class PartsMap extends StatelessWidget {
                   bubble(
                     at(i),
                     d,
-                    p.$2,
+                    partLabel(p.$2),
                     scheme.tertiaryContainer,
                     scheme.onTertiaryContainer,
                     () => openPart(p.$1, p.$2),
@@ -231,8 +229,10 @@ class _PartLinks extends CustomPainter {
       old.points.length != points.length || old.color != color;
 }
 
-void openPart(String id, String name) =>
-    page(name, () => PartTalk(id, name, key: ValueKey('talk-$id')));
+void openPart(String id, String name) => page(
+  partLabel(name),
+  () => PartTalk(id, name, key: ValueKey('talk-$id')),
+);
 
 Widget talkBubble(BuildContext context, String who, String text) {
   final scheme = Theme.of(context).colorScheme;
@@ -253,7 +253,7 @@ Widget talkBubble(BuildContext context, String who, String text) {
         children: [
           if (who.isNotEmpty)
             Text(
-              who,
+              partLabel(who),
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
@@ -338,16 +338,20 @@ class _PartTalkState extends State<PartTalk> {
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
                 children: [
                   tile(
-                    'О части',
-                    () => edit('part:${widget.id}', widget.name, partFields),
+                    L.partsAbout,
+                    () => edit(
+                      'part:${widget.id}',
+                      partLabel(widget.name),
+                      partFields,
+                    ),
                     sub: answered(v.get('part:${widget.id}'))
                         ? preview('part:${widget.id}')
-                        : 'Когда появляется, что чувствует, от чего защищает',
+                        : L.partsAboutSub,
                     icon: Icons.badge_outlined,
                   ),
                   if (!custom)
                     tile(
-                      'Запись по вопросам',
+                      L.partsQuestions,
                       () => journal(
                         widget.id,
                         practiceNames[widget.id]!,
@@ -357,7 +361,7 @@ class _PartTalkState extends State<PartTalk> {
                     ),
                   if (past.isNotEmpty)
                     ExpansionTile(
-                      title: Text('Прошлые диалоги • ${past.length}'),
+                      title: Text(L.partsPast(past.length)),
                       children: [
                         for (final id in past)
                           ListTile(
@@ -370,7 +374,7 @@ class _PartTalkState extends State<PartTalk> {
                               overflow: TextOverflow.ellipsis,
                             ),
                             onTap: () => page(
-                              '${widget.name} • ${dateLabel(entryDay(id))}',
+                              '${partLabel(widget.name)} • ${dateLabel(entryDay(id))}',
                               () => Builder(
                                 builder: (c) => list([
                                   for (final (who, text) in talkLines(
@@ -388,9 +392,7 @@ class _PartTalkState extends State<PartTalk> {
                       alignment: Alignment.centerLeft,
                       child: TextButton(
                         onPressed: () async {
-                          if (await confirm(
-                            'Убрать часть с карты? Диалоги останутся в журнале.',
-                          )) {
+                          if (await confirm(L.partsRemoveConfirm)) {
                             v.put('parts', [
                               for (final p in v.get('parts') ?? const [])
                                 if (p['id'] != widget.id) p,
@@ -398,10 +400,10 @@ class _PartTalkState extends State<PartTalk> {
                             nav.currentState!.pop();
                           }
                         },
-                        child: const Text('Убрать с карты'),
+                        child: Text(L.partsRemove),
                       ),
                     ),
-                  head('Сегодня'),
+                  head(L.navToday),
                   if (lines.isEmpty)
                     Wrap(
                       spacing: 6,
@@ -437,7 +439,7 @@ class _PartTalkState extends State<PartTalk> {
                       ChoiceChip(
                         showCheckmark: false,
                         visualDensity: VisualDensity.compact,
-                        label: Text(who ? parentVoice : widget.name),
+                        label: Text(partLabel(who ? parentVoice : widget.name)),
                         selected: parent == who,
                         onSelected: (_) => setState(() => parent = who),
                       ),
@@ -454,13 +456,14 @@ class _PartTalkState extends State<PartTalk> {
                         maxLines: 4,
                         textCapitalization: TextCapitalization.sentences,
                         decoration: InputDecoration(
-                          hintText:
-                              'Говорит: ${parent ? parentVoice : widget.name}',
+                          hintText: L.partsSpeaks(
+                            partLabel(parent ? parentVoice : widget.name),
+                          ),
                         ),
                       ),
                     ),
                     IconButton.filled(
-                      tooltip: 'Добавить реплику',
+                      tooltip: L.partsSend,
                       onPressed: send,
                       icon: const Icon(Icons.send),
                     ),

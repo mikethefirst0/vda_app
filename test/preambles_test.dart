@@ -153,7 +153,7 @@ void main() {
       ),
       findsWidgets,
     );
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
 
     await scrollTo(find.text('Добавить свою спикерскую преамбулу'));

@@ -5,7 +5,15 @@ const reviewFields = [
   'Что помогало',
   'Что возьму в следующую неделю',
 ];
-const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+List<String> get weekdays => [
+  L.weekdayMon,
+  L.weekdayTue,
+  L.weekdayWed,
+  L.weekdayThu,
+  L.weekdayFri,
+  L.weekdaySat,
+  L.weekdaySun,
+];
 
 DateTime weekStart(DateTime day) =>
     DateUtils.dateOnly(day).subtract(Duration(days: day.weekday - 1));
@@ -13,8 +21,8 @@ DateTime weekStart(DateTime day) =>
 String weekLabel(DateTime start) {
   final end = DateUtils.addDaysToDate(start, 6);
   return start.month == end.month
-      ? '${start.day}–${dateLabel(end)}'
-      : '${dateLabel(start)} – ${dateLabel(end)}';
+      ? '${start.day}–${dateText(end)}'
+      : '${dateText(start)} – ${dateText(end)}';
 }
 
 /// Сводка недели: только подсчёты по своим записям, без оценок и выводов.
@@ -54,11 +62,11 @@ class WeekStats {
   List<MapEntry<String, List<String>>> get feelings => ranked(entries, moods);
   List<MapEntry<String, List<String>>> get themes => ranked(entries, topics);
   List<MapEntry<String, List<String>>> get kinds =>
-      ranked(entries, (id) => [entryTitle(id)]);
+      ranked(entries, (id) => [entryTitleLabel(id)], keepCase: true);
   bool get empty => entries.isEmpty && answers == 0 && notes.isEmpty;
 }
 
-void weekReview() => page('Обзор недели', () => const WeekReview());
+void weekReview() => page(L.reviewTitle, () => const WeekReview());
 
 class WeekReview extends StatefulWidget {
   const WeekReview({super.key});
@@ -75,14 +83,17 @@ class _WeekReviewState extends State<WeekReview> {
     final peak = stats.perDay.fold<int>(1, math.max);
     final current = start == weekStart(DateTime.now());
     final record = 'review:${start.microsecondsSinceEpoch}';
-    Widget chips(List<MapEntry<String, List<String>>> items) => Wrap(
+    Widget chips(
+      List<MapEntry<String, List<String>>> items, {
+      String Function(String)? label,
+    }) => Wrap(
       spacing: 6,
       runSpacing: 2,
       children: [
         for (final e in items.take(8))
           Chip(
             visualDensity: VisualDensity.compact,
-            label: Text('${e.key} • ${e.value.length}'),
+            label: Text('${label?.call(e.key) ?? e.key} • ${e.value.length}'),
           ),
       ],
     );
@@ -90,7 +101,7 @@ class _WeekReviewState extends State<WeekReview> {
       Row(
         children: [
           IconButton(
-            tooltip: 'Предыдущая неделя',
+            tooltip: L.reviewPrev,
             onPressed: () =>
                 setState(() => start = DateUtils.addDaysToDate(start, -7)),
             icon: const Icon(Icons.chevron_left),
@@ -103,7 +114,7 @@ class _WeekReviewState extends State<WeekReview> {
             ),
           ),
           IconButton(
-            tooltip: 'Следующая неделя',
+            tooltip: L.reviewNext,
             onPressed: current
                 ? null
                 : () =>
@@ -113,15 +124,13 @@ class _WeekReviewState extends State<WeekReview> {
         ],
       ),
       if (stats.empty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 10),
-          child: Text(
-            'За эту неделю записей нет. Это не оценка: обзор просто собирает то, что уже записано.',
-          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(L.reviewEmpty),
         )
       else ...[
         Text(
-          'Записей: ${stats.entries.length} • дней с записями: ${stats.activeDays} из 7 • ответов по шагам: ${stats.answers}',
+          L.reviewSummary(stats.entries.length, stats.activeDays, stats.answers),
         ),
         const SizedBox(height: 10),
         SizedBox(
@@ -157,42 +166,47 @@ class _WeekReviewState extends State<WeekReview> {
           ),
         ),
         if (stats.feelings.isNotEmpty) ...[
-          head('Чувства'),
-          chips(stats.feelings),
+          head(L.reviewFeelings),
+          chips(stats.feelings, label: feelingWordLabel),
         ],
         if (stats.themes.isNotEmpty) ...[
-          head('Метки ситуаций'),
-          chips(stats.themes),
+          head(L.reviewThemes),
+          chips(stats.themes, label: topicLabel),
         ],
-        if (stats.kinds.isNotEmpty) ...[head('Практики'), chips(stats.kinds)],
+        if (stats.kinds.isNotEmpty) ...[
+          head(L.titlePractices),
+          chips(stats.kinds),
+        ],
         if (stats.notes.isNotEmpty) ...[
-          head('Итоги недель по шагам'),
+          head(L.reviewNotes),
           for (final id in stats.notes)
             for (final e in (v.get(id) as Map).entries)
               if (e.value is String && e.value.trim().isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Text('${e.key}: ${e.value}'),
+                  child: Text('${fieldLabel(e.key)}: ${e.value}'),
                 ),
         ],
       ],
       const SizedBox(height: 8),
       tile(
-        'Что я замечаю',
-        () => edit(record, 'Обзор недели • ${weekLabel(start)}', reviewFields),
+        L.reviewTile,
+        () => edit(
+          record,
+          '${L.reviewTitle} • ${weekLabel(start)}',
+          reviewFields,
+        ),
         sub: answered(v.get(record))
             ? preview(record)
-            : reviewFields.join(' • '),
+            : reviewFields.map(fieldLabel).join(' • '),
         icon: Icons.edit_note,
       ),
       tile(
-        'Календарь чувств',
+        L.reviewCalendar,
         openCalendar,
         icon: Icons.calendar_month_outlined,
       ),
-      const Text(
-        'Подсчёт выполняется на устройстве. Причины и диагнозы не определяются.',
-      ),
+      Text(L.reviewFooter),
     ]);
   }
 }

@@ -86,7 +86,7 @@ void main() {
     await press(t, find.widgetWithText(FilterChip, 'Благодарность'));
     expect(v.get('_chosenFeelings'), contains('Благодарность'));
 
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     openFeelings();
     await t.pumpAndSettle();
@@ -137,7 +137,7 @@ void main() {
     expect(find.byType(InputChip), findsNothing);
     await press(t, find.widgetWithText(FilterChip, 'Тревога'));
     expect(v.get('_chosenFeelings'), ['Смелость']);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
 
     openFeelings(public: true);

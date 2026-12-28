@@ -38,22 +38,13 @@ const requests = [
   'Мне нужна пауза. Давай вернёмся к этому позже.',
   'Можешь просто побыть рядом?',
 ];
-String requestText(Map data) {
-  final f = (data[requestFields[0]] ?? '').toString().trim();
-  final n = (data[requestFields[1]] ?? '').toString().trim();
-  final r = (data[requestFields[2]] ?? '').toString().trim();
-  return [
-    if (f.isNotEmpty) 'Сейчас я чувствую: $f.',
-    if (n.isNotEmpty) 'Мне важно: $n.',
-    if (r.isNotEmpty) r,
-  ].join(' ');
-}
+String requestText(Map data) => composeRequestText(data);
 
 void composeRequest([List<String> initial = const []]) {
   final id = 'request:${uid()}';
   edit(
     id,
-    'От чувства к просьбе',
+    L.practiceRequestTitle,
     requestFields,
     past: 'request',
     seed: {'Мои чувства': initial.join(', ')},
@@ -65,7 +56,7 @@ void composeRequest([List<String> initial = const []]) {
 Widget emergencyCall() => OutlinedButton.icon(
   onPressed: () => openPeer('112'),
   icon: const Icon(Icons.phone_in_talk_outlined),
-  label: const Text('Позвонить 112'),
+  label: Text(L.supCall112),
 );
 
 String? dialNumber(String raw) {
@@ -79,7 +70,7 @@ String? dialNumber(String raw) {
 Future<void> openPeer(String number, {String? body}) async {
   final safe = dialNumber(number);
   if (safe == null) {
-    say('Проверьте номер в карточке контакта');
+    say(L.supBadNumber);
     return;
   }
   final uri = body == null
@@ -94,18 +85,18 @@ Future<void> openPeer(String number, {String? body}) async {
       return;
     }
   } catch (_) {}
-  say('Нет подходящего приложения. Номер можно скопировать из карточки.');
+  say(L.supNoApp);
 }
 
 void peerEditor([String? id]) => edit(
   id ?? '_peer:${uid()}',
-  'Контакт поддержки',
+  L.supPeerTitle,
   peerFields,
   focusFirst: true,
-  intro: 'Указывайте только согласованные контакты. Данные остаются на этом устройстве и не входят в резервную копию.',
+  intro: L.supPeerIntro,
 );
 void draftFor(String num, String initial) async {
-  final text = await ask('Черновик SMS • проверьте текст', initial: initial);
+  final text = await ask(L.supDraftTitle, initial: initial);
   if (text != null && text.isNotEmpty) {
     await openPeer(num, body: text);
   }
@@ -128,12 +119,12 @@ List<Widget> peerCards() => [
                   children: [
                     Expanded(
                       child: Text(
-                        title.trim().isEmpty ? 'Контакт' : title,
+                        title.trim().isEmpty ? L.supFallbackContact : title,
                         style: Theme.of(c).textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Изменить контакт',
+                      tooltip: L.supEditContact,
                       icon: const Icon(Icons.edit_outlined),
                       onPressed: () => peerEditor(id),
                     ),
@@ -149,12 +140,13 @@ List<Widget> peerCards() => [
                       TextButton.icon(
                         onPressed: () => openPeer(number),
                         icon: const Icon(Icons.phone_outlined),
-                        label: const Text('Набрать'),
+                        label: Text(L.supDial),
                       ),
                       TextButton.icon(
-                        onPressed: () => draftFor(number, requests.first),
+                        onPressed: () =>
+                            draftFor(number, requestPhrases.first),
                         icon: const Icon(Icons.sms_outlined),
-                        label: const Text('Черновик SMS'),
+                        label: Text(L.supSms),
                       ),
                     ],
                   ),
@@ -167,65 +159,59 @@ List<Widget> peerCards() => [
   OutlinedButton.icon(
     onPressed: () => peerEditor(),
     icon: const Icon(Icons.person_add_outlined),
-    label: const Text('Добавить контакт'),
+    label: Text(L.supAddContact),
   ),
 ];
 void peers() => page(
-  'Попутчики',
+  L.practicePeers,
   () => list([
-    const Text(
-      'Только на этом устройстве. Звонок и отправка сообщения требуют вашего действия в приложении связи.',
-    ),
+    Text(L.supPeersIntro),
     ...peerCards(),
   ]),
 );
-void support() => page('Мне нужна поддержка', () {
+void support() => page(L.homeNeedSupport, () {
   final saved = v.get('support:plan') ?? {};
   return list([
     FilledButton.icon(
       onPressed: quiet,
       icon: const Icon(Icons.air),
-      label: const Text('Тихая пауза'),
+      label: Text(L.tooltipQuiet),
     ),
     const SizedBox(height: 8),
     emergencyCall(),
     if ((saved as Map).isEmpty)
-      const Padding(
-        padding: EdgeInsets.all(12),
-        child: Text(
-          'Если удобно, почувствуйте опору под ногами. Назовите три предмета вокруг. Что могло бы помочь прямо сейчас?',
-        ),
+      Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(L.supEmptyHint),
       ),
     for (final f in supportFields)
       if ((saved[f] ?? '').toString().trim().isNotEmpty) ...[
-        head(f),
+        head(fieldLabel(f)),
         SelectableText(
           saved[f],
           style: TextStyle(fontSize: typeSize, height: leading),
         ),
       ],
     tile(
-      saved.isEmpty ? 'Составить план поддержки' : 'Изменить план поддержки',
+      saved.isEmpty ? L.supPlanCreate : L.supPlanEdit,
       () => edit(
         'support:plan',
-        'Мой план поддержки',
+        L.practiceSupportPlan,
         supportFields,
         focusFirst: true,
       ),
       icon: Icons.edit_outlined,
     ),
     tile(
-      'От чувства к просьбе',
+      L.practiceRequestTitle,
       () => composeRequest(),
       icon: Icons.chat_bubble_outline,
     ),
-    head('Попутчики'),
+    head(L.practicePeers),
     ...peerCards(),
-    const Padding(
-      padding: EdgeInsets.symmetric(vertical: 16),
-      child: Text(
-        'При угрозе жизни или здоровью звоните 112. Кнопка открывает телефон, приложение само помощь не вызывает.',
-      ),
+    Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Text(L.supFooter),
     ),
   ]);
 });

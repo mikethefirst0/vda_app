@@ -1,47 +1,23 @@
 part of 'main.dart';
 
 /// Авторские короткие подсказки для острого момента. Не медицинская помощь.
-const calmCards = [
-  (
-    'Выдох длиннее вдоха',
-    'Вдохни носом на четыре счёта. Выдохни ртом на шесть. Повтори пять раз. Плечи можно опустить.',
-  ),
-  (
-    'Пять опор вокруг',
-    'Назови про себя пять предметов, которые видишь. Четыре звука. Три ощущения в теле. Два запаха. Один вкус.',
-  ),
-  (
-    'Стопы на полу',
-    'Поставь обе стопы на пол. Почувствуй, как пол держит тебя. Слегка надави пятками и отпусти.',
-  ),
-  (
-    'Где я и сколько мне лет',
-    'Назови сегодняшнюю дату, место, где находишься, и свой возраст. То, что всплыло, могло случиться давно. Сейчас ты взрослый и можешь выбирать.',
-  ),
-  (
-    'Слова любящего родителя',
-    'Я с тобой. Тебе не нужно справляться в одиночку. Это чувство сильное, и оно пройдёт. Чувствовать это не стыдно.',
-  ),
-  (
-    'Прохладная вода',
-    'Умойся прохладной водой или подержи руки под струёй полминуты. Заметь температуру и ощущение на коже.',
-  ),
-  (
-    'Не решать сейчас',
-    'Важное решение может подождать двадцать минут. Выпей воды, пройдись, подыши. Потом вернись к вопросу.',
-  ),
-  (
-    'Позвать на помощь',
-    'Напиши или позвони тому, кому доверяешь. Можно начать с одной фразы: «Мне сейчас трудно, можешь побыть на связи?»',
-  ),
+List<(String, String)> get calmCards => [
+  (L.calmBreathTitle, L.calmBreathBody),
+  (L.calmFiveTitle, L.calmFiveBody),
+  (L.calmFeetTitle, L.calmFeetBody),
+  (L.calmHereTitle, L.calmHereBody),
+  (L.calmParentTitle, L.calmParentBody),
+  (L.calmWaterTitle, L.calmWaterBody),
+  (L.calmWaitTitle, L.calmWaitBody),
+  (L.calmHelpTitle, L.calmHelpBody),
 ];
 
 List<(String, String)> allCalm() => [
-  for (final c in v.get('calm') ?? const []) ('Моя карточка', c.toString()),
+  for (final c in v.get('calm') ?? const []) (L.calmOwnCard, c.toString()),
   ...calmCards,
 ];
 
-void calmDeck() => page('Самоуспокоение', () => const CalmDeck());
+void calmDeck() => page(L.calmTitle, () => const CalmDeck());
 
 class CalmDeck extends StatefulWidget {
   const CalmDeck({super.key});
@@ -120,15 +96,16 @@ class _CalmDeckState extends State<CalmDeck> {
                         if (i < own)
                           TextButton(
                             onPressed: () async {
-                              if (await confirm('Убрать эту карточку?')) {
+                              if (await confirm(L.calmRemoveConfirm)) {
                                 v.put('calm', [
                                   for (final (n, c)
                                       in (v.get('calm') as List).indexed)
                                     if (n != i) c,
                                 ]);
+                                if (mounted) setState(() {});
                               }
                             },
-                            child: const Text('Убрать'),
+                            child: Text(L.calmRemove),
                           ),
                       ],
                     ),
@@ -142,13 +119,13 @@ class _CalmDeckState extends State<CalmDeck> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             IconButton(
-              tooltip: 'Предыдущая карточка',
+              tooltip: L.calmPrev,
               onPressed: shown == 0 ? null : () => go(shown - 1, cards.length),
               icon: const Icon(Icons.chevron_left),
             ),
-            Text('${shown + 1} из ${cards.length}'),
+            Text(L.calmCounter(shown + 1, cards.length)),
             IconButton(
-              tooltip: 'Следующая карточка',
+              tooltip: L.calmNext,
               onPressed: shown + 1 >= cards.length
                   ? null
                   : () => go(shown + 1, cards.length),
@@ -168,24 +145,25 @@ class _CalmDeckState extends State<CalmDeck> {
                   children: [
                     ActionChip(
                       avatar: const Icon(Icons.air_rounded, size: 18),
-                      label: const Text('Тихая пауза'),
+                      label: Text(L.homeBlockQuiet),
                       onPressed: quiet,
                     ),
                     ActionChip(
                       avatar: const Icon(Icons.people_outline, size: 18),
-                      label: const Text('Попутчики'),
+                      label: Text(L.calmChipPeers),
                       onPressed: peers,
                     ),
                     ActionChip(
                       avatar: const Icon(Icons.add, size: 18),
-                      label: const Text('Своя карточка'),
+                      label: Text(L.calmChipOwn),
                       onPressed: () async {
-                        final text = await ask('Что помогает именно мне');
+                        final text = await ask(L.calmOwnPrompt);
                         if (text != null && text.trim().isNotEmpty) {
                           v.put('calm', [
                             text.trim(),
                             ...v.get('calm') ?? const [],
                           ]);
+                          if (mounted) setState(() {});
                           go(0, cards.length + 1);
                         }
                       },
@@ -196,7 +174,7 @@ class _CalmDeckState extends State<CalmDeck> {
                 emergencyCall(),
                 const SizedBox(height: 4),
                 Text(
-                  'Короткие подсказки, не медицинская помощь.',
+                  L.calmFooter,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12.5,

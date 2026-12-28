@@ -6,20 +6,20 @@ Future<void> link(String url) async {
       return;
     }
   } catch (_) {}
-  say('Не удалось открыть ссылку');
+  say(L.linkError);
 }
 
 const base = 'https://adultchildren.ru/';
 void daily() => page(
-  'Ежедневник',
+  L.dailyTitle,
   () => list([
-    tile('Мои ежедневники', manageFeeds, sub: 'Настроить порядок и видимость'),
+    tile(L.feedsTitle, manageFeeds, sub: L.dailyManageSub),
     tile(
-      'Читать сегодня • ${dateLabel(DateTime.now())}',
+      L.dailyReadToday(dateText(DateTime.now())),
       () => dayReading(DateTime.now()),
-      sub: 'Два текста группы «Весна» • загрузка с t.me по нажатию',
+      sub: L.dailyReadTodaySub,
     ),
-    tile('Выбрать день', () async {
+    tile(L.dailyPickDate, () async {
       final now = DateTime.now();
       final d = await showDatePicker(
         context: nav.currentContext!,
@@ -31,18 +31,11 @@ void daily() => page(
         dayReading(d);
       }
     }),
-    const Text(
-      'Групповые публикации, редакция перевода не подтверждена. Поиск по дню и месяцу, возможны публикации предыдущих лет.',
-    ),
-    if (v.get('book:2') == null)
-      tile('Загрузить своё издание EPUB', () => load(2)),
+    Text(L.dailyNote),
+    if (v.get('book:2') == null) tile(L.dailyLoadEpub, () => load(2)),
+    tile(L.dailyRkoTitle, () => link('${base}lit/'), sub: L.dailyRkoSub),
     tile(
-      'Литература РКО',
-      () => link('${base}lit/'),
-      sub: 'Каталог, не автоматическая проверка редакции',
-    ),
-    tile(
-      'Ежедневное чтение ACA • английский',
+      L.dailyEnglishTitle,
       () => link('https://adultchildren.org/literature/meditation/'),
     ),
   ]),
@@ -55,18 +48,17 @@ Future<void> load(int slot) async {
     }
     await afterUnlock();
     if (!file.name.toLowerCase().endsWith('.epub')) {
-      say('Выберите EPUB');
+      say(L.epubChoose);
       return;
     }
     final bytes = await readPickedFile(
       file,
       maxBytes: maxEpubBytes,
-      tooLargeMessage: 'EPUB больше 12 МБ',
+      tooLargeMessage: L.epubTooLarge,
     );
     final b = await compute(parseBook, bytes);
     final previous = v.get('book:$slot');
-    if (previous != null &&
-        !await confirm('Заменить книгу? Заметки привязаны к прежнему файлу.')) {
+    if (previous != null && !await confirm(L.epubReplaceConfirm)) {
       return;
     }
     await afterUnlock();
@@ -84,7 +76,7 @@ Future<void> load(int slot) async {
   } on FileTooLargeException catch (e) {
     say(e.message);
   } catch (_) {
-    say('Не удалось прочитать EPUB. Нужен текстовый файл без DRM до 12 МБ.');
+    say(L.epubReadFailed);
   }
 }
 
@@ -92,14 +84,14 @@ Widget library() {
   final extra = extraBookSlots();
   return list([
     tile(
-      'Перенос книг',
+      L.transferTitle,
       bookTransfer,
-      sub: 'Инструкция, свои EPUB и пакетный импорт',
+      sub: L.transferTileSub,
       icon: Icons.upload_file,
     ),
-    tile('Мои цитаты и закладки', quoteShelf, icon: Icons.format_quote_rounded),
-    tile('Ежедневники • читать по дате', daily),
-    for (final (i, name) in books.indexed)
+    tile(L.libraryQuotesTile, quoteShelf, icon: Icons.format_quote_rounded),
+    tile(L.libraryDailyTile, daily),
+    for (final (i, _) in books.indexed)
       Builder(
         builder: (context) {
           final book = v.get('book:$i');
@@ -112,13 +104,16 @@ Widget library() {
                 bottom: 5,
               ),
               title: Text(
-                name,
+                bookSlotLabel(i),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: book == null
                   ? null
                   : Text(
-                      'Продолжить • раздел ${(v.get("pos:${book["id"]}") ?? 0) + 1} из ${book["chapters"].length}',
+                      L.libraryContinue(
+                        (v.get("pos:${book["id"]}") ?? 0) + 1,
+                        book["chapters"].length,
+                      ),
                     ),
               onTap: () => book == null ? load(i) : readBook(i),
               trailing: book == null
@@ -128,12 +123,12 @@ Widget library() {
                       label: const Text('EPUB', style: TextStyle(fontSize: 13)),
                     )
                   : PopupMenuButton<String>(
-                      tooltip: 'Действия с книгой',
+                      tooltip: L.libraryBookActions,
                       onSelected: (_) => load(i),
                       itemBuilder: (_) => [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'replace',
-                          child: Text('Заменить EPUB'),
+                          child: Text(L.libraryReplaceEpub),
                         ),
                       ],
                     ),
@@ -142,7 +137,7 @@ Widget library() {
         },
       ),
     if (extra.isNotEmpty) ...[
-      head('Другие книги'),
+      head(L.libraryOtherBooks),
       for (final i in extra)
         Builder(
           builder: (context) {
@@ -160,11 +155,14 @@ Widget library() {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(
-                  'Продолжить • раздел ${(v.get("pos:${book?["id"]}") ?? 0) + 1} из ${(book?["chapters"] as List?)?.length ?? 0}',
+                  L.libraryContinue(
+                    (v.get("pos:${book?["id"]}") ?? 0) + 1,
+                    (book?["chapters"] as List?)?.length ?? 0,
+                  ),
                 ),
                 onTap: () => readBook(i),
                 trailing: PopupMenuButton<String>(
-                  tooltip: 'Действия с книгой',
+                  tooltip: L.libraryBookActions,
                   onSelected: (action) {
                     if (action == 'replace') {
                       load(i);
@@ -172,14 +170,14 @@ Widget library() {
                       deleteBook(i);
                     }
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (_) => [
                     PopupMenuItem(
                       value: 'replace',
-                      child: Text('Заменить EPUB'),
+                      child: Text(L.libraryReplaceEpub),
                     ),
                     PopupMenuItem(
                       value: 'delete',
-                      child: Text('Удалить книгу'),
+                      child: Text(L.libraryDeleteBook),
                     ),
                   ],
                 ),
@@ -188,10 +186,8 @@ Widget library() {
           },
         ),
     ],
-    tile('Материалы любящего родителя', parentPath),
-    const Text(
-      'Оригиналы не изменяются. Отметки сохраняются для конкретного файла. Редакция перевода не проверяется автоматически.',
-    ),
+    tile(L.libraryParentMaterials, parentPath),
+    Text(L.libraryNote),
   ]);
 }
 
@@ -206,7 +202,7 @@ void readBook(int slot, [int? at, int startLine = 0, String highlight = '']) {
   }
 }
 
-/// Экран книги: обычный вид с заголовком или чтение во весь экран.
+/// Экран книги: обычный вид с панелями или чтение во весь экран.
 class BookScreen extends StatefulWidget {
   const BookScreen(
     this.slot,
@@ -252,24 +248,37 @@ class _BookScreenState extends State<BookScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: full
-        ? null
-        : AppBar(title: Text(bookTitle(widget.slot, widget.book))),
-    body: SafeArea(
-      child: ListenableBuilder(
-        listenable: v,
-        builder: (_, _) => BookReader(
-          widget.slot,
-          widget.book,
-          widget.start,
-          startLine: widget.startLine,
-          highlight: widget.highlight,
-          full: full,
-          onFull: toggle,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: v,
+    builder: (context, _) {
+      final theme = readerTheme(Theme.of(context));
+      final dark = theme.colorScheme.brightness == Brightness.dark;
+      return Theme(
+        data: theme,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+              .copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: theme.colorScheme.surface,
+              ),
+          child: Scaffold(
+            backgroundColor: theme.colorScheme.surface,
+            body: SafeArea(
+              child: BookReader(
+                widget.slot,
+                widget.book,
+                widget.start,
+                startLine: widget.startLine,
+                highlight: widget.highlight,
+                full: full,
+                onFull: toggle,
+                title: bookTitle(widget.slot, widget.book),
+              ),
+            ),
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 
@@ -313,11 +322,12 @@ class BookReader extends StatefulWidget {
     this.highlight = '',
     this.full = false,
     this.onFull,
+    this.title = '',
   });
   final bool full;
   final VoidCallback? onFull;
   final int startLine;
-  final String highlight;
+  final String highlight, title;
   final int slot;
   final Data book;
   final int? start;
@@ -328,15 +338,32 @@ class BookReader extends StatefulWidget {
 class _BookReaderState extends State<BookReader> {
   List get chapters => widget.book['chapters'];
   String get id => widget.book['id'];
-  late int pos = widget.start ?? v.get('pos:$id') ?? 0;
-  late int anchor = widget.startLine;
+  late int pos = (widget.start ?? v.get('pos:$id') ?? 0).clamp(
+    0,
+    chapters.length - 1,
+  );
+  late int anchor = widget.start == null && widget.startLine == 0
+      ? _savedLine()
+      : widget.startLine;
   int serial = 0;
   late String query = widget.highlight;
   final scroll = ScrollController(keepScrollOffset: false);
+  final viewport = GlobalKey();
+  final shown = <int, BuildContext>{};
+  final within = ValueNotifier<double>(0);
+  final words = <int, int>{};
   double travel = 0;
+
+  int _savedLine() {
+    final saved = v.get('posline:$id');
+    final lines = (chapters[pos]['lines'] as List).length;
+    return saved is int && saved > 0 && saved < lines ? saved : 0;
+  }
+
   @override
   void dispose() {
     scroll.dispose();
+    within.dispose();
     super.dispose();
   }
 
@@ -349,8 +376,73 @@ class _BookReaderState extends State<BookReader> {
       anchor = line;
       query = term;
       serial++;
+      within.value = 0;
     });
     v.put('pos:$id', pos, history: false);
+    v.put('posline:$id', line, history: false);
+  }
+
+  /// Index of the first paragraph whose bottom is below the top edge.
+  int? firstVisible() {
+    final box = viewport.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached) {
+      return null;
+    }
+    final top = box.localToGlobal(Offset.zero).dy;
+    int? best;
+    for (final e in shown.entries) {
+      final r = e.value.findRenderObject() as RenderBox?;
+      if (r == null || !r.attached || !r.hasSize) {
+        continue;
+      }
+      final y = r.localToGlobal(Offset.zero).dy;
+      if (y + r.size.height > top + 4 && (best == null || e.key < best)) {
+        best = e.key;
+      }
+    }
+    return best;
+  }
+
+  void rememberPlace() {
+    final line = firstVisible();
+    if (line != null && line != v.get('posline:$id')) {
+      v.put('posline:$id', line, history: false);
+    }
+  }
+
+  void measure() {
+    if (WidgetsBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          measure();
+        }
+      });
+      return;
+    }
+    if (!scroll.hasClients || scroll.positions.length != 1) {
+      return;
+    }
+    final p = scroll.position;
+    final range = p.maxScrollExtent - p.minScrollExtent;
+    within.value = range <= 0
+        ? 1
+        : ((p.pixels - p.minScrollExtent) / range).clamp(0, 1).toDouble();
+  }
+
+  int chapterWords(int n) => words[n] ??= [
+    for (final l in chapters[n]['lines'] as List)
+      RegExp(r'\S+').allMatches('$l').length,
+  ].fold(0, (a, b) => a + b);
+
+  String remaining(double fraction) {
+    final minutes = (chapterWords(pos) * (1 - fraction) / 180).ceil();
+    if (fraction >= .995 || minutes <= 0) {
+      return L.readerEndOfSection;
+    }
+    return minutes < 60
+        ? L.readerMinutesLeft(minutes)
+        : L.readerHoursLeft(minutes ~/ 60);
   }
 
   void flip(int delta) {
@@ -374,22 +466,69 @@ class _BookReaderState extends State<BookReader> {
   }
 
   void contents() => page(
-    'Оглавление',
-    () => ListView.builder(
-      itemCount: chapters.length,
-      itemBuilder: (_, i) => tile('${i + 1}. ${chapters[i]["title"]}', () {
-        nav.currentState!.pop();
-        go(i);
-      }),
+    L.readerContents,
+    () => Builder(
+      builder: (c) {
+        final scheme = Theme.of(c).colorScheme;
+        return ListView.builder(
+          controller: ScrollController(
+            initialScrollOffset: math.max(0, (pos - 3) * 64.0),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          itemExtent: 64,
+          itemCount: chapters.length,
+          itemBuilder: (_, i) {
+            final current = i == pos;
+            return ListTile(
+              selected: current,
+              selectedTileColor: scheme.secondaryContainer,
+              selectedColor: scheme.onSecondaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              leading: SizedBox(
+                width: 36,
+                child: Text(
+                  '${i + 1}',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: current
+                        ? scheme.onSecondaryContainer
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              title: Text(
+                '${chapters[i]["title"]}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: current ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+              trailing: current
+                  ? const Icon(Icons.auto_stories_outlined, size: 20)
+                  : null,
+              onTap: () {
+                nav.currentState!.pop();
+                go(i);
+              },
+            );
+          },
+        );
+      },
     ),
+    reader: true,
   );
   void marks() => openAnnotations(
     id,
     chapters: chapters,
     jump: (c, i, text) => go(c, i, text),
+    reader: true,
   );
   Future<void> search() async {
-    final q = await ask('Найти в книге', initial: query);
+    final q = await ask(L.readerSearchTitle, initial: query, reader: true);
     if (!mounted || q == null || q.isEmpty) {
       return;
     }
@@ -410,9 +549,9 @@ class _BookReaderState extends State<BookReader> {
       }
     }
     page(
-      'Найдено: ${hits.length}',
+      L.readerSearchFound(hits.length),
       () => hits.isEmpty
-          ? const Center(child: Text('В книге нет такой фразы'))
+          ? Center(child: Text(L.readerSearchEmpty))
           : ListView.builder(
               itemCount: hits.length,
               itemBuilder: (c, i) {
@@ -437,45 +576,285 @@ class _BookReaderState extends State<BookReader> {
                 );
               },
             ),
+      reader: true,
     );
   }
 
   Widget para(int i) {
     final line = chapters[pos]['lines'][i] as String;
     final image = widget.book['illustrations']?[line];
+    final Widget child;
     if (image != null) {
-      return GestureDetector(
-        onTap: () => page(
-          'Иллюстрация',
-          () => InteractiveViewer(
-            maxScale: 6,
-            child: Center(child: Image.memory(base64Decode(image))),
+      child = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: GestureDetector(
+          onTap: () => page(
+            L.readerIllustration,
+            () => InteractiveViewer(
+              maxScale: 6,
+              child: Center(child: Image.memory(base64Decode(image))),
+            ),
+            reader: true,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.memory(
+              base64Decode(image),
+              errorBuilder: (_, _, _) => Text(line),
+            ),
           ),
         ),
-        child: Image.memory(
-          base64Decode(image),
-          errorBuilder: (_, _, _) => Text(line),
+      );
+    } else if (RegExp(r'^[ _…\.\-]{5,}$').hasMatch(line)) {
+      child = const SizedBox.shrink();
+    } else {
+      final heading = i == 0;
+      final scheme = Theme.of(context).colorScheme;
+      child = Padding(
+        padding: heading
+            ? const EdgeInsets.only(top: 28, bottom: 20)
+            : const EdgeInsets.only(bottom: 3),
+        child: annotated(
+          scope: id,
+          chapter: pos,
+          index: i,
+          text: line,
+          title: chapters[pos]['title'],
+          query: query,
+          workbook: widget.slot == 1 || widget.slot == 3,
+          textAlign: heading
+              ? TextAlign.start
+              : readerJustify
+              ? TextAlign.justify
+              : TextAlign.start,
+          style: heading
+              ? TextStyle(
+                  fontSize: typeSize * 1.42,
+                  height: 1.22,
+                  letterSpacing: -.2,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurface,
+                )
+              : TextStyle(
+                  fontSize: typeSize,
+                  height: leading,
+                  color: scheme.onSurface,
+                ),
         ),
       );
     }
-    if (RegExp(r'^[ _…\.\-]{5,}$').hasMatch(line)) {
-      return const SizedBox.shrink();
-    }
+    return _ParaProbe(i, shown, child);
+  }
+
+  Widget chapterEnd() {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final last = pos + 1 >= chapters.length;
     return Padding(
-      padding: EdgeInsets.only(bottom: i == 0 ? 6 : 3),
-      child: annotated(
-        scope: id,
-        chapter: pos,
-        index: i,
-        text: line,
-        title: chapters[pos]['title'],
-        query: query,
-        workbook: widget.slot == 1 || widget.slot == 3,
-        style: TextStyle(
-          fontSize: typeSize,
-          height: leading,
-          fontWeight: i == 0 ? FontWeight.bold : FontWeight.normal,
-        ),
+      padding: const EdgeInsets.only(top: 36, bottom: 64),
+      child: Column(
+        children: [
+          Container(width: 48, height: 1, color: scheme.outlineVariant),
+          const SizedBox(height: 22),
+          if (last)
+            Text(
+              L.readerEndOfBook,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            )
+          else
+            FilledButton.tonalIcon(
+              onPressed: () => go(pos + 1),
+              iconAlignment: IconAlignment.end,
+              icon: const Icon(Icons.arrow_forward),
+              label: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 260),
+                child: Text(
+                  '${chapters[pos + 1]["title"]}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget topBar() {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      child: Row(
+        children: [
+          const BackButton(),
+          Expanded(
+            child: Text(
+              widget.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                height: 1.25,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: L.tooltipSearch,
+            onPressed: search,
+            icon: const Icon(Icons.search),
+          ),
+          IconButton(
+            tooltip: L.readerAppearance,
+            onPressed: () => readerAppearance(context),
+            icon: const Icon(Icons.format_size),
+          ),
+          IconButton(
+            tooltip: L.readerMarks,
+            onPressed: marks,
+            icon: const Icon(Icons.bookmarks_outlined),
+          ),
+          if (widget.onFull != null)
+            IconButton(
+              tooltip: L.readerFullscreen,
+              onPressed: widget.onFull,
+              icon: const Icon(Icons.fullscreen),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget progress(double fraction, {double height = 3}) {
+    final scheme = Theme.of(context).colorScheme;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: LinearProgressIndicator(
+        value: ((pos + fraction) / chapters.length).clamp(0, 1).toDouble(),
+        minHeight: height,
+        color: scheme.primary,
+        backgroundColor: scheme.outlineVariant.withValues(alpha: .6),
+      ),
+    );
+  }
+
+  Widget bottomBar() {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: L.readerPrevSection,
+            onPressed: pos > 0 ? () => go(pos - 1) : null,
+            icon: const Icon(Icons.chevron_left),
+          ),
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: L.readerContents,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: contents,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: within,
+                    builder: (_, f, _) => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.format_list_bulleted,
+                              size: 16,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                '${chapters[pos]["title"]}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelLarge,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          L.readerSectionOf(
+                            pos + 1,
+                            chapters.length,
+                            remaining(f),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        progress(f),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: L.readerNextSection,
+            onPressed: pos + 1 < chapters.length ? () => go(pos + 1) : null,
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget fullFooter() {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(left: 20),
+      child: Row(
+        children: [
+          Expanded(
+            child: ValueListenableBuilder<double>(
+              valueListenable: within,
+              builder: (_, f, _) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${pos + 1} / ${chapters.length} • ${chapters[pos]["title"]}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  progress(f, height: 2),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: L.readerShowBars,
+            onPressed: widget.onFull,
+            icon: const Icon(Icons.fullscreen_exit, size: 20),
+          ),
+        ],
       ),
     );
   }
@@ -484,59 +863,28 @@ class _BookReaderState extends State<BookReader> {
   Widget build(BuildContext context) {
     final count = (chapters[pos]['lines'] as List).length;
     const center = ValueKey('anchor');
+    final margin = readerMargin;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        measure();
+      }
+    });
     return Column(
       children: [
-        if (!widget.full)
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.center,
-            children: [
-              IconButton(
-                tooltip: 'Предыдущий раздел',
-                onPressed: pos > 0 ? () => go(pos - 1) : null,
-                icon: const Icon(Icons.arrow_back),
-              ),
-              TextButton(
-                onPressed: contents,
-                child: Text('☰  ${pos + 1} / ${chapters.length}'),
-              ),
-              IconButton(
-                tooltip: 'Следующий раздел',
-                onPressed: pos + 1 < chapters.length ? () => go(pos + 1) : null,
-                icon: const Icon(Icons.arrow_forward),
-              ),
-              IconButton(
-                tooltip: 'Оформление',
-                onPressed: appearance,
-                icon: const Icon(Icons.text_fields),
-              ),
-              IconButton(
-                tooltip: 'Поиск',
-                onPressed: search,
-                icon: const Icon(Icons.search),
-              ),
-              IconButton(
-                tooltip: 'Закладки',
-                onPressed: marks,
-                icon: const Icon(Icons.bookmarks_outlined),
-              ),
-              if (widget.onFull != null)
-                IconButton(
-                  tooltip: 'Во весь экран',
-                  onPressed: widget.onFull,
-                  icon: const Icon(Icons.fullscreen),
-                ),
-            ],
-          ),
+        if (!widget.full) topBar(),
         if (query.isNotEmpty)
-          InputChip(
-            label: Text(query, maxLines: 1, overflow: TextOverflow.ellipsis),
-            onDeleted: () => setState(() => query = ''),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: InputChip(
+              avatar: const Icon(Icons.search, size: 18),
+              label: Text(query, maxLines: 1, overflow: TextOverflow.ellipsis),
+              onDeleted: () => setState(() => query = ''),
+            ),
           ),
         Expanded(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 780),
+              constraints: BoxConstraints(maxWidth: 640 + margin * 2),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onHorizontalDragStart: (_) => travel = 0,
@@ -547,56 +895,49 @@ class _BookReaderState extends State<BookReader> {
                     flip(travel < 0 ? 1 : -1);
                   }
                 },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: CustomScrollView(
-                    key: ValueKey(serial),
-                    controller: scroll,
-                    center: center,
-                    slivers: [
-                      if (anchor > 0)
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    if (n.depth == 0) {
+                      measure();
+                      if (n is ScrollEndNotification) {
+                        // Layout of the final scroll offset lands next frame.
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) {
+                            rememberPlace();
+                          }
+                        });
+                      }
+                    }
+                    return false;
+                  },
+                  child: Padding(
+                    key: viewport,
+                    padding: EdgeInsets.symmetric(horizontal: margin),
+                    child: CustomScrollView(
+                      key: ValueKey(serial),
+                      controller: scroll,
+                      center: center,
+                      slivers: [
+                        if (anchor > 0)
+                          SliverList.builder(
+                            itemCount: anchor,
+                            itemBuilder: (_, i) => para(anchor - i - 1),
+                          ),
                         SliverList.builder(
-                          itemCount: anchor,
-                          itemBuilder: (_, i) => para(anchor - i - 1),
+                          key: center,
+                          itemCount: count - anchor,
+                          itemBuilder: (_, i) => para(anchor + i),
                         ),
-                      SliverList.builder(
-                        key: center,
-                        itemCount: count - anchor,
-                        itemBuilder: (_, i) => para(anchor + i),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 52)),
-                    ],
+                        SliverToBoxAdapter(child: chapterEnd()),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-        if (widget.full)
-          Padding(
-            padding: const EdgeInsets.only(left: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${pos + 1} / ${chapters.length} • ${chapters[pos]["title"]}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: Theme.of(context).hintColor,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Показать панель',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: widget.onFull,
-                  icon: const Icon(Icons.fullscreen_exit, size: 20),
-                ),
-              ],
-            ),
-          ),
+        if (widget.full) fullFooter() else bottomBar(),
       ],
     );
   }
@@ -615,7 +956,11 @@ Widget meetingText(String key, bool public, {String? label, String? hint}) =>
         ),
       ),
     );
-Widget resources({bool public = false}) => list([
+Widget resources({bool public = false}) =>
+    effectiveLocale().languageCode == 'en'
+    ? englishResources(public: public)
+    : russianResources(public: public);
+Widget russianResources({bool public = false}) => list([
   head('В начале собрания'),
   meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
   meetingText('the_problem', public),
@@ -710,3 +1055,96 @@ Widget resources({bool public = false}) => list([
     tile(e.key, () => link(e.value), icon: Icons.open_in_new),
   const Text('Независимое приложение. Ссылки открываются во внешнем браузере.'),
 ]);
+
+/// English Groups tab: the Russian ACA texts are not translated in the app,
+/// so this page opens the official adultchildren.org pages instead.
+Widget englishResources({bool public = false}) {
+  final readings = [
+    (L.acaProblemTitle, L.acaProblemSub, 'https://adultchildren.org/problem/'),
+    (
+      L.acaSolutionTitle,
+      L.acaSolutionSub,
+      'https://adultchildren.org/solution/',
+    ),
+    (
+      L.acaLaundryTitle,
+      L.acaLaundrySub,
+      'https://adultchildren.org/laundry-list/',
+    ),
+    (L.acaStepsTitle, L.acaStepsSub, 'https://adultchildren.org/steps/'),
+    (
+      L.acaTraditionsTitle,
+      L.acaTraditionsSub,
+      'https://adultchildren.org/traditions/',
+    ),
+    (
+      L.acaPromisesTitle,
+      L.acaPromisesSub,
+      'https://adultchildren.org/promises/',
+    ),
+    (
+      L.acaSerenityTitle,
+      L.acaSerenitySub,
+      'https://adultchildren.org/serenity/',
+    ),
+    (
+      L.acaReadingsTitle,
+      L.acaReadingsSub,
+      'https://adultchildren.org/aca-readings/',
+    ),
+  ];
+  final meetings = [
+    (
+      L.groupsMeetingSearch,
+      L.groupsMeetingSearchSub,
+      'https://adultchildren.org/meeting-search/',
+    ),
+    (
+      L.groupsDailyMeditation,
+      L.groupsDailyMeditationSub,
+      'https://adultchildren.org/literature/meditation/',
+    ),
+    (
+      L.groupsFreeLiterature,
+      L.groupsFreeLiteratureSub,
+      'https://adultchildren.org/literature/free-literature/',
+    ),
+  ];
+  Widget linkTile((String, String, String) e) =>
+      tile(e.$1, () => link(e.$3), sub: e.$2, icon: Icons.open_in_new);
+  return list([
+    Padding(
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
+      child: Text(L.groupsEnNote),
+    ),
+    head(L.groupsEnReadingsHead),
+    for (final e in readings) linkTile(e),
+    const Divider(height: 28, thickness: 1.5),
+    head(L.groupsEnMeetingsHead),
+    for (final e in meetings) linkTile(e),
+    const Divider(height: 28, thickness: 1.5),
+    head(L.groupsEnToolsHead),
+    tile(
+      L.groupsTimer,
+      openTimer,
+      sub: L.groupsTimerSub,
+      icon: Icons.timer_outlined,
+    ),
+    tile(
+      L.groupsFeelings,
+      () => openFeelings(public: public),
+      icon: Icons.donut_large_outlined,
+    ),
+    if (!public)
+      tile(
+        L.groupsNotebook,
+        meetingNotes,
+        sub: L.groupsNotebookSub,
+        icon: Icons.edit_note_rounded,
+      ),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
+      child: Text(L.groupsEnToolsNote),
+    ),
+  ]);
+}

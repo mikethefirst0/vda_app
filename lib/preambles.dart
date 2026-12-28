@@ -1,6 +1,6 @@
 part of 'main.dart';
 
-const _speakerPreambleTitle = 'Преамбула спикерского собрания';
+String get _speakerPreambleTitle => L.preSpeakerTitle;
 
 // Template script for the host of an ACA speaker meeting. It is a helper,
 // not an official WSO/ACA-RSC document.
@@ -17,6 +17,23 @@ const _speakerPreamble = <String>[
   'Пришло время для Седьмой Традиции (передаём корзинку): каждая группа ВДА должна опираться на собственные средства и отказываться от пожертвований извне. Новичкам не нужно делать пожертвований на первом собрании. Кто-нибудь хочет зачитать Двенадцать Традиций?',
   'Наше собрание подошло к концу. Спасибо вам, что были с нами, приходите ещё. Возвращайтесь! Программа работает!',
 ];
+
+const _speakerPreambleEn = <String>[
+  'Hello, my name is (name), and I am an adult child. Welcome to the speaker meeting of the (group name) group of Adult Children of Alcoholics.',
+  'Please put your phones on silent.',
+  'The purpose of our meeting is to share experience, strength and hope. Today the speaker will tell us how the effects of family dysfunction shaped their life and how the Twelve Steps and attending meetings help them recover. The speaker shares their own experience and gives no advice: we listen without interrupting, without questions and without comments.',
+  "Everything you hear at this meeting stays here. We protect each member's anonymity and do not repeat other people's stories.",
+  'We do not allow cross talk: we do not interrupt, refer to what others have said or comment on it. Each person speaks only about themselves, their feelings and their own experience.',
+  'If this is your first time, please say your name — we want to know how to address you. We are glad you are here. The ACA programme is not easy, but if you attend six meetings in a row you will gradually come out of denial. Keep coming back! It works!',
+  'I suggest a minute of silence, after which anyone who wishes may join in the Serenity Prayer.',
+  'And now I hand over to the speaker: (name). You have about (time) minutes. After the talk we will have time for questions on the topic and brief sharing from members.',
+  'We ask each member to share within the time we have — no more than three to five minutes — so that everyone has a chance to speak.',
+  'It is time for the Seventh Tradition (the basket is passed round): every ACA group ought to be fully self-supporting, declining outside contributions. Newcomers do not need to contribute at their first meeting. Would anyone like to read the Twelve Traditions?',
+  'Our meeting has come to a close. Thank you for being with us, please come again. Keep coming back! It works!',
+];
+
+List<String> get _speakerPreambleUi =>
+    effectiveLocale().languageCode == 'en' ? _speakerPreambleEn : _speakerPreamble;
 
 String preambleId(String uid) => 'preamble:$uid';
 
@@ -37,10 +54,10 @@ List<String> preambleIds({required bool speaker}) =>
     }).toList();
 
 String preambleSourceLabel(Object? source) => switch (source) {
-  'docx' => 'из DOCX',
-  'odt' => 'из ODT',
-  'clipboard' => 'из буфера обмена',
-  _ => 'своя',
+  'docx' => L.preSourceDocx,
+  'odt' => L.preSourceOdt,
+  'clipboard' => L.preSourceClipboard,
+  _ => L.preSourceOwn,
 };
 
 Widget preambleTile(String id) {
@@ -51,32 +68,90 @@ Widget preambleTile(String id) {
   final key = id.substring('preamble:'.length);
   final speaker = row['speaker'] == true;
   return tile(
-    '${row['title'] ?? 'Преамбула'}',
+    '${row['title'] ?? L.preFallback}',
     () => openPreamble(key),
     sub:
-        '${speaker ? 'Своя спикерская' : 'Своя'} • '
+        '${speaker ? L.preTileSpeaker : L.preTileOwn} • '
         '${preambleSourceLabel(row['source'])}',
     icon: Icons.description_outlined,
   );
 }
 
-void openSpeakerPreamble({bool public = false}) => page(
-  _speakerPreambleTitle,
-  () => PreambleReader(
-    scope: 'preamble-speaker',
-    title: _speakerPreambleTitle,
-    lines: _speakerPreamble,
-    speaker: true,
-    interactive: !public,
-    hint:
-        'Шаблон ведущего спикерского собрания, а не официальный текст '
-        'сообщества. Свою версию можно добавить в разделе «Преамбулы».',
-  ),
-  annotations: public ? null : 'preamble-speaker',
-);
+Route<void> preambleRoute(String key, {bool public = false}) =>
+    MaterialPageRoute(
+      builder: (_) => ListenableBuilder(
+        listenable: v,
+        builder: (context, _) {
+          final theme = readerTheme(Theme.of(context));
+          final dark = theme.colorScheme.brightness == Brightness.dark;
+          final Widget reader;
+          if (key == 'speaker') {
+            reader = PreambleReader(
+              scope: 'preamble-speaker',
+              title: _speakerPreambleTitle,
+              lines: _speakerPreambleUi,
+              speaker: true,
+              public: public,
+              hint: L.preHintSpeaker,
+            );
+          } else {
+            final id = preambleId(key);
+            final live = v.get(id);
+            if (live is! Map) {
+              reader = const SizedBox.shrink();
+            } else {
+              final speaker = live['speaker'] == true;
+              reader = PreambleReader(
+                scope: 'preamble-$key',
+                title: '${live['title'] ?? L.preFallback}',
+                lines: preambleLines('${live['text'] ?? ''}'),
+                speaker: speaker,
+                public: public,
+                onEdit: () => editPreamble(
+                  key,
+                  speaker: speaker,
+                  title: '${live['title'] ?? ''}',
+                  text: '${live['text'] ?? ''}',
+                  source: '${live['source'] ?? 'manual'}',
+                ),
+                onExport: () => exportPreamble(id),
+                onDelete: () async {
+                  if (!await confirm(L.preDeleteConfirm)) {
+                    return;
+                  }
+                  v.put(id, null);
+                  nav.currentState?.pop();
+                  say(L.preDeleted);
+                },
+              );
+            }
+          }
+          return Theme(
+            data: theme,
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value:
+                  (dark
+                          ? SystemUiOverlayStyle.light
+                          : SystemUiOverlayStyle.dark)
+                      .copyWith(
+                        statusBarColor: Colors.transparent,
+                        systemNavigationBarColor: theme.colorScheme.surface,
+                      ),
+              child: Scaffold(
+                backgroundColor: theme.colorScheme.surface,
+                body: SafeArea(child: reader),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+
+void openSpeakerPreamble({bool public = false}) =>
+    nav.currentState!.push(preambleRoute('speaker', public: public));
 
 String preambleExportText(Map row) {
-  final title = '${row['title'] ?? 'Преамбула'}'.trim();
+  final title = '${row['title'] ?? L.preFallback}'.trim();
   final body = preambleLines('${row['text'] ?? ''}').join('\n\n');
   return '$title\n\n$body\n';
 }
@@ -87,13 +162,13 @@ String preambleFileName(String title) {
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
   final short = safe.length > 60 ? safe.substring(0, 60).trim() : safe;
-  return '${short.isEmpty ? 'Преамбула' : short}.txt';
+  return '${short.isEmpty ? L.preFallback : short}.txt';
 }
 
 Future<void> exportPreamble(String id) async {
   final row = v.get(id);
   if (row is! Map) {
-    say('Преамбула не найдена');
+    say(L.preExportNotFound);
     return;
   }
   try {
@@ -103,17 +178,17 @@ Future<void> exportPreamble(String id) async {
     );
     await afterUnlock();
     if (uri != null) {
-      say('Преамбула сохранена');
+      say(L.preExportSaved);
     }
   } catch (_) {
-    say('Преамбула не сохранена');
+    say(L.preExportFailed);
   }
 }
 
 Future<void> chooseAndExportPreamble() async {
   final ids = [...preambleIds(speaker: true), ...preambleIds(speaker: false)];
   if (ids.isEmpty) {
-    say('Своих преамбул пока нет');
+    say(L.preNoneYet);
     return;
   }
   final id = ids.length == 1
@@ -121,13 +196,13 @@ Future<void> chooseAndExportPreamble() async {
       : await showDialog<String>(
           context: nav.currentContext!,
           builder: (c) => SimpleDialog(
-            title: const Text('Какую преамбулу экспортировать?'),
+            title: Text(L.preChooseExport),
             children: [
               for (final id in ids)
                 SimpleDialogOption(
                   onPressed: () => Navigator.of(c).pop(id),
                   child: Text(
-                    '${(v.get(id) as Map?)?['title'] ?? 'Преамбула'}',
+                    '${(v.get(id) as Map?)?['title'] ?? L.preFallback}',
                   ),
                 ),
             ],
@@ -146,39 +221,10 @@ void openPreamble(String key) {
   final id = preambleId(key);
   final row = v.get(id);
   if (row is! Map) {
-    say('Преамбула не найдена');
+    say(L.preExportNotFound);
     return;
   }
-  final scope = 'preamble-$key';
-  final speaker = row['speaker'] == true;
-  page('${row['title'] ?? 'Преамбула'}', () {
-    final live = v.get(id);
-    if (live is! Map) {
-      return const SizedBox.shrink();
-    }
-    return PreambleReader(
-      scope: scope,
-      title: '${live['title'] ?? 'Преамбула'}',
-      lines: preambleLines('${live['text'] ?? ''}'),
-      speaker: speaker,
-      onEdit: () => editPreamble(
-        key,
-        speaker: speaker,
-        title: '${live['title'] ?? ''}',
-        text: '${live['text'] ?? ''}',
-        source: '${live['source'] ?? 'manual'}',
-      ),
-      onExport: () => exportPreamble(id),
-      onDelete: () async {
-        if (!await confirm('Удалить преамбулу?')) {
-          return;
-        }
-        v.put(id, null);
-        nav.currentState?.pop();
-        say('Преамбула удалена');
-      },
-    );
-  }, annotations: scope);
+  nav.currentState!.push(preambleRoute(key));
 }
 
 class PreambleReader extends StatefulWidget {
@@ -188,7 +234,7 @@ class PreambleReader extends StatefulWidget {
     required this.title,
     required this.lines,
     this.speaker = false,
-    this.interactive = true,
+    this.public = false,
     this.hint,
     this.onEdit,
     this.onExport,
@@ -199,7 +245,7 @@ class PreambleReader extends StatefulWidget {
   final String title;
   final List<String> lines;
   final bool speaker;
-  final bool interactive;
+  final bool public;
   final String? hint;
   final VoidCallback? onEdit;
   final VoidCallback? onExport;
@@ -210,100 +256,153 @@ class PreambleReader extends StatefulWidget {
 }
 
 class _PreambleReaderState extends State<PreambleReader> {
-  late double size = typeSize;
+  ColorScheme get colors => Theme.of(context).colorScheme;
+
+  Widget topBar() {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      child: Row(
+        children: [
+          const BackButton(),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              widget.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                height: 1.25,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          if (!widget.public)
+            IconButton(
+              tooltip: L.readerAppearance,
+              onPressed: () => readerAppearance(context),
+              icon: const Icon(Icons.format_size),
+            ),
+          if (!widget.public)
+            IconButton(
+              tooltip: L.tooltipBookmarks,
+              onPressed: () => openAnnotations(widget.scope, reader: true),
+              icon: const Icon(Icons.bookmarks_outlined),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget paragraph(String line, int i) {
+    final style = TextStyle(
+      fontSize: typeSize,
+      height: leading,
+      color: colors.onSurface,
+    );
+    final align = readerJustify ? TextAlign.justify : TextAlign.start;
+    if (widget.public) {
+      return SelectableText(line, style: style, textAlign: align);
+    }
+    return annotated(
+      scope: widget.scope,
+      chapter: 0,
+      index: i,
+      text: line,
+      title: '${widget.title} • ${i + 1}',
+      style: style,
+      textAlign: align,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(fontSize: size, height: leading);
-    return SafeArea(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                tooltip: 'Уменьшить шрифт',
-                onPressed: size <= 15 ? null : () => setState(() => size -= 2),
-                icon: const Icon(Icons.text_decrease),
+    final theme = Theme.of(context);
+    final margin = readerMargin;
+    return Column(
+      children: [
+        topBar(),
+        Expanded(
+          // Top-aligned so short preambles start under the top bar like the
+          // other readers; a wide window still centres the text column.
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 640 + margin * 2),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(margin, 8, margin, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.speaker)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          L.preSpeakerBadge,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    if (widget.lines.isEmpty)
+                      Text(
+                        L.preEmptyReader,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      )
+                    else
+                      for (final (i, line) in widget.lines.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: paragraph(line, i),
+                        ),
+                    if (widget.onEdit != null || widget.onDelete != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            if (widget.onEdit != null)
+                              FilledButton.tonalIcon(
+                                onPressed: widget.onEdit,
+                                icon: const Icon(Icons.edit_outlined),
+                                label: Text(L.editAction),
+                              ),
+                            if (widget.onExport != null)
+                              OutlinedButton.icon(
+                                onPressed: widget.onExport,
+                                icon: const Icon(Icons.ios_share_outlined),
+                                label: Text(L.exportAction),
+                              ),
+                            if (widget.onDelete != null)
+                              TextButton.icon(
+                                onPressed: widget.onDelete,
+                                icon: const Icon(Icons.delete_outline),
+                                label: Text(L.deleteAction),
+                              ),
+                          ],
+                        ),
+                      ),
+                    if (widget.hint != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 14),
+                        child: Text(
+                          widget.hint!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              Text('${size.toInt()}'),
-              IconButton(
-                tooltip: 'Увеличить шрифт',
-                onPressed: size >= 35 ? null : () => setState(() => size += 2),
-                icon: const Icon(Icons.text_increase),
-              ),
-            ],
+            ),
           ),
-          Expanded(
-            child: list([
-              if (widget.speaker)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    'Спикерское собрание',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              if (widget.lines.isEmpty)
-                const Text('Текст преамбулы пока пуст. Нажмите «Изменить».')
-              else
-                for (final (i, line) in widget.lines.indexed)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: widget.interactive
-                        ? annotated(
-                            scope: widget.scope,
-                            chapter: 0,
-                            index: i,
-                            text: line,
-                            title: '${widget.title} • ${i + 1}',
-                            style: style,
-                          )
-                        : SelectableText(line, style: style),
-                  ),
-              if (widget.onEdit != null || widget.onDelete != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (widget.onEdit != null)
-                        FilledButton.tonalIcon(
-                          onPressed: widget.onEdit,
-                          icon: const Icon(Icons.edit_outlined),
-                          label: const Text('Изменить'),
-                        ),
-                      if (widget.onExport != null)
-                        OutlinedButton.icon(
-                          onPressed: widget.onExport,
-                          icon: const Icon(Icons.ios_share_outlined),
-                          label: const Text('Экспортировать'),
-                        ),
-                      if (widget.onDelete != null)
-                        TextButton.icon(
-                          onPressed: widget.onDelete,
-                          icon: const Icon(Icons.delete_outline),
-                          label: const Text('Удалить'),
-                        ),
-                    ],
-                  ),
-                ),
-              if (widget.hint != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: Text(
-                    widget.hint!,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-            ]),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -317,8 +416,8 @@ Future<void> editPreamble(
   bool focusFirst = true,
 }) => page<void>(
   key == null
-      ? (speaker ? 'Новая спикерская преамбула' : 'Новая преамбула')
-      : 'Изменить преамбулу',
+      ? (speaker ? L.preNewSpeakerTitle : L.preNewOwnTitle)
+      : L.preEditTitle,
   () => PreambleEditor(
     existingKey: key == null ? null : preambleId(key),
     speaker: speaker,
@@ -367,12 +466,12 @@ class _PreambleEditorState extends State<PreambleEditor> {
   bool save() {
     final text = textCtrl.text.trim();
     if (preambleLines(text).isEmpty) {
-      say('Добавьте текст преамбулы');
+      say(L.preNeedText);
       return false;
     }
     var title = titleCtrl.text.trim();
     if (title.isEmpty) {
-      title = widget.speaker ? 'Моя спикерская преамбула' : 'Моя преамбула';
+      title = widget.speaker ? L.preDefaultSpeakerTitle : L.preDefaultOwnTitle;
     }
     v.put(storageKey, {
       'title': title,
@@ -392,7 +491,7 @@ class _PreambleEditorState extends State<PreambleEditor> {
   }
 
   Future<void> remove() async {
-    if (!await confirm('Удалить преамбулу?')) {
+    if (!await confirm(L.preDeleteConfirm)) {
       return;
     }
     v.put(storageKey, null);
@@ -401,7 +500,7 @@ class _PreambleEditorState extends State<PreambleEditor> {
       return;
     }
     Navigator.of(context).pop();
-    say('Преамбула удалена');
+    say(L.preDeleted);
   }
 
   @override
@@ -413,16 +512,16 @@ class _PreambleEditorState extends State<PreambleEditor> {
     },
     child: list([
       if (widget.speaker)
-        const Padding(
-          padding: EdgeInsets.only(bottom: 8),
-          child: Text('Спикерская преамбула • для собрания со спикером'),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(L.preSpeakerEditorNote),
         ),
       TextField(
         controller: titleCtrl,
         autofocus: widget.focusFirst && widget.initialText.isEmpty,
-        decoration: const InputDecoration(
-          labelText: 'Название',
-          hintText: 'Например, преамбула нашей группы',
+        decoration: InputDecoration(
+          labelText: L.preTitleLabel,
+          hintText: L.preTitleHint,
         ),
       ),
       const SizedBox(height: 12),
@@ -432,9 +531,9 @@ class _PreambleEditorState extends State<PreambleEditor> {
         minLines: 10,
         maxLines: null,
         keyboardType: TextInputType.multiline,
-        decoration: const InputDecoration(
-          labelText: 'Текст преамбулы',
-          hintText: 'Каждый абзац — с новой строки',
+        decoration: InputDecoration(
+          labelText: L.preTextLabel,
+          hintText: L.preTextHint,
           alignLabelWithHint: true,
         ),
       ),
@@ -442,7 +541,7 @@ class _PreambleEditorState extends State<PreambleEditor> {
       FilledButton.icon(
         onPressed: finish,
         icon: const Icon(Icons.check),
-        label: const Text('Сохранить'),
+        label: Text(L.save),
       ),
       if (widget.existingKey != null) ...[
         const SizedBox(height: 6),
@@ -451,7 +550,7 @@ class _PreambleEditorState extends State<PreambleEditor> {
           child: TextButton.icon(
             onPressed: remove,
             icon: const Icon(Icons.delete_outline),
-            label: const Text('Удалить преамбулу'),
+            label: Text(L.preDeleteBtn),
           ),
         ),
       ],
@@ -460,7 +559,7 @@ class _PreambleEditorState extends State<PreambleEditor> {
 }
 
 Future<void> addPreamble({required bool speaker}) => page<void>(
-  speaker ? 'Своя спикерская преамбула' : 'Своя преамбула',
+  speaker ? L.preAddSpeakerTitle : L.preAddOwnTitle,
   () => Builder(
     builder: (c) {
       Future<void> start(
@@ -477,7 +576,7 @@ Future<void> addPreamble({required bool speaker}) => page<void>(
           say(e.message);
           return;
         } catch (_) {
-          say('Не удалось прочитать документ');
+          say(L.preErrReadDoc);
           return;
         }
         if (draft == null) {
@@ -499,37 +598,34 @@ Future<void> addPreamble({required bool speaker}) => page<void>(
       }
 
       return list([
-        head('Откуда взять текст'),
+        head(L.preWhereFrom),
         tile(
-          'Из файла DOCX или ODT',
+          L.preFromFile,
           () => start(pickPreambleFile),
-          sub: 'Текст документа станет абзацами преамбулы',
+          sub: L.preFromFileSub,
           icon: Icons.upload_file_outlined,
         ),
         tile(
-          'Из буфера обмена',
+          L.preFromClipboard,
           () => start(() => preambleClipboardDraft(speaker: speaker)),
-          sub: 'Вставьте скопированный текст',
+          sub: L.preFromClipboardSub,
           icon: Icons.content_paste_rounded,
         ),
         tile(
-          'Написать текстом',
+          L.preWrite,
           () => start(
             () async => (
-              title: speaker ? 'Моя спикерская преамбула' : 'Моя преамбула',
+              title: speaker ? L.preDefaultSpeakerTitle : L.preDefaultOwnTitle,
               text: '',
               source: 'manual',
             ),
           ),
-          sub: 'Пустая преамбула с нуля',
+          sub: L.preWriteSub,
           icon: Icons.edit_outlined,
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text(
-            'Файлы читаются на устройстве. Преамбула хранится только в '
-            'зашифрованном журнале и попадает в резервную копию.',
-          ),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(L.preStorageNote),
         ),
       ]);
     },
@@ -549,20 +645,20 @@ Future<({String title, String text, String source})?> pickPreambleFile() async {
   final dot = name.lastIndexOf('.');
   final ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
   if (ext != 'docx' && ext != 'odt') {
-    throw const FormatException('Поддерживаются файлы DOCX и ODT');
+    throw FormatException(L.preErrType);
   }
   final bytes = await readPickedFile(
     f,
     maxBytes: maxPreambleDocumentBytes,
-    tooLargeMessage: 'Файл больше 5 МБ',
+    tooLargeMessage: L.preErrTooLarge,
   );
   final lines = parsePreambleDocument(ext, bytes);
   if (lines.isEmpty) {
-    throw const FormatException('В документе не найден текст');
+    throw FormatException(L.preErrNoText);
   }
   final base = (dot < 0 ? name : name.substring(0, dot)).trim();
   return (
-    title: base.isEmpty ? 'Моя преамбула' : base,
+    title: base.isEmpty ? L.preDefaultOwnTitle : base,
     text: lines.join('\n'),
     source: ext,
   );
@@ -574,10 +670,10 @@ Future<({String title, String text, String source})?> preambleClipboardDraft({
   final data = await Clipboard.getData(Clipboard.kTextPlain);
   final lines = preambleLines(data?.text ?? '');
   if (lines.isEmpty) {
-    throw const FormatException('В буфере обмена нет текста');
+    throw FormatException(L.preErrClipboardEmpty);
   }
   return (
-    title: speaker ? 'Моя спикерская преамбула' : 'Моя преамбула',
+    title: speaker ? L.preDefaultSpeakerTitle : L.preDefaultOwnTitle,
     text: lines.join('\n'),
     source: 'clipboard',
   );
@@ -595,27 +691,27 @@ const maxPreambleDocumentBytes = 5000000;
 
 List<String> parsePreambleDocument(String ext, Uint8List bytes) {
   if (bytes.length > maxPreambleDocumentBytes) {
-    throw const FormatException('Файл больше 5 МБ');
+    throw FormatException(L.preErrTooLarge);
   }
   final Archive zip;
   try {
     zip = ZipDecoder().decodeBytes(bytes);
   } catch (_) {
-    throw const FormatException('Не удалось открыть файл');
+    throw FormatException(L.preErrOpenFile);
   }
   if (zip.length > 4000 || zip.fold<int>(0, (s, f) => s + f.size) > 40000000) {
-    throw const FormatException('Слишком большой архив');
+    throw FormatException(L.preErrArchiveBig);
   }
   final path = ext == 'docx' ? 'word/document.xml' : 'content.xml';
   final entry = zip.findFile(path);
   if (entry == null || entry.size > 8000000) {
-    throw const FormatException('Не удалось открыть документ');
+    throw FormatException(L.preErrOpenDoc);
   }
   final XmlDocument doc;
   try {
     doc = XmlDocument.parse(utf8.decode(entry.content, allowMalformed: true));
   } catch (_) {
-    throw const FormatException('Не удалось прочитать документ');
+    throw FormatException(L.preErrReadDoc);
   }
   final lines = ext == 'docx' ? _docxLines(doc) : _odtLines(doc);
   final out = <String>[];
@@ -627,7 +723,7 @@ List<String> parsePreambleDocument(String ext, Uint8List bytes) {
     }
     total += clean.length;
     if (total > 200000) {
-      throw const FormatException('Текст документа слишком большой');
+      throw FormatException(L.preErrTextBig);
     }
     out.add(clean);
   }

@@ -2,6 +2,10 @@ part of 'main.dart';
 
 const _reminderChannel = MethodChannel('opora/reminders');
 const _slots = ['Чтение дня', 'Вечерняя инвентаризация'];
+
+/// Localized name of a reminder slot; stored _reminder:N keys stay numeric.
+String reminderSlotLabel(int slot) =>
+    slot == 0 ? L.reminderSlot0 : L.reminderSlot1;
 String timeLabel(int minute) =>
     '${(minute ~/ 60).toString().padLeft(2, "0")}:${(minute % 60).toString().padLeft(2, "0")}';
 bool isDue(int slot, DateTime date) {
@@ -17,7 +21,7 @@ Future<void> setReminder(int slot, int minute) async {
     if (Platform.isAndroid) {
       if (minute >= 0 &&
           await _reminderChannel.invokeMethod<bool>('allow') != true) {
-        say('Разрешите уведомления в настройках Android. Время не изменено.');
+        say(L.reminderNeedPermission);
         return;
       }
       await _reminderChannel.invokeMethod<bool>('set', {
@@ -32,7 +36,7 @@ Future<void> setReminder(int slot, int minute) async {
     );
     pref('_reminder:$slot', minute);
   } on PlatformException {
-    say('Не удалось настроить напоминание. Попробуйте ещё раз.');
+    say(L.reminderFailed);
   }
 }
 
@@ -42,7 +46,7 @@ Future<void> pickReminder(int slot) async {
   final t = await showTimePicker(
     context: nav.currentContext!,
     initialTime: TimeOfDay(hour: n ~/ 60, minute: n % 60),
-    helpText: _slots[slot],
+    helpText: reminderSlotLabel(slot),
     builder: (c, child) => MediaQuery(
       data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true),
       child: child!,
@@ -54,27 +58,21 @@ Future<void> pickReminder(int slot) async {
 }
 
 void reminders() => page(
-  'Напоминания',
+  () => L.remindersTitle,
   () => list([
-    Text(
-      Platform.isAndroid
-          ? 'Местное время. Android может задержать уведомление для экономии заряда. В нём не будет записей, имён или названий практик.'
-          : 'Напоминания появятся на вкладке «Сегодня» при открытом приложении. Системных уведомлений на этой платформе нет.',
-    ),
-    for (final (slot, label) in _slots.indexed)
+    Text(Platform.isAndroid ? L.remindersAndroidNote : L.remindersOtherNote),
+    for (var slot = 0; slot < _slots.length; slot++)
       Builder(
         builder: (c) {
           final minute = v.get('_reminder:$slot') ?? -1;
           return Card(
             child: SwitchListTile(
-              title: Text(label),
+              title: Text(reminderSlotLabel(slot)),
               subtitle: minute < 0
-                  ? const Text('Выключено')
+                  ? Text(L.statusOff)
                   : TextButton(
                       onPressed: () => pickReminder(slot),
-                      child: Text(
-                        'Ежедневно в ${timeLabel(minute)} • изменить',
-                      ),
+                      child: Text(L.reminderDailyAt(timeLabel(minute))),
                     ),
               value: minute >= 0,
               onChanged: (on) =>
@@ -125,14 +123,14 @@ class _TodayPromptsState extends State<TodayPrompts>
     listenable: v,
     builder: (_, _) => Column(
       children: [
-        for (final (i, title) in _slots.indexed)
+        for (var i = 0; i < _slots.length; i++)
           if (isDue(i, DateTime.now()))
             Card(
               child: ListTile(
                 leading: const Icon(Icons.notifications_none),
-                title: Text(title),
+                title: Text(reminderSlotLabel(i)),
                 trailing: IconButton(
-                  tooltip: 'Скрыть до завтра',
+                  tooltip: L.reminderHide,
                   icon: const Icon(Icons.close),
                   onPressed: () => pref('_seen:$i', dayNumber(DateTime.now())),
                 ),

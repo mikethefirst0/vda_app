@@ -72,7 +72,7 @@ void main() {
     );
     await press(t, 'Метки ситуации');
     await press(t, 'Критика');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(topics(v.ids('critic:').single), {'Критика'});
   });

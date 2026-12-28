@@ -122,7 +122,7 @@ void main() {
     );
     await press(t, find.descendant(of: row, matching: find.byType(Switch)));
     expect(homeOrder(), isNot(contains('tree')));
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await t.drag(find.byType(ListView).first, const Offset(0, -900));
     await t.pumpAndSettle();
@@ -158,7 +158,7 @@ void main() {
     await shot(t, '33-week');
     await press(t, find.text('Что я замечаю'));
     await t.enterText(find.byType(TextField).first, 'Больше пауз');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     final id = 'review:${weekStart(now).microsecondsSinceEpoch}';
     expect(v.get(id)[reviewFields.first], 'Больше пауз');

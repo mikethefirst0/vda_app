@@ -1,6 +1,10 @@
 part of 'main.dart';
 
+/// Default palette: warm burgundy, inspired by ACA community sites
+/// (see `docs/design/brand.md`). A saved `_palette` always wins.
+const defaultPalette = 'Вишня';
 const palettes = {
+  defaultPalette: Color(0xff7a2e35),
   'Лес': green,
   'Лаванда': Color(0xff75528e),
   'Море': Color(0xff196587),
@@ -39,7 +43,7 @@ String? get familyName => switch (v.get('_font')) {
 };
 ThemeData appTheme(Brightness brightness) {
   final scheme = ColorScheme.fromSeed(
-    seedColor: palettes[v.get('_palette')] ?? green,
+    seedColor: palettes[v.get('_palette')] ?? palettes[defaultPalette]!,
     brightness: brightness,
   );
   final surface = v.get('_paper') == true && brightness == Brightness.light
@@ -59,54 +63,89 @@ ThemeData appTheme(Brightness brightness) {
 }
 
 void pref(String id, dynamic x) => v.put(id, x, history: false);
-Widget options(String key, List<String> labels) => Wrap(
+
+/// Stored values (`labels`) never change with the language; `shown` is only
+/// the visible text. Without `shown` the stored value is displayed as is.
+Widget options(String key, List<String> labels, {List<String>? shown}) => Wrap(
   spacing: 8,
   children: [
-    for (final l in labels)
+    for (final (i, l) in labels.indexed)
       ChoiceChip(
-        label: Text(l),
+        label: Text(shown?[i] ?? l),
         selected: (v.get(key) ?? labels.first) == l,
         onSelected: (_) => pref(key, l),
       ),
   ],
 );
 void appearance() => page(
-  'Внешний вид',
+  () => L.appearanceTitle,
   () => list([
-    head('Тема'),
-    options('_theme', ['Системная', 'Светлая', 'Тёмная']),
-    head('Палитра'),
+    head(L.appearanceLanguageHead),
+    Wrap(
+      spacing: 8,
+      children: [
+        for (final (value, label) in [
+          (null, L.languageSystem),
+          ('ru', L.languageRussian),
+          ('en', L.languageEnglish),
+        ])
+          ChoiceChip(
+            label: Text(label),
+            selected: (v.get('_locale') as String?) == value,
+            onSelected: (_) => pref('_locale', value),
+          ),
+      ],
+    ),
+    Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(L.languageNote),
+    ),
+    head(L.appearanceThemeHead),
+    options(
+      '_theme',
+      ['Системная', 'Светлая', 'Тёмная'],
+      shown: [L.themeSystem, L.themeLight, L.themeDark],
+    ),
+    head(L.appearancePaletteHead),
     Wrap(
       spacing: 8,
       children: [
         for (final e in palettes.entries)
           ChoiceChip(
             avatar: CircleAvatar(backgroundColor: e.value),
-            label: Text(e.key),
-            selected: (v.get('_palette') ?? 'Лес') == e.key,
+            label: Text(paletteLabel(e.key)),
+            selected: (v.get('_palette') ?? defaultPalette) == e.key,
             onSelected: (_) => pref('_palette', e.key),
           ),
       ],
     ),
     SwitchListTile(
-      title: const Text('Тёплый фон бумаги'),
-      subtitle: const Text('В светлом режиме'),
+      title: Text(L.appearancePaperTitle),
+      subtitle: Text(L.appearancePaperSub),
       value: v.get('_paper') == true,
       onChanged: (x) => pref('_paper', x),
     ),
     SwitchListTile(
-      title: const Text('Плавные переходы'),
-      subtitle: const Text('Карточки, темы и дерево'),
+      title: Text(L.appearanceMotionTitle),
+      subtitle: Text(L.appearanceMotionSub),
       value: motion,
       onChanged: (x) => pref('_motion', x),
     ),
-    head('Свайп в книге'),
-    options('_swipe', ['Экран', 'Раздел']),
-    head('Шрифт'),
-    options('_font', ['Системный', 'Книжный', 'Моно']),
-    head('Масштаб интерфейса'),
+    head(L.appearanceSwipeHead),
+    options(
+      '_swipe',
+      ['Экран', 'Раздел'],
+      shown: [L.swipeScreen, L.swipeSection],
+    ),
+    head(L.appearanceFontHead),
+    options(
+      '_font',
+      ['Системный', 'Книжный', 'Моно'],
+      shown: [L.fontSystem, L.fontBook, L.fontMono],
+    ),
+    head(L.appearanceScaleHead),
     options('_scale', ['100%', '90%', '110%', '120%']),
-    head('Чтение • ${typeSize.round()} пт'),
+    head(L.appearanceReadingHead(typeSize.round())),
     Slider(
       min: 15,
       max: 35,
@@ -114,7 +153,7 @@ void appearance() => page(
       value: typeSize,
       onChanged: (n) => pref('_size', n),
     ),
-    Text('Межстрочный интервал  ${leading.toStringAsFixed(2)}'),
+    Text(L.appearanceLeading(leading.toStringAsFixed(2))),
     Slider(
       min: 1.15,
       max: 2.05,
@@ -126,7 +165,7 @@ void appearance() => page(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
-          'Мне можно двигаться в своём темпе. Даже маленький шаг имеет значение.',
+          L.appearancePreview,
           style: TextStyle(fontSize: typeSize, height: leading),
         ),
       ),
@@ -134,17 +173,15 @@ void appearance() => page(
   ]),
 );
 void manageFeeds() => page(
-  'Мои ежедневники',
+  () => L.feedsTitle,
   () => Builder(
     builder: (c) {
       final order = feedOrder();
       return list([
-        head('Порядок чтения'),
+        head(L.feedsOrderHead),
         SwitchListTile(
-          title: const Text('Загружать при открытии приложения'),
-          subtitle: const Text(
-            'Раз в день запрашивать чтения у t.me. Сервис увидит IP и дату, но не личные записи.',
-          ),
+          title: Text(L.feedsAutoTitle),
+          subtitle: Text(L.feedsAutoSub),
           value: v.get('_autoDay') == true,
           onChanged: (x) {
             pref('_autoDay', x);
@@ -153,9 +190,7 @@ void manageFeeds() => page(
             }
           },
         ),
-        const Text(
-          'Перетащите за ручку. Первый включённый источник с доступным изданием будет на главной. Скрытие не удаляет записи.',
-        ),
+        Text(L.feedsDragHint),
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -177,15 +212,15 @@ void manageFeeds() => page(
                     child: Icon(Icons.drag_handle),
                   ),
                 ),
-                title: Text(f),
+                title: Text(feedLabel(f)),
                 subtitle: Text(
                   f == 'Мой EPUB' && v.get('book:2') == null
-                      ? 'Книга не загружена'
+                      ? L.feedNotLoaded
                       : enabledFeeds().firstOrNull == f
-                      ? 'Основной'
+                      ? L.feedPrimary
                       : v.get('_hide:$f') == true
-                      ? 'Скрыт'
-                      : 'Включён',
+                      ? L.feedHidden
+                      : L.feedEnabled,
                 ),
                 trailing: Switch(
                   value: v.get('_hide:$f') != true,
@@ -200,8 +235,8 @@ void manageFeeds() => page(
             );
           },
         ),
-        const Text('Нажмите на название, чтобы поставить источник первым.'),
-        if (v.get('book:2') == null) tile('Загрузить свой EPUB', () => load(2)),
+        Text(L.feedsTapHint),
+        if (v.get('book:2') == null) tile(L.feedsLoadOwn, () => load(2)),
       ]);
     },
   ),
@@ -267,7 +302,7 @@ Future<void> refreshFeed() async {
   }
 }
 
-void quiet() => page('Тихая пауза', () => const Quiet());
+void quiet() => page(() => L.homeBlockQuiet, () => const Quiet());
 
 class Quiet extends StatefulWidget {
   const Quiet({super.key});
@@ -302,9 +337,9 @@ class _QuietState extends State<Quiet> with SingleTickerProviderStateMixin {
     final scheme = Theme.of(context).colorScheme;
     return list([
       const SizedBox(height: 32),
-      const Text(
-        'Почувствуйте опору под ногами.\nДышите в своём темпе.',
-        style: TextStyle(fontSize: 21, height: 1.5),
+      Text(
+        L.quietBody,
+        style: const TextStyle(fontSize: 21, height: 1.5),
         textAlign: TextAlign.center,
       ),
       SizedBox(
@@ -348,11 +383,11 @@ class _QuietState extends State<Quiet> with SingleTickerProviderStateMixin {
               pulse.stop();
             }
           }),
-          child: Text(running ? 'Остановить движение' : 'Продолжить движение'),
+          child: Text(running ? L.quietStopMotion : L.quietResumeMotion),
         ),
       FilledButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Завершить'),
+        child: Text(L.quietFinish),
       ),
     ]);
   }
@@ -375,7 +410,7 @@ Widget dayCard(DateTime d) => Builder(
     final hasText = snippet.topic.isNotEmpty || snippet.quote.isNotEmpty;
     void open() => name == 'Мой EPUB' ? readBook(2, at) : dayReading(d);
     if (name == null) {
-      return tile('Настроить ежедневники', manageFeeds);
+      return tile(L.dayCardSetup, manageFeeds);
     }
     return AnimatedContainer(
       duration: transition,
@@ -402,7 +437,7 @@ Widget dayCard(DateTime d) => Builder(
                   children: [
                     Expanded(
                       child: Text(
-                        'Сегодня, ${dateLabel(d)}  ·  $name',
+                        L.dayCardToday(dateText(d), feedLabel(name)),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -411,7 +446,7 @@ Widget dayCard(DateTime d) => Builder(
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Настроить ежедневники',
+                      tooltip: L.dayCardSetup,
                       onPressed: manageFeeds,
                       icon: Icon(Icons.tune, color: scheme.onPrimaryContainer),
                     ),
@@ -445,10 +480,10 @@ Widget dayCard(DateTime d) => Builder(
                   padding: const EdgeInsets.only(top: 10),
                   child: Text(
                     hasText
-                        ? 'Читать полностью →'
+                        ? L.dayCardReadFull
                         : name == 'Мой EPUB'
-                        ? 'Открыть книгу →'
-                        : 'Загрузить чтение с t.me →',
+                        ? L.dayCardOpenBook
+                        : L.dayCardLoadFeed,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       decoration: TextDecoration.underline,
