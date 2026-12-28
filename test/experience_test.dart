@@ -50,7 +50,7 @@ void main() {
     await press(t, find.text('Мне нужна поддержка'));
     await press(t, find.text('Составить план поддержки'));
     await t.enterText(find.byType(TextField).first, 'Замечаю напряжение');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(find.text('Замечаю напряжение'), findsOneWidget);
     expect(v.get('support:plan')[supportFields.first], 'Замечаю напряжение');
@@ -65,7 +65,7 @@ void main() {
     await t.ensureVisible(find.text('Отдых'));
     await t.pumpAndSettle();
     await press(t, find.text('Отдых'));
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     final data = v.get(v.ids('request:').single);
     expect(requestText(data), 'Сейчас я чувствую: Тревога. Мне важно: Отдых.');
@@ -96,7 +96,7 @@ void main() {
     await press(t, find.text('Пауза'));
     await press(t, find.text('Сбросить'));
     expect(find.text('Начать'), findsOneWidget);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
   });
 
@@ -134,9 +134,9 @@ void main() {
     await t.pumpAndSettle();
     await press(t, find.text('Моё служение'));
     await t.enterText(find.byType(TextField).first, 'Помощь со встречей');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await press(t, find.text('Практики'));
     await press(t, find.text('Журнал'));
@@ -261,7 +261,7 @@ void main() {
     await t.pumpAndSettle();
     await press(t, previous);
     await t.enterText(find.byType(TextField).first, 'Прежний ответ и новое');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(v.get('kid:old')['Чего я испугался?'], 'Прежний ответ и новое');
     expect(v.ids('kid:'), hasLength(1));
@@ -431,7 +431,7 @@ void main() {
     await t.longPress(last);
     await t.pumpAndSettle();
     expect(find.text('14 / 14'), findsOneWidget);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await t.drag(find.byType(ListView).first, const Offset(0, 2000));
     await t.pumpAndSettle();
@@ -445,7 +445,7 @@ void main() {
     );
     expect(v.get('_hide:ВДА'), true);
     expect(v.get('_autoDay'), isNull);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(find.text('Второй текст'), findsOneWidget);
   });

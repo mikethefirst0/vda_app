@@ -25,7 +25,12 @@ import 'package:flutter/services.dart'
         SystemUiOverlayStyle;
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:qr_flutter/qr_flutter.dart' as qr;
+import 'package:mobile_scanner/mobile_scanner.dart' as scan;
+import 'package:cryptography/cryptography.dart' show SecretKey, SecretBox;
+import 'package:crypto/crypto.dart' show sha256, Digest;
 
+import 'l10n/app_localizations.dart';
 import 'vault.dart';
 import 'book.dart';
 import 'file_limits.dart';
@@ -66,6 +71,11 @@ part 'host_mode.dart';
 part 'evening.dart';
 part 'biometrics.dart';
 part 'meeting_schedule.dart';
+part 'privacy.dart';
+part 'backup_reminder.dart';
+part 'qr_transfer.dart';
+part 'updater.dart';
+part 'l10n.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -92,7 +102,7 @@ void removeWithUndo(String id, String message) {
       SnackBar(
         content: Text(message),
         action: SnackBarAction(
-          label: 'Отменить',
+          label: L.undo,
           onPressed: () => v.put(id, before),
         ),
       ),
@@ -103,32 +113,172 @@ String booksNotOpened(int n) => n == 1
     ? 'Одна книга не открылась и скрыта из библиотеки. Остальные записи на месте — её можно добавить заново.'
     : 'Не открылось книг: $n. Они скрыты из библиотеки, остальные записи на месте — книги можно добавить заново.';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+/// Opens the encrypted vault and prepares the bundled data. Returns false when
+/// the vault could not be opened, so the user can retry instead of restarting.
+Future<bool> openVault() async {
   try {
     await v.init();
-    try {
-      await importPersonalBooks();
-    } catch (_) {
-      debugPrint('Personal import postponed');
-    }
-    runApp(const App());
   } catch (_) {
-    runApp(
-      const MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: Text(
-              'Хранилище не открыто. Проверьте системную связку ключей. Данные не перезаписаны.',
-            ),
-          ),
-        ),
-      ),
-    );
+    return false;
+  }
+  try {
+    await importPersonalBooks();
+  } catch (_) {
+    debugPrint('Personal import postponed');
+  }
+  return true;
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (await openVault()) {
+    runApp(const App());
+  } else {
+    runApp(StorageErrorApp(onRetry: openVault));
   }
 }
 
-const appVersion = '2.1.0';
+/// Shown when the vault could not be opened at start. Offers a retry so the
+/// error screen is not a dead end.
+class StorageErrorApp extends StatefulWidget {
+  const StorageErrorApp({super.key, required this.onRetry, this.onOpened});
+
+  /// Tries to open the vault again; true means the app can be shown.
+  final Future<bool> Function() onRetry;
+
+  /// Called after a successful retry; defaults to starting the real app.
+  final VoidCallback? onOpened;
+
+  @override
+  State<StorageErrorApp> createState() => _StorageErrorAppState();
+}
+
+class _StorageErrorAppState extends State<StorageErrorApp> {
+  bool retrying = false;
+  bool failed = false;
+
+  Future<void> retry() async {
+    if (retrying) {
+      return;
+    }
+    setState(() {
+      retrying = true;
+      failed = false;
+    });
+    var ok = false;
+    try {
+      ok = await widget.onRetry();
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
+      (widget.onOpened ?? () => runApp(const App()))();
+      return;
+    }
+    setState(() {
+      retrying = false;
+      failed = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    locale: effectiveLocale(),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: appTheme(Brightness.light),
+    darkTheme: appTheme(Brightness.dark),
+    home: Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        final c = theme.colorScheme;
+        return Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.asset(
+                            'assets/opora.png',
+                            width: 72,
+                            height: 72,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        L.storageOpenError,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        L.storageOpenRetryHint,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: c.onSurfaceVariant,
+                        ),
+                      ),
+                      if (failed) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.errorContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            L.storageOpenRetryFailed,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: c.onErrorContainer),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: retrying ? null : retry,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                        icon: retrying
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.refresh),
+                        label: Text(L.storageRetry),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+const appVersion = '3.0.0';
 const green = Color(0xff255948);
 const books = [
   'Большая красная книга',
@@ -213,56 +363,79 @@ Widget list(List<Widget> items) => Align(
     ),
   ),
 );
+
+/// Pushes a page with a `ListenableBuilder` body. `title` may be a `String`
+/// or a `String Function()` for titles that follow the UI language.
 Future<T?> page<T>(
-  String title,
+  Object title,
   Widget Function() body, {
   String? annotations,
+  bool reader = false,
 }) => nav.currentState!.push<T>(
   MaterialPageRoute(
-    builder: (c) => Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          if (annotations != null)
-            IconButton(
-              tooltip: 'Закладки и заметки',
-              onPressed: () => openAnnotations(annotations),
-              icon: const Icon(Icons.bookmarks_outlined),
-            ),
-        ],
-      ),
-      body: ListenableBuilder(listenable: v, builder: (_, _) => body()),
-    ),
+    builder: (c) {
+      Widget scaffold() => Scaffold(
+        appBar: AppBar(
+          title: ListenableBuilder(
+            listenable: v,
+            builder: (_, _) =>
+                Text(title is String Function() ? title() : title as String),
+          ),
+          actions: [
+            if (annotations != null)
+              IconButton(
+                tooltip: L.tooltipBookmarks,
+                onPressed: () => openAnnotations(annotations, reader: reader),
+                icon: const Icon(Icons.bookmarks_outlined),
+              ),
+          ],
+        ),
+        body: ListenableBuilder(listenable: v, builder: (_, _) => body()),
+      );
+      if (!reader) {
+        return scaffold();
+      }
+      // Sub-pages opened from the book reader follow its page tone.
+      return ListenableBuilder(
+        listenable: v,
+        builder: (c, _) =>
+            Theme(data: readerTheme(Theme.of(c)), child: scaffold()),
+      );
+    },
   ),
 );
 Future<String?> ask(
   String title, {
   String initial = '',
   bool secret = false,
+  bool reader = false,
 }) async {
   var value = initial;
   return showDialog<String>(
     context: nav.currentContext!,
-    builder: (c) => AlertDialog(
-      title: Text(title),
-      content: TextFormField(
-        initialValue: value,
-        autofocus: true,
-        obscureText: secret,
-        maxLines: secret ? 1 : 4,
-        onChanged: (s) => value = s,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(c),
-          child: const Text('Отмена'),
+    builder: (c) {
+      final dialog = AlertDialog(
+        title: Text(title),
+        content: TextFormField(
+          initialValue: value,
+          autofocus: true,
+          obscureText: secret,
+          maxLines: secret ? 1 : 4,
+          onChanged: (s) => value = s,
         ),
-        FilledButton(
-          onPressed: () => Navigator.pop(c, value.trim()),
-          child: const Text('Готово'),
-        ),
-      ],
-    ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(L.cancel)),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, value.trim()),
+            child: Text(L.done),
+          ),
+        ],
+      );
+      // Dialogs opened from the book reader follow its page tone.
+      return reader
+          ? Theme(data: readerTheme(Theme.of(c)), child: dialog)
+          : dialog;
+    },
   );
 }
 
@@ -272,13 +445,10 @@ Future<bool> confirm(String title) async =>
       builder: (c) => AlertDialog(
         title: Text(title),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('Отмена'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(L.cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Да'),
+            child: Text(L.yes),
           ),
         ],
       ),
@@ -304,6 +474,7 @@ void edit(
   String? past,
   bool focusFirst = false,
   List<Widget> Function()? extra,
+  bool reader = false,
 }) {
   final data = Map<String, dynamic>.from(v.get(id) ?? seed ?? {});
   final kind = id.split(':').first;
@@ -333,6 +504,20 @@ void edit(
     timer = Timer(const Duration(milliseconds: 600), commit);
   }
 
+  void addWord(String field, bool need, String word) {
+    final ctrl = controls[field]!;
+    data[field] = ctrl.text = need
+        ? {
+            ...ctrl.text
+                .split(',')
+                .map((x) => x.trim())
+                .where((x) => x.isNotEmpty),
+            word,
+          }.join(', ')
+        : [if (ctrl.text.isNotEmpty) ctrl.text, word].join(' ');
+    change();
+  }
+
   page<void>(
     title,
     () => StatefulBuilder(
@@ -356,11 +541,11 @@ void edit(
                 data['guided'] = guided = x;
                 change();
               }),
-              title: const Text('Ответ по схеме'),
+              title: Text(L.stepGuidedAnswer),
             ),
           for (final (i, f) in fields.indexed)
             if (!answer || i == 0 || guided) ...[
-              head(f),
+              head(fieldLabel(f)),
               if (tips != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -371,9 +556,7 @@ void edit(
                 controller: controls[f],
                 minLines: answer && i == 0 ? 5 : 2,
                 decoration: request && f == requestFields[2]
-                    ? const InputDecoration(
-                        hintText: 'Одно конкретное действие',
-                      )
+                    ? InputDecoration(hintText: L.editOneActionHint)
                     : null,
                 maxLines: null,
                 onChanged: (x) {
@@ -384,27 +567,28 @@ void edit(
               if (request && i > 0)
                 Wrap(
                   spacing: 5,
+                  runSpacing: 5,
                   children: [
-                    for (final word in (i == 1 ? needs : requests))
-                      ActionChip(
-                        label: Text(word, maxLines: 3),
-                        onPressed: () {
-                          final ctrl = controls[f]!;
-                          data[f] = ctrl.text = i == 1
-                              ? {
-                                  ...ctrl.text
-                                      .split(',')
-                                      .map((x) => x.trim())
-                                      .where((x) => x.isNotEmpty),
-                                  word,
-                                }.join(', ')
-                              : [
-                                  if (ctrl.text.isNotEmpty) ctrl.text,
-                                  word,
-                                ].join(' ');
-                          change();
-                        },
-                      ),
+                    for (final word in (i == 1 ? needWords : requestPhrases))
+                      if (i == 1)
+                        ActionChip(
+                          label: Text(word),
+                          onPressed: () => addWord(f, true, word),
+                        )
+                      else
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            shape: const StadiumBorder(),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: () => addWord(f, false, word),
+                          child: Text(word, textAlign: TextAlign.left),
+                        ),
                   ],
                 ),
               if (f == 'Мои чувства')
@@ -413,7 +597,7 @@ void edit(
                   children: [
                     ActionChip(
                       avatar: const Icon(Icons.donut_large, size: 17),
-                      label: const Text('Все чувства'),
+                      label: Text(L.editAllFeelings),
                       onPressed: () async {
                         final selected = await openFeelings(pick: true);
                         if (!c.mounted ||
@@ -432,7 +616,7 @@ void edit(
                         change();
                       },
                     ),
-                    for (final x in feelings.take(8))
+                    for (final x in feelingsUi.take(8))
                       ActionChip(
                         label: Text(x),
                         onPressed: () {
@@ -456,19 +640,17 @@ void edit(
             'meeting',
           ].contains(kind))
             ExpansionTile(
-              title: Text(meeting ? 'Теги' : 'Метки ситуации'),
+              title: Text(meeting ? L.editTags : L.editSituationTags),
               subtitle: Text(
                 (data['_topics'] as List?)?.join(' • ') ??
-                    (meeting
-                        ? 'Необязательно • для поиска в блокноте'
-                        : 'Необязательно • для личного обзора'),
+                    (meeting ? L.editTagsSubNotebook : L.editTagsSubReview),
               ),
               children: [
                 Wrap(
                   spacing: 6,
                   children: [
                     for (final tag in <String>{
-                      ...(meeting ? meetingTagOptions : topicOptions),
+                      ...(meeting ? meetingTagOptionsUi : topicOptionsUi),
                       ...List<String>.from(data['_topics'] ?? []),
                     })
                       FilterChip(
@@ -490,9 +672,9 @@ void edit(
                       ),
                     ActionChip(
                       avatar: const Icon(Icons.add, size: 17),
-                      label: Text(meeting ? 'Свой тег' : 'Своя метка'),
+                      label: Text(meeting ? L.editOwnTag : L.editOwnLabel),
                       onPressed: () async {
-                        final tag = await ask('Короткая метка');
+                        final tag = await ask(L.editTagPrompt);
                         if (tag == null || tag.isEmpty || !c.mounted) {
                           return;
                         }
@@ -510,18 +692,16 @@ void edit(
               ],
             ),
           if (request) ...[
-            head('Моя формулировка'),
+            head(L.editMyWording),
             ListenableBuilder(
               listenable: Listenable.merge(controls.values.toList()),
               builder: (_, _) => SelectableText(
-                requestText(data).isEmpty
-                    ? 'Выберите слова или напишите свои.'
-                    : requestText(data),
+                composeRequestText(data).isEmpty
+                    ? L.editRequestEmpty
+                    : composeRequestText(data),
               ),
             ),
-            const Text(
-              'Текст остаётся в журнале. Автоматической отправки нет.',
-            ),
+            Text(L.editRequestNote),
           ],
           const SizedBox(height: 16),
           FilledButton(
@@ -529,18 +709,25 @@ void edit(
               commit();
               Navigator.pop(c);
             },
-            child: const Text('Сохранить и закрыть'),
+            child: Text(L.editSaveClose),
           ),
           if (extra != null) ...extra(),
           if (past != null && v.ids('$past:').any((k) => k != id)) ...[
-            head('Дополнить прошлую запись'),
+            head(L.editAppendPast),
             for (final old in v.ids('$past:'))
               if (old != id)
                 tile(
                   stamp(v.rows[old]['t']),
                   () {
                     commit();
-                    edit(old, title, fields, tips: tips, focusFirst: true);
+                    edit(
+                      old,
+                      title,
+                      fields,
+                      tips: tips,
+                      focusFirst: true,
+                      reader: reader,
+                    );
                   },
                   sub: preview(old),
                   icon: Icons.edit_outlined,
@@ -549,14 +736,14 @@ void edit(
           if (v.rows[id] != null)
             TextButton(
               onPressed: () => page(
-                'История',
+                L.editHistoryTitle,
                 () => list([
                   for (final r in v.rows[id]['h'])
                     if (r['v'] is Map)
                       tile(
                         stamp(r['t']),
                         () async {
-                          if (await confirm('Вернуть эту версию?')) {
+                          if (await confirm(L.editRestoreVersion)) {
                             timer?.cancel();
                             dirty = false;
                             v.put(id, r['v']);
@@ -569,26 +756,26 @@ void edit(
                         ),
                       ),
                 ]),
+                reader: reader,
               ),
-              child: const Text('История версий'),
+              child: Text(L.editVersionHistory),
             ),
           if (v.get(id) != null)
             TextButton(
               onPressed: () async {
-                if (await confirm(
-                  'Убрать запись из списка? История сохранится.',
-                )) {
+                if (await confirm(L.editRemoveConfirm)) {
                   dirty = false;
                   timer?.cancel();
                   v.put(id, null);
                   nav.currentState!.pop();
                 }
               },
-              child: const Text('Убрать из списка'),
+              child: Text(L.editRemove),
             ),
         ]),
       ),
     ),
+    reader: reader,
   ).whenComplete(commit);
 }
 
@@ -611,13 +798,16 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (locked) {
       unlockGate ??= Completer<void>();
     }
+    listenPreview();
     meetingTimer.init();
     listenShortcuts(() => locked);
     if (!locked && needsWelcome()) {
       WidgetsBinding.instance.addPostFrameCallback((_) => showWelcome());
     }
+    listenUpdateStatus();
     if (!locked) {
       unawaited(refreshFeed());
+      unawaited(autoCheckUpdate());
     }
     if (locked) {
       WidgetsBinding.instance.addPostFrameCallback((_) => maybeBiometric());
@@ -626,6 +816,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    stopPreview();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -643,11 +834,18 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    // Follow a system language change when no manual language is chosen.
+    setState(() {});
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     meetingTimer.handleLifecycle(state);
     if (state == AppLifecycleState.resumed && !locked) {
       setState(() {});
       unawaited(refreshFeed());
+      unawaited(autoCheckUpdate());
     }
     if (state == AppLifecycleState.resumed && locked) {
       // Coming back to the lock screen: offer the sensor again.
@@ -708,7 +906,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   }
 
   Future<void> unlockWithPassword() async {
-    final p = await ask('Пароль приложения', secret: true);
+    final p = await ask(L.lockPasswordPrompt, secret: true);
     if (!mounted) {
       return;
     }
@@ -730,6 +928,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       navigatorKey: nav,
       scaffoldMessengerKey: msg,
       debugShowCheckedModeBanner: false,
+      locale: effectiveLocale(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
       themeAnimationDuration: transition,
@@ -743,11 +944,33 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         builder: (_, _) => Column(
           children: [
             if (v.failed)
-              const Material(
+              Material(
                 color: Colors.amber,
                 child: SafeArea(
-                  child: Text(
-                    'Ошибка записи на диск. Не закрывайте приложение.',
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.error_outline, color: Colors.black87),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            L.diskWriteError,
+                            style: const TextStyle(color: Colors.black87),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: v.save,
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.black87,
+                            minimumSize: const Size(48, 48),
+                          ),
+                          child: Text(L.storageRetry),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -811,7 +1034,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           appBar: AppBar(
             leading: index == 0
                 ? IconButton(
-                    tooltip: 'Тихая пауза',
+                    tooltip: L.tooltipQuiet,
                     onPressed: locked ? null : quiet,
                     icon: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
@@ -820,30 +1043,36 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                   )
                 : null,
             title: Text(
-              ['Моя опора', 'Библиотека', 'Шаги', 'Группы', 'Практики'][index],
+              [
+                L.titleHome,
+                L.titleLibrary,
+                L.titleSteps,
+                L.titleGroups,
+                L.titlePractices,
+              ][index],
             ),
             actions: locked
                 ? []
                 : [
                     if (index == 3)
                       IconButton(
-                        tooltip: 'Личный блокнот',
+                        tooltip: L.tooltipNotebook,
                         onPressed: meetingNotes,
                         icon: const Icon(Icons.edit_note_rounded),
                       ),
                     IconButton(
-                      tooltip: 'Поиск',
+                      tooltip: L.tooltipSearch,
                       onPressed: globalSearch,
                       icon: const Icon(Icons.search),
                     ),
                     if (v.get('_lock') != null)
                       IconButton(
-                        tooltip: 'Заблокировать',
+                        tooltip: L.tooltipLock,
                         onPressed: lock,
                         icon: const Icon(Icons.lock_outline),
                       ),
                     IconButton(
-                      tooltip: 'Настройки',
+                      tooltip: L.tooltipSettings,
                       onPressed: () =>
                           settings(onWiped: () => setState(() => index = 0)),
                       icon: const Icon(Icons.settings_outlined),
@@ -852,10 +1081,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           ),
           body: locked
               ? list([
-                  head('Личное пространство'),
+                  head(L.lockSpaceTitle),
                   FilledButton(
                     onPressed: unlockWithPassword,
-                    child: const Text('Открыть'),
+                    child: Text(L.lockUnlock),
                   ),
                   if (biometricEnabled()) ...[
                     const SizedBox(height: 8),
@@ -875,14 +1104,18 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                   ],
                   if (v.get('_public') == true)
                     tile(
-                      'Группы',
-                      () => page('Группы', () => resources(public: true)),
+                      L.titleGroups,
+                      () => page(L.titleGroups, () => resources(public: true)),
                     ),
                   if (v.get('_quick') == true)
                     tile(
-                      'Новая кризисная',
-                      () =>
-                          edit('cr:${uid()}', 'Кризисная', crisis, tips: hints),
+                      L.lockCrisisTile,
+                      () => edit(
+                        'cr:${uid()}',
+                        L.crisisTitle,
+                        crisis,
+                        tips: crisisHints,
+                      ),
                     ),
                 ])
               : [
@@ -897,26 +1130,26 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               : NavigationBar(
                   selectedIndex: index,
                   onDestinationSelected: (i) => setState(() => index = i),
-                  destinations: const [
+                  destinations: [
                     NavigationDestination(
-                      icon: Icon(Icons.spa_outlined),
-                      label: 'Сегодня',
+                      icon: const Icon(Icons.spa_outlined),
+                      label: L.navToday,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.menu_book),
-                      label: 'Книги',
+                      icon: const Icon(Icons.menu_book),
+                      label: L.navBooks,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.route_outlined),
-                      label: 'Шаги',
+                      icon: const Icon(Icons.route_outlined),
+                      label: L.navSteps,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.groups_outlined),
-                      label: 'Группы',
+                      icon: const Icon(Icons.groups_outlined),
+                      label: L.navGroups,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.edit_note),
-                      label: 'Практики',
+                      icon: const Icon(Icons.edit_note),
+                      label: L.navPractices,
                     ),
                   ],
                 ),

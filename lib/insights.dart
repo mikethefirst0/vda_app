@@ -17,6 +17,24 @@ String entryTitle(String id) {
   return practiceNames[p.first]!;
 }
 
+/// Display title of a journal entry in the current UI language.
+String entryTitleLabel(String id) {
+  final p = id.split(':');
+  if (p.first == 'tool') {
+    return stepExercises[p[1]]?.$2 ?? L.practiceFullInventoryTitle;
+  }
+  if (p.first == 'meeting') {
+    return L.entryMeetingNote;
+  }
+  if (p.first == 'parent') {
+    final n = int.tryParse(p[1]);
+    if (n != null && n >= 0 && n < parentStages.length) {
+      return practiceTitleLabel(pathLabels[n]);
+    }
+  }
+  return practiceTitleLabel(entryTitle(id));
+}
+
 void reopenEntry(String id) {
   final p = id.split(':'), kind = p.first;
   if (kind == 'meeting') {
@@ -39,10 +57,10 @@ void reopenEntry(String id) {
   }.toList();
   edit(
     id,
-    entryTitle(id),
+    entryTitleLabel(id),
     fields,
     request: kind == 'request',
-    tips: kind == 'cr' && fields.length == crisis.length ? hints : null,
+    tips: kind == 'cr' && fields.length == crisis.length ? crisisHints : null,
   );
 }
 
@@ -82,7 +100,7 @@ const criticFields = [
   'Как ответит Любящий Родитель',
   'Мой следующий шаг',
 ];
-void critic() => journal('critic', 'Внутренний Критик', criticFields);
+void critic() => journal('critic', L.fieldInnerCritic, criticFields);
 List<String> journalIds() => v
     .ids('')
     .where(
@@ -110,15 +128,21 @@ Iterable<String> moods(String id) {
 Set<String> topics(String id) => Set<String>.from(v.get(id)?['_topics'] ?? []);
 List<MapEntry<String, List<String>>> ranked(
   Iterable<String> ids,
-  Iterable<String> Function(String) read,
-) {
+  Iterable<String> Function(String) read, {
+  bool keepCase = false,
+}) {
   final result = <String, List<String>>{};
   for (final id in ids) {
-    for (final term in read(id).map((s) => s.trim().toLowerCase()).toSet()) {
-      if (term.isEmpty) {
-        continue;
-      }
-      final label = term.substring(0, 1).toUpperCase() + term.substring(1);
+    final words = read(id).map((s) => s.trim()).where((s) => s.isNotEmpty);
+    // Free-form words merge case-insensitively and are shown capitalised;
+    // ready-made titles keep their exact spelling.
+    final terms = keepCase
+        ? words.toSet()
+        : words.map((s) => s.toLowerCase()).toSet();
+    for (final term in terms) {
+      final label = keepCase
+          ? term
+          : term.substring(0, 1).toUpperCase() + term.substring(1);
       (result[label] ??= []).add(id);
     }
   }
@@ -128,7 +152,7 @@ List<MapEntry<String, List<String>>> ranked(
   });
 }
 
-void openCalendar() => page('Мои наблюдения', () => EmotionCalendar());
+void openCalendar() => page(L.calendarTitle, () => EmotionCalendar());
 
 class EmotionCalendar extends StatefulWidget {
   const EmotionCalendar({super.key});
@@ -147,11 +171,14 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
   });
   Widget record(String id) => Card(
     child: ListTile(
-      title: Text(entryTitle(id)),
+      title: Text(entryTitleLabel(id)),
       subtitle: Text(
         [
           dayNumber(entryDay(id)),
-          if (moods(id).isNotEmpty) moods(id).join(', ') else preview(id),
+          if (moods(id).isNotEmpty)
+            moods(id).map(feelingWordLabel).join(', ')
+          else
+            preview(id),
         ].join(' • '),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
@@ -163,8 +190,9 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
     String title,
     List<String> ids,
     Iterable<String> Function(String) read,
-    String empty,
-  ) {
+    String empty, {
+    String Function(String)? label,
+  }) {
     final rows = ranked(ids, read);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -174,7 +202,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
         for (final row in rows)
           Card(
             child: ExpansionTile(
-              title: Text(row.key),
+              title: Text(label?.call(row.key) ?? row.key),
               subtitle: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: LinearProgressIndicator(
@@ -183,7 +211,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              trailing: Text('${row.value.length} из ${ids.length}'),
+              trailing: Text(L.calendarCountOf(row.value.length, ids.length)),
               children: [for (final id in row.value) record(id)],
             ),
           ),
@@ -225,7 +253,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
         colors.add(here ? scheme.onPrimary : scheme.primary);
       }
       return Semantics(
-        label: '${dateLabel(date)}, записей: ${entries.length}',
+        label: L.calendarDaySemantics(dateText(date), entries.length),
         selected: here,
         child: InkWell(
           key: ValueKey('calendar-$day'),
@@ -290,19 +318,19 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
       Row(
         children: [
           IconButton(
-            tooltip: 'Прошлый месяц',
+            tooltip: L.calendarPrevMonth,
             onPressed: () => shift(-1),
             icon: const Icon(Icons.chevron_left),
           ),
           Expanded(
             child: Text(
-              '${monthTitles[first.month - 1]} ${first.year}',
+              '${monthTitle(first.month)} ${first.year}',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
           IconButton(
-            tooltip: 'Следующий месяц',
+            tooltip: L.calendarNextMonth,
             onPressed: DateUtils.isSameMonth(selected, today)
                 ? null
                 : () => shift(1),
@@ -313,9 +341,9 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
       Center(
         child: SegmentedButton<bool>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: false, label: Text('Календарь')),
-            ButtonSegment(value: true, label: Text('За месяц')),
+          segments: [
+            ButtonSegment(value: false, label: Text(L.quickCalendar)),
+            ButtonSegment(value: true, label: Text(L.calendarReport)),
           ],
           selected: {report},
           onSelectionChanged: (s) => setState(() => report = s.first),
@@ -325,8 +353,8 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
       if (!report) ...[
         Row(
           children: [
-            for (final s in ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'])
-              Expanded(child: Center(child: Text(s))),
+            for (var w = 0; w < 7; w++)
+              Expanded(child: Center(child: Text(weekdayShort(w)))),
           ],
         ),
         for (int i = 0; i < first.weekday - 1 + length; i += 7)
@@ -346,7 +374,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
             ),
           ),
         ExpansionTile(
-          title: const Text('Что означают точки'),
+          title: Text(L.calendarDotsTitle),
           children: [
             Wrap(
               spacing: 10,
@@ -361,50 +389,48 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
                         backgroundColor: Color(petalColors[i]),
                       ),
                       const SizedBox(width: 4),
-                      Text(name),
+                      Text(feelingWordLabel(name)),
                     ],
                   ),
               ],
             ),
-            const Text(
-              'До трёх групп чувств за день. Однотонная метка означает запись без распознанной группы.',
-            ),
+            Text(L.calendarDotsNote),
           ],
         ),
         Row(
           children: [
-            Expanded(child: head(dateLabel(selected))),
+            Expanded(child: head(dateText(selected))),
             TextButton(
               onPressed: () => setState(() => selected = today),
-              child: const Text('К сегодня'),
+              child: Text(L.calendarToday),
             ),
           ],
         ),
-        if (selectedIds.isEmpty) const Text('На этот день записей нет.'),
+        if (selectedIds.isEmpty) Text(L.calendarDayEmpty),
         for (final id in selectedIds) record(id),
         if (selected == today)
           FilledButton.icon(
             onPressed: () =>
-                journal('check', 'Как я сейчас?', practiceFields['check']!),
+                journal('check', L.checkTitle, practiceFields['check']!),
             icon: const Icon(Icons.add),
-            label: const Text('Отметить чувства'),
+            label: Text(L.calendarMarkFeelings),
           ),
       ] else ...[
-        head('Записей: ${ids.length} • дней: ${days.length}'),
-        const Text(
-          'Считаются только указанные вами слова и метки, один раз на запись. Это не оценка и не вывод о причинах. Нажмите строку, чтобы увидеть примеры.',
-        ),
+        head(L.calendarStats(ids.length, days.length)),
+        Text(L.calendarReportNote),
         ranking(
-          'Ситуации и триггеры',
+          L.calendarSituations,
           ids,
           topics,
-          'Добавьте метки в кризисной, самопроверке или дневнике Критика.',
+          L.calendarSituationsEmpty,
+          label: topicLabel,
         ),
         ranking(
-          'Чувства',
+          L.reviewFeelings,
           ids,
           moods,
-          'Заполните поле «Мои чувства», чтобы увидеть сводку.',
+          L.calendarFeelingsEmpty,
+          label: feelingWordLabel,
         ),
       ],
     ]);

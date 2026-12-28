@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Камера нужна, чтобы считать QR-код с другого устройства при переносе записей.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Обмен записями между вашими устройствами по локальной сети.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -16,6 +18,11 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ru</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>vda_app</string>
 	<key>CFBundlePackageType</key>

@@ -78,7 +78,7 @@ void main() {
       find.textContaining('Сегодня откликнулось', findRichText: true),
       findsWidgets,
     );
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await press('Книги');
     await press('Мои цитаты и закладки');

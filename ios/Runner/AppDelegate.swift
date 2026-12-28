@@ -12,5 +12,18 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    let privacy = FlutterMethodChannel(
+      name: "opora/privacy",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    privacy.setMethodCallHandler { call, result in
+      guard call.method == "hidePreview", let hidden = call.arguments as? Bool else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      PrivacyCover.shared.hidden = hidden
+      result(nil)
+    }
   }
 }

@@ -175,7 +175,7 @@ void main() {
     await press(t, find.byTooltip('Вопросов в неделе'));
     await press(t, find.text('По 2 в неделе').last);
     expect(keys().map((w) => w.length), [2, 2, 2, 1]);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(find.textContaining('из 4'), findsOneWidget);
   });
@@ -218,14 +218,14 @@ void main() {
     expect(stepProgress(weeksOf('first:1')), (3, 4));
     await reach(t, find.text('Итог недели'));
     await t.enterText(find.byType(TextField).first, 'Стало спокойнее');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(v.get('weeknote:${current()}')[weekNote.first], 'Стало спокойнее');
     await reach(t, find.textContaining('Мои ответы'));
     expect(find.text('Ответ 2'), findsOneWidget);
     expect(find.textContaining('Стало спокойнее'), findsOneWidget);
     expect(find.text('Неделя 2'), findsNothing);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await t.drag(find.byType(ListView).first, const Offset(0, 3000));
     await t.pumpAndSettle();
@@ -364,7 +364,7 @@ void main() {
     await press(t, find.text('Пауза'));
     await press(t, find.text('Сбросить'));
     expect(find.text('Высказывание 2'), findsNothing);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
   });
 
@@ -380,12 +380,12 @@ void main() {
     await press(t, find.text('+30 с'));
     expect(find.text('03:10'), findsOneWidget);
     expect(v.get('_timer'), 190);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     openTimer();
     await t.pumpAndSettle();
     expect(find.text('03:10'), findsOneWidget);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
   });
 

@@ -357,7 +357,7 @@ void main() {
       await t.tap(find.text('20:00'));
       await t.pumpAndSettle();
       expect(v.get('_evening_hour'), 20);
-      await t.pageBack();
+      await t.tap(find.byType(BackButton).last);
       await t.pumpAndSettle();
       expect(
         find.descendant(
@@ -453,7 +453,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(eveningOnHome(), isTrue);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton).last);
     await t.pumpAndSettle();
     expect(find.text('На главной после 19:00'), findsOneWidget);
   });

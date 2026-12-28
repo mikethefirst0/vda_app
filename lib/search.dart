@@ -57,8 +57,8 @@ List<SearchHit> searchAll(String query, {int bookLimit = 30}) {
     add(
       match(
         'Записи',
-        entryTitle(id),
-        '${entryTitle(id)} ${_strings(v.get(id))}',
+        entryTitleLabel(id),
+        '${entryTitleLabel(id)} ${_strings(v.get(id))}',
         () => reopenEntry(id),
       ),
     );
@@ -72,7 +72,7 @@ List<SearchHit> searchAll(String query, {int bookLimit = 30}) {
       add(
         match(
           'Цитаты и заметки',
-          '${row['title'] ?? 'Фрагмент'}',
+          '${row['title'] ?? L.searchFragment}',
           _strings(row),
           quoteShelf,
         ),
@@ -87,7 +87,7 @@ List<SearchHit> searchAll(String query, {int bookLimit = 30}) {
     add(
       match(
         'Преамбулы',
-        '${row['title'] ?? 'Преамбула'}',
+        '${row['title'] ?? L.searchPreamble}',
         '${row['title'] ?? ''} ${row['text'] ?? ''}',
         () => openPreamble(id.substring('preamble:'.length)),
       ),
@@ -132,7 +132,7 @@ List<SearchHit> searchAll(String query, {int bookLimit = 30}) {
   return hits;
 }
 
-void globalSearch() => page('Поиск', () => const GlobalSearch());
+void globalSearch() => page(L.searchTitle, () => const GlobalSearch());
 
 class GlobalSearch extends StatefulWidget {
   const GlobalSearch({super.key});
@@ -167,19 +167,18 @@ class _GlobalSearchState extends State<GlobalSearch> {
   Widget build(BuildContext context) => list([
     TextField(
       autofocus: true,
-      decoration: const InputDecoration(
-        hintText: 'Поиск по записям, цитатам и книгам',
-        prefixIcon: Icon(Icons.search),
+      decoration: InputDecoration(
+        hintText: L.searchHint,
+        prefixIcon: const Icon(Icons.search),
       ),
       onChanged: changed,
     ),
     const SizedBox(height: 8),
-    if (query.length >= 2 && hits.isEmpty) const Text('Ничего не найдено'),
-    if (query.length < 2)
-      const Text('Введите хотя бы две буквы. Поиск идёт только на устройстве.'),
+    if (query.length >= 2 && hits.isEmpty) Text(L.searchEmpty),
+    if (query.length < 2) Text(L.searchPrompt),
     for (final group in searchGroups)
       if (hits.any((h) => h.group == group)) ...[
-        head(group),
+        head(searchGroupLabel(group)),
         for (final h in hits.where((h) => h.group == group))
           Card(
             child: ListTile(

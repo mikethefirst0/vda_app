@@ -94,15 +94,15 @@ const petalColors = [
   0xffffe194,
 ];
 
-const _feelingsSelectHint = Text(
-  'Отмечайте чувства — они появятся крупными буквами сверху и сохранятся.',
+Text get _feelingsSelectHint => Text(
+  L.feelSelectHint,
   textAlign: TextAlign.center,
-  style: TextStyle(fontSize: 12),
+  style: const TextStyle(fontSize: 12),
 );
 
 Future<List<String>?> openFeelings({bool pick = false, bool public = false}) =>
     page<List<String>>(
-      'Список чувств',
+      L.groupsFeelings,
       () => FeelingPicker(pick: pick, public: public),
     );
 
@@ -159,7 +159,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
   }
 
   Future<void> addCustom() async {
-    final value = await ask('Своё чувство');
+    final value = await ask(L.feelOwn);
     if (!mounted || value == null) {
       return;
     }
@@ -198,7 +198,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
     children: [
       for (final s in words)
         FilterChip(
-          label: Text(s),
+          label: Text(feelingWordLabel(s)),
           selected: chosen.contains(s),
           onSelected: (_) => toggle(s),
         ),
@@ -215,7 +215,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                '${names[n]}: подробнее',
+                L.feelDetails(feelingWordLabel(names[n])),
                 style: Theme.of(context).textTheme.labelLarge,
               ),
             ),
@@ -245,7 +245,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
 
   Widget customChip() => ActionChip(
     avatar: const Icon(Icons.add, size: 18),
-    label: const Text('Своё чувство'),
+    label: Text(L.feelOwn),
     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     visualDensity: VisualDensity.compact,
     onPressed: addCustom,
@@ -272,7 +272,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Выбранные чувства',
+                      L.feelChosen,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -281,7 +281,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Очистить выбранные',
+                    tooltip: L.feelClear,
                     icon: const Icon(Icons.clear_all, size: 20),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(
@@ -306,7 +306,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
                       for (final s in chosen)
                         InputChip(
                           label: Text(
-                            s,
+                            feelingWordLabel(s),
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
@@ -317,7 +317,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
                               MaterialTapTargetSize.shrinkWrap,
                           visualDensity: VisualDensity.compact,
                           onDeleted: () => toggle(s),
-                          deleteButtonTooltipMessage: 'Убрать',
+                          deleteButtonTooltipMessage: L.annRemove,
                         ),
                     ],
                   ),
@@ -363,13 +363,13 @@ class _FeelingPickerState extends State<FeelingPicker> {
                         child: Semantics(
                           button: true,
                           selected: n == active,
-                          label: name,
+                          label: feelingWordLabel(name),
                           onTap: () => _selectPetal(n),
                           child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                name,
+                                feelingWordLabel(name),
                                 style: TextStyle(
                                   color: const Color(0xff252738),
                                   fontSize: 15,
@@ -387,7 +387,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          names[active],
+                          feelingWordLabel(names[active]),
                           style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
@@ -414,8 +414,11 @@ class _FeelingPickerState extends State<FeelingPicker> {
       'Опустошённость',
       'Не знаю, что чувствую',
     };
-    final matches = words.where((w) => w.toLowerCase().contains(query)).toList()
-      ..sort();
+    final matches =
+        words
+            .where((w) => feelingWordLabel(w).toLowerCase().contains(query))
+            .toList()
+          ..sort((a, b) => feelingWordLabel(a).compareTo(feelingWordLabel(b)));
     return SafeArea(
       child: Column(
         children: [
@@ -424,7 +427,11 @@ class _FeelingPickerState extends State<FeelingPicker> {
             child: Wrap(
               spacing: 6,
               children: [
-                for (final (i, s) in ['Круг', 'Ветви', 'Поиск'].indexed)
+                for (final (i, s) in [
+                  L.feelTabWheel,
+                  L.feelTabBranches,
+                  L.feelTabSearch,
+                ].indexed)
                   ChoiceChip(
                     label: Text(s),
                     selected: mode == i,
@@ -441,10 +448,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
               key: ValueKey(mode),
               child: list([
                 if (mode == 0) ...[
-                  const Text(
-                    'Нажмите на лепесток: откроются его чувства.',
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(L.feelWheelHint, textAlign: TextAlign.center),
                   const SizedBox(height: 10),
                   circle(),
                   AnimatedSize(
@@ -465,7 +469,7 @@ class _FeelingPickerState extends State<FeelingPicker> {
                           radius: 8,
                           backgroundColor: Color(petalColors[i]),
                         ),
-                        title: Text(s),
+                        title: Text(feelingWordLabel(s)),
                         children: [details(i)],
                       ),
                     ),
@@ -473,30 +477,29 @@ class _FeelingPickerState extends State<FeelingPicker> {
                   _feelingsSelectHint,
                   const SizedBox(height: 6),
                   TextField(
-                    decoration: const InputDecoration(
-                      hintText: 'Найти чувство',
-                      prefixIcon: Icon(Icons.search),
+                    decoration: InputDecoration(
+                      hintText: L.feelSearchHint,
+                      prefixIcon: const Icon(Icons.search),
                     ),
                     onChanged: (s) =>
                         setState(() => query = s.trim().toLowerCase()),
                   ),
                   if (matches.isEmpty)
-                    const Text('Нет совпадений')
+                    Text(L.feelNoMatches)
                   else
                     chips(matches),
                 ],
                 const Divider(),
                 chips(['Усталость', 'Оцепенение', 'Не знаю, что чувствую']),
-                const Text(
-                  'Это подсказки, а не оценка. Можно испытывать несколько чувств одновременно.',
-                ),
+                Text(L.feelTip),
               ]),
             ),
           ),
           if (!widget.pick && !widget.public && chosen.isNotEmpty)
             FilledButton(
-              onPressed: () => composeRequest(chosen.toList()),
-              child: const Text('Подобрать потребность и просьбу'),
+              onPressed: () =>
+                  composeRequest(chosen.map(feelingWordLabel).toList()),
+              child: Text(L.feelCompose),
             ),
           if (widget.pick)
             Padding(
@@ -504,8 +507,11 @@ class _FeelingPickerState extends State<FeelingPicker> {
               child: FilledButton(
                 onPressed: chosen.isEmpty
                     ? null
-                    : () => Navigator.pop(context, chosen.toList()),
-                child: Text('Добавить в запись • ${chosen.length}'),
+                    : () => Navigator.pop(
+                        context,
+                        chosen.map(feelingWordLabel).toList(),
+                      ),
+                child: Text(L.feelAddToEntry(chosen.length)),
               ),
             ),
         ],

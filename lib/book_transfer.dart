@@ -32,7 +32,7 @@ List<int> extraBookSlots() =>
 
 String bookTitle(int slot, [Data? book]) {
   if (slot >= 0 && slot < books.length) {
-    return books[slot];
+    return bookSlotLabel(slot);
   }
   final data = book ?? _bookAt(slot);
   final saved = (data?['name'] as String?)?.trim() ?? '';
@@ -43,7 +43,9 @@ String bookTitle(int slot, [Data? book]) {
   if (title.isNotEmpty && title != 'EPUB') {
     return title;
   }
-  return slot >= books.length ? 'Книга ${slot - books.length + 1}' : 'Книга';
+  return slot >= books.length
+      ? L.bookNumbered(slot - books.length + 1)
+      : L.bookGeneric;
 }
 
 String cleanEpubName(String filename, Data book) {
@@ -59,7 +61,7 @@ String cleanEpubName(String filename, Data book) {
   if (title.isNotEmpty && title != 'EPUB') {
     return title;
   }
-  return 'Книга';
+  return L.bookGeneric;
 }
 
 int? matchBookSlot(String filename, Data book) {
@@ -154,11 +156,11 @@ List<EpubCandidate> eligibleEpubCandidates(
   for (final candidate in candidates) {
     final id = candidate.id;
     if (existingIds.contains(id)) {
-      problems.add('${candidate.filename}: книга уже в библиотеке');
+      problems.add(L.transferAlreadyInLibrary(candidate.filename));
       continue;
     }
     if (!batchIds.add(id)) {
-      problems.add('${candidate.filename}: этот файл выбран дважды');
+      problems.add(L.transferDuplicateFile(candidate.filename));
       continue;
     }
     out.add(candidate);
@@ -207,7 +209,7 @@ EpubPlan planEpubImportWithDestinations(
     if (destination >= 0 && destination < books.length) {
       if (claimedFixed.contains(destination)) {
         plan.skipped.add(
-          '${candidate.filename}: для «${books[destination]}» уже выбран другой файл',
+          L.transferSlotTaken(candidate.filename, bookSlotLabel(destination)),
         );
         continue;
       }
@@ -252,18 +254,18 @@ EpubPlan planEpubImport(
   for (final candidate in candidates) {
     final id = candidate.id;
     if (existingIds.contains(id)) {
-      plan.skipped.add('${candidate.filename}: книга уже в библиотеке');
+      plan.skipped.add(L.transferAlreadyInLibrary(candidate.filename));
       continue;
     }
     if (!batchIds.add(id)) {
-      plan.skipped.add('${candidate.filename}: этот файл выбран дважды');
+      plan.skipped.add(L.transferDuplicateFile(candidate.filename));
       continue;
     }
     final known = matchBookSlot(candidate.filename, candidate.book);
     if (known != null) {
       if (claimedInBatch.contains(known)) {
         plan.skipped.add(
-          '${candidate.filename}: для «${books[known]}» уже выбран другой файл',
+          L.transferSlotTaken(candidate.filename, bookSlotLabel(known)),
         );
         continue;
       }
@@ -297,7 +299,7 @@ Future<void> applyEpubPlan(EpubPlan plan) async {
 
 String _planItemTitle(EpubPlanItem item) {
   if (item.slot < books.length) {
-    return books[item.slot];
+    return bookSlotLabel(item.slot);
   }
   return cleanEpubName(item.candidate.filename, item.candidate.book);
 }
@@ -306,15 +308,13 @@ Future<bool> confirmBookReplacements(List<EpubPlanItem> items) async {
   final result = await showDialog<bool>(
     context: nav.currentContext!,
     builder: (c) => AlertDialog(
-      title: const Text('Заменить книги?'),
+      title: Text(L.transferReplaceTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Новые файлы займут места уже загруженных книг. Заметки и цитаты останутся привязаны к прежним файлам.',
-            ),
+            Text(L.transferReplaceBody),
             const SizedBox(height: 12),
             for (final item in items) ...[
               Text(
@@ -329,11 +329,11 @@ Future<bool> confirmBookReplacements(List<EpubPlanItem> items) async {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(c, false),
-          child: const Text('Отмена'),
+          child: Text(L.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(c, true),
-          child: const Text('Заменить'),
+          child: Text(L.replaceAction),
         ),
       ],
     ),
@@ -354,7 +354,7 @@ Future<List<int>?> chooseEpubDestinations(
     context: ctx,
     builder: (c) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
-        title: const Text('Куда добавить книги?'),
+        title: Text(L.transferWhereTitle),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
@@ -362,9 +362,7 @@ Future<List<int>?> chooseEpubDestinations(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Выберите раздел для каждой книги. Если несколько книг претендуют на одно место, лишние можно положить в «Другие книги».',
-                ),
+                Text(L.transferWhereBody),
                 const SizedBox(height: 12),
                 for (var i = 0; i < candidates.length; i++) ...[
                   Text(
@@ -389,11 +387,11 @@ Future<List<int>?> chooseEpubDestinations(
                           for (var slot = 0; slot < books.length; slot++)
                             DropdownMenuItem(
                               value: slot,
-                              child: Text(books[slot]),
+                              child: Text(bookSlotLabel(slot)),
                             ),
-                          const DropdownMenuItem(
+                          DropdownMenuItem(
                             value: extraBookChoice,
-                            child: Text('Другие книги'),
+                            child: Text(L.libraryOtherBooks),
                           ),
                         ],
                         onChanged: (value) {
@@ -414,13 +412,10 @@ Future<List<int>?> chooseEpubDestinations(
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('Отмена'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(L.cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(c, List<int>.from(destinations)),
-            child: const Text('Загрузить'),
+            child: Text(L.loadAction),
           ),
         ],
       ),
@@ -439,7 +434,7 @@ Future<void> _showBookImportReport(
   await showDialog<void>(
     context: ctx,
     builder: (c) => AlertDialog(
-      title: Text(saved.isEmpty ? 'Книги не загружены' : 'Импорт завершён'),
+      title: Text(saved.isEmpty ? L.transferNoneLoaded : L.transferDone),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -447,7 +442,7 @@ Future<void> _showBookImportReport(
           children: [
             if (saved.isNotEmpty) ...[
               Text(
-                'Загружено: ${saved.length}',
+                L.transferLoaded(saved.length),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               for (final item in saved)
@@ -459,7 +454,7 @@ Future<void> _showBookImportReport(
             if (problems.isNotEmpty) ...[
               if (saved.isNotEmpty) const SizedBox(height: 12),
               Text(
-                'Не загружено: ${problems.length}',
+                L.transferNotLoaded(problems.length),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               for (final problem in problems)
@@ -472,10 +467,7 @@ Future<void> _showBookImportReport(
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(c),
-          child: const Text('Понятно'),
-        ),
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(L.ok)),
       ],
     ),
   );
@@ -483,7 +475,7 @@ Future<void> _showBookImportReport(
 
 Future<void> _pickAndImport({required bool multiple}) async {
   if (_bookImportActive) {
-    say('Импорт уже выполняется');
+    say(L.transferBusy);
     return;
   }
   List<PlatformFile> files;
@@ -498,7 +490,7 @@ Future<void> _pickAndImport({required bool multiple}) async {
       files = file == null ? const [] : [file];
     }
   } catch (_) {
-    say('Не удалось открыть выбор файлов');
+    say(L.transferPickerFailed);
     return;
   }
   if (files.isEmpty) {
@@ -522,23 +514,21 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
     final candidates = <EpubCandidate>[];
     for (final file in files) {
       if (!file.name.toLowerCase().endsWith('.epub')) {
-        errors.add('${file.name}: нужен файл EPUB');
+        errors.add(L.transferNeedEpub(file.name));
         continue;
       }
       try {
         final bytes = await readPickedFile(
           file,
           maxBytes: maxEpubBytes,
-          tooLargeMessage: 'файл больше 12 МБ',
+          tooLargeMessage: L.transferFileTooLarge,
         );
         final b = await compute(parseBook, bytes);
         candidates.add(EpubCandidate(file.name, b));
       } on FileTooLargeException catch (e) {
         errors.add('${file.name}: ${e.message}');
       } catch (_) {
-        errors.add(
-          '${file.name}: не удалось прочитать EPUB (нужен файл без DRM до 12 МБ)',
-        );
+        errors.add(L.transferFileUnreadable(file.name));
       }
     }
     final existing = <int, Data>{
@@ -558,7 +548,7 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
         await afterUnlock();
         final chosen = await chooseEpubDestinations(eligible, proposed);
         if (chosen == null) {
-          say('Импорт отменён');
+          say(L.transferCancelled);
           return;
         }
         destinations = chosen;
@@ -576,7 +566,7 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
     if (plan.items.isNotEmpty) {
       if (replacements.isNotEmpty &&
           !await confirmBookReplacements(replacements)) {
-        say('Импорт отменён');
+        say(L.transferCancelled);
         return;
       }
       await applyEpubPlan(plan);
@@ -586,10 +576,10 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
     await afterUnlock();
     if (saved.isNotEmpty && problems.isEmpty) {
       if (saved.length == 1) {
-        say('Книга загружена');
+        say(L.transferBookLoaded);
         readBook(saved.single.slot);
       } else {
-        say('Загружено книг: ${saved.length}');
+        say(L.transferBooksLoaded(saved.length));
       }
       return;
     }
@@ -604,22 +594,18 @@ Future<void> importEpubFiles(List<PlatformFile> files) async {
 }
 
 Future<void> deleteBook(int slot) async {
-  if (!await confirm(
-    'Удалить книгу из библиотеки? Заметки и цитаты сохранятся.',
-  )) {
+  if (!await confirm(L.transferDeleteConfirm)) {
     return;
   }
   await afterUnlock();
   v.put('book:$slot', null, history: false);
-  say('Книга удалена');
+  say(L.transferBookDeleted);
 }
 
 void bookTransfer() => page(
-  'Перенос книг',
+  L.transferTitle,
   () => list([
-    const Text(
-      'Приложение не содержит книг и не скачивает их из сети. Сюда можно перенести свои файлы EPUB, купленные в официальных магазинах, например на ЛитРес.',
-    ),
+    Text(L.transferIntro),
     const SizedBox(height: 8),
     Card(
       child: Padding(
@@ -632,42 +618,36 @@ void bookTransfer() => page(
               FilledButton.icon(
                 onPressed: busy ? null : importSingleEpub,
                 icon: const Icon(Icons.file_open_outlined),
-                label: Text(busy ? 'Импорт…' : 'Импортировать EPUB'),
+                label: Text(busy ? L.transferImporting : L.transferImportOne),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: busy ? null : importEpubBatch,
                 icon: const Icon(Icons.library_add_outlined),
-                label: const Text('Импортировать несколько EPUB'),
+                label: Text(L.transferImportMany),
               ),
             ],
           ),
         ),
       ),
     ),
-    head('Как перенести книгу'),
-    const Text('1. Купите книгу в официальном магазине, например на ЛитРес.'),
-    const Text('2. Скачайте свой файл EPUB без защиты DRM на устройство.'),
-    const Text(
-      '3. Нажмите «Импортировать EPUB» или «Импортировать несколько EPUB» и выберите один или несколько файлов.',
-    ),
-    const Text(
-      '4. Приложение предложит раздел для каждой знакомой книги; при совпадении лишние можно положить в «Другие книги». Незнакомые книги добавляются в «Другие книги» сразу.',
-    ),
-    const Text(
-      'Поддерживаются файлы EPUB до 12 МБ без DRM. Файлы читаются локально и не отправляются в сеть. Заметки привязаны к конкретному файлу; при замене книги они остаются у прежнего файла.',
-    ),
-    head('Купить книги'),
+    head(L.transferHowHead),
+    Text(L.transferStep1),
+    Text(L.transferStep2),
+    Text(L.transferStep3),
+    Text(L.transferStep4),
+    Text(L.transferNote),
+    head(L.transferBuyHead),
     tile(
-      'ЛитРес • каталог',
+      L.transferLitresCatalog,
       () => link(litresUrl),
-      sub: 'Официальный магазин электронных книг',
+      sub: L.transferLitresCatalogSub,
       icon: Icons.open_in_new,
     ),
     tile(
-      'ЛитРес • поиск книг ВДА',
+      L.transferLitresSearch,
       () => link(litresSearchUrl('Взрослые дети алкоголиков')),
-      sub: 'Поиск по названию или автору',
+      sub: L.transferLitresSearchSub,
       icon: Icons.open_in_new,
     ),
   ]),

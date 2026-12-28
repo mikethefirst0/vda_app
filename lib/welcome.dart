@@ -87,8 +87,8 @@ class _WelcomeState extends State<Welcome> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       automaticallyImplyLeading: false,
-      title: const Text('Моя опора'),
-      actions: [TextButton(onPressed: close, child: const Text('Пропустить'))],
+      title: Text(L.appTitle),
+      actions: [TextButton(onPressed: close, child: Text(L.welcomeSkip))],
     ),
     body: SafeArea(
       child: Column(
@@ -98,24 +98,13 @@ class _WelcomeState extends State<Welcome> {
               controller: pages,
               onPageChanged: (i) => setState(() => index = i),
               children: [
-                step('Ваше личное пространство', [
-                  point(
-                    Icons.lock_outline,
-                    'Записи хранятся только на этом устройстве и зашифрованы.',
-                  ),
-                  point(
-                    Icons.person_off_outlined,
-                    'Без аккаунтов и рекламы. Перенести данные на другое устройство можно через вашу сеть Wi‑Fi, без интернета.',
-                  ),
-                  point(
-                    Icons.info_outline,
-                    'Независимое приложение, не официальный материал ВДА (ACA).',
-                  ),
+                step(L.welcomeSpaceTitle, [
+                  point(Icons.lock_outline, L.welcomeSpaceLocal),
+                  point(Icons.person_off_outlined, L.welcomeSpaceNoAccount),
+                  point(Icons.info_outline, L.welcomeSpaceIndependent),
                 ]),
-                step('Защитить вход?', [
-                  const Text(
-                    'Пароль на вход спрашивается при запуске и при возвращении в приложение. Запомните его: восстановить пароль нельзя. Поставить или выключить его можно в настройках.',
-                  ),
+                step(L.welcomeLockTitle, [
+                  Text(L.welcomeLockBody),
                   const SizedBox(height: 20),
                   if (v.get('_lock') == null) ...[
                     FilledButton.icon(
@@ -126,26 +115,26 @@ class _WelcomeState extends State<Welcome> {
                         }
                       },
                       icon: const Icon(Icons.password),
-                      label: const Text('Задать пароль'),
+                      label: Text(L.welcomeSetPassword),
                     ),
-                    TextButton(onPressed: next, child: const Text('Позже')),
+                    TextButton(onPressed: next, child: Text(L.welcomeLater)),
                   ] else
-                    point(Icons.check_circle_outline, 'Пароль задан'),
+                    point(Icons.check_circle_outline, L.welcomePasswordSet),
                 ]),
-                step('Что показывать на главной?', [
-                  const Text('Выбор можно поменять в любой момент.'),
+                step(L.welcomeHomeTitle, [
+                  Text(L.welcomeHomeBody),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
                       ChoiceChip(
-                        label: const Text('Я новичок'),
+                        label: Text(L.welcomeNewcomer),
                         selected: preset == 'newcomer',
                         onSelected: (_) => choose('newcomer'),
                       ),
                       ChoiceChip(
-                        label: const Text('Я в программе'),
+                        label: Text(L.welcomeProgram),
                         selected: preset == 'program',
                         onSelected: (_) => choose('program'),
                       ),
@@ -154,14 +143,14 @@ class _WelcomeState extends State<Welcome> {
                   const SizedBox(height: 8),
                   Text(
                     preset == 'newcomer'
-                        ? 'Только главное: чтение дня, кризисная, тихая пауза, карточки самоуспокоения и вечерний «Итог дня».'
-                        : 'Все блоки: шаги, практики, обзор недели и дерево опор.',
+                        ? L.welcomeNewcomerDesc
+                        : L.welcomeProgramDesc,
                   ),
                   const SizedBox(height: 8),
                   TextButton.icon(
                     onPressed: homeBuilder,
                     icon: const Icon(Icons.dashboard_customize_outlined),
-                    label: const Text('Настроить подробно'),
+                    label: Text(L.welcomeTune),
                   ),
                 ]),
               ],
@@ -186,7 +175,7 @@ class _WelcomeState extends State<Welcome> {
                 const Spacer(),
                 FilledButton(
                   onPressed: next,
-                  child: Text(index == 2 ? 'Начать' : 'Далее'),
+                  child: Text(index == 2 ? L.welcomeStart : L.welcomeNext),
                 ),
               ],
             ),

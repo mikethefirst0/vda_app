@@ -33,6 +33,45 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        val updates = MethodChannel(engine.dartExecutor.binaryMessenger, "opora/update")
+        UpdateInstaller.listener = { code, message ->
+            runOnUiThread { updates.invokeMethod("status", mapOf("code" to code, "message" to message)) }
+        }
+        updates.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "abis" -> result.success(UpdateInstaller.abis())
+                "canInstall" -> result.success(UpdateInstaller.canInstall(this))
+                "allowInstall" -> {
+                    startActivity(UpdateInstaller.allowIntent(this))
+                    result.success(null)
+                }
+                "install" -> {
+                    val path = call.arguments as? String
+                    if (path == null) {
+                        result.error("args", "path required", null)
+                    } else {
+                        Thread {
+                            try {
+                                UpdateInstaller.install(this, java.io.File(path))
+                                runOnUiThread { result.success(null) }
+                            } catch (e: Exception) {
+                                runOnUiThread { result.error("install", e.message, null) }
+                            }
+                        }.start()
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
+        MethodChannel(engine.dartExecutor.binaryMessenger, "opora/privacy")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "hidePreview") {
+                    PrivacyWindow.apply(this, call.arguments == true)
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
         MethodChannel(engine.dartExecutor.binaryMessenger, "opora/reminders")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

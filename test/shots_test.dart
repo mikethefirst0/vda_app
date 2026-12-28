@@ -1,4 +1,4 @@
-﻿// Скриншоты для README. Запуск:
+// Скриншоты для README. Запуск:
 // flutter test test/shots_test.dart --update-goldens --dart-define=SHOTS=true
 import 'dart:async';
 import 'dart:io';
@@ -47,6 +47,8 @@ void main() {
   setUp(() {
     v.rows = {};
     v.queue = Completer<void>().future;
+    // The demo vault is already backed up, so the reminder stays out of shots.
+    pref('_backup_at', DateTime.now().microsecondsSinceEpoch);
     pref('pool:first:1', [
       for (int i = 0; i < demo.length; i++) {'key': 'q$i', 'text': demo[i]},
     ]);
@@ -55,7 +57,12 @@ void main() {
     int at(int day, int hour) =>
         monday.add(Duration(days: day, hours: hour)).microsecondsSinceEpoch;
     final last = now.difference(monday).inDays;
-    final feelings = ['Тревога, усталость', 'Тревога', 'Спокойствие', 'Радость'];
+    final feelings = [
+      'Тревога, усталость',
+      'Тревога',
+      'Спокойствие',
+      'Радость',
+    ];
     for (int i = 0; i <= last && i < feelings.length; i++) {
       v.put('cr:${at(i, 9)}', {'Мои чувства': feelings[i]});
     }
@@ -144,7 +151,7 @@ void main() {
     await start(t);
     await press(t, find.text('Карточки самоуспокоения'));
     await shot(t, '08-calm');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await press(t, find.text('Обзор недели'));
     await shot(t, '09-week');
@@ -158,7 +165,7 @@ void main() {
     await t.pumpAndSettle();
     await press(t, find.text('3:30'));
     await shot(t, '11-timer');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
   }, skip: !shots);
 

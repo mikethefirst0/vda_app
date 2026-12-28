@@ -10,20 +10,16 @@ const personFields = [
 ];
 void quickPerson() => journal(
   'person',
-  'Семейное дерево',
+  L.stepFamilyTree,
   personFields,
-  extra: () => [tile('Открыть схему и связи', family)],
+  extra: () => [tile(L.famOpenMap, family)],
 );
 void family() {
   String filter = '';
-  void person(String id) => edit(
-    id,
-    'Человек',
-    personFields,
-    intro: 'Используйте псевдонимы. Поколение: 0 для себя, 1 для родителей, 2 для бабушек и дедушек, −1 для детей.',
-  );
+  void person(String id) =>
+      edit(id, L.famPersonTitle, personFields, intro: L.famIntro);
   page(
-    'Семейное дерево',
+    L.stepFamilyTree,
     () => StatefulBuilder(
       builder: (c, set) {
         final people = v.ids('person:');
@@ -31,7 +27,7 @@ void family() {
           for (final id in people)
             int.tryParse(v.get(id)['Поколение'] ?? '') ?? 0,
         }.toList()..sort((a, b) => b.compareTo(a));
-        String name(String id) => v.get(id)?['Псевдоним'] ?? 'Без имени';
+        String name(String id) => v.get(id)?['Псевдоним'] ?? L.famNoName;
         final points = <String, Offset>{};
         double width = 300;
         for (final (row, level) in levels.indexed) {
@@ -55,11 +51,9 @@ void family() {
           }
         }
         return list([
-          tile('Добавить человека', () => person('person:${uid()}')),
+          tile(L.famAdd, () => person('person:${uid()}')),
           TextField(
-            decoration: const InputDecoration(
-              labelText: 'Фильтр по семейной модели',
-            ),
+            decoration: InputDecoration(labelText: L.famFilter),
             onChanged: (s) => set(() => filter = s.toLowerCase()),
           ),
           if (points.isNotEmpty)
@@ -101,7 +95,7 @@ void family() {
               ),
             ),
           for (final n in levels) ...[
-            head('Поколение $n'),
+            head(L.famGeneration(n)),
             Wrap(
               spacing: 8,
               children: [
@@ -122,7 +116,7 @@ void family() {
               const Center(child: Icon(Icons.account_tree_outlined)),
           ],
           if (people.length >= 2)
-            tile('Связать двух людей', () async {
+            tile(L.famLinkTwo, () async {
               Future<String?> choose(String title, String? skip) =>
                   page<String>(
                     title,
@@ -132,11 +126,11 @@ void family() {
                           tile(name(id), () => nav.currentState!.pop(id)),
                     ]),
                   );
-              final a = await choose('Кто?', null);
+              final a = await choose(L.famWho, null);
               if (a == null) {
                 return;
               }
-              final b = await choose('С кем?', a);
+              final b = await choose(L.famWithWhom, a);
               if (b == null) {
                 return;
               }
@@ -150,8 +144,10 @@ void family() {
           for (final id in v.ids('edge:'))
             tile(
               '${name(v.get(id)["_a"])} → ${name(v.get(id)["_b"])}',
-              () =>
-                  edit(id, 'Связь', ['Родство', 'Близость, конфликт, контакт']),
+              () => edit(id, L.famEdgeTitle, [
+                'Родство',
+                'Близость, конфликт, контакт',
+              ]),
               sub:
                   '${v.get(id)["Родство"] ?? ""} • ${v.get(id)["Близость, конфликт, контакт"] ?? ""}',
             ),
@@ -206,28 +202,28 @@ void inventory({bool quick = false}) {
           'Мои границы',
         ],
   );
-  void row(String id) => edit(id, 'Инвентаризация', fields());
+  void row(String id) => edit(id, L.invRowTitle, fields());
   if (quick) {
     journal(
       'hurt:${roundId()}',
-      'Инвентаризация обид',
+      L.stepResentments,
       fields(),
-      extra: () => [tile('Все ситуации и таблица', () => inventory())],
+      extra: () => [tile(L.invAll, () => inventory())],
     );
     return;
   }
   page(
-    'Шаг 4 • обиды',
+    L.invPageTitle,
     () => StatefulBuilder(
       builder: (c, set) => list([
-        tile('Новая ситуация', () => row('$prefix${uid()}')),
+        tile(L.invNew, () => row('$prefix${uid()}')),
         SwitchListTile(
-          title: const Text('Таблица'),
+          title: Text(L.invTable),
           value: table,
           onChanged: (x) => set(() => table = x),
         ),
-        tile('Добавить колонку', () async {
-          final x = await ask('Название');
+        tile(L.invAddColumn, () async {
+          final x = await ask(L.invColumnName);
           if (x != null && x.isNotEmpty && !fields().contains(x)) {
             v.put('cols:${roundId()}', [...fields(), x]);
           }
@@ -236,7 +232,10 @@ void inventory({bool quick = false}) {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: DataTable(
-              columns: [for (final f in fields()) DataColumn(label: Text(f))],
+              columns: [
+                for (final f in fields())
+                  DataColumn(label: Text(fieldLabel(f))),
+              ],
               rows: [
                 for (final id in v.ids(prefix))
                   DataRow(
@@ -280,30 +279,30 @@ void amends({bool quick = false}) {
   if (quick) {
     edit(
       '$prefix${uid()}',
-      'Шаги 8 и 9',
+      L.practiceSteps89,
       fields,
       focusFirst: true,
       past: 'repair:${roundId()}',
-      intro: 'Если есть риск вреда, можно отложить контакт.',
-      extra: () => [tile('Список и выбор имени', () => amends())],
+      intro: L.amendQuickIntro,
+      extra: () => [tile(L.amendList, () => amends())],
     );
     return;
   }
   void row(String id, [String? name]) => edit(
     id,
-    'Шаги 8 и 9',
+    L.practiceSteps89,
     fields,
     seed: {'Кому': name ?? ''},
-    intro: 'Это не требование связаться с человеком. Если есть риск вреда, можно отложить действие и обсудить альтернативы.',
+    intro: L.amendIntro,
   );
   page(
-    'Ущерб и возмещение',
+    L.stepAmends,
     () => list([
-      tile('С чистого листа', () => row('$prefix${uid()}')),
+      tile(L.amendFresh, () => row('$prefix${uid()}')),
       tile(
-        'Выбрать только имя',
+        L.amendOnlyName,
         () => page(
-          'Без переноса обиды',
+          L.amendNoBlame,
           () => list([
             for (final name in <String>{
               for (final id in v.ids('hurt:${roundId()}:'))
@@ -354,7 +353,7 @@ class _TreeState extends State<Tree> {
     return Expanded(
       child: Semantics(
         button: true,
-        label: '${positive ? "Опора" : "Черта"} ${i + 1}',
+        label: positive ? L.treeSupportLabel(i + 1) : L.treeTraitLabel(i + 1),
         child: GestureDetector(
           key: ValueKey('leaf-$i'),
           onTap: () => setState(() {
@@ -379,7 +378,7 @@ class _TreeState extends State<Tree> {
                 AnimatedSwitcher(
                   duration: transition,
                   child: Text(
-                    traitRows[i][positive ? 1 : 0],
+                    traitWords(i)[positive ? 1 : 0],
                     key: ValueKey(positive),
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -402,10 +401,7 @@ class _TreeState extends State<Tree> {
     padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
     child: Column(
       children: [
-        const Text(
-          'Зелёный лист — опора. Нажатие покажет черту красным. Удержание открывает полный текст.',
-          textAlign: TextAlign.center,
-        ),
+        Text(L.treeHint, textAlign: TextAlign.center),
         TextButton(
           onPressed: () => setState(() {
             if (active.length == 14) {
@@ -415,7 +411,7 @@ class _TreeState extends State<Tree> {
             }
           }),
           child: Text(
-            active.length == 14 ? 'Показать все черты' : 'Показать все опоры',
+            active.length == 14 ? L.treeShowTraits : L.treeShowSupports,
           ),
         ),
         for (int n = 0; n < 7; n++)

@@ -92,7 +92,7 @@ void main() {
     );
 
     expect(
-      t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Лес')).selected,
+      t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Вишня')).selected,
       isTrue,
     );
     await tapText('Море');

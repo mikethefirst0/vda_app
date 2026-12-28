@@ -167,40 +167,42 @@ void main() {
       expect(v.get('_quick'), isTrue);
 
       await t.scrollUntilVisible(
-        find.text('Включить обмен'),
+        find.text(L.settingsAdvancedTitle),
+        300,
+        scrollable: scroll,
+      );
+      await t.tap(find.text(L.settingsAdvancedTitle));
+      await t.pumpAndSettle();
+      await t.scrollUntilVisible(
+        find.text(L.settingsLanStart),
         300,
         scrollable: scroll,
       );
       await t.pumpAndSettle();
-      expect(find.text('Локальная сеть • экспериментально'), findsOneWidget);
+      expect(find.text(L.settingsLanHead), findsOneWidget);
       final fields = find.byType(TextFormField);
       expect(fields, findsNWidgets(2));
-      expect(find.text('Общий секретный ключ'), findsOneWidget);
-      expect(find.text('IPv4 первого устройства'), findsOneWidget);
-      expect(find.text('Разрешаю обмен EPUB'), findsOneWidget);
+      expect(find.text(L.settingsLanKeyLabel), findsOneWidget);
+      expect(find.text(L.settingsLanHostLabel), findsOneWidget);
+      expect(find.text(L.settingsLanBooksTitle), findsOneWidget);
 
       await t.enterText(fields.at(0), 'short');
       await t.enterText(fields.at(1), '8.8.8.8');
-      await t.tap(find.text('Включить обмен'));
+      await t.tap(find.text(L.settingsLanStart));
       await t.pumpAndSettle();
-      expect(find.text('Проверьте IP, ключ и порт 47631'), findsOneWidget);
+      expect(find.text(L.errorLanStart), findsOneWidget);
       expect(v.pairing, isNull);
       expect(v.status, 'Выключено');
-      expect(find.text('Остановить'), findsNothing);
+      expect(find.text(L.settingsLanStop), findsNothing);
 
       await t.pump(const Duration(seconds: 5));
       await t.pumpAndSettle();
       await t.scrollUntilVisible(
-        find.textContaining('независимое приложение, не официальный материал'),
+        find.text(L.aboutLine(appVersion)),
         300,
         scrollable: scroll,
       );
-      expect(
-        find.text(
-          'Моя опора $appVersion • независимое приложение, не официальный материал ВДА (ACA)',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text(L.aboutLine(appVersion)), findsOneWidget);
     },
   );
 }

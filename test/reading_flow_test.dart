@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vda_app/main.dart';
 import 'package:vda_app/book.dart';
@@ -145,13 +146,13 @@ void main() {
     expect(find.text('Загрузить своё издание EPUB'), findsOneWidget);
 
     await tapTile(t, find.text('Выбрать день'));
-    await t.tap(find.text('OK'));
+    await t.tap(find.text('ОК'));
     await t.pumpAndSettle();
     expect(find.text('Чтение • ${dateLabel(now)}'), findsOneWidget);
     expect(find.text('ВДА'), findsOneWidget);
     expect(find.textContaining('Сегодняшний текст'), findsOneWidget);
 
-    await t.pageBack();
+    await t.tap(find.byType(BackButton).last);
     await t.pumpAndSettle();
     await tapTile(t, find.text('Читать сегодня • ${dateLabel(now)}'));
     expect(find.text('Чтение • ${dateLabel(now)}'), findsOneWidget);

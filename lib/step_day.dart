@@ -119,8 +119,8 @@ class StepTodayCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final f = stepFocus();
     final stepContext = f.total > 0
-        ? '${unitShort()} • неделя ${f.week + 1}'
-        : unitShort();
+        ? L.stepContextLine(unitShort(), f.week + 1)
+        : '${unitShort()} • ${roundName()}';
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),
       clipBehavior: Clip.antiAlias,
@@ -162,7 +162,7 @@ class StepTodayCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Текущая работа по шагу',
+                          L.homeBlockStep,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),

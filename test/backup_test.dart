@@ -192,7 +192,7 @@ void main() {
     backupKeyPage('reserve-key');
     await t.pumpAndSettle();
     expect(find.text('reserve-key'), findsOneWidget);
-    expect(find.textContaining('Файл копии сохранён'), findsOneWidget);
+    expect(find.text(L.backupKeyNote), findsOneWidget);
     expect(copied, isNull);
 
     await t.tap(find.byKey(const ValueKey('copy-backup-key')));

@@ -120,7 +120,7 @@ void main() {
     await t.tap(find.byIcon(Icons.format_list_bulleted));
     await t.pumpAndSettle();
     await shot(t, '6-contents');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
 
     pref('_rtheme', 'Белая');

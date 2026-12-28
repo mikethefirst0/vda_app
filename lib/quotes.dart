@@ -15,25 +15,25 @@ String quoteSource(String scope) {
     return bookTitle(slot);
   }
   if (scope.startsWith('group-')) {
-    return 'Группы';
+    return L.sourceGroups;
   }
   if (scope.startsWith('meeting-')) {
-    return 'Заметки с группы';
+    return L.sourceMeetingNotes;
   }
   if (scope.startsWith('preamble-')) {
-    return 'Преамбулы';
+    return L.sourcePreambles;
   }
   if (scope.startsWith('daily-')) {
-    return 'Ежедневник';
+    return L.sourceDaily;
   }
-  return 'Книга';
+  return L.sourceBook;
 }
 
 void quoteShelf() {
   String query = '';
   bool starred = true;
   page(
-    'Мои цитаты',
+    L.quotesTitle,
     () => StatefulBuilder(
       builder: (c, set) {
         final prefix = starred ? 'favorite:' : 'bookmark:';
@@ -50,9 +50,9 @@ void quoteShelf() {
           Center(
             child: SegmentedButton<bool>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: true, label: Text('Избранное')),
-                ButtonSegment(value: false, label: Text('Закладки')),
+              segments: [
+                ButtonSegment(value: true, label: Text(L.quotesFavorites)),
+                ButtonSegment(value: false, label: Text(L.quotesBookmarks)),
               ],
               selected: {starred},
               onSelectionChanged: (s) => set(() => starred = s.first),
@@ -60,9 +60,9 @@ void quoteShelf() {
           ),
           const SizedBox(height: 12),
           TextField(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              hintText: 'Текст или источник',
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: L.quotesSearchHint,
             ),
             onChanged: (s) => set(() => query = s.trim().toLowerCase()),
           ),
@@ -71,10 +71,10 @@ void quoteShelf() {
               padding: const EdgeInsets.all(18),
               child: Text(
                 query.isNotEmpty
-                    ? 'Совпадений нет'
+                    ? L.quotesNoMatches
                     : starred
-                    ? 'Выделите слова в книге, ежедневнике или тексте группы. В меню выделения выберите «В избранное». Или отметьте заметку звёздочкой в «Личном блокноте».'
-                    : 'Пока нет закладок. Их можно добавить через выделение текста.',
+                    ? L.quotesEmptyFavorites
+                    : L.quotesEmptyBookmarks,
               ),
             ),
           for (final id in ids)
@@ -104,9 +104,7 @@ void quoteShelf() {
                               ),
                             ),
                             IconButton(
-                              tooltip: has
-                                  ? 'Убрать из избранного'
-                                  : 'В избранное',
+                              tooltip: has ? L.quotesUnstar : L.quotesStar,
                               onPressed: () => v.put(star, has ? null : item),
                               icon: Icon(
                                 has
@@ -133,7 +131,7 @@ void quoteShelf() {
                             child: TextButton(
                               onPressed: () =>
                                   readBook(slot, item['c'], item['i'], quote),
-                              child: const Text('Открыть в книге'),
+                              child: Text(L.quotesOpenInBook),
                             ),
                           ),
                         if (scope.startsWith('group-') &&
@@ -145,7 +143,7 @@ void quoteShelf() {
                                 scope.substring(6),
                                 start: item['i'],
                               ),
-                              child: const Text('Открыть на группе'),
+                              child: Text(L.quotesOpenInGroup),
                             ),
                           ),
                         if (scope.startsWith('meeting-') &&
@@ -156,7 +154,7 @@ void quoteShelf() {
                               onPressed: () => editMeetingNote(
                                 'meeting:${scope.substring(8)}',
                               ),
-                              child: const Text('Открыть заметку'),
+                              child: Text(L.quotesOpenNote),
                             ),
                           ),
                         if (scope.startsWith('preamble-') &&
@@ -167,7 +165,7 @@ void quoteShelf() {
                             alignment: Alignment.centerLeft,
                             child: TextButton(
                               onPressed: () => openPreamble(scope.substring(9)),
-                              child: const Text('Открыть преамбулу'),
+                              child: Text(L.quotesOpenPreamble),
                             ),
                           ),
                       ],
@@ -179,6 +177,37 @@ void quoteShelf() {
         ]);
       },
     ),
+  );
+}
+
+Widget stepSummary() {
+  final id = current();
+  final rows = id == null ? null : v.get(id);
+  if (rows is! List || rows.isEmpty) {
+    return Text('${unitShort()} • ${roundName()}');
+  }
+  final week = weekIndex(scope(), weeksOf(scope())) + 1;
+  final done = List.generate(rows.length, (i) => v.get('a:$id:$i'))
+      .where(
+        (a) =>
+            a is Map &&
+            a.values.whereType<String>().any((s) => s.trim().isNotEmpty),
+      )
+      .length;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        L.stepSummaryLine(unitShort(), week, done, rows.length),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      const SizedBox(height: 5),
+      LinearProgressIndicator(
+        value: done / rows.length,
+        borderRadius: BorderRadius.circular(6),
+      ),
+    ],
   );
 }
 
@@ -220,13 +249,13 @@ Widget quickAccess() => Builder(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         action(
-          'Как я?',
+          L.quickHowAmI,
           Icons.mood_outlined,
-          () => journal('check', 'Как я сейчас?', practiceFields['check']!),
+          () => journal('check', L.checkTitle, practiceFields['check']!),
         ),
-        action('Календарь', Icons.calendar_month_outlined, openCalendar),
-        action('Цитаты', Icons.format_quote_rounded, quoteShelf),
-        action('Критик', Icons.record_voice_over_outlined, critic),
+        action(L.quickCalendar, Icons.calendar_month_outlined, openCalendar),
+        action(L.quickQuotes, Icons.format_quote_rounded, quoteShelf),
+        action(L.quickCritic, Icons.record_voice_over_outlined, critic),
       ],
     );
   },

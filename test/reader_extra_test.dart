@@ -96,7 +96,7 @@ void main() {
     pref('_swipe', 'Страница');
     pref('pos:r', 0);
     pref('posline:r', 0);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton).last);
     await t.pumpAndSettle();
     readBook(0);
     await t.pumpAndSettle();

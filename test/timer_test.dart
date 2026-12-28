@@ -44,7 +44,7 @@ void main() {
     final bubble = find.byKey(const ValueKey('timer-bubble'));
     expect(bubble, findsNothing);
     await press(t, find.text('Начать'));
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(bubble, findsOneWidget);
     expect(meetingTimer.running, isTrue);
@@ -70,7 +70,7 @@ void main() {
     expect(bubble, findsNothing);
 
     await press(t, find.text('Сбросить'));
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(bubble, findsNothing);
   });
@@ -106,7 +106,7 @@ void main() {
     await t.pumpAndSettle();
     expect(meetingTimer.bubbleEnabled, isFalse);
     expect(find.text('Управление кружком'), findsNothing);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('timer-bubble')), findsNothing);
     expect(find.text('Начать'), findsNothing);
@@ -181,7 +181,7 @@ void main() {
       openTimer();
       await t.pumpAndSettle();
       await press(t, find.text('Начать'));
-      await t.pageBack();
+      await t.tap(find.byType(BackButton).last);
       await t.pumpAndSettle();
 
       final bubble = find.byKey(const ValueKey('timer-bubble'));

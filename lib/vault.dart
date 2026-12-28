@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
@@ -46,6 +47,34 @@ Future<String> password(String pass, String salt) =>
 typedef Data = Map<String, dynamic>;
 
 const maxBackupBytes = 128 * 1024 * 1024;
+
+/// Payloads whose approximate JSON size reaches this many characters are
+/// encoded and encrypted on a helper isolate so the UI thread stays free.
+const sealOffloadBytes = 64 * 1024;
+
+int _weigh(Object? value) {
+  if (value is String) {
+    return value.length + 2;
+  }
+  if (value is Map) {
+    var n = 2;
+    for (final e in value.entries) {
+      n += _weigh(e.key) + _weigh(e.value) + 2;
+    }
+    return n;
+  }
+  if (value is Iterable) {
+    var n = 2;
+    for (final x in value) {
+      n += _weigh(x) + 1;
+    }
+    return n;
+  }
+  return 8;
+}
+
+/// Approximate JSON length of [value] used by the save offload heuristic.
+int estimateJsonSize(Object? value) => _weigh(value);
 
 class TooLarge implements Exception {
   const TooLarge();
@@ -113,27 +142,39 @@ class Vault extends ChangeNotifier {
     return root;
   }
 
-  Future<Data> _persistVolumes() async {
+  Future<(Data, int)> _persistVolumes() async {
     final root = Data.from(rows);
+    var bytes = 0;
     for (final e in root.entries) {
+      final weight = _weights[e.key] ?? _weigh(e.value);
       if (!e.key.startsWith('book:') || e.value['v'] == null) {
+        bytes += weight;
         continue;
       }
       final dest = _volume(e.value['u']);
       if (!await dest.exists()) {
         final tmp = File('${dest.path}.tmp');
-        await tmp.writeAsString(await seal(key, e.value), flush: true);
+        await tmp.writeAsString(
+          await _sealForSave(e.value, weight),
+          flush: true,
+        );
         await tmp.rename(dest.path);
       }
       root[e.key] = {'volume': e.value['u']};
+      bytes += 32;
     }
-    return root;
+    return (root, bytes);
   }
 
-  Future<void> _dropOrphans() async {
+  /// Deletes volume files that are not referenced by the journal snapshot
+  /// [root] that was just written to disk.
+  Future<void> _dropOrphans(Data root) async {
     final used = {
-      for (final e in rows.entries)
-        if (e.key.startsWith('book:') && e.value['v'] != null) e.value['u'],
+      for (final e in root.entries)
+        if (e.key.startsWith('book:') &&
+            e.value is Map &&
+            e.value['volume'] != null)
+          e.value['volume'],
     };
     final prefix = '${file.uri.pathSegments.last}.';
     await for (final f in file.parent.list()) {
@@ -154,9 +195,34 @@ class Vault extends ChangeNotifier {
   );
   late String key;
   late File file;
-  Data rows = {};
-  Future<void> queue = Future.value();
+  Data _rows = {};
+  final Map<String, int> _weights = {};
+  bool _dirty = false;
+  bool _pending = false;
+  Future<void> _queue = Future.value();
+
+  /// Completed root journal writes; lets tests observe save coalescing.
+  int diskWrites = 0;
   bool failed = false;
+
+  Data get rows => _rows;
+  set rows(Data value) {
+    _rows = value;
+    _weights.clear();
+    for (final e in _rows.entries) {
+      _weights[e.key] = _weigh(e.value);
+    }
+  }
+
+  Future<void> get queue => _queue;
+
+  /// Replacing the tail detaches any scheduled write (tests use this to hold
+  /// saves back); the next change schedules a fresh pass on the new tail.
+  set queue(Future<void> value) {
+    _queue = value;
+    _pending = false;
+  }
+
   String status = 'Выключено';
   HttpServer? server;
   Timer? timer;
@@ -210,7 +276,12 @@ class Vault extends ChangeNotifier {
           ? prev['h']
           : [],
     };
+    _track(id);
     save();
+  }
+
+  void _track(String id) {
+    _weights[id] = _weigh(rows[id]);
   }
 
   bool _recent(dynamic prev) =>
@@ -219,33 +290,59 @@ class Vault extends ChangeNotifier {
 
   Future<void> flush() => queue;
 
+  /// Encodes and encrypts on a helper isolate when the payload is large
+  /// enough to drop frames; small writes stay inline.
+  Future<String> _sealForSave(Object data, int bytes) {
+    if (bytes < sealOffloadBytes) {
+      return seal(key, data);
+    }
+    final k = key;
+    return Isolate.run(() => seal(k, data));
+  }
+
+  /// Writes every change made since the last pass. While a pass is pending
+  /// or running, [save] only marks the vault dirty, so bursts of writes are
+  /// folded into a single rewrite of the latest state.
   void save() {
     notifyListeners();
-    queue = queue
-        .then((_) async {
-          final tmp = File('${file.path}.tmp');
-          await tmp.writeAsString(
-            await seal(key, await _persistVolumes()),
-            flush: true,
-          );
-          final old = File('${file.path}.old');
-          if (file.existsSync()) {
-            await file.rename(old.path);
-          }
-          await tmp.rename(file.path);
-          if (old.existsSync()) {
-            await old.delete();
-          }
-          await _dropOrphans();
-          if (failed) {
-            failed = false;
-            notifyListeners();
-          }
-        })
-        .catchError((Object e) {
-          failed = true;
-          notifyListeners();
-        });
+    _dirty = true;
+    if (_pending) {
+      return;
+    }
+    _pending = true;
+    _queue = _queue.then((_) => _drain()).catchError((Object e) {
+      _pending = false;
+      failed = true;
+      notifyListeners();
+    });
+  }
+
+  Future<void> _drain() async {
+    try {
+      while (_dirty) {
+        _dirty = false;
+        final (root, bytes) = await _persistVolumes();
+        final sealed = await _sealForSave(root, bytes);
+        final tmp = File('${file.path}.tmp');
+        await tmp.writeAsString(sealed, flush: true);
+        final old = File('${file.path}.old');
+        if (file.existsSync()) {
+          await file.rename(old.path);
+        }
+        await tmp.rename(file.path);
+        if (old.existsSync()) {
+          await old.delete();
+        }
+        await _dropOrphans(root);
+        diskWrites++;
+      }
+      if (failed) {
+        failed = false;
+        notifyListeners();
+      }
+    } finally {
+      _pending = false;
+    }
   }
 
   Data export(bool books) => Map.fromEntries(
@@ -262,6 +359,7 @@ class Vault extends ChangeNotifier {
       final before = rows[e.key];
       if (before == null) {
         rows[e.key] = e.value;
+        _track(e.key);
         changed = true;
         continue;
       }
@@ -280,6 +378,7 @@ class Vault extends ChangeNotifier {
       };
       if (jsonEncode(next) != jsonEncode(before)) {
         rows[e.key] = next;
+        _track(e.key);
         changed = true;
       }
     }

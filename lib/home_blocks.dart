@@ -45,7 +45,7 @@ void setHomeBlock(String id, bool on) {
   ]);
 }
 
-void homeBuilder() => page('Главный экран', () {
+void homeBuilder() => page(() => L.homeBuilderTitle, () {
   final order = homeOrder();
   final rows = [
     ...order,
@@ -59,17 +59,15 @@ void homeBuilder() => page('Главный экран', () {
       child: ReorderableListView(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 70),
         buildDefaultDragHandles: false,
-        header: const Padding(
-          padding: EdgeInsets.only(bottom: 6),
-          child: Text(
-            'Включите нужные блоки. Порядок меняется перетаскиванием за значок справа. Настройка действует только на этом устройстве.',
-          ),
+        header: Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(L.homeBuilderIntro),
         ),
         footer: Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
             onPressed: () => pref('_home', null),
-            child: const Text('Вернуть как было'),
+            child: Text(L.homeBuilderReset),
           ),
         ),
         onReorderItem: (from, to) {
@@ -90,7 +88,7 @@ void homeBuilder() => page('Главный экран', () {
                   value: order.contains(id),
                   onChanged: (on) => setHomeBlock(id, on),
                 ),
-                title: Text(homeBlocks[id]!),
+                title: Text(homeBlockLabel(id)),
                 subtitle: id == 'evening'
                     ? Text(
                         'После ${eveningHourLabel(eveningHour())} • изменить время',
@@ -125,13 +123,13 @@ Widget crisisButtons() => LayoutBuilder(
     );
     final primary = FilledButton(
       style: shape,
-      onPressed: () => journal('cr', 'Кризисная', crisis, tips: hints),
-      child: const Text('Заполнить кризисную', textAlign: TextAlign.center),
+      onPressed: () => journal('cr', 'Кризисная', crisis, tips: crisisHints),
+      child: Text(L.homeCrisisFill, textAlign: TextAlign.center),
     );
     final secondary = FilledButton.tonal(
       style: shape,
       onPressed: support,
-      child: const Text('Мне нужна поддержка', textAlign: TextAlign.center),
+      child: Text(L.homeNeedSupport, textAlign: TextAlign.center),
     );
     return row
         ? Row(
@@ -150,7 +148,10 @@ Widget crisisButtons() => LayoutBuilder(
 
 Widget home(VoidCallback toSteps) {
   final order = homeOrder();
-  final out = <Widget>[];
+  final out = <Widget>[
+    if (updateCardDue()) const UpdateCard(),
+    if (backupReminderDueNow()) const BackupReminderCard(),
+  ];
   var tiles = <Widget>[];
   void flush() {
     if (tiles.isEmpty) {
@@ -195,42 +196,42 @@ Widget home(VoidCallback toSteps) {
         tiles.add(ritualTile());
       case 'quiet':
         tiles.add(
-          const ListTile(
-            leading: Icon(Icons.air_rounded),
-            title: Text('Тихая пауза'),
+          ListTile(
+            leading: const Icon(Icons.air_rounded),
+            title: Text(L.homeBlockQuiet),
             onTap: quiet,
           ),
         );
       case 'calm':
         tiles.add(
-          const ListTile(
-            leading: Icon(Icons.style_outlined),
-            title: Text('Карточки самоуспокоения'),
+          ListTile(
+            leading: const Icon(Icons.style_outlined),
+            title: Text(L.homeBlockCalm),
             onTap: calmDeck,
           ),
         );
       case 'week':
         tiles.add(
-          const ListTile(
-            leading: Icon(Icons.insights_outlined),
-            title: Text('Обзор недели'),
+          ListTile(
+            leading: const Icon(Icons.insights_outlined),
+            title: Text(L.homeBlockWeek),
             onTap: weekReview,
           ),
         );
       case 'parts':
         tiles.add(
-          const ListTile(
-            leading: Icon(Icons.hub_outlined),
-            title: Text('Карта внутренних частей'),
+          ListTile(
+            leading: const Icon(Icons.hub_outlined),
+            title: Text(L.homeBlockParts),
             onTap: innerMap,
           ),
         );
       case 'tree':
         tiles.add(
-          const ExpansionTile(
-            title: Text('Дерево опор'),
-            leading: Icon(Icons.park_outlined),
-            children: [Tree()],
+          ExpansionTile(
+            title: Text(L.homeBlockTree),
+            leading: const Icon(Icons.park_outlined),
+            children: const [Tree()],
           ),
         );
       case 'evening':
@@ -246,7 +247,7 @@ Widget home(VoidCallback toSteps) {
       child: TextButton.icon(
         onPressed: homeBuilder,
         icon: const Icon(Icons.tune, size: 18),
-        label: const Text('Настроить главный экран'),
+        label: Text(L.homeCustomize),
       ),
     ),
   );

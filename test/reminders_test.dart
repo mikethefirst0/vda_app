@@ -92,7 +92,7 @@ void main() {
     expect(find.text('Скрыть до завтра'), findsNothing);
     expect(find.text('Когда показывать на главной'), findsOneWidget);
     // После возврата подсказка не показывается до завтра.
-    await t.pageBack();
+    await t.tap(find.byType(BackButton).last);
     await t.pumpAndSettle();
     expect(find.text('Итог дня'), findsNothing);
     expect(isDue(2, DateTime.now()), isFalse);
@@ -149,8 +149,8 @@ void main() {
     // Включаем: диалог времени предлагает час из настроек карточки (21:00).
     await t.tap(find.descendant(of: tile, matching: find.byType(Switch)));
     await t.pumpAndSettle();
-    expect(find.text('OK'), findsOneWidget);
-    await t.tap(find.text('OK'));
+    expect(find.text('ОК'), findsOneWidget);
+    await t.tap(find.text('ОК'));
     await t.pumpAndSettle();
     expect(v.get('_reminder:2'), 21 * 60);
     expect(find.text('Ежедневно в 21:00 • изменить'), findsOneWidget);
@@ -334,8 +334,8 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Ежедневно в 09:00 • изменить'));
     await t.pumpAndSettle();
-    expect(find.text('OK'), findsOneWidget);
-    await t.tap(find.text('OK'));
+    expect(find.text('ОК'), findsOneWidget);
+    await t.tap(find.text('ОК'));
     await t.pumpAndSettle();
     expect(v.get('_reminder:0'), 540);
   });

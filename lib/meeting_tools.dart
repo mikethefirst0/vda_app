@@ -1,6 +1,6 @@
 part of 'main.dart';
 
-void openTimer() => page('Таймер', () => const SharingTimer());
+void openTimer() => page(L.groupsTimer, () => const SharingTimer());
 
 class SharingTimer extends StatefulWidget {
   const SharingTimer({super.key});
@@ -38,9 +38,7 @@ class _SharingTimerState extends State<SharingTimer> {
           : scheme.primary;
       return list([
         Text(
-          t.vibrateEnabled
-              ? 'Без звука • вибрация, когда время вышло.'
-              : 'Без звука и вибрации.',
+          t.vibrateEnabled ? L.tmrSilentVibrate : L.tmrSilent,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 14),
@@ -69,7 +67,7 @@ class _SharingTimerState extends State<SharingTimer> {
                 onPressed: t.running || t.total + d < 30 || t.total + d > 1800
                     ? null
                     : () => t.reset(t.total + d),
-                child: Text('${d > 0 ? "+" : "−"}${d.abs()} с'),
+                child: Text('${d > 0 ? "+" : "−"}${L.tmrSeconds(d.abs())}'),
               ),
           ],
         ),
@@ -111,14 +109,14 @@ class _SharingTimerState extends State<SharingTimer> {
         const SizedBox(height: 26),
         Text(
           seconds == 0
-              ? 'Время вышло'
+              ? L.tmrTimeUp
               : seconds <= t.warning
-              ? 'Осталось не больше ${t.warning} секунд'
+              ? L.tmrRemaining(t.warning)
               : t.total == 60 && t.speaker == 1
-              ? 'Минута молчания'
+              ? L.tmrMinuteSilence
               : t.speaker > 1
-              ? 'Высказывание ${t.speaker}'
-              : 'Время для высказывания',
+              ? L.tmrSharing(t.speaker)
+              : L.tmrTimeToShare,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 10),
@@ -126,34 +124,31 @@ class _SharingTimerState extends State<SharingTimer> {
           onPressed: t.toggle,
           child: Text(
             t.running
-                ? 'Пауза'
+                ? L.tmrPause
                 : seconds == 0
-                ? 'Ещё раз'
+                ? L.tmrAgain
                 : t.started
-                ? 'Продолжить'
-                : 'Начать',
+                ? L.tmrResume
+                : L.tmrStart,
           ),
         ),
         if (t.running || t.started)
           OutlinedButton.icon(
             onPressed: t.next,
             icon: const Icon(Icons.skip_next_outlined),
-            label: const Text('Следующий выступающий'),
+            label: Text(L.tmrNextSpeaker),
           ),
-        TextButton(
-          onPressed: () => t.reset(t.total),
-          child: const Text('Сбросить'),
-        ),
+        TextButton(onPressed: () => t.reset(t.total), child: Text(L.tmrReset)),
         const Divider(height: 28),
         Card(
           child: SwitchListTile(
-            title: const Text('Плавающий кружок'),
+            title: Text(L.tmrBubble),
             subtitle: Text(
               Platform.isAndroid
                   ? t.overlayAllowed
-                        ? 'Внутри приложения и поверх других приложений'
-                        : 'Внутри приложения • разрешите показ поверх других приложений'
-                  : 'Внутри приложения • остаётся после выхода с экрана таймера',
+                        ? L.tmrBubbleBoth
+                        : L.tmrBubbleAllow
+                  : L.tmrBubbleInApp,
             ),
             secondary: const Icon(Icons.bubble_chart_outlined),
             value: t.bubbleEnabled,
@@ -162,33 +157,27 @@ class _SharingTimerState extends State<SharingTimer> {
         ),
         Card(
           child: SwitchListTile(
-            title: const Text('Вибрация в конце'),
-            subtitle: const Text('Только на этом устройстве, без звука'),
+            title: Text(L.tmrVibrate),
+            subtitle: Text(L.tmrVibrateSub),
             secondary: const Icon(Icons.vibration),
             value: t.vibrateEnabled,
             onChanged: t.setVibrateEnabled,
           ),
         ),
         if (t.bubbleEnabled)
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.touch_app_outlined),
-              title: Text('Управление кружком'),
-              subtitle: Text(
-                'Одно нажатие ставит таймер на паузу, ещё одно — возобновляет. '
-                'Двойное нажатие сбрасывает время и переключает на следующего '
-                'выступающего. Долгое нажатие открывает таймер.',
-              ),
+              leading: const Icon(Icons.touch_app_outlined),
+              title: Text(L.tmrBubbleControls),
+              subtitle: Text(L.tmrBubbleControlsSub),
             ),
           ),
         if (Platform.isAndroid && t.bubbleEnabled && !t.overlayAllowed)
           Card(
             child: ListTile(
               leading: const Icon(Icons.layers_outlined),
-              title: const Text('Разрешить поверх других приложений'),
-              subtitle: const Text(
-                'Нужно, чтобы кружок был виден вне приложения',
-              ),
+              title: Text(L.tmrOverlay),
+              subtitle: Text(L.tmrOverlaySub),
               onTap: t.requestOverlayPermission,
             ),
           ),
@@ -207,10 +196,8 @@ class _SharingTimerState extends State<SharingTimer> {
         if (Platform.isAndroid)
           Card(
             child: SwitchListTile(
-              title: const Text('Уведомления'),
-              subtitle: const Text(
-                'Отсчёт и сигнал «Время вышло» в шторке, без звука',
-              ),
+              title: Text(L.tmrNotify),
+              subtitle: Text(L.tmrNotifySub),
               secondary: const Icon(Icons.notifications_active_outlined),
               value: t.notificationsEnabled,
               onChanged: (on) {
@@ -219,11 +206,9 @@ class _SharingTimerState extends State<SharingTimer> {
             ),
           )
         else
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text(
-              'Системные уведомления и кружок поверх других приложений доступны на Android. Кружок внутри приложения работает везде.',
-            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(L.tmrDesktopNote),
           ),
       ]);
     },
@@ -231,7 +216,7 @@ class _SharingTimerState extends State<SharingTimer> {
 }
 
 String durationLabel(int seconds) => seconds % 60 == 0
-    ? '${seconds ~/ 60} мин'
+    ? L.tmrMinutes(seconds ~/ 60)
     : '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, "0")}';
 
 List<String> shareFragments(String id, int count) {
@@ -259,13 +244,11 @@ void prepareReading(String id, int count) {
   final chunks = shareFragments(id, count);
   final selected = <int>{};
   page(
-    'Что я готов прочитать',
+    L.meetingReadyToRead,
     () => StatefulBuilder(
       builder: (c, set) => list([
-        const Text(
-          'Отметьте только нужные абзацы. Ничего не отправляется. Выбор действует до закрытия этого экрана.',
-        ),
-        if (chunks.isEmpty) head('В подборке пока нет ответов.'),
+        Text(L.prepIntro),
+        if (chunks.isEmpty) head(L.prepEmpty),
         for (final (i, text) in chunks.indexed)
           CheckboxListTile(
             value: selected.contains(i),
@@ -287,7 +270,7 @@ void prepareReading(String id, int count) {
                       if (selected.contains(i)) text,
                   ];
                   page(
-                    'Для чтения',
+                    L.prepReadingTitle,
                     () => list([
                       for (final text in chosen)
                         Padding(
@@ -303,7 +286,7 @@ void prepareReading(String id, int count) {
                     ]),
                   );
                 },
-          child: Text('Читать выбранное • ${selected.length}'),
+          child: Text(L.prepReadChosen(selected.length)),
         ),
       ]),
     ),

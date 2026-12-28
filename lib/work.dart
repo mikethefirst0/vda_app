@@ -2,7 +2,7 @@ part of 'main.dart';
 
 int step() => v.get('_step') ?? 1;
 String roundId() => v.get('_round') ?? 'first';
-String roundName() => v.get('round:${roundId()}') ?? 'Первый круг';
+String roundName() => v.get('round:${roundId()}') ?? L.firstRound;
 String scope() => parentTrack
     ? '${roundId()}:${useGuide() ? "lpg" : "lp"}:${unit()}'
     : '${roundId()}:${step()}';
@@ -16,25 +16,21 @@ List pool() => v.get('pool:${scope()}') ?? sourcePool();
 void addQuestion(String text, String key) {
   final items = pool();
   if (items.any((x) => x['key'] == key)) {
-    say('Уже добавлено');
+    say(L.stepAlreadyAdded);
     return;
   }
   v.put('pool:${scope()}', [
     ...items,
     {'key': key, 'text': text},
   ], history: false);
-  say('Добавлено • ${unitShort()}');
+  say(L.stepAdded(unitShort()));
 }
 
 void selectQuestions() {
   final slot = parentTrack ? 3 : 1;
   final b = v.get('book:$slot');
   if (b == null) {
-    say(
-      parentTrack
-          ? 'Сначала загрузите путеводитель в разделе «Книги» или добавьте вопросы вручную'
-          : 'Сначала загрузите Жёлтую тетрадь или добавьте вопросы вручную',
-    );
+    say(parentTrack ? L.stepLoadGuideFirst : L.stepLoadWorkbookFirst);
     return;
   }
   final qs = (b['questions'] as List)
@@ -47,15 +43,13 @@ void selectQuestions() {
       .toList();
   final selected = <int>{};
   page(
-    'Пункты • ${unitShort()}',
+    L.stepItemsTitle(unitShort()),
     () => StatefulBuilder(
       builder: (c, set) => Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text(
-              'Проверьте распознавание. Отметьте пункты своего шага по порядку книги. Отдельный абзац можно добавить из читалки.',
-            ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(L.stepItemsIntro),
           ),
           Expanded(
             child: ListView.builder(
@@ -90,7 +84,7 @@ void selectQuestions() {
                 v.put('pool:${scope()}', items, history: false);
                 Navigator.pop(c);
               },
-              child: Text('Добавить: ${selected.length}'),
+              child: Text(L.stepAddCount(selected.length)),
             ),
           ),
         ],
@@ -108,7 +102,7 @@ void meeting() {
   int index = 0;
   bool all = false, hide = false;
   page(
-    'Малая группа • ${unitShort()}',
+    L.meetingSmallGroup(unitShort()),
     () => StatefulBuilder(
       builder: (c, set) => list([
         Wrap(
@@ -118,28 +112,28 @@ void meeting() {
               TextButton.icon(
                 onPressed: () => prepareReading(id, items.length),
                 icon: const Icon(Icons.chrome_reader_mode_outlined),
-                label: const Text('Что я готов прочитать'),
+                label: Text(L.meetingReadyToRead),
               ),
             IconButton(
-              tooltip: 'Таймер',
+              tooltip: L.groupsTimer,
               onPressed: openTimer,
               icon: const Icon(Icons.timer_outlined),
             ),
           ],
         ),
         tile(
-          'Личный блокнот',
+          L.tooltipNotebook,
           meetingNotes,
-          sub: 'Записать мысль с группы • теги и цитаты',
+          sub: L.meetingNoteSub,
           icon: Icons.edit_note_rounded,
         ),
         SwitchListTile(
-          title: const Text('Общий лист'),
+          title: Text(L.meetingAllSheet),
           value: all,
           onChanged: (x) => set(() => all = x),
         ),
         SwitchListTile(
-          title: const Text('Скрыть ответы'),
+          title: Text(L.meetingHideAnswers),
           value: hide,
           onChanged: (x) => set(() => hide = x),
         ),
@@ -149,7 +143,7 @@ void meeting() {
             children: [
               for (int i = 0; i < items.length; i++)
                 ChoiceChip(
-                  label: Text('Пункт ${i + 1}'),
+                  label: Text(L.stepItemN(i + 1)),
                   selected: index == i,
                   onSelected: (_) => set(() => index = i),
                 ),
@@ -162,15 +156,15 @@ void meeting() {
               for (final e in ((v.get('a:$id:$i') ?? {}) as Map).entries)
                 if (e.value is String && e.value != '')
                   SelectableText(
-                    '${e.key}\n${e.value}',
+                    '${fieldLabel(e.key)}\n${e.value}',
                     style: TextStyle(fontSize: typeSize, height: leading),
                   ),
             if (!hide)
               tile(
-                'Ответить или дополнить',
+                L.meetingAnswerOrAdd,
                 () => edit(
                   'a:$id:$i',
-                  'Пункт ${i + 1}',
+                  L.stepItemN(i + 1),
                   ['Ответ', ...crisis],
                   intro: q['text'],
                   answer: true,
@@ -178,8 +172,8 @@ void meeting() {
               ),
           ],
         tile(
-          'Заметка после встречи',
-          () => edit('after:$id', 'После встречи', [
+          L.meetingAfterTitle,
+          () => edit('after:$id', L.meetingAfterPage, [
             'Что откликнулось',
             'Что хочу попробовать',
           ]),
@@ -190,24 +184,22 @@ void meeting() {
 }
 
 Future<void> manualQuestion() async {
-  final x = await ask('Текст пункта');
+  final x = await ask(L.stepItemTextPrompt);
   if (x != null && x.isNotEmpty) {
     addQuestion(x, uid());
   }
 }
 
 List<Widget> questionTools() => [
-  tile('План недель', weekPlan, icon: Icons.calendar_view_week),
+  tile(L.weeksPlan, weekPlan, icon: Icons.calendar_view_week),
   tile(
-    parentTrack
-        ? 'Выбрать вопросы из путеводителя'
-        : 'Разобрать пункты Жёлтой тетради',
+    parentTrack ? L.stepPickGuideQuestions : L.stepPickWorkbook,
     selectQuestions,
   ),
-  tile('Добавить вопрос вручную', manualQuestion),
+  tile(L.stepAddQuestionManual, manualQuestion),
   if (parentTrack && !useGuide())
-    tile('Добавить свою тему', () async {
-      final name = await ask('Название темы');
+    tile(L.stepAddOwnTopic, () async {
+      final name = await ask(L.stepTopicName);
       if (name != null && name.trim().isNotEmpty) {
         v.put('lpunits', [...v.get('lpunits') ?? const [], name.trim()]);
         pref('_unit', parentUnits().length);
@@ -215,16 +207,13 @@ List<Widget> questionTools() => [
     }, icon: Icons.add),
   if (pool().isNotEmpty)
     tile(
-      'Проверить очередь • ${pool().length}',
+      L.stepCheckQueue(pool().length),
       () => page(
-        'Очередь',
+        L.stepQueueTitle,
         () => list([
           for (final (i, q) in pool().indexed)
             tile(q['text'], () async {
-              final x = await ask(
-                'Изменить или очистить для удаления',
-                initial: q['text'],
-              );
+              final x = await ask(L.stepEditOrClear, initial: q['text']);
               if (x == null) {
                 return;
               }
@@ -253,30 +242,30 @@ List<Widget> questionTools() => [
       ),
     ),
 ];
-const prompts = [
-  'Что я больше не могу контролировать?',
-  'Где я нахожу поддержку?',
-  'Какой выбор я могу сделать сегодня?',
-  'Что я замечаю в истории семьи?',
-  'С кем мне безопасно поделиться?',
-  'Какая защита мне больше не нужна?',
-  'О какой помощи я хочу попросить?',
-  'Какой ущерб я причинил и к чему готов?',
-  'Как исправить последствия, не причиняя нового вреда?',
-  'Что сегодня требует внимания?',
-  'Что помогает мне остановиться и прислушаться?',
-  'Чем я могу поделиться, уважая границы?',
+List<String> get prompts => [
+  L.stepPrompt1,
+  L.stepPrompt2,
+  L.stepPrompt3,
+  L.stepPrompt4,
+  L.stepPrompt5,
+  L.stepPrompt6,
+  L.stepPrompt7,
+  L.stepPrompt8,
+  L.stepPrompt9,
+  L.stepPrompt10,
+  L.stepPrompt11,
+  L.stepPrompt12,
 ];
 void chooseRound() => page(
-  'Продолжить или начать заново',
+  L.stepRoundsTitle,
   () => list([
     for (final x in ['round:first', ...v.ids('round:')])
-      tile(v.get(x) ?? 'Первый круг', () {
+      tile(v.get(x) ?? L.firstRound, () {
         v.put('_round', x.substring(6));
         nav.currentState!.pop();
       }),
-    tile('Новый круг', () async {
-      final name = await ask('Название круга');
+    tile(L.stepNewRound, () async {
+      final name = await ask(L.stepRoundName);
       if (name != null && name.isNotEmpty) {
         final id = uid();
         v.put('round:$id', name);
@@ -323,10 +312,7 @@ Widget steps() {
       SegmentedButton<bool>(
         showSelectedIcon: false,
         segments: [
-          for (final (i, name) in [
-            'Жёлтая тетрадь',
-            'Любящий родитель',
-          ].indexed)
+          for (final (i, name) in [L.bookSlot1, L.partsParent].indexed)
             ButtonSegment(
               value: i == 1,
               label: FittedBox(
@@ -402,7 +388,7 @@ Widget steps() {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Шаг $i',
+                      L.unitStep(i),
                       style: const TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w600,
@@ -418,7 +404,7 @@ Widget steps() {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Шаг $i',
+                          L.unitStep(i),
                           style: const TextStyle(
                             fontSize: 21,
                             fontWeight: FontWeight.w600,
@@ -454,7 +440,7 @@ Widget steps() {
         Row(
           children: [
             IconButton(
-              tooltip: 'Предыдущая неделя',
+              tooltip: L.reviewPrev,
               visualDensity: VisualDensity.compact,
               onPressed: at == 0 ? null : () => go(at - 1),
               icon: const Icon(Icons.chevron_left),
@@ -465,7 +451,7 @@ Widget steps() {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'Неделя ${at + 1} из ${weeks.length}',
+                    L.stepWeekOf(at + 1, weeks.length),
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
@@ -475,7 +461,7 @@ Widget steps() {
               ),
             ),
             IconButton(
-              tooltip: 'Следующая неделя',
+              tooltip: L.reviewNext,
               visualDensity: VisualDensity.compact,
               onPressed: at + 1 >= weeks.length ? null : () => go(at + 1),
               icon: const Icon(Icons.chevron_right),
@@ -483,7 +469,7 @@ Widget steps() {
             TextButton.icon(
               onPressed: weekPlan,
               icon: const Icon(Icons.calendar_view_week, size: 18),
-              label: const Text('План'),
+              label: Text(L.stepPlanButton),
             ),
           ],
         ),
@@ -491,7 +477,7 @@ Widget steps() {
           children: [
             Expanded(
               child: Text(
-                'Ответы: $done из ${items.length}${weeks.length > 1 ? " • всего $filled из $total" : ""}',
+                '${L.stepAnswersLine(done, items.length)}${weeks.length > 1 ? L.stepAnswersOverall(filled, total) : ""}',
               ),
             ),
             if (existing != null)
@@ -501,7 +487,7 @@ Widget steps() {
                   meeting();
                 },
                 icon: const Icon(Icons.groups_outlined),
-                label: const Text('Читать на встрече'),
+                label: Text(L.meetingReadAtMeeting),
               ),
           ],
         ),
@@ -517,8 +503,9 @@ Widget steps() {
           ),
         if (existing != null)
           tile(
-            'Итог недели',
-            () => edit('weeknote:$existing', 'Итог недели ${at + 1}', weekNote),
+            L.weeksWeekNote,
+            () =>
+                edit('weeknote:$existing', L.weeksWeekNoteN(at + 1), weekNote),
             sub: answered(note) ? preview('weeknote:$existing') : null,
             icon: Icons.edit_note,
           ),
@@ -526,11 +513,11 @@ Widget steps() {
           done == items.length
               ? FilledButton.tonal(
                   onPressed: () => go(at + 1),
-                  child: Text('Неделя завершена • к неделе ${at + 2}'),
+                  child: Text(L.stepWeekDoneNext(at + 2)),
                 )
               : TextButton(
                   onPressed: () => go(at + 1),
-                  child: Text('Перейти к неделе ${at + 2}'),
+                  child: Text(L.stepGoToWeek(at + 2)),
                 ),
       ] else ...[
         StepAnswer(
@@ -544,14 +531,14 @@ Widget steps() {
         TextButton.icon(
           onPressed: manualQuestion,
           icon: const Icon(Icons.add),
-          label: const Text('Добавить свой вопрос'),
+          label: Text(L.stepAddOwnQuestion),
         ),
       ],
       if (parentTrack)
         tile(
-          'Практики любящего родителя',
+          L.stepParentPractices,
           () => page(
-            'Практики любящего родителя',
+            L.stepParentPractices,
             () => list([
               for (final (i, p) in parentStages.indexed)
                 tile(
@@ -565,47 +552,47 @@ Widget steps() {
         )
       else ...[
         tile(
-          'Инструменты шага ${step()}',
+          L.stepToolsTitle(step()),
           () => stepKit(step()),
           icon: Icons.handyman_outlined,
         ),
-        if (step() == 1) tile('Упражнение 1 • семейное дерево', family),
+        if (step() == 1) tile(L.stepFamilyEx1, family),
         if (step() == 4) ...[
           if (v.get('book:1')?['tasks'] != null)
-            tile('Упражнения и таблицы из тетради', workbookForms),
-          tile('Семейное дерево', family),
-          tile('Инвентаризация обид', inventory),
+            tile(L.stepWorkbookForms, workbookForms),
+          tile(L.stepFamilyTree, family),
+          tile(L.stepResentments, inventory),
         ],
-        if (step() == 8 || step() == 9) tile('Ущерб и возмещение', amends),
+        if (step() == 8 || step() == 9) tile(L.stepAmends, amends),
         if (step() == 10)
           tile(
-            'Вечерний обзор',
-            () => journal('evening', 'Сегодня', [
-              'За что я себе благодарен?',
-              'Где мне было трудно?',
-              'Что можно исправить завтра?',
+            L.stepEveningReview,
+            () => journal('evening', L.navToday, [
+              L.stepEveningQ1,
+              L.stepEveningQ2,
+              L.stepEveningQ3,
             ]),
           ),
       ],
       if (filled > 0)
         tile(
-          'Мои ответы • ${unitShort()}',
+          L.stepMyAnswers(unitShort()),
           stepOverview,
-          sub: 'Всё по порядку недель, только чтение',
+          sub: L.stepMyAnswersSub,
           icon: Icons.article_outlined,
         ),
       ExpansionTile(
-        title: const Text('Настроить вопросы'),
+        title: Text(L.stepSetupQuestions),
         children: questionTools(),
       ),
       ExpansionTile(
-        title: Text(parentTrack ? 'Материалы' : 'Материалы по шагу'),
+        title: Text(parentTrack ? L.stepMaterialsShort : L.stepMaterials),
         leading: const Icon(Icons.menu_book_outlined),
         children: [
           for (final slot in parentTrack ? [3] : [1, 0])
             ListTile(
               dense: true,
-              title: Text(books[slot]),
+              title: Text(bookSlotLabel(slot)),
               trailing: Icon(
                 v.get('book:$slot') == null
                     ? Icons.file_open_outlined
@@ -623,7 +610,7 @@ Widget steps() {
           if (parentTrack)
             ListTile(
               dense: true,
-              title: const Text('Материалы любящего родителя'),
+              title: Text(L.stepParentMaterials),
               trailing: const Icon(Icons.chevron_right),
               onTap: parentPath,
             ),
@@ -632,12 +619,12 @@ Widget steps() {
               prompt(),
               () => edit(
                 'reflection:$s',
-                'Мои размышления',
+                L.stepReflections,
                 ['Запись'],
                 intro: prompt(),
                 focusFirst: true,
               ),
-              sub: 'Авторская подсказка',
+              sub: L.stepAuthorPrompt,
             ),
         ],
       ),
@@ -724,8 +711,7 @@ class _StepAnswerState extends State<StepAnswer> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.reflection)
-          const Text('Для размышления • авторская подсказка'),
+        if (widget.reflection) Text(L.stepReflectionHint),
         SelectableText(
           widget.question,
           style: TextStyle(
@@ -741,9 +727,9 @@ class _StepAnswerState extends State<StepAnswer> {
           minLines: 3,
           maxLines: null,
           decoration: InputDecoration(
-            hintText: 'Мой ответ',
+            hintText: L.stepMyAnswerHint,
             suffixIcon: IconButton(
-              tooltip: 'Развернуть ответ',
+              tooltip: L.stepExpandAnswer,
               icon: const Icon(Icons.open_in_full),
               onPressed: () {
                 commit();
@@ -752,8 +738,8 @@ class _StepAnswerState extends State<StepAnswer> {
                 edit(
                   id,
                   widget.reflection
-                      ? 'Мои размышления'
-                      : 'Пункт ${widget.index + 1}',
+                      ? L.stepReflections
+                      : L.stepItemN(widget.index + 1),
                   [field, if (!widget.reflection) ...crisis],
                   intro: widget.question,
                   answer: !widget.reflection,
@@ -778,14 +764,14 @@ class _StepAnswerState extends State<StepAnswer> {
                 final id = widget.resolve();
                 edit(
                   id,
-                  'Пункт ${widget.index + 1}',
+                  L.stepItemN(widget.index + 1),
                   ['Ответ', ...crisis],
                   intro: widget.question,
                   answer: true,
                   guidedStart: true,
                 );
               },
-              child: const Text('Ответ по схеме'),
+              child: Text(L.stepGuidedAnswer),
             ),
           ),
       ],
@@ -821,5 +807,5 @@ String preview(String id) {
           .whereType<String>()
           .where((x) => x.trim().isNotEmpty)
           .firstOrNull ??
-      'Без названия';
+      L.stepUntitled;
 }

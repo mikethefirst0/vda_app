@@ -69,15 +69,15 @@ void workbookForms() {
   final b = v.get('book:1');
   final tasks = (b['tasks'] as List).where((q) => q['step'] == 4).toList();
   page(
-    'Шаг 4 • упражнения',
+    L.wbTitle,
     () => list([
       for (final (i, q) in tasks.indexed) ...[
         head(q['text']),
-        tile('Открыть в тетради', () => readBook(1, q['c'])),
+        tile(L.wbOpenInBook, () => readBook(1, q['c'])),
         for (final (j, row)
             in ((b['tables']?['${i + 1}'] ?? []) as List).indexed)
           tile(
-            'Заполнить таблицу ${j + 1}',
+            L.wbFillTable(j + 1),
             () => journal(
               'grid:${roundId()}:$i:$j',
               q['text'],
@@ -86,7 +86,7 @@ void workbookForms() {
             sub: row.join(' • '),
           ),
         tile(
-          'Мои записи',
+          L.wbMyEntries,
           () => journal('ex:${roundId()}:$i', q['text'], [
             'Что я заметил',
             'Мои чувства',
@@ -137,29 +137,25 @@ const parentStages = [
   ['Ежедневная забота', 'Что сегодня помогло?', 'Что я повторю завтра?'],
 ];
 void parentPath() => page(
-  'Путь любящего родителя',
+  L.practiceParentPathTitle,
   () => list([
-    const Text(
-      'Авторский маршрут для самостоятельной работы, не текст и не перевод книги ACA. Можно выбрать любую практику, прерваться или вернуться позже.',
-    ),
+    Text(L.pathIntro),
     if (v.get('book:3') != null)
-      tile('Открыть мой путеводитель', () => readBook(3))
+      tile(L.pathOpenGuide, () => readBook(3))
     else
-      tile('Импортировать путеводитель • EPUB', () => load(3)),
+      tile(L.pathImportGuide, () => load(3)),
     if (guideUnits().isNotEmpty)
       SwitchListTile(
-        title: const Text('Вопросы по главам путеводителя'),
-        subtitle: const Text(
-          'Выключено — авторские темы. Ответы обоих вариантов хранятся отдельно и не пропадают при переключении.',
-        ),
+        title: Text(L.pathGuideQuestions),
+        subtitle: Text(L.pathGuideQuestionsSub),
         value: useGuide(),
         onChanged: (x) => v.put('_lpguide', x, history: false),
       ),
     tile(
-      'Рабочие листы и аудио ACA',
+      L.pathWorksheets,
       () =>
           link('https://adultchildren.org/literature/loving-parent-guidebook/'),
-      sub: 'Официальные дополнительные материалы на английском',
+      sub: L.pathWorksheetsSub,
     ),
     for (final slot in [0, 1])
       if (v.get('book:$slot') != null)
@@ -168,7 +164,11 @@ void parentPath() => page(
                 'любящим родителем',
               ) &&
               ch['title'].length < 100)
-            tile(ch['title'], () => readBook(slot, i), sub: books[slot]),
+            tile(
+              ch['title'],
+              () => readBook(slot, i),
+              sub: bookSlotLabel(slot),
+            ),
   ]),
 );
 
@@ -259,14 +259,17 @@ Future<Data> getDay(DateTime day) async {
 }
 
 void dayReading(DateTime day) {
+  // Storage keys keep the Russian dateLabel; on screen the date follows
+  // the UI language.
   final date = dateLabel(day);
+  final shown = dateText(day);
   final cached = v.get('_reading:$date');
   Future<Data> result =
       cached == null && enabledFeeds().any((f) => f != 'Мой EPUB')
       ? (getDay(day)..ignore())
       : Future<Data>.value(cached ?? {});
   page(
-    'Чтение • $date',
+    L.dayTitle(shown),
     () => StatefulBuilder(
       builder: (c, set) => FutureBuilder<Data>(
         future: result,
@@ -276,21 +279,19 @@ void dayReading(DateTime day) {
           return list([
             if (snapshot.connectionState == ConnectionState.waiting)
               const LinearProgressIndicator(),
-            tile('Мои ежедневники', manageFeeds),
+            tile(L.feedsTitle, manageFeeds),
             if (snapshot.connectionState == ConnectionState.done &&
                 names.any((n) => n != 'Мой EPUB' && !data.containsKey(n)))
-              const Text(
-                'Не удалось получить чтение на эту дату. Проверьте подключение или откройте канал.',
-              ),
+              Text(L.dayLoadError),
             for (final name in names)
               if (name == 'Мой EPUB')
                 tile(
-                  'Мой EPUB',
+                  L.feedMyEpub,
                   () => readBook(2, v.get('book:2')['dates'][date]),
                 )
               else if (data.containsKey(name))
                 for (final e in [MapEntry(name, data[name])]) ...[
-                  head(e.key),
+                  head(feedLabel(e.key)),
                   annotated(
                     scope: 'daily-$date',
                     chapter: feeds.indexOf(name),
@@ -300,35 +301,32 @@ void dayReading(DateTime day) {
                         ) ??
                         0,
                     text: compactReading(e.value['text']),
-                    title: '$date • $name',
+                    title: '$shown • ${feedLabel(name)}',
                     style: TextStyle(fontSize: typeSize, height: leading),
                   ),
                   tile(
-                    'Группа «Весна» • ${e.value["published"]}',
+                    L.dayChannelPost('${e.value["published"]}'),
                     () => link(e.value['url']),
                   ),
                   tile(
-                    'Мои мысли',
+                    L.dayMyThoughts,
                     () => edit(
                       'reflection-day:${day.year}:$date:${e.key}',
-                      date,
+                      shown,
                       ['Что откликнулось', 'Что попробую сегодня'],
                     ),
                   ),
                 ],
             if (names.any((n) => n != 'Мой EPUB'))
               tile(
-                'Обновить с t.me',
+                L.dayRefresh,
                 () => set(() {
                   result = getDay(day)..ignore();
                 }),
               ),
+            tile(L.dayOpenChannel, () => link(dayUrl(day).toString())),
             tile(
-              'Посмотреть публикации в канале',
-              () => link(dayUrl(day).toString()),
-            ),
-            tile(
-              'Официальное чтение ACA • английский',
+              L.dayOfficial,
               () => link('https://adultchildren.org/literature/meditation/'),
             ),
           ]);

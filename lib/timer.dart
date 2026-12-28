@@ -195,7 +195,7 @@ class MeetingTimer extends ChangeNotifier {
         ok = false;
       }
       if (!ok) {
-        say('Разрешите уведомления в настройках Android');
+        say(L.tmrNotifyDenied);
         return;
       }
     }
@@ -402,11 +402,11 @@ class TimerBubble extends StatelessWidget {
         '${(seconds % 60).toString().padLeft(2, "0")}';
     return Semantics(
       button: true,
-      label:
-          'Таймер $label, высказывание ${t.speaker}. '
-          '${t.running ? 'Нажмите, чтобы поставить на паузу.' : 'Нажмите, чтобы возобновить.'} '
-          'Двойное нажатие сбрасывает время и переключает на следующего '
-          'выступающего. Долгое нажатие открывает таймер.',
+      label: L.tmrSemantics(
+        label,
+        t.speaker,
+        t.running ? L.tmrSemPause : L.tmrSemResume,
+      ),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: t.toggle,

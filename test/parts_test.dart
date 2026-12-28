@@ -115,7 +115,7 @@ void main() {
       ('Внутренний ребёнок', 'Мне страшно'),
     ]);
     await shot(t, '21-talk');
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await t.scrollUntilVisible(
       find.text('Добавить часть'),
@@ -170,7 +170,7 @@ void main() {
     expect(title('Внутренний ребёнок • $pastLabel'), findsOneWidget);
     expect(find.text('Я рядом.'), findsOneWidget);
     expect(find.text('Мне страшно'), findsOneWidget);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton).last);
     await t.pumpAndSettle();
     await press(t, find.text('Запись по вопросам'));
     expect(title('Внутренний ребёнок'), findsOneWidget);
