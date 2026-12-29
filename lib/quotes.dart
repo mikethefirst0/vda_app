@@ -67,15 +67,17 @@ void quoteShelf() {
             onChanged: (s) => set(() => query = s.trim().toLowerCase()),
           ),
           if (ids.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Text(
-                query.isNotEmpty
-                    ? L.quotesNoMatches
-                    : starred
-                    ? L.quotesEmptyFavorites
-                    : L.quotesEmptyBookmarks,
-              ),
+            emptyState(
+              query.isNotEmpty
+                  ? Icons.search_off
+                  : starred
+                  ? Icons.star_border_rounded
+                  : Icons.bookmark_border,
+              query.isNotEmpty
+                  ? L.quotesNoMatches
+                  : starred
+                  ? L.quotesEmptyFavorites
+                  : L.quotesEmptyBookmarks,
             ),
           for (final id in ids)
             Builder(
@@ -86,7 +88,7 @@ void quoteShelf() {
                 final star = 'favorite:${id.substring(prefix.length)}';
                 final has = v.get(star) != null;
                 final quote = item['preview'] as String;
-                return Card(
+                return accentCard(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
                     child: Column(

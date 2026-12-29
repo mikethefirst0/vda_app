@@ -265,105 +265,114 @@ class _GroupReaderState extends State<GroupReader> {
   Widget item(int i) {
     final active = i == current;
     final theme = Theme.of(context);
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: 48,
+              height: 48,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => select(i),
+                child: Center(
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: active ? colors.primary : null,
+                      border: active
+                          ? null
+                          : Border.all(
+                              color: colors.outlineVariant,
+                              width: 1.5,
+                            ),
+                    ),
+                    child: Text(
+                      '${i + 1}',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: active
+                            ? colors.onPrimary
+                            : colors.onSurfaceVariant,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (active)
+              Flexible(
+                child: Text(
+                  L.grReadingNow,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (widget.parts.isEmpty)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.public ? () => select(i) : null,
+            child: paragraph(lines[i], i, paired ? 'laundry_list' : widget.id),
+          )
+        else
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => select(i),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final source in widget.parts)
+                  section(groupTitleLabel(source), source, i),
+              ],
+            ),
+          ),
+        if (paired) ...[
+          section(L.grFlipLaundry, 'flip-side-luandry-list', i),
+          if (expanded.contains(i)) ...[
+            section(L.grOtherList, 'other-list', i),
+            section(L.grFlipOther, 'flip-side-other-list', i),
+          ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => setState(() {
+                if (!expanded.remove(i)) {
+                  expanded.add(i);
+                }
+              }),
+              child: Text(expanded.contains(i) ? L.grHidePair : L.grShowPair),
+            ),
+          ),
+        ],
+      ],
+    );
     return Padding(
       key: anchors[i],
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 48,
-                height: 48,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => select(i),
-                  child: Center(
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: active ? colors.primary : null,
-                        border: active
-                            ? null
-                            : Border.all(
-                                color: colors.outlineVariant,
-                                width: 1.5,
-                              ),
-                      ),
-                      child: Text(
-                        '${i + 1}',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: active
-                              ? colors.onPrimary
-                              : colors.onSurfaceVariant,
-                          fontWeight: active
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              if (active)
-                Flexible(
-                  child: Text(
-                    L.grReadingNow,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-            ],
+      padding: const EdgeInsets.only(bottom: Space.sm),
+      // The item being read sits on a soft tonal surface.
+      child: Material(
+        color: active ? colors.surfaceContainerLow : Colors.transparent,
+        borderRadius: Radii.cardR,
+        animationDuration: Motion.of(Motion.tap),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.xs,
+            Space.xxs,
+            Space.xs,
+            Space.xs,
           ),
-          const SizedBox(height: 8),
-          if (widget.parts.isEmpty)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.public ? () => select(i) : null,
-              child: paragraph(
-                lines[i],
-                i,
-                paired ? 'laundry_list' : widget.id,
-              ),
-            )
-          else
-            InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => select(i),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final source in widget.parts)
-                    section(groupTitleLabel(source), source, i),
-                ],
-              ),
-            ),
-          if (paired) ...[
-            section(L.grFlipLaundry, 'flip-side-luandry-list', i),
-            if (expanded.contains(i)) ...[
-              section(L.grOtherList, 'other-list', i),
-              section(L.grFlipOther, 'flip-side-other-list', i),
-            ],
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => setState(() {
-                  if (!expanded.remove(i)) {
-                    expanded.add(i);
-                  }
-                }),
-                child: Text(expanded.contains(i) ? L.grHidePair : L.grShowPair),
-              ),
-            ),
-          ],
-        ],
+          child: body,
+        ),
       ),
     );
   }
@@ -460,17 +469,7 @@ class _GroupReaderState extends State<GroupReader> {
                 const SizedBox(height: 7),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: (current + 1) / lines.length,
-                      minHeight: 3,
-                      color: colors.primary,
-                      backgroundColor: colors.outlineVariant.withValues(
-                        alpha: .6,
-                      ),
-                    ),
-                  ),
+                  child: readingProgress((current + 1) / lines.length),
                 ),
               ],
             ),

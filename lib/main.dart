@@ -48,6 +48,7 @@ part 'practice.dart';
 part 'forms.dart';
 part 'traits.dart';
 part 'reading.dart';
+part 'reading_design.dart';
 part 'settings.dart';
 part 'wipe.dart';
 part 'journey.dart';

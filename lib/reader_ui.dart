@@ -85,6 +85,17 @@ ThemeData readerTheme(ThemeData base) {
     colorScheme: scheme,
     scaffoldBackgroundColor: paper,
     canvasColor: paper,
+    // Cards, dialogs, menus and fields follow the paper, not the app theme.
+    cardTheme: base.cardTheme.copyWith(color: scheme.surfaceContainerLow),
+    dialogTheme: base.dialogTheme.copyWith(
+      backgroundColor: scheme.surfaceContainerHigh,
+    ),
+    popupMenuTheme: base.popupMenuTheme.copyWith(
+      color: scheme.surfaceContainer,
+    ),
+    inputDecorationTheme: base.inputDecorationTheme.copyWith(
+      fillColor: scheme.surfaceContainerLow,
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: paper,
       foregroundColor: t.ink,
