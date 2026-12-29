@@ -2050,7 +2050,7 @@ Rules:
 - [x] D2 «Сегодня» hero: calm header with date and greeting, primary hero card with tonal surface, consistent card anatomy (icon, title, subtitle, action) for all home blocks.
 - [x] D3 Navigation polish: NavigationBar indicator/shape/height, filled icon when selected, outlined otherwise, Haptic.select on tab change, smooth tab content cross-fade.
 - [x] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
-- [ ] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
+- [x] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
 - [ ] D6 Reader & groups polish: chapter header styling, quote/highlight cards, pleasant reading progress, consistent page tones.
 - [ ] D7 Dark theme & contrast audit: refine dark surfaces, check every palette for 4.5:1 with a test, fix weak contrast.
 - [ ] D8 Final polish pass: consistency sweep (spacing, radii, icons style), refresh screenshot tests/README screenshots, update RELEASE.md draft section «Моя опора 3.4.0» (do not release).
@@ -2076,3 +2076,8 @@ Rules:
 - Files: lib/pressable.dart, lib/main.dart, preambles.dart, journey.dart, wipe.dart, updater.dart, book_transfer.dart, qr_transfer.dart, meeting_schedule.dart, navigation.dart, test/state_switch_test.dart.
 - Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
 - Result: feat(ui) StateSwitch in lib/pressable.dart (old state fades out, new fades in, height glides; instant with motion off) on the listed screens; meeting badge Hero (list card -> editor), disabled for the leaving tab. Tests: test/state_switch_test.dart, preambles_test waits for the fade. Verified: analyze clean, 579 passed / 37 skipped, debug arm64 APK OK. Progress: 4/8. Next: D5 settings redesign.
+#### D5 - settings redesign (2026-12-29)
+- The run prompt said "Feature 2 of 8", but D1-D4 were already logged done with a clean tree, so the next queued item (D5) was taken.
+- lib/settings.dart: settingsSection / settingsRow / settingsNote; sections Look, Daily rhythm, Privacy, Backup, Transfer (incl. advanced LAN), App, and a separate error-outlined wipe card at the bottom; badges on every row, haptic on privacy switches. 8 new ru/en ARB keys.
+- Tests: test/settings_design_test.dart (grouping, wipe zone, 200% text light/dark); l10n_test lets rows settle before tapping.
+- Verified: analyze clean, 583 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 5/8. Next: D6 reader & groups polish.
