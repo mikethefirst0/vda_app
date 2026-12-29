@@ -455,6 +455,54 @@ abstract class AppLocalizations {
   /// **'Напоминания'**
   String get settingsRemindersTile;
 
+  /// No description provided for @settingsLookHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внешний вид и разделы'**
+  String get settingsLookHead;
+
+  /// No description provided for @settingsAppearanceSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема, палитра и шрифт'**
+  String get settingsAppearanceSub;
+
+  /// No description provided for @settingsHomeSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Блоки экрана «Сегодня»'**
+  String get settingsHomeSub;
+
+  /// No description provided for @settingsFeedsSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Порядок и видимость'**
+  String get settingsFeedsSub;
+
+  /// No description provided for @settingsRhythmHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ритм дня'**
+  String get settingsRhythmHead;
+
+  /// No description provided for @settingsRemindersSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время мягких напоминаний'**
+  String get settingsRemindersSub;
+
+  /// No description provided for @settingsAppHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение'**
+  String get settingsAppHead;
+
+  /// No description provided for @settingsDangerHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удаление данных'**
+  String get settingsDangerHead;
+
   /// No description provided for @settingsPrivacyHead.
   ///
   /// In ru, this message translates to:

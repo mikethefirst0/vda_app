@@ -202,6 +202,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsRemindersTile => 'Напоминания';
 
   @override
+  String get settingsLookHead => 'Внешний вид и разделы';
+
+  @override
+  String get settingsAppearanceSub => 'Тема, палитра и шрифт';
+
+  @override
+  String get settingsHomeSub => 'Блоки экрана «Сегодня»';
+
+  @override
+  String get settingsFeedsSub => 'Порядок и видимость';
+
+  @override
+  String get settingsRhythmHead => 'Ритм дня';
+
+  @override
+  String get settingsRemindersSub => 'Время мягких напоминаний';
+
+  @override
+  String get settingsAppHead => 'Приложение';
+
+  @override
+  String get settingsDangerHead => 'Удаление данных';
+
+  @override
   String get settingsPrivacyHead => 'Приватность';
 
   @override

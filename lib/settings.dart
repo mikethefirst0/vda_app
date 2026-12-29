@@ -228,159 +228,178 @@ void settings({VoidCallback? onWiped}) {
         }
 
         return list([
-          tile(
-            L.settingsAppearanceTile,
-            appearance,
-            icon: Icons.palette_outlined,
-          ),
-          tile(
-            L.settingsHomeTile,
-            homeBuilder,
-            icon: Icons.dashboard_customize_outlined,
-          ),
-          tile(L.settingsFeedsTile, manageFeeds, icon: Icons.tune),
-          tile(
-            L.settingsRemindersTile,
-            reminders,
-            icon: Icons.notifications_none,
-          ),
-          tile(
-            L.eveningTitle,
-            eveningSettings,
-            icon: Icons.nights_stay_outlined,
-            sub: eveningOnHome()
-                ? L.eveningTileOn(eveningHourLabel(eveningHour()))
-                : L.eveningTileOff,
-          ),
-          tile(
-            L.updateTitle,
-            updatesPage,
-            sub: pendingUpdate() == null
-                ? L.updateTileSub(appVersion)
-                : L.updateAvailable(pendingUpdate()!.version),
-            icon: Icons.system_update_outlined,
-          ),
+          head(L.settingsLookHead),
+          settingsSection([
+            settingsRow(
+              Icons.palette_outlined,
+              L.settingsAppearanceTile,
+              appearance,
+              sub: L.settingsAppearanceSub,
+            ),
+            settingsRow(
+              Icons.dashboard_customize_outlined,
+              L.settingsHomeTile,
+              homeBuilder,
+              sub: L.settingsHomeSub,
+            ),
+            settingsRow(
+              Icons.tune,
+              L.settingsFeedsTile,
+              manageFeeds,
+              sub: L.settingsFeedsSub,
+            ),
+          ]),
+          head(L.settingsRhythmHead),
+          settingsSection([
+            settingsRow(
+              Icons.notifications_none,
+              L.settingsRemindersTile,
+              reminders,
+              sub: L.settingsRemindersSub,
+            ),
+            settingsRow(
+              Icons.nights_stay_outlined,
+              L.eveningTitle,
+              eveningSettings,
+              sub: eveningOnHome()
+                  ? L.eveningTileOn(eveningHourLabel(eveningHour()))
+                  : L.eveningTileOff,
+            ),
+          ]),
           head(L.settingsPrivacyHead),
-          tile(
-            v.get('_lock') == null
-                ? L.settingsSetPassword
-                : L.settingsDisablePassword,
-            () async {
-              final l = v.get('_lock');
-              final p = await ask(
-                l == null ? L.askNewPassword : L.settingsCurrentPassword,
-                secret: true,
-              );
-              if (p == null) {
-                return;
-              }
-              if (l != null) {
-                if (await password(p, l['salt']) == l['hash']) {
-                  v.put('_lock', null, history: false);
-                  pref(biometricKey, null);
-                } else {
-                  say(L.wrongPassword);
-                }
-                return;
-              }
-              await setupLock(first: p);
-            },
-
-            sub: L.settingsPasswordSub,
-          ),
-          const BiometricTile(),
-          for (final e in {
-            '_public': L.settingsGroupsBeforeUnlock,
-            '_quick': L.settingsCrisisBeforeUnlock,
-          }.entries)
-            SwitchListTile(
-              title: Text(e.value),
-              value: v.get(e.key) == true,
-              onChanged: (x) => v.put(e.key, x),
-            ),
-          if (previewSupported)
-            SwitchListTile(
-              title: Text(L.settingsHidePreview),
-              subtitle: Text(
-                defaultTargetPlatform == TargetPlatform.android
-                    ? L.settingsHidePreviewSubAndroid
-                    : L.settingsHidePreviewSub,
-              ),
-              value: hidePreview,
-              onChanged: (x) => v.put('_hide_preview', x, history: false),
-            ),
-          _wipeTile(c, wiping, startWipe),
-          head(L.settingsBackupHead),
-          Text(L.settingsBackupSummary),
-          _helpTile(settingsBackupHelpKey, [
-            (L.helpBackupWhatTitle, L.helpBackupWhatText),
-            (L.helpBackupWhereTitle, L.helpBackupWhereText),
-            (L.helpBackupKeyTitle, L.helpBackupKeyText),
-            (L.helpBackupMergeTitle, L.helpBackupMergeText),
-          ]),
-          tile(
-            L.settingsCreateBackup,
-            saveBackup,
-            enabled: !savingBackup,
-            icon: savingBackup ? Icons.hourglass_top : Icons.chevron_right,
-            sub: savingBackup ? L.backupSaving : backupStatusLabel(),
-          ),
-          for (final code in [false, true])
-            tile(
-              code ? L.settingsRestoreByKey : L.settingsRestoreByPhrase,
+          settingsSection([
+            settingsRow(
+              Icons.lock_outline,
+              v.get('_lock') == null
+                  ? L.settingsSetPassword
+                  : L.settingsDisablePassword,
               () async {
-                try {
-                  final f = await FilePicker.pickFile();
-                  if (f == null) {
-                    return;
-                  }
-                  await afterUnlock();
-                  final p = await ask(
-                    code ? L.askBackupKey : L.askBackupPhraseShort,
-                    secret: true,
-                  );
-                  if (p == null || !await confirm(L.confirmMergeBackup)) {
-                    return;
-                  }
-                  await afterUnlock();
-                  final data = await readPickedFile(
-                    f,
-                    maxBytes: maxBackupBytes,
-                    tooLargeMessage: L.backupTooLarge,
-                  );
-                  await v.restore(utf8.decode(data), p, code);
-                  await v.queue;
-                  say(v.failed ? L.backupWriteFailed : L.backupRead);
-                } on FileTooLargeException catch (e) {
-                  say(e.message);
-                } catch (_) {
-                  say(L.backupOpenFailed);
+                final l = v.get('_lock');
+                final p = await ask(
+                  l == null ? L.askNewPassword : L.settingsCurrentPassword,
+                  secret: true,
+                );
+                if (p == null) {
+                  return;
                 }
+                if (l != null) {
+                  if (await password(p, l['salt']) == l['hash']) {
+                    v.put('_lock', null, history: false);
+                    pref(biometricKey, null);
+                  } else {
+                    say(L.wrongPassword);
+                  }
+                  return;
+                }
+                await setupLock(first: p);
               },
+              sub: L.settingsPasswordSub,
             ),
-          head(L.qrHead),
-          Text(L.qrSummary),
-          _helpTile(settingsQrHelpKey, [
-            (L.helpQrHowTitle, L.helpQrHowText),
-            (L.helpQrPinTitle, L.helpQrPinText),
-            (L.helpQrBooksTitle, L.helpQrBooksText),
+            const BiometricTile(),
+            for (final (key, title, icon) in [
+              ('_public', L.settingsGroupsBeforeUnlock, Icons.groups_outlined),
+              ('_quick', L.settingsCrisisBeforeUnlock, Icons.favorite_border),
+            ])
+              SwitchListTile(
+                secondary: blockBadge(icon),
+                title: Text(title),
+                value: v.get(key) == true,
+                onChanged: (x) {
+                  Haptic.select();
+                  v.put(key, x);
+                },
+              ),
+            if (previewSupported)
+              SwitchListTile(
+                secondary: blockBadge(Icons.visibility_off_outlined),
+                title: Text(L.settingsHidePreview),
+                subtitle: Text(
+                  defaultTargetPlatform == TargetPlatform.android
+                      ? L.settingsHidePreviewSubAndroid
+                      : L.settingsHidePreviewSub,
+                ),
+                value: hidePreview,
+                onChanged: (x) => hapticPref('_hide_preview', x),
+              ),
           ]),
-          tile(
-            L.qrSendTitle,
-            qrSendPage,
-            sub: L.qrSendSub,
-            icon: Icons.qr_code_2,
-          ),
-          tile(
-            L.qrReceiveTitle,
-            qrReceivePage,
-            sub: qrCanScan ? L.qrReceiveSub : L.qrNoCamera,
-            icon: Icons.qr_code_scanner,
-          ),
-          const SizedBox(height: 8),
-          Card(
-            child: ExpansionTile(
+          head(L.settingsBackupHead),
+          settingsNote(L.settingsBackupSummary),
+          settingsSection([
+            settingsRow(
+              Icons.save_alt,
+              L.settingsCreateBackup,
+              saveBackup,
+              enabled: !savingBackup,
+              trailing: savingBackup
+                  ? Icons.hourglass_top
+                  : Icons.chevron_right,
+              sub: savingBackup ? L.backupSaving : backupStatusLabel(),
+            ),
+            for (final code in [false, true])
+              settingsRow(
+                code ? Icons.key_outlined : Icons.settings_backup_restore,
+                code ? L.settingsRestoreByKey : L.settingsRestoreByPhrase,
+                () async {
+                  try {
+                    final f = await FilePicker.pickFile();
+                    if (f == null) {
+                      return;
+                    }
+                    await afterUnlock();
+                    final p = await ask(
+                      code ? L.askBackupKey : L.askBackupPhraseShort,
+                      secret: true,
+                    );
+                    if (p == null || !await confirm(L.confirmMergeBackup)) {
+                      return;
+                    }
+                    await afterUnlock();
+                    final data = await readPickedFile(
+                      f,
+                      maxBytes: maxBackupBytes,
+                      tooLargeMessage: L.backupTooLarge,
+                    );
+                    await v.restore(utf8.decode(data), p, code);
+                    await v.queue;
+                    say(v.failed ? L.backupWriteFailed : L.backupRead);
+                  } on FileTooLargeException catch (e) {
+                    say(e.message);
+                  } catch (_) {
+                    say(L.backupOpenFailed);
+                  }
+                },
+              ),
+            _helpTile(settingsBackupHelpKey, [
+              (L.helpBackupWhatTitle, L.helpBackupWhatText),
+              (L.helpBackupWhereTitle, L.helpBackupWhereText),
+              (L.helpBackupKeyTitle, L.helpBackupKeyText),
+              (L.helpBackupMergeTitle, L.helpBackupMergeText),
+            ]),
+          ]),
+          head(L.qrHead),
+          settingsNote(L.qrSummary),
+          settingsSection([
+            settingsRow(
+              Icons.qr_code_2,
+              L.qrSendTitle,
+              qrSendPage,
+              sub: L.qrSendSub,
+            ),
+            settingsRow(
+              Icons.qr_code_scanner,
+              L.qrReceiveTitle,
+              qrReceivePage,
+              sub: qrCanScan ? L.qrReceiveSub : L.qrNoCamera,
+            ),
+            _helpTile(settingsQrHelpKey, [
+              (L.helpQrHowTitle, L.helpQrHowText),
+              (L.helpQrPinTitle, L.helpQrPinText),
+              (L.helpQrBooksTitle, L.helpQrBooksText),
+            ]),
+            ExpansionTile(
               key: settingsAdvancedKey,
+              shape: const Border(),
+              leading: blockBadge(Icons.lan_outlined),
               title: Text(L.settingsAdvancedTitle),
               subtitle: Text(L.settingsLanHead),
               childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -443,8 +462,21 @@ void settings({VoidCallback? onWiped}) {
                 ],
               ],
             ),
-          ),
-          const SizedBox(height: 18),
+          ]),
+          head(L.settingsAppHead),
+          settingsSection([
+            settingsRow(
+              Icons.system_update_outlined,
+              L.updateTitle,
+              updatesPage,
+              sub: pendingUpdate() == null
+                  ? L.updateTileSub(appVersion)
+                  : L.updateAvailable(pendingUpdate()!.version),
+            ),
+          ]),
+          head(L.settingsDangerHead),
+          _wipeTile(c, wiping, startWipe),
+          const SizedBox(height: Space.lg),
           Text(
             L.aboutLine(appVersion),
             textAlign: TextAlign.center,
@@ -455,6 +487,50 @@ void settings({VoidCallback? onWiped}) {
     ),
   );
 }
+
+/// One tonal card per settings group; rows share it instead of floating apart.
+Widget settingsSection(List<Widget> rows) => Card(
+  clipBehavior: Clip.antiAlias,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(vertical: Space.xxs),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
+    ),
+  ),
+);
+
+/// Settings row: badge, title, short subtitle, chevron.
+Widget settingsRow(
+  IconData icon,
+  String title,
+  VoidCallback onTap, {
+  String? sub,
+  IconData trailing = Icons.chevron_right,
+  bool enabled = true,
+}) => Pressable(
+  enabled: enabled,
+  child: ListTile(
+    enabled: enabled,
+    leading: blockBadge(icon),
+    title: Text(title),
+    subtitle: sub == null ? null : Text(sub),
+    trailing: Icon(trailing),
+    onTap: enabled ? withTap(onTap) : null,
+  ),
+);
+
+/// Plain-language explanation above a settings group.
+Widget settingsNote(String text) => Builder(
+  builder: (context) => Padding(
+    padding: const EdgeInsets.fromLTRB(Space.xxs, 0, Space.xxs, Space.xs),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  ),
+);
 
 /// Keys of the expandable help blocks in Settings (also used by tests).
 const settingsBackupHelpKey = Key('settings-help-backup');
@@ -469,30 +545,28 @@ typedef _HelpStep = (String title, String text);
 ///
 /// Collapsed by default so the settings section stays short; the title row is
 /// a full-width 48dp+ tap target provided by [ExpansionTile].
-Widget _helpTile(Key key, List<_HelpStep> steps) => Card(
-  clipBehavior: Clip.antiAlias,
-  child: ExpansionTile(
-    key: key,
-    leading: const Icon(Icons.help_outline),
-    title: Text(L.helpTitle),
-    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (i, step) in steps.indexed)
-        Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${i + 1}. ${step.$1}',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              Text(step.$2),
-            ],
-          ),
+Widget _helpTile(Key key, List<_HelpStep> steps) => ExpansionTile(
+  key: key,
+  shape: const Border(),
+  leading: blockBadge(Icons.help_outline),
+  title: Text(L.helpTitle),
+  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+  expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    for (final (i, step) in steps.indexed)
+      Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${i + 1}. ${step.$1}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 4),
+            Text(step.$2),
+          ],
         ),
-    ],
-  ),
+      ),
+  ],
 );

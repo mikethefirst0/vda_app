@@ -111,6 +111,7 @@ class _BiometricTileState extends State<BiometricTile> {
     final ready = available == true;
     return SwitchListTile(
       key: const ValueKey('biometric-switch'),
+      secondary: blockBadge(Icons.fingerprint),
       title: Text(L.biometricTitle),
       subtitle: Text(ready ? L.biometricSubReady : L.biometricSubUnavailable),
       value: on,

@@ -203,6 +203,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRemindersTile => 'Reminders';
 
   @override
+  String get settingsLookHead => 'Look and sections';
+
+  @override
+  String get settingsAppearanceSub => 'Theme, palette and font';
+
+  @override
+  String get settingsHomeSub => 'Blocks on the Today screen';
+
+  @override
+  String get settingsFeedsSub => 'Order and visibility';
+
+  @override
+  String get settingsRhythmHead => 'Daily rhythm';
+
+  @override
+  String get settingsRemindersSub => 'When to nudge you gently';
+
+  @override
+  String get settingsAppHead => 'App';
+
+  @override
+  String get settingsDangerHead => 'Erasing data';
+
+  @override
   String get settingsPrivacyHead => 'Privacy';
 
   @override
