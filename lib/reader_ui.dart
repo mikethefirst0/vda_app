@@ -265,14 +265,15 @@ class _ReaderSheet extends StatelessWidget {
                       contentPadding: EdgeInsets.zero,
                       title: Text(L.readerJustifyTitle),
                       value: readerJustify,
-                      onChanged: (x) => pref('_justify', x),
+                      onChanged: (x) => hapticPref('_justify', x),
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(L.readerSwipeSectionTitle),
                       subtitle: Text(L.readerSwipeScreenSub),
                       value: v.get('_swipe') == 'Раздел',
-                      onChanged: (x) => pref('_swipe', x ? 'Раздел' : 'Экран'),
+                      onChanged: (x) =>
+                          hapticPref('_swipe', x ? 'Раздел' : 'Экран'),
                     ),
                   ],
                 ),
