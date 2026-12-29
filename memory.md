@@ -2011,3 +2011,148 @@ This section overrides every older Autopilot section above.
   - Acceptance criteria: every image referenced by README exists under `docs/`; new screens show only real UI text (no clipping, no placeholder, no Russian leftovers in EN shots); `test/readme_test.dart` checks the 12 RU and 12 EN gallery screens and the new feature statements; `flutter analyze` clean; `flutter test` green with the same 25 skipped golden tests; `flutter build apk --debug --target-platform android-arm64` OK; memory.md log updated.
   - Steps: [x] plan; [x] shot tests; [x] generate and inspect goldens; [x] README + readme_test; [x] analyze/test/APK; [x] memory log.
   - Result: commit `0dd9593` `docs(readme): describe 3.0.1 features and add screenshots` (24 files, +271/−4: 12 modified, 12 new PNG) plus plan `4c7c162`. README: «Что умеет» adds «Шаг дня» (question of the current step, progress, one-tap answer) and «Итог дня» (evening card with marked items, tags and a quote; time, reminder and past summaries under «Настройки → Итог дня»; hide until tomorrow), expands «Для собраний» (host mode «Провести собрание» with official-format stages, host scripts, sharing timer, progress marks and per-group templates; «Мои собрания» with nearest meeting, link and Android reminder; preambles from DOCX/ODT read in the background with «Повторить») and «Таймер» (count keeps running in the background when the app is minimized); «Ваши данные» adds the Android fingerprint bullet (fast unlock on this phone, password stays as fallback, fingerprint never leaves the device and is not exported) and the «Стереть все данные» bullet (tile in «Настройки → Приватность», word «СТЕРЕТЬ», saved backup files remain, no undo), and extends the backup bullet (last backup time visible in Settings, key copied with one tap, saving progress, «Повторить» on failure). Galleries grew from 6 to 12 images each (RU `13-host`, `14-meetings`, `15-step`, `16-evening`, `17-wipe`, `18-lock`; EN `en-34-host`, `en-35-meetings`, `en-36-step`, `en-37-evening`, `en-38-wipe`, `en-39-lock`). Goldens: 12 new shots generated and visually inspected; refreshed `01-home`, `02-builder`, `10-groups`, `en-01-home`, `en-02-builder`, `en-10-groups`, `en-13-reminders` for 3.0.1 UI drift; `docs/store/01-01-home.png` recomposed with the local sharp script (not committed). Stability run under `SHOTS=true` leaves only the four planned date-drift failures (`08 Карточки и обзор недели` → 09-week, `en-09`, `en-18` → en-20-calendar, `en-23` → en-24-notebook-note); `test/failures` deleted. Tests: `test/readme_test.dart` gains «README: возможности 3.0.1 описаны» and extends the gallery test with the 12 new screen names and `>= 12` English images (now 4 tests; mandatory phrases unchanged); `test/shots_test.dart` +6 tests (host mode, My meetings, step card, evening card, wipe confirmation, fingerprint lock), `test/shots_en_test.dart` +6 tests (same six in English), both `skip: !shots`. Verified: `flutter analyze` clean («No issues found!», 16.8s); `flutter test` 556 passed / 37 skipped («All tests passed!», +1 test; skipped went 25 → 37 because of the 12 new golden tests); `flutter build apk --debug --target-platform android-arm64` OK (`assembleDebug` 27.2s, `build\\app\\outputs\\flutter-apk\\app-debug.apk` 155,462,072 bytes — identical to Feature 3 since only docs and tests changed). Version stays 3.0.1+2019 in `pubspec.yaml`. Commits local only (no push, no PR edits, no gh write commands). Progress: 4/10. Next: Feature 5 = new pool item 5 (English leftovers: localize the remaining Russian literals still shown in the English UI) — write its plan first.
+
+## UI polish (2026-12-28)
+- Plan: plans/ui-polish-plan.md (6 steps).
+- DONE step 1 tokens 9de6e43 (lib/tokens.dart: Space/Radii/Motion, applied in appTheme).
+- DONE step 2 haptics b02a52f (lib/haptics.dart, setting _haptics, l10n keys, test/haptics_test.dart). Timer alarm buzz intentionally ignores setting.
+- Tests 558 passed + 37 skipped; analyze clean; debug arm64 green. No push.
+- Next: step 3 Pressable wrapper on home blocks.
+
+- 3.1.0 RELEASED: PR #13 merged, tag v3.1.0, CI release with 7 assets. Installed on EQUS8HAMWCINX8CM; HA228AJF failed (signature mismatch with existing debug install, not uninstalled to keep data).
+- Hook C:/src/autopilot/hooks/pre-push now allows push only with AUTOPILOT_RELEASE=1 (backup pre-push.bak).
+- Pipeline: tool/release.ps1 -Version X.Y.Z (needs RELEASE.md section on top). Commit of the script is local only.
+- Step 6 (states/a11y sweep) not done yet.
+
+- 3.2.0 RELEASED via tool/release.ps1 (PR #14, tag v3.2.0, 7 assets). iOS job cancelled in queue -> rerun --failed fixed it; script now retries automatically (local commit).
+- Steps 6 (semantic headers) and 7 (Entrance cascade, SwipeToRemove on annotations) done. Smooth timer arc tween rejected: breaks pumpAndSettle in timer tests.
+- biometric_test waitFor budget raised to 15s (failed under WMI-launched pipeline).
+- Install: EQUS8HAMWCINX8CM was offline; HA228AJF still signature mismatch.
+
+- 3.3.0 RELEASED fully by tool/release.ps1 (empty states, switch haptics). Installed on EQUS8HAMWCINX8CM; HA228AJF signature mismatch.
+- Pipeline: tests retry once with --concurrency 4 (windowless WMI runs are CPU-throttled). lock_gate_test waits raised to 150.
+- Idle orphan flutter_tester.exe from 2026-12-28 15:59 left untouched (not ours).
+- UI plan complete except smooth timer arc (rejected).
+
+
+## Autopilot session 3 — design redesign (2026-12-29)
+This section overrides older Autopilot sections. Branch: auto/design-1 (from main f4dbf03, v3.3.0). Model: Claude Sonnet 5.6 (pplx_asi_sonnet_5_6), effort medium. ~8 hours, 8 features.
+Goal: make «Моя опора» visibly more beautiful, calm and premium, tactile on every gesture. Character: warm, quiet support tool — no glows, gradient text, emoji labels, pulsing elements.
+Rules:
+- Use design tokens from lib/tokens.dart (Space/Radii/Motion), haptics from lib/haptics.dart (Haptic.*, hapticPref), widgets from lib/pressable.dart (Pressable, withTap, ProgressPulse, Entrance, SwipeToRemove, emptyState). Follow skills/ui-ux-excellence/SKILL.md and plans/ui-polish-plan.md.
+- Respect the in-app motion switch (motion) and MediaQuery.disableAnimations. No never-ending animations (they break pumpAndSettle in tests). Timer: no extra vibration (timer_test contract).
+- Touch targets >= 48dp, text scale 200% without overflow, contrast >= 4.5:1. Both light and dark themes, all 5 palettes.
+- No new packages unless trivial. Update/extend tests for every change; keep all existing tests green.
+- Each feature = local commits only. NEVER push, tag, release or touch PRs. Mark done here with progress N/8.
+
+### Queue (in order)
+- [x] D1 Typography & hierarchy: tune textTheme in appTheme (display/headline/title sizes, letter-spacing, weights), make head() use theme style, consistent section rhythm with Space tokens.
+- [x] D2 «Сегодня» hero: calm header with date and greeting, primary hero card with tonal surface, consistent card anatomy (icon, title, subtitle, action) for all home blocks.
+- [x] D3 Navigation polish: NavigationBar indicator/shape/height, filled icon when selected, outlined otherwise, Haptic.select on tab change, smooth tab content cross-fade.
+- [x] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
+- [x] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
+- [x] D6 Reader & groups polish: chapter header styling, quote/highlight cards, pleasant reading progress, consistent page tones.
+- [x] D7 Dark theme & contrast audit: refine dark surfaces, check every palette for 4.5:1 with a test, fix weak contrast.
+- [x] D8 Final polish pass: consistency sweep (spacing, radii, icons style), refresh screenshot tests/README screenshots, update RELEASE.md draft section «Моя опора 3.4.0» (do not release).
+
+### Session 3 log
+#### D1 plan — typography & hierarchy (2026-12-29)
+- Goal: one type scale in appTheme (new lib/typography.dart, weights 400/600, tighter letter-spacing on headings, body line height 1.45); head() uses titleLarge; section spacing from Space tokens. Non-goals: reader text (typeSize/leading), layout changes.
+- Files: lib/typography.dart, lib/style.dart, lib/main.dart, test/typography_test.dart.
+- Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
+- Result: feat(ui) type scale + themed head(); analyze clean, tests 563 passed / 37 skipped, debug arm64 APK OK. Progress: 1/8. Next: D2.
+#### D2 — «Сегодня» hero (2026-12-29)
+- lib/today.dart: TodayHeader (weekday date + greeting by hour, refresh on resume), blockBadge/blockHeader/homeTile anatomy; day card is a solid primaryContainer hero (no gradient; date moved to header); step, evening, backup, update, reminder and grouped tiles share the anatomy; badge hidden in blockHeader at very large text.
+- Tests: test/today_test.dart (incl. 200% text, light/dark); home/step_day/l10n_today tests adjusted to the taller home.
+- Verified: analyze clean, 568 passed / 37 skipped, debug arm64 APK OK. Progress: 2/8. Next: D3.
+#### D3 — navigation polish (2026-12-29)
+- lib/navigation.dart: appNavigationBar (outlined/filled icons, Haptic.select only on a real tab change) and TabFade (fade-through, leaving tab ignores taps/semantics, per-tab scroll state; instant when motion is off). navigationTheme in lib/style.dart: height 72, rounded indicator, heavier selected label, paper-aware background.
+- Practices tab icon changed edit_note -> note_alt (needs a distinct filled variant).
+- Tests: test/navigation_test.dart (incl. 200% text, label contrast in all palettes/themes/paper).
+- Verified: analyze clean, 574 passed / 37 skipped, debug arm64 APK OK. Commit 8c11df3 (local). Progress: 3/8. Next: D4 state transitions.
+#### D4 plan — state transitions (2026-12-29)
+- Goal: one StateSwitch widget (fade-through + size glide, instant with motion off) for loading/content/error on: storage error screen, preamble import, day reading, wipe tile, updater page, busy button labels (backup copy, QR, book import); Hero of the meeting badge from list card to editor.
+- Rejected: Hero for book (reader top bar is crowded and hidden in full screen) and step (opens a tab or the generic editor).
+- Files: lib/pressable.dart, lib/main.dart, preambles.dart, journey.dart, wipe.dart, updater.dart, book_transfer.dart, qr_transfer.dart, meeting_schedule.dart, navigation.dart, test/state_switch_test.dart.
+- Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
+- Result: feat(ui) StateSwitch in lib/pressable.dart (old state fades out, new fades in, height glides; instant with motion off) on the listed screens; meeting badge Hero (list card -> editor), disabled for the leaving tab. Tests: test/state_switch_test.dart, preambles_test waits for the fade. Verified: analyze clean, 579 passed / 37 skipped, debug arm64 APK OK. Progress: 4/8. Next: D5 settings redesign.
+#### D5 - settings redesign (2026-12-29)
+- The run prompt said "Feature 2 of 8", but D1-D4 were already logged done with a clean tree, so the next queued item (D5) was taken.
+- lib/settings.dart: settingsSection / settingsRow / settingsNote; sections Look, Daily rhythm, Privacy, Backup, Transfer (incl. advanced LAN), App, and a separate error-outlined wipe card at the bottom; badges on every row, haptic on privacy switches. 8 new ru/en ARB keys.
+- Tests: test/settings_design_test.dart (grouping, wipe zone, 200% text light/dark); l10n_test lets rows settle before tapping.
+- Verified: analyze clean, 583 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 5/8. Next: D6 reader & groups polish.
+
+#### D6 plan - reader & groups polish (2026-12-29)
+- The run prompt said "Feature 3 of 8", but D1-D5 are logged done with a clean tree, so D6 is taken.
+- Goal: accented chapter heading; one tweened reading-progress bar (reader, group reader); accent-edged quote/annotation/search cards; active group item on a tonal surface; group readings in tonal section cards; reader paper tones also theme cards/menus/inputs (today a dark tone keeps light app cards).
+- Non-goals: reader typography settings, group text bodies, new strings.
+- Files: lib/reading_design.dart (new), lib/main.dart, reader_ui.dart, reading.dart, group_reader.dart, quotes.dart, annotations.dart, test/reading_design_test.dart.
+- Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
+- Result: feat(ui) lib/reading_design.dart (chapterHeading, readingProgress, accentCard); group readings in two tonal cards; readerTheme themes cards/dialogs/menus/fields. The ornament reuses 16px of the heading's top gap: shifting reader lines down broke the swipe test. Tests: test/reading_design_test.dart. Verified: analyze clean, 590 passed / 37 skipped, debug arm64 APK OK. Progress: 6/8. Next: D7 dark theme & contrast audit.
+
+#### D7 - dark theme & contrast audit (2026-12-29)
+- The run prompt said "Feature 3 of 8", but D1-D6 are logged done with a clean tree, so D7 was taken.
+- Dark scheme: calmDark() in lib/style.dart (deeper page, lifted cards). Reading tones: darker muted on cream paper, lighter muted/primary/error/outline on dark papers. Trait tree light green number darkened (was 4.05:1). Amber storage banners now use errorContainer.
+- Tests: test/contrast_test.dart (all palettes, themes, paper, reading tones). Verified: analyze clean, 594 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 7/8. Next: D8 final polish pass.
+
+#### D8 - final polish pass (2026-12-29)
+- The run prompt said "Feature 3 of 8", but D1-D7 are logged done with a clean tree, so D8 (the last one) was taken.
+- Sweep: one icon family (no _rounded variants), card-sized corners use Radii.cardR; test/consistency_test.dart guards both.
+- Regenerated docs/screenshots (RU, EN) and docs/store cards, inspected; RELEASE.md has a draft "Моя опора 3.4.0" section (RU then EN). Version not bumped, nothing released.
+- Verified: analyze clean, tests green, debug arm64 APK OK. Local commits only. Progress: 8/8. Queue complete.
+- Open before a 3.4.0 release (needs the user's go-ahead): README has no "Скачать / Download" table yet; it needs version-less asset names in release.yml/release.ps1 (check the in-app updater's asset matching first).
+
+#### D9 plan - download table in README (2026-12-29)
+- The run prompt said "Feature 4 of 8" with RED build/tests; checked first: analyze clean, 596 passed / 37 skipped, debug arm64 APK OK. Queue D1-D8 is done, so the open item from D8 is taken (user release rule 5).
+- Goal: README starts with a "Скачать / Download" table (releases/latest/download/<version-less name>); release.yml also publishes version-less copies; a test keeps the two in sync.
+- Additive only: versioned names stay, so installed in-app updaters and tool/release.ps1 keep working. Non-goals: version bump, release, push.
+- Files: README.md, .github/workflows/release.yml, test/download_table_test.dart, test/updater_test.dart.
+- Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
+- Result: README starts with the download table; release.yml adds version-less copies; tests: test/download_table_test.dart, updater_test. Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commits only.
+- The links return 404 until a release built with the new release.yml exists (3.4.0): merge and release together. No web build exists, so no web link.
+- Queue is empty again; the next run needs new user-queued items or a release go-ahead.
+
+#### Session 3 check run (2026-12-29)
+- The run prompt said "Feature 4 of 8", but D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only.
+- Next: add new items to the queue, or give a go-ahead to merge and release 3.4.0 (needed for the README download links).
+
+#### Session 3 check run 2 (2026-12-29)
+- The run prompt said "Feature 4 of 8" again; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 3 (2026-12-29)
+- The run prompt said "Feature 5 of 8"; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 4 (2026-12-29)
+- The run prompt said "Feature 5 of 8" again; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 5 (2026-12-29)
+- The run prompt said "Feature 5 of 8" again; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 6 (2026-12-29)
+- The run prompt said "Feature 6 of 8" with RED build/tests; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 7 (2026-12-29)
+- The run prompt said "Feature 6 of 8"; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 8 (2026-12-29)
+- The run prompt said "Feature 6 of 8"; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 9 (2026-12-29)
+- The run prompt said "Feature 7 of 8"; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.

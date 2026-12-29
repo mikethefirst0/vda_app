@@ -67,15 +67,17 @@ void quoteShelf() {
             onChanged: (s) => set(() => query = s.trim().toLowerCase()),
           ),
           if (ids.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Text(
-                query.isNotEmpty
-                    ? L.quotesNoMatches
-                    : starred
-                    ? L.quotesEmptyFavorites
-                    : L.quotesEmptyBookmarks,
-              ),
+            emptyState(
+              query.isNotEmpty
+                  ? Icons.search_off
+                  : starred
+                  ? Icons.star_border
+                  : Icons.bookmark_border,
+              query.isNotEmpty
+                  ? L.quotesNoMatches
+                  : starred
+                  ? L.quotesEmptyFavorites
+                  : L.quotesEmptyBookmarks,
             ),
           for (final id in ids)
             Builder(
@@ -86,7 +88,7 @@ void quoteShelf() {
                 final star = 'favorite:${id.substring(prefix.length)}';
                 final has = v.get(star) != null;
                 final quote = item['preview'] as String;
-                return Card(
+                return accentCard(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
                     child: Column(
@@ -106,11 +108,7 @@ void quoteShelf() {
                             IconButton(
                               tooltip: has ? L.quotesUnstar : L.quotesStar,
                               onPressed: () => v.put(star, has ? null : item),
-                              icon: Icon(
-                                has
-                                    ? Icons.star_rounded
-                                    : Icons.star_border_rounded,
-                              ),
+                              icon: Icon(has ? Icons.star : Icons.star_border),
                             ),
                           ],
                         ),
@@ -184,32 +182,38 @@ Widget quickAccess() => Builder(
   builder: (c) {
     final scheme = Theme.of(c).colorScheme;
     Widget action(String label, IconData icon, VoidCallback tap) => Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: tap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(14),
+      child: Pressable(
+        child: InkWell(
+          borderRadius: Radii.cardR,
+          onTap: withTap(tap),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: Radii.cardR,
+                  ),
+                  child: Icon(
+                    icon,
+                    color: scheme.onSecondaryContainer,
+                    size: 23,
+                  ),
                 ),
-                child: Icon(icon, color: scheme.onSecondaryContainer, size: 23),
-              ),
-              const SizedBox(height: 5),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: Theme.of(c).textTheme.labelLarge,
+                const SizedBox(height: 5),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: Theme.of(c).textTheme.labelLarge,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -223,7 +227,7 @@ Widget quickAccess() => Builder(
           () => journal('check', L.checkTitle, practiceFields['check']!),
         ),
         action(L.quickCalendar, Icons.calendar_month_outlined, openCalendar),
-        action(L.quickQuotes, Icons.format_quote_rounded, quoteShelf),
+        action(L.quickQuotes, Icons.format_quote, quoteShelf),
         action(L.quickCritic, Icons.record_voice_over_outlined, critic),
       ],
     );

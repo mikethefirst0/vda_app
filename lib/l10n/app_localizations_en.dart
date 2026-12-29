@@ -203,6 +203,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRemindersTile => 'Reminders';
 
   @override
+  String get settingsLookHead => 'Look and sections';
+
+  @override
+  String get settingsAppearanceSub => 'Theme, palette and font';
+
+  @override
+  String get settingsHomeSub => 'Blocks on the Today screen';
+
+  @override
+  String get settingsFeedsSub => 'Order and visibility';
+
+  @override
+  String get settingsRhythmHead => 'Daily rhythm';
+
+  @override
+  String get settingsRemindersSub => 'When to nudge you gently';
+
+  @override
+  String get settingsAppHead => 'App';
+
+  @override
+  String get settingsDangerHead => 'Erasing data';
+
+  @override
   String get settingsPrivacyHead => 'Privacy';
 
   @override
@@ -4889,4 +4913,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preBusyPreparingText => 'Getting the text ready…';
+
+  @override
+  String get greetingMorning => 'Good morning';
+
+  @override
+  String get greetingDay => 'Good afternoon';
+
+  @override
+  String get greetingEvening => 'Good evening';
+
+  @override
+  String get greetingNight => 'Good night';
+
+  @override
+  String get homeQuietSub => 'Breathing and a few quiet minutes';
+
+  @override
+  String get homeCalmSub => 'Supportive phrases at hand';
+
+  @override
+  String get homeWeekSub => 'Entries and feelings over seven days';
+
+  @override
+  String get homeTreeSub => 'Leaves of support and survival traits';
+
+  @override
+  String get homeReminderSub => 'Reminder for today';
 }

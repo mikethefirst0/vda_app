@@ -361,25 +361,7 @@ class EveningCard extends StatelessWidget {
             if (showHeader) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.nights_stay_outlined,
-                      size: 20,
-                      color: scheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          L.eveningTitle,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                child: blockHeader(Icons.nights_stay_outlined, L.eveningTitle),
               ),
               const SizedBox(height: 8),
             ],

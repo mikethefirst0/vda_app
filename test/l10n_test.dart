@@ -123,6 +123,10 @@ void main() {
       -200,
       scrollable: find.byType(Scrollable).last,
     );
+    // Rebuilt rows slide in: let them land before aligning the tile.
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Appearance and font'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Appearance and font'));
     await t.pumpAndSettle();
     expect(find.text('Language'), findsOneWidget);

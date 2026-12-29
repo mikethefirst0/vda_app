@@ -414,6 +414,8 @@ void main() {
     picker.next = Completer<PlatformFile?>()..complete(file);
     await t.tap(find.text('Повторить'));
     await t.pump();
+    // The error card fades out while the busy state fades in.
+    await t.pump(const Duration(milliseconds: 400));
     expect(parses, hasLength(2));
     expect(find.text('Файл больше 5 МБ'), findsNothing);
     expect(find.text('Читаю документ…'), findsOneWidget);

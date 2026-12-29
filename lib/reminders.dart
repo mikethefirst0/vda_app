@@ -146,14 +146,16 @@ class _TodayPromptsState extends State<TodayPrompts>
           if (isDue(i, DateTime.now()))
             Card(
               child: ListTile(
-                leading: const Icon(Icons.notifications_none),
+                leading: blockBadge(Icons.notifications_none),
                 title: Text(reminderSlotLabel(i)),
+                subtitle: Text(L.homeReminderSub),
                 trailing: IconButton(
                   tooltip: L.reminderHide,
                   icon: const Icon(Icons.close),
                   onPressed: () => pref('_seen:$i', dayNumber(DateTime.now())),
                 ),
                 onTap: () {
+                  Haptic.tap();
                   final d = DateTime.now();
                   pref('_seen:$i', dayNumber(d));
                   if (i == 1) {

@@ -89,7 +89,7 @@ Widget library() {
       sub: L.transferTileSub,
       icon: Icons.upload_file,
     ),
-    tile(L.libraryQuotesTile, quoteShelf, icon: Icons.format_quote_rounded),
+    tile(L.libraryQuotesTile, quoteShelf, icon: Icons.format_quote),
     tile(L.libraryDailyTile, daily),
     for (final (i, _) in books.indexed)
       Builder(
@@ -483,9 +483,7 @@ class _BookReaderState extends State<BookReader> {
               selected: current,
               selectedTileColor: scheme.secondaryContainer,
               selectedColor: scheme.onSecondaryContainer,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: Radii.cardR),
               leading: SizedBox(
                 width: 36,
                 child: Text(
@@ -556,7 +554,7 @@ class _BookReaderState extends State<BookReader> {
               itemCount: hits.length,
               itemBuilder: (c, i) {
                 final (n, a, s) = hits[i];
-                return Card(
+                return accentCard(
                   child: ListTile(
                     title: Text(
                       chapters[n]['title'],
@@ -597,7 +595,7 @@ class _BookReaderState extends State<BookReader> {
             reader: true,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: Radii.cardR,
             child: Image.memory(
               base64Decode(image),
               errorBuilder: (_, _, _) => Text(line),
@@ -612,34 +610,41 @@ class _BookReaderState extends State<BookReader> {
       final scheme = Theme.of(context).colorScheme;
       child = Padding(
         padding: heading
-            ? const EdgeInsets.only(top: 28, bottom: 20)
+            ? const EdgeInsets.only(
+                // The ornament above takes the other 16 of the top gap.
+                top: 12,
+                bottom: 20,
+              )
             : const EdgeInsets.only(bottom: 3),
-        child: annotated(
-          scope: id,
-          chapter: pos,
-          index: i,
-          text: line,
-          title: chapters[pos]['title'],
-          query: query,
-          workbook: widget.slot == 1 || widget.slot == 3,
-          textAlign: heading
-              ? TextAlign.start
-              : readerJustify
-              ? TextAlign.justify
-              : TextAlign.start,
-          style: heading
-              ? TextStyle(
-                  fontSize: typeSize * 1.42,
-                  height: 1.22,
-                  letterSpacing: -.2,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurface,
-                )
-              : TextStyle(
-                  fontSize: typeSize,
-                  height: leading,
-                  color: scheme.onSurface,
-                ),
+        child: chapterHeading(
+          heading,
+          annotated(
+            scope: id,
+            chapter: pos,
+            index: i,
+            text: line,
+            title: chapters[pos]['title'],
+            query: query,
+            workbook: widget.slot == 1 || widget.slot == 3,
+            textAlign: heading
+                ? TextAlign.start
+                : readerJustify
+                ? TextAlign.justify
+                : TextAlign.start,
+            style: heading
+                ? TextStyle(
+                    fontSize: typeSize * 1.42,
+                    height: 1.22,
+                    letterSpacing: -.2,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurface,
+                  )
+                : TextStyle(
+                    fontSize: typeSize,
+                    height: leading,
+                    color: scheme.onSurface,
+                  ),
+          ),
         ),
       );
     }
@@ -727,18 +732,8 @@ class _BookReaderState extends State<BookReader> {
     );
   }
 
-  Widget progress(double fraction, {double height = 3}) {
-    final scheme = Theme.of(context).colorScheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(height),
-      child: LinearProgressIndicator(
-        value: ((pos + fraction) / chapters.length).clamp(0, 1).toDouble(),
-        minHeight: height,
-        color: scheme.primary,
-        backgroundColor: scheme.outlineVariant.withValues(alpha: .6),
-      ),
-    );
-  }
+  Widget progress(double fraction, {double height = 4}) =>
+      readingProgress((pos + fraction) / chapters.length, height: height);
 
   Widget bottomBar() {
     final theme = Theme.of(context);
@@ -757,7 +752,7 @@ class _BookReaderState extends State<BookReader> {
               button: true,
               label: L.readerContents,
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: Radii.cardR,
                 onTap: contents,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -943,19 +938,32 @@ class _BookReaderState extends State<BookReader> {
   }
 }
 
+/// Row of a group reading card: opens the text, or its page on the site.
 Widget meetingText(String key, bool public, {String? label, String? hint}) =>
-    Card(
-      child: ListTile(
-        title: Text(label ?? groupTitles[key]!),
-        subtitle: hint == null ? null : Text(hint),
-        onTap: () => openGroup(key, public: public),
-        trailing: IconButton(
-          tooltip: 'Открыть на сайте РКО',
-          onPressed: () => groupSource(key),
-          icon: const Icon(Icons.open_in_new, size: 18),
-        ),
-      ),
+    readingRow(
+      label ?? groupTitles[key]!,
+      hint,
+      () => openGroup(key, public: public),
+      () => groupSource(key),
     );
+Widget readingRow(
+  String title,
+  String? sub,
+  VoidCallback open,
+  VoidCallback source,
+) => Pressable(
+  child: ListTile(
+    leading: blockBadge(Icons.menu_book_outlined),
+    title: Text(title),
+    subtitle: sub == null ? null : Text(sub),
+    onTap: withTap(open),
+    trailing: IconButton(
+      tooltip: 'Открыть на сайте РКО',
+      onPressed: source,
+      icon: const Icon(Icons.open_in_new, size: 18),
+    ),
+  ),
+);
 Widget resources({bool public = false}) =>
     effectiveLocale().languageCode == 'en'
     ? englishResources(public: public)
@@ -965,7 +973,7 @@ Widget russianResources({bool public = false}) => list([
     L.hostModeTitle,
     () => hostMode(public: public),
     sub: L.hostModeSub,
-    icon: Icons.playlist_play_rounded,
+    icon: Icons.playlist_play,
   ),
   if (!public)
     tile(
@@ -974,34 +982,30 @@ Widget russianResources({bool public = false}) => list([
       sub: meetingPlanSummary(),
       icon: Icons.event_note_outlined,
     ),
-  const Divider(height: 28, thickness: 1.5),
   head('В начале собрания'),
-  meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
-  meetingText('the_problem', public),
-  Card(
-    child: ListTile(
-      title: const Text('14 характерных особенностей'),
-      subtitle: const Text('Список черт • отдельный текст'),
-      onTap: () => traitHub(public: public),
-      trailing: IconButton(
-        tooltip: 'Открыть на сайте РКО',
-        onPressed: () => groupSource('laundry_list'),
-        icon: const Icon(Icons.open_in_new, size: 18),
-      ),
+  settingsSection([
+    meetingText('aca-serenity-prayer', public, hint: 'После минуты молчания'),
+    meetingText('the_problem', public),
+    readingRow(
+      '14 характерных особенностей',
+      'Список черт • отдельный текст',
+      () => traitHub(public: public),
+      () => groupSource('laundry_list'),
     ),
-  ),
-  meetingText('the_solution', public),
-  meetingText('12steps', public),
-  const Divider(height: 28, thickness: 1.5),
+    meetingText('the_solution', public),
+    meetingText('12steps', public),
+  ]),
   head('В конце собрания'),
-  meetingText('12traditions', public),
-  meetingText('promises', public),
-  meetingText(
-    'aca-serenity-prayer',
-    public,
-    label: 'Заключительная молитва',
-    hint: 'На выбор группы • здесь молитва о душевном покое',
-  ),
+  settingsSection([
+    meetingText('12traditions', public),
+    meetingText('promises', public),
+    meetingText(
+      'aca-serenity-prayer',
+      public,
+      label: 'Заключительная молитва',
+      hint: 'На выбор группы • здесь молитва о душевном покое',
+    ),
+  ]),
   const Divider(height: 28),
   head('Раздел для участников'),
   tile(
@@ -1020,11 +1024,11 @@ Widget russianResources({bool public = false}) => list([
       'Личный блокнот',
       meetingNotes,
       sub: 'Заметки с групп, теги и мысли в цитаты',
-      icon: Icons.edit_note_rounded,
+      icon: Icons.edit_note,
     ),
   const Divider(height: 28),
   head('Преамбулы'),
-  meetingText('sample-meeting-format', public),
+  settingsSection([meetingText('sample-meeting-format', public)]),
   tile(
     'Преамбула спикерского собрания',
     () => openSpeakerPreamble(public: public),
@@ -1135,7 +1139,7 @@ Widget englishResources({bool public = false}) {
       L.hostModeTitle,
       () => hostMode(public: public),
       sub: L.hostModeSub,
-      icon: Icons.playlist_play_rounded,
+      icon: Icons.playlist_play,
     ),
     if (!public)
       tile(
@@ -1168,7 +1172,7 @@ Widget englishResources({bool public = false}) {
         L.groupsNotebook,
         meetingNotes,
         sub: L.groupsNotebookSub,
-        icon: Icons.edit_note_rounded,
+        icon: Icons.edit_note,
       ),
     Padding(
       padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),

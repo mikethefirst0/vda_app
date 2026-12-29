@@ -126,8 +126,6 @@ class BackupReminderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final c = theme.colorScheme;
     final last = lastBackupAt();
     return Card(
       key: backupReminderKey,
@@ -136,32 +134,12 @@ class BackupReminderCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.backup_outlined, color: c.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        L.backupReminderTitle,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        last == null
-                            ? L.backupReminderNever
-                            : L.backupReminderLast(dateText(last)),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: c.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            blockHeader(
+              Icons.backup_outlined,
+              L.backupReminderTitle,
+              subtitle: last == null
+                  ? L.backupReminderNever
+                  : L.backupReminderLast(dateText(last)),
             ),
             const SizedBox(height: 4),
             Wrap(

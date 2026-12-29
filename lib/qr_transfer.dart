@@ -305,7 +305,13 @@ class _QrSendBodyState extends State<_QrSendBody> {
       FilledButton.icon(
         onPressed: _busy ? null : _start,
         icon: const Icon(Icons.qr_code_2),
-        label: Text(_busy ? L.qrPreparing : L.qrShowCode),
+        label: StateSwitch(
+          alignment: Alignment.center,
+          child: Text(
+            _busy ? L.qrPreparing : L.qrShowCode,
+            key: ValueKey(_busy),
+          ),
+        ),
       ),
     ]);
   }
@@ -396,7 +402,7 @@ class _QrReceiveBodyState extends State<_QrReceiveBody> {
       AspectRatio(
         aspectRatio: 1,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: Radii.cardR,
           child: scan.MobileScanner(
             key: qrReceiveKey,
             controller: _camera,

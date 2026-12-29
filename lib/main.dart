@@ -48,12 +48,14 @@ part 'practice.dart';
 part 'forms.dart';
 part 'traits.dart';
 part 'reading.dart';
+part 'reading_design.dart';
 part 'settings.dart';
 part 'wipe.dart';
 part 'journey.dart';
 part 'style.dart';
 part 'tokens.dart';
 part 'haptics.dart';
+part 'navigation.dart';
 part 'pressable.dart';
 part 'annotations.dart';
 part 'emotions.dart';
@@ -66,6 +68,7 @@ part 'quotes.dart';
 part 'notebook.dart';
 part 'preambles.dart';
 part 'timer.dart';
+part 'today.dart';
 part 'book_transfer.dart';
 part 'shortcuts.dart';
 part 'search.dart';
@@ -79,6 +82,7 @@ part 'backup_reminder.dart';
 part 'qr_transfer.dart';
 part 'updater.dart';
 part 'l10n.dart';
+part 'typography.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -217,7 +221,7 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
                     children: [
                       Center(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: Radii.cardR,
                           child: Image.asset(
                             'assets/opora.png',
                             width: 72,
@@ -239,39 +243,46 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
                           color: c.onSurfaceVariant,
                         ),
                       ),
-                      if (failed) ...[
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: c.errorContainer,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            L.storageOpenRetryFailed,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: c.onErrorContainer),
-                          ),
-                        ),
-                      ],
+                      StateSwitch(
+                        child: !failed
+                            ? const SizedBox.shrink()
+                            : Container(
+                                key: const ValueKey('failed'),
+                                margin: const EdgeInsets.only(top: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: c.errorContainer,
+                                  borderRadius: Radii.cardR,
+                                ),
+                                child: Text(
+                                  L.storageOpenRetryFailed,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: c.onErrorContainer),
+                                ),
+                              ),
+                      ),
                       const SizedBox(height: 24),
                       FilledButton.icon(
                         onPressed: retrying ? null : retry,
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(52),
                         ),
-                        icon: retrying
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.refresh),
+                        icon: StateSwitch(
+                          alignment: Alignment.center,
+                          child: retrying
+                              ? const SizedBox(
+                                  key: ValueKey('retrying'),
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.refresh),
+                        ),
                         label: Text(L.storageRetry),
                       ),
                     ],
@@ -286,7 +297,7 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
   );
 }
 
-const appVersion = '3.3.0';
+const appVersion = '3.4.0';
 const green = Color(0xff255948);
 const books = [
   'Большая красная книга',
@@ -339,13 +350,16 @@ const hints = [
 String uid() => DateTime.now().microsecondsSinceEpoch.toString();
 String stamp(int n) =>
     DateTime.fromMicrosecondsSinceEpoch(n).toString().substring(0, 16);
+
+/// Section heading: the theme's `titleLarge` with a consistent rhythm (more
+/// air above than below, so a heading belongs to the content under it).
 Widget head(String s) => Padding(
-  padding: const EdgeInsets.fromLTRB(6, 10, 4, 5),
+  padding: const EdgeInsets.fromLTRB(Space.xxs, Space.md, Space.xxs, Space.xs),
   child: Semantics(
     header: true,
-    child: Text(
-      s,
-      style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
+    child: Builder(
+      builder: (context) =>
+          Text(s, style: Theme.of(context).textTheme.titleLarge),
     ),
   ),
 );
@@ -961,26 +975,33 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           children: [
             if (v.failed)
               Material(
-                color: Colors.amber,
+                color: Theme.of(c).colorScheme.errorContainer,
                 child: SafeArea(
                   bottom: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                     child: Row(
                       children: [
-                        const Icon(Icons.error_outline, color: Colors.black87),
+                        Icon(
+                          Icons.error_outline,
+                          color: Theme.of(c).colorScheme.onErrorContainer,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             L.diskWriteError,
-                            style: const TextStyle(color: Colors.black87),
+                            style: TextStyle(
+                              color: Theme.of(c).colorScheme.onErrorContainer,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         TextButton(
                           onPressed: v.save,
                           style: TextButton.styleFrom(
-                            foregroundColor: Colors.black87,
+                            foregroundColor: Theme.of(c)
+                                .colorScheme
+                                .onErrorContainer,
                             minimumSize: const Size(48, 48),
                           ),
                           child: Text(L.storageRetry),
@@ -992,7 +1013,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               ),
             if (v.unreadableBooks.isNotEmpty)
               Material(
-                color: Colors.amber,
+                color: Theme.of(c).colorScheme.errorContainer,
                 child: SafeArea(
                   child: Row(
                     children: [
@@ -1001,13 +1022,17 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                           child: Text(
                             booksNotOpened(v.unreadableBooks.length),
-                            style: const TextStyle(color: Colors.black87),
+                            style: TextStyle(
+                              color: Theme.of(c).colorScheme.onErrorContainer,
+                            ),
                           ),
                         ),
                       ),
                       TextButton(
                         style: TextButton.styleFrom(
-                          foregroundColor: Colors.black87,
+                          foregroundColor: Theme.of(c)
+                              .colorScheme
+                              .onErrorContainer,
                         ),
                         onPressed: v.dismissUnreadableBooks,
                         child: const Text('Понятно'),
@@ -1074,7 +1099,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                       IconButton(
                         tooltip: L.tooltipNotebook,
                         onPressed: meetingNotes,
-                        icon: const Icon(Icons.edit_note_rounded),
+                        icon: const Icon(Icons.edit_note),
                       ),
                     IconButton(
                       tooltip: L.tooltipSearch,
@@ -1132,40 +1157,21 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                       ),
                     ),
                 ])
-              : [
-                  () => home(() => setState(() => index = 2)),
-                  library,
-                  steps,
-                  resources,
-                  practice,
-                ][index](),
+              : TabFade(
+                  index: index,
+                  child: [
+                    () => home(() => setState(() => index = 2)),
+                    library,
+                    steps,
+                    resources,
+                    practice,
+                  ][index](),
+                ),
           bottomNavigationBar: locked
               ? null
-              : NavigationBar(
-                  selectedIndex: index,
-                  onDestinationSelected: (i) => setState(() => index = i),
-                  destinations: [
-                    NavigationDestination(
-                      icon: const Icon(Icons.spa_outlined),
-                      label: L.navToday,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.menu_book),
-                      label: L.navBooks,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.route_outlined),
-                      label: L.navSteps,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.groups_outlined),
-                      label: L.navGroups,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.edit_note),
-                      label: L.navPractices,
-                    ),
-                  ],
+              : appNavigationBar(
+                  index: index,
+                  onSelect: (i) => setState(() => index = i),
                 ),
         ),
       ),

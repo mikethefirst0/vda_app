@@ -146,7 +146,7 @@ class _PracticeTabsState extends State<PracticeTabs> {
         onTap: openCalendar,
       ),
     ),
-    section(L.practiceSecState, Icons.favorite_outline, [
+    section(L.practiceSecState, Icons.favorite_border, [
       entry('cr'),
       entry('check'),
       entry('evening'),

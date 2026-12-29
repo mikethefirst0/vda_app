@@ -649,56 +649,61 @@ class _PreambleSourcePageState extends State<_PreambleSourcePage> {
     final scheme = theme.colorScheme;
     return list([
       head(L.preWhereFrom),
-      if (_busy)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
-          child: Semantics(
-            liveRegion: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                LinearProgressIndicator(semanticsLabel: _busyLabel),
-                const SizedBox(height: 8),
-                Text(
-                  _busyLabel,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
+      StateSwitch(
+        child: _busy
+            ? Padding(
+                key: const ValueKey('busy'),
+                padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LinearProgressIndicator(semanticsLabel: _busyLabel),
+                      const SizedBox(height: 8),
+                      Text(
+                        _busyLabel,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-      if (_error != null)
-        Card(
-          color: scheme.errorContainer,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _error!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onErrorContainer,
+              )
+            : _error != null
+            ? Card(
+                key: const ValueKey('error'),
+                color: scheme.errorContainer,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _error!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onErrorContainer,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: _busy ? null : _retry,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            foregroundColor: scheme.onErrorContainer,
+                          ),
+                          icon: const Icon(Icons.refresh, size: 18),
+                          label: Text(L.retryAction),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: _busy ? null : _retry,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      foregroundColor: scheme.onErrorContainer,
-                    ),
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: Text(L.retryAction),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+              )
+            : const SizedBox.shrink(),
+      ),
       tile(
         L.preFromFile,
         () => _start(pickPreambleFile, label: L.preBusyReadingDoc),
@@ -713,7 +718,7 @@ class _PreambleSourcePageState extends State<_PreambleSourcePage> {
           label: L.preBusyReadingClipboard,
         ),
         sub: L.preFromClipboardSub,
-        icon: Icons.content_paste_rounded,
+        icon: Icons.content_paste,
         enabled: !_busy,
       ),
       tile(

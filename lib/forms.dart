@@ -323,6 +323,20 @@ void amends({bool quick = false}) {
   );
 }
 
+/// Fixed green and red of the trait tree, one set per theme.
+({Color fill, Color ink, Color accent}) leafTone(bool positive, bool dark) =>
+    positive
+    ? (
+        fill: dark ? const Color(0xff1f4a2c) : const Color(0xffd3ebd0),
+        ink: dark ? const Color(0xffd3ebd0) : const Color(0xff173d24),
+        accent: dark ? const Color(0xff8fd19e) : const Color(0xff256b38),
+      )
+    : (
+        fill: dark ? const Color(0xff6b211c) : const Color(0xffffd9d4),
+        ink: dark ? const Color(0xffffdad5) : const Color(0xff5c1410),
+        accent: dark ? const Color(0xffffb4a9) : const Color(0xffb3261e),
+      );
+
 class Tree extends StatefulWidget {
   const Tree({super.key});
   @override
@@ -335,15 +349,7 @@ class _TreeState extends State<Tree> {
   Widget leaf(int i) {
     final positive = active.contains(i);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final fill = positive
-        ? (dark ? const Color(0xff1f4a2c) : const Color(0xffd3ebd0))
-        : (dark ? const Color(0xff6b211c) : const Color(0xffffd9d4));
-    final ink = positive
-        ? (dark ? const Color(0xffd3ebd0) : const Color(0xff173d24))
-        : (dark ? const Color(0xffffdad5) : const Color(0xff5c1410));
-    final accent = positive
-        ? (dark ? const Color(0xff8fd19e) : const Color(0xff2e7d43))
-        : (dark ? const Color(0xffffb4a9) : const Color(0xffb3261e));
+    final (:fill, :ink, :accent) = leafTone(positive, dark);
     final radius = BorderRadius.only(
       topLeft: Radius.circular(i.isEven ? 30 : 9),
       bottomRight: Radius.circular(i.isEven ? 30 : 9),

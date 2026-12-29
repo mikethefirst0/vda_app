@@ -202,6 +202,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsRemindersTile => 'Напоминания';
 
   @override
+  String get settingsLookHead => 'Внешний вид и разделы';
+
+  @override
+  String get settingsAppearanceSub => 'Тема, палитра и шрифт';
+
+  @override
+  String get settingsHomeSub => 'Блоки экрана «Сегодня»';
+
+  @override
+  String get settingsFeedsSub => 'Порядок и видимость';
+
+  @override
+  String get settingsRhythmHead => 'Ритм дня';
+
+  @override
+  String get settingsRemindersSub => 'Время мягких напоминаний';
+
+  @override
+  String get settingsAppHead => 'Приложение';
+
+  @override
+  String get settingsDangerHead => 'Удаление данных';
+
+  @override
   String get settingsPrivacyHead => 'Приватность';
 
   @override
@@ -4886,4 +4910,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get preBusyPreparingText => 'Готовлю текст…';
+
+  @override
+  String get greetingMorning => 'Доброе утро';
+
+  @override
+  String get greetingDay => 'Добрый день';
+
+  @override
+  String get greetingEvening => 'Добрый вечер';
+
+  @override
+  String get greetingNight => 'Доброй ночи';
+
+  @override
+  String get homeQuietSub => 'Дыхание и несколько минут тишины';
+
+  @override
+  String get homeCalmSub => 'Поддерживающие фразы под рукой';
+
+  @override
+  String get homeWeekSub => 'Записи и чувства за семь дней';
+
+  @override
+  String get homeTreeSub => 'Листья-опоры и черты выживания';
+
+  @override
+  String get homeReminderSub => 'Напоминание на сегодня';
 }

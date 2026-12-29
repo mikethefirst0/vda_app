@@ -358,8 +358,15 @@ void updatesPage() {
               ),
             ),
           ),
-          if (note != null)
-            Padding(padding: const EdgeInsets.all(8), child: Text(note!)),
+          StateSwitch(
+            child: note == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    key: ValueKey(note),
+                    padding: const EdgeInsets.all(8),
+                    child: Text(note!),
+                  ),
+          ),
           ValueListenableBuilder<double?>(
             valueListenable: updateProgress,
             builder: (_, p, _) => p == null
@@ -410,7 +417,13 @@ void updatesPage() {
                     }
                   },
             icon: const Icon(Icons.refresh),
-            label: Text(busy ? L.updateChecking : L.updateCheckNow),
+            label: StateSwitch(
+              alignment: Alignment.center,
+              child: Text(
+                busy ? L.updateChecking : L.updateCheckNow,
+                key: ValueKey(busy),
+              ),
+            ),
           ),
           SwitchListTile(
             title: Text(L.updateAutoTitle),
@@ -438,8 +451,6 @@ class UpdateCard extends StatelessWidget {
     if (u == null) {
       return const SizedBox.shrink();
     }
-    final theme = Theme.of(context);
-    final c = theme.colorScheme;
     return Card(
       key: updateCardKey,
       child: Padding(
@@ -447,30 +458,10 @@ class UpdateCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.system_update, color: c.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        L.updateAvailable(u.version),
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        L.updateCardText(appVersion),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: c.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            blockHeader(
+              Icons.system_update,
+              L.updateAvailable(u.version),
+              subtitle: L.updateCardText(appVersion),
             ),
             const SizedBox(height: 4),
             Wrap(

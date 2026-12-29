@@ -361,12 +361,12 @@ bool ritualDone(String key, [DateTime? now]) {
 Widget ritualTile() {
   final (key, title, icon) = ritualNow();
   final done = ritualDone(key);
-  return ListTile(
-    leading: Icon(icon),
-    title: Text(title),
-    subtitle: Text(done ? L.ritualDone : L.ritualShort),
-    trailing: done ? const Icon(Icons.check_circle_outline, size: 20) : null,
-    onTap: () => startExercise(key),
+  return homeTile(
+    icon,
+    title,
+    done ? L.ritualDone : L.ritualShort,
+    () => startExercise(key),
+    trailing: Icon(done ? Icons.check_circle_outline : Icons.chevron_right),
   );
 }
 

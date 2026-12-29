@@ -291,13 +291,20 @@ void dayReading(DateTime day) {
           // loaded EPUB daily book) needs no t.me refresh prompt.
           final saved = dailySaved(names, data, date);
           return list([
-            if (snapshot.connectionState == ConnectionState.waiting)
-              const LinearProgressIndicator(),
+            StateSwitch(
+              child: snapshot.connectionState == ConnectionState.waiting
+                  ? const LinearProgressIndicator(key: ValueKey('loading'))
+                  : const SizedBox.shrink(),
+            ),
             tile(L.feedsTitle, manageFeeds),
-            if (snapshot.connectionState == ConnectionState.done &&
-                !saved &&
-                names.any((n) => n != 'Мой EPUB' && !data.containsKey(n)))
-              Text(L.dayLoadError),
+            StateSwitch(
+              child:
+                  snapshot.connectionState == ConnectionState.done &&
+                      !saved &&
+                      names.any((n) => n != 'Мой EPUB' && !data.containsKey(n))
+                  ? Text(L.dayLoadError, key: const ValueKey('error'))
+                  : const SizedBox.shrink(),
+            ),
             for (final name in names)
               if (name == 'Мой EPUB')
                 tile(

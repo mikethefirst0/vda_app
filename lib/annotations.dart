@@ -67,7 +67,12 @@ void openAnnotations(
                   key: ValueKey(k),
                   label: L.annRemove,
                   onRemove: () => removeWithUndo(k, L.annRemoved),
-                  child: Card(
+                  child: accentCard(
+                    accent: switch (kind) {
+                      'note' => Theme.of(c).colorScheme.secondary,
+                      'mark' => Theme.of(c).colorScheme.tertiary,
+                      _ => null,
+                    },
                     child: ListTile(
                       title: Text(
                         data['title'],

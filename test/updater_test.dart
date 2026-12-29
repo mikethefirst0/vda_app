@@ -91,6 +91,24 @@ void main() {
       expect(pickApk(apks, ['x86_64'])!.size, 300);
       expect(pickApk(apks, const [])!.size, 300);
     });
+    test('version-less copies do not change the choice', () {
+      final both = parseRelease(
+        _release(
+          assets: [
+            for (final abi in ['arm64-v8a', 'universal'])
+              for (final tag in ['', 'v2.2.0-'])
+                {
+                  'name': 'moya-opora-${tag}android-$abi.apk',
+                  'browser_download_url':
+                      '$_base/moya-opora-${tag}android-$abi.apk',
+                  'size': abi == 'universal' ? 300 : 100,
+                },
+          ],
+        ),
+      )!.apks;
+      expect(pickApk(both, ['arm64-v8a'])!.size, 100);
+      expect(pickApk(both, ['x86_64'])!.size, 300);
+    });
     test('returns null without APKs', () {
       expect(pickApk(const [], ['arm64-v8a']), isNull);
     });

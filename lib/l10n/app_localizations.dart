@@ -455,6 +455,54 @@ abstract class AppLocalizations {
   /// **'Напоминания'**
   String get settingsRemindersTile;
 
+  /// No description provided for @settingsLookHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внешний вид и разделы'**
+  String get settingsLookHead;
+
+  /// No description provided for @settingsAppearanceSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема, палитра и шрифт'**
+  String get settingsAppearanceSub;
+
+  /// No description provided for @settingsHomeSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Блоки экрана «Сегодня»'**
+  String get settingsHomeSub;
+
+  /// No description provided for @settingsFeedsSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Порядок и видимость'**
+  String get settingsFeedsSub;
+
+  /// No description provided for @settingsRhythmHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ритм дня'**
+  String get settingsRhythmHead;
+
+  /// No description provided for @settingsRemindersSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время мягких напоминаний'**
+  String get settingsRemindersSub;
+
+  /// No description provided for @settingsAppHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение'**
+  String get settingsAppHead;
+
+  /// No description provided for @settingsDangerHead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удаление данных'**
+  String get settingsDangerHead;
+
   /// No description provided for @settingsPrivacyHead.
   ///
   /// In ru, this message translates to:
@@ -8986,6 +9034,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Готовлю текст…'**
   String get preBusyPreparingText;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доброе утро'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добрый день'**
+  String get greetingDay;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добрый вечер'**
+  String get greetingEvening;
+
+  /// No description provided for @greetingNight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доброй ночи'**
+  String get greetingNight;
+
+  /// No description provided for @homeQuietSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дыхание и несколько минут тишины'**
+  String get homeQuietSub;
+
+  /// No description provided for @homeCalmSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поддерживающие фразы под рукой'**
+  String get homeCalmSub;
+
+  /// No description provided for @homeWeekSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записи и чувства за семь дней'**
+  String get homeWeekSub;
+
+  /// No description provided for @homeTreeSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Листья-опоры и черты выживания'**
+  String get homeTreeSub;
+
+  /// No description provided for @homeReminderSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание на сегодня'**
+  String get homeReminderSub;
 }
 
 class _AppLocalizationsDelegate

@@ -128,20 +128,34 @@ Future<bool> wipeAllData() async {
 
 /// Destructive settings tile with its busy state.
 Widget _wipeTile(BuildContext context, bool wiping, VoidCallback startWipe) {
-  final error = Theme.of(context).colorScheme.error;
+  final scheme = Theme.of(context).colorScheme;
+  final error = scheme.error;
+  // Outlined in the error colour: the only irreversible action on the page.
   return Card(
+    shape: RoundedRectangleBorder(
+      borderRadius: Radii.cardR,
+      side: BorderSide(color: error),
+    ),
+    clipBehavior: Clip.antiAlias,
     child: ListTile(
       key: const ValueKey('wipe-data'),
       enabled: !wiping,
-      leading: Icon(Icons.delete_forever_outlined, color: error),
+      leading: blockBadge(
+        Icons.delete_forever_outlined,
+        color: scheme.errorContainer,
+        onColor: scheme.onErrorContainer,
+      ),
       title: Text(L.wipeTitle, style: TextStyle(color: error)),
-      subtitle: wiping
-          ? Semantics(
-              key: const ValueKey('wipe-busy'),
-              liveRegion: true,
-              child: Text(L.wipeBusy),
-            )
-          : Text(L.wipeTileSub),
+      subtitle: StateSwitch(
+        alignment: Alignment.topLeft,
+        child: wiping
+            ? Semantics(
+                key: const ValueKey('wipe-busy'),
+                liveRegion: true,
+                child: Text(L.wipeBusy),
+              )
+            : Text(L.wipeTileSub),
+      ),
       trailing: wiping
           ? const SizedBox(
               width: 20,

@@ -63,7 +63,7 @@ class _CalmDeckState extends State<CalmDeck> {
                 color: i < own
                     ? scheme.tertiaryContainer
                     : scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: Radii.cardR,
                 child: Center(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(22),
@@ -144,7 +144,7 @@ class _CalmDeckState extends State<CalmDeck> {
                   spacing: 6,
                   children: [
                     ActionChip(
-                      avatar: const Icon(Icons.air_rounded, size: 18),
+                      avatar: const Icon(Icons.air, size: 18),
                       label: Text(L.homeBlockQuiet),
                       onPressed: quiet,
                     ),

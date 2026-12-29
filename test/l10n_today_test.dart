@@ -41,7 +41,7 @@ void main() {
       v.put('_locale', 'en', history: false);
       await start(t, const Size(420, 3000));
       expect(
-        find.textContaining(RegExp(r'^Today, \d+ [A-Z][a-z]+')),
+        find.textContaining(RegExp(r'^[A-Z][a-z]+day, \d+ [A-Z][a-z]+')),
         findsOneWidget,
       );
       expect(find.textContaining('ВДА readings (Russian)'), findsOneWidget);
