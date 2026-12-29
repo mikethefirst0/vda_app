@@ -2081,3 +2081,10 @@ Rules:
 - lib/settings.dart: settingsSection / settingsRow / settingsNote; sections Look, Daily rhythm, Privacy, Backup, Transfer (incl. advanced LAN), App, and a separate error-outlined wipe card at the bottom; badges on every row, haptic on privacy switches. 8 new ru/en ARB keys.
 - Tests: test/settings_design_test.dart (grouping, wipe zone, 200% text light/dark); l10n_test lets rows settle before tapping.
 - Verified: analyze clean, 583 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 5/8. Next: D6 reader & groups polish.
+
+#### D6 plan - reader & groups polish (2026-12-29)
+- The run prompt said "Feature 3 of 8", but D1-D5 are logged done with a clean tree, so D6 is taken.
+- Goal: accented chapter heading; one tweened reading-progress bar (reader, group reader); accent-edged quote/annotation/search cards; active group item on a tonal surface; group readings in tonal section cards; reader paper tones also theme cards/menus/inputs (today a dark tone keeps light app cards).
+- Non-goals: reader typography settings, group text bodies, new strings.
+- Files: lib/reading_design.dart (new), lib/main.dart, reader_ui.dart, reading.dart, group_reader.dart, quotes.dart, annotations.dart, test/reading_design_test.dart.
+- Steps: [ ] code; [ ] tests; [ ] analyze/test/APK; [ ] log.
