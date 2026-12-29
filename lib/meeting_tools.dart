@@ -248,7 +248,7 @@ void prepareReading(String id, int count) {
     () => StatefulBuilder(
       builder: (c, set) => list([
         Text(L.prepIntro),
-        if (chunks.isEmpty) head(L.prepEmpty),
+        if (chunks.isEmpty) emptyState(Icons.inbox_outlined, L.prepEmpty),
         for (final (i, text) in chunks.indexed)
           CheckboxListTile(
             value: selected.contains(i),

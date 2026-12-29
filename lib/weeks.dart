@@ -684,7 +684,8 @@ void weekPlan() {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text(L.weeksPlanHint),
               ),
-              if (plan.isEmpty) Text(L.weeksPlanEmpty),
+              if (plan.isEmpty)
+                emptyState(Icons.playlist_add_outlined, L.weeksPlanEmpty),
             ],
           ),
           children: [

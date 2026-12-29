@@ -200,3 +200,38 @@ class _SwipeToRemoveState extends State<SwipeToRemove> {
     );
   }
 }
+
+/// Calm empty state: a soft tonal icon and one line of guidance.
+Widget emptyState(IconData icon, String text) => Builder(
+  builder: (context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: Space.xl,
+        horizontal: Space.md,
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: scheme.secondaryContainer,
+              shape: BoxShape.circle,
+            ),
+            child: ExcludeSemantics(
+              child: Icon(icon, size: 32, color: scheme.onSecondaryContainer),
+            ),
+          ),
+          const SizedBox(height: Space.md),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  },
+);

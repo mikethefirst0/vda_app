@@ -29,3 +29,9 @@ abstract final class Haptic {
     if (enabled) f();
   }
 }
+
+/// Saves a setting changed by a user gesture (switch, checkbox) with a click.
+void hapticPref(String id, dynamic x) {
+  Haptic.select();
+  pref(id, x);
+}

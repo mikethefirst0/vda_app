@@ -161,13 +161,13 @@ void appearance() => page(
       title: Text(L.appearancePaperTitle),
       subtitle: Text(L.appearancePaperSub),
       value: v.get('_paper') == true,
-      onChanged: (x) => pref('_paper', x),
+      onChanged: (x) => hapticPref('_paper', x),
     ),
     SwitchListTile(
       title: Text(L.appearanceMotionTitle),
       subtitle: Text(L.appearanceMotionSub),
       value: motion,
-      onChanged: (x) => pref('_motion', x),
+      onChanged: (x) => hapticPref('_motion', x),
     ),
     SwitchListTile(
       title: Text(L.appearanceHapticsTitle),
@@ -198,7 +198,7 @@ void appearance() => page(
       max: 35,
       divisions: 20,
       value: typeSize,
-      onChanged: (n) => pref('_size', n),
+      onChanged: (n) => hapticPref('_size', n),
     ),
     Text(L.appearanceLeading(leading.toStringAsFixed(2))),
     Slider(
@@ -206,7 +206,7 @@ void appearance() => page(
       max: 2.05,
       divisions: 18,
       value: leading,
-      onChanged: (n) => pref('_leading', n),
+      onChanged: (n) => hapticPref('_leading', n),
     ),
     Card(
       child: Padding(
@@ -271,7 +271,7 @@ void manageFeeds() => page(
                 ),
                 trailing: Switch(
                   value: v.get('_hide:$f') != true,
-                  onChanged: (x) => pref('_hide:$f', !x),
+                  onChanged: (x) => hapticPref('_hide:$f', !x),
                 ),
                 onTap: () {
                   order.insert(0, order.removeAt(i));

@@ -256,7 +256,11 @@ class _PracticeTabsState extends State<PracticeTabs> {
           ],
         ),
       ),
-      if (hits.isEmpty) head(all.isEmpty ? L.historyEmpty : L.historyNoMatch),
+      if (hits.isEmpty)
+        emptyState(
+          all.isEmpty ? Icons.auto_stories_outlined : Icons.search_off_outlined,
+          all.isEmpty ? L.historyEmpty : L.historyNoMatch,
+        ),
       for (final id in hits)
         Card(
           child: ListTile(
@@ -590,7 +594,8 @@ void removedRecords() => page(
     builder: (c, _) {
       final ids = removedIds();
       return list([
-        if (ids.isEmpty) Text(L.removedEmpty),
+        if (ids.isEmpty)
+          emptyState(Icons.restore_from_trash_outlined, L.removedEmpty),
         for (final id in ids)
           Card(
             child: ListTile(

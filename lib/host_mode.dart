@@ -351,7 +351,8 @@ Future<HostTemplate?> hostTemplatesPage() => page<HostTemplate>(
           label: Text(L.hostTemplateNew),
         ),
         const SizedBox(height: 8),
-        if (templates.isEmpty) head(L.hostTemplatesEmpty),
+        if (templates.isEmpty)
+          emptyState(Icons.event_note_outlined, L.hostTemplatesEmpty),
         for (final t in templates)
           Card(
             child: Padding(

@@ -229,7 +229,7 @@ void meetingNotes() {
           ],
           const SizedBox(height: 6),
           if (notes.isEmpty)
-            head(L.noteEmpty)
+            emptyState(Icons.edit_note_outlined, L.noteEmpty)
           else if (order.isEmpty)
             head(L.searchEmpty),
           for (final day in order) ...[
