@@ -89,7 +89,7 @@ Widget library() {
       sub: L.transferTileSub,
       icon: Icons.upload_file,
     ),
-    tile(L.libraryQuotesTile, quoteShelf, icon: Icons.format_quote_rounded),
+    tile(L.libraryQuotesTile, quoteShelf, icon: Icons.format_quote),
     tile(L.libraryDailyTile, daily),
     for (final (i, _) in books.indexed)
       Builder(
@@ -483,9 +483,7 @@ class _BookReaderState extends State<BookReader> {
               selected: current,
               selectedTileColor: scheme.secondaryContainer,
               selectedColor: scheme.onSecondaryContainer,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: Radii.cardR),
               leading: SizedBox(
                 width: 36,
                 child: Text(
@@ -597,7 +595,7 @@ class _BookReaderState extends State<BookReader> {
             reader: true,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: Radii.cardR,
             child: Image.memory(
               base64Decode(image),
               errorBuilder: (_, _, _) => Text(line),
@@ -754,7 +752,7 @@ class _BookReaderState extends State<BookReader> {
               button: true,
               label: L.readerContents,
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: Radii.cardR,
                 onTap: contents,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -975,7 +973,7 @@ Widget russianResources({bool public = false}) => list([
     L.hostModeTitle,
     () => hostMode(public: public),
     sub: L.hostModeSub,
-    icon: Icons.playlist_play_rounded,
+    icon: Icons.playlist_play,
   ),
   if (!public)
     tile(
@@ -1026,7 +1024,7 @@ Widget russianResources({bool public = false}) => list([
       'Личный блокнот',
       meetingNotes,
       sub: 'Заметки с групп, теги и мысли в цитаты',
-      icon: Icons.edit_note_rounded,
+      icon: Icons.edit_note,
     ),
   const Divider(height: 28),
   head('Преамбулы'),
@@ -1141,7 +1139,7 @@ Widget englishResources({bool public = false}) {
       L.hostModeTitle,
       () => hostMode(public: public),
       sub: L.hostModeSub,
-      icon: Icons.playlist_play_rounded,
+      icon: Icons.playlist_play,
     ),
     if (!public)
       tile(
@@ -1174,7 +1172,7 @@ Widget englishResources({bool public = false}) {
         L.groupsNotebook,
         meetingNotes,
         sub: L.groupsNotebookSub,
-        icon: Icons.edit_note_rounded,
+        icon: Icons.edit_note,
       ),
     Padding(
       padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),

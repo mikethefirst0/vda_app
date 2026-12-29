@@ -148,10 +148,7 @@ Widget noteCard(BuildContext context, String id) {
               TextButton.icon(
                 style: compactAction,
                 onPressed: () => toggleMeetingQuote(id),
-                icon: Icon(
-                  starred ? Icons.star_rounded : Icons.star_border_rounded,
-                  size: 20,
-                ),
+                icon: Icon(starred ? Icons.star : Icons.star_border, size: 20),
                 label: Text(starred ? L.noteQuoteAddedBtn : L.noteQuoteAdd),
               ),
             ],
@@ -196,7 +193,7 @@ void meetingNotes() {
         return list([
           FilledButton.icon(
             onPressed: () => editMeetingNote(),
-            icon: const Icon(Icons.edit_note_rounded),
+            icon: const Icon(Icons.edit_note),
             label: Text(L.noteNew),
           ),
           const SizedBox(height: 10),
@@ -229,7 +226,7 @@ void meetingNotes() {
           ],
           const SizedBox(height: 6),
           if (notes.isEmpty)
-            emptyState(Icons.edit_note_outlined, L.noteEmpty)
+            emptyState(Icons.edit_note, L.noteEmpty)
           else if (order.isEmpty)
             head(L.searchEmpty),
           for (final day in order) ...[

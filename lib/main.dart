@@ -221,7 +221,7 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
                     children: [
                       Center(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: Radii.cardR,
                           child: Image.asset(
                             'assets/opora.png',
                             width: 72,
@@ -255,7 +255,7 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: c.errorContainer,
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: Radii.cardR,
                                 ),
                                 child: Text(
                                   L.storageOpenRetryFailed,
@@ -1099,7 +1099,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                       IconButton(
                         tooltip: L.tooltipNotebook,
                         onPressed: meetingNotes,
-                        icon: const Icon(Icons.edit_note_rounded),
+                        icon: const Icon(Icons.edit_note),
                       ),
                     IconButton(
                       tooltip: L.tooltipSearch,

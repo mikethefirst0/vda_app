@@ -694,7 +694,7 @@ class _PreambleSourcePageState extends State<_PreambleSourcePage> {
                             minimumSize: const Size(48, 48),
                             foregroundColor: scheme.onErrorContainer,
                           ),
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          icon: const Icon(Icons.refresh, size: 18),
                           label: Text(L.retryAction),
                         ),
                       ),
@@ -718,7 +718,7 @@ class _PreambleSourcePageState extends State<_PreambleSourcePage> {
           label: L.preBusyReadingClipboard,
         ),
         sub: L.preFromClipboardSub,
-        icon: Icons.content_paste_rounded,
+        icon: Icons.content_paste,
         enabled: !_busy,
       ),
       tile(

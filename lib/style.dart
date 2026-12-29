@@ -460,11 +460,7 @@ class _QuietState extends State<Quiet> with SingleTickerProviderStateMixin {
                       ),
                     ),
                   ),
-                Icon(
-                  Icons.spa_rounded,
-                  color: scheme.primary,
-                  size: 64 + 18 * t,
-                ),
+                Icon(Icons.spa, color: scheme.primary, size: 64 + 18 * t),
               ],
             );
           },

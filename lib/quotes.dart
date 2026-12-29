@@ -71,7 +71,7 @@ void quoteShelf() {
               query.isNotEmpty
                   ? Icons.search_off
                   : starred
-                  ? Icons.star_border_rounded
+                  ? Icons.star_border
                   : Icons.bookmark_border,
               query.isNotEmpty
                   ? L.quotesNoMatches
@@ -108,11 +108,7 @@ void quoteShelf() {
                             IconButton(
                               tooltip: has ? L.quotesUnstar : L.quotesStar,
                               onPressed: () => v.put(star, has ? null : item),
-                              icon: Icon(
-                                has
-                                    ? Icons.star_rounded
-                                    : Icons.star_border_rounded,
-                              ),
+                              icon: Icon(has ? Icons.star : Icons.star_border),
                             ),
                           ],
                         ),
@@ -198,7 +194,7 @@ Widget quickAccess() => Builder(
                   padding: const EdgeInsets.all(9),
                   decoration: BoxDecoration(
                     color: scheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: Radii.cardR,
                   ),
                   child: Icon(
                     icon,
@@ -231,7 +227,7 @@ Widget quickAccess() => Builder(
           () => journal('check', L.checkTitle, practiceFields['check']!),
         ),
         action(L.quickCalendar, Icons.calendar_month_outlined, openCalendar),
-        action(L.quickQuotes, Icons.format_quote_rounded, quoteShelf),
+        action(L.quickQuotes, Icons.format_quote, quoteShelf),
         action(L.quickCritic, Icons.record_voice_over_outlined, critic),
       ],
     );

@@ -238,7 +238,7 @@ Widget talkBubble(BuildContext context, String who, String text) {
       constraints: const BoxConstraints(maxWidth: 520),
       decoration: BoxDecoration(
         color: mine ? scheme.primaryContainer : scheme.tertiaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: Radii.cardR,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

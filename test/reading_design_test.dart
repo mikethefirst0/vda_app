@@ -138,7 +138,7 @@ void main() {
     quoteShelf();
     await t.pumpAndSettle();
     expect(find.text(L.quotesEmptyFavorites), findsOneWidget);
-    expect(find.byIcon(Icons.star_border_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.star_border), findsOneWidget);
   });
 
   testWidgets('saved quote has an accent edge', (t) async {

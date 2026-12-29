@@ -104,7 +104,7 @@ final hostStages = <HostStage>[
     HostAction('timer', Icons.timer_outlined, (_) => openTimer()),
     HostAction(
       hostActionNotebook,
-      Icons.edit_note_rounded,
+      Icons.edit_note,
       (p) => p ? null : meetingNotes(),
     ),
   ]),

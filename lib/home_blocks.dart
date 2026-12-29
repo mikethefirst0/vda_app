@@ -119,7 +119,7 @@ Widget crisisButtons() => LayoutBuilder(
     final shape = FilledButton.styleFrom(
       minimumSize: const Size(0, 54),
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: Radii.cardR),
     );
     final primary = FilledButton(
       style: shape,
@@ -197,9 +197,7 @@ Widget home(VoidCallback toSteps) {
       case 'ritual':
         tiles.add(ritualTile());
       case 'quiet':
-        tiles.add(
-          homeTile(Icons.air_rounded, L.homeBlockQuiet, L.homeQuietSub, quiet),
-        );
+        tiles.add(homeTile(Icons.air, L.homeBlockQuiet, L.homeQuietSub, quiet));
       case 'calm':
         tiles.add(
           homeTile(

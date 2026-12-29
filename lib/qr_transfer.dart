@@ -402,7 +402,7 @@ class _QrReceiveBodyState extends State<_QrReceiveBody> {
       AspectRatio(
         aspectRatio: 1,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: Radii.cardR,
           child: scan.MobileScanner(
             key: qrReceiveKey,
             controller: _camera,

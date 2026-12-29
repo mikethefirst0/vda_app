@@ -326,7 +326,7 @@ class _GroupReaderState extends State<GroupReader> {
           )
         else
           InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: Radii.cardR,
             onTap: () => select(i),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

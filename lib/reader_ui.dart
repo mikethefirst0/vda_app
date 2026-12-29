@@ -323,7 +323,7 @@ class _ToneSwatch extends StatelessWidget {
       label: L.readerToneLabel(readerToneLabel(name)),
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: Radii.cardR,
         onTap: () => pref('_rtheme', name),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -336,7 +336,7 @@ class _ToneSwatch extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: paper,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: Radii.cardR,
                   border: Border.all(
                     color: selected ? scheme.primary : scheme.outlineVariant,
                     width: selected ? 2.5 : 1,

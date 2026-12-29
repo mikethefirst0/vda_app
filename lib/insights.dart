@@ -257,7 +257,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
         selected: here,
         child: InkWell(
           key: ValueKey('calendar-$day'),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: Radii.cardR,
           onTap: date.isAfter(today)
               ? null
               : () => setState(() => selected = date),
@@ -265,7 +265,7 @@ class _EmotionCalendarState extends State<EmotionCalendar> {
             duration: transition,
             margin: const EdgeInsets.all(2),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: Radii.cardR,
               color: here
                   ? scheme.primary
                   : entries.isNotEmpty

@@ -125,7 +125,7 @@ void meeting() {
           L.tooltipNotebook,
           meetingNotes,
           sub: L.meetingNoteSub,
-          icon: Icons.edit_note_rounded,
+          icon: Icons.edit_note,
         ),
         SwitchListTile(
           title: Text(L.meetingAllSheet),
