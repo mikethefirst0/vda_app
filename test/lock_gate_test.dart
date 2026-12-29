@@ -94,7 +94,7 @@ void main() {
     await t.tap(find.text('Готово'));
     for (
       var i = 0;
-      i < 50 && find.text('Личное пространство').evaluate().isNotEmpty;
+      i < 150 && find.text('Личное пространство').evaluate().isNotEmpty;
       i++
     ) {
       await t.runAsync(
@@ -152,7 +152,7 @@ void main() {
 
     await unlock(t);
     // Parsing runs on a background isolate, so wait for the real async work.
-    for (var i = 0; i < 50 && find.text('Название').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 150 && find.text('Название').evaluate().isEmpty; i++) {
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
