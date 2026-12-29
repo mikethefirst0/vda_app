@@ -44,7 +44,7 @@ class DailyReminderTest {
     private fun alarmSlots(): List<Int> =
         shadowOf(am).scheduledAlarms.map { a: ShadowAlarmManager.ScheduledAlarm ->
             shadowOf(a.operation).requestCode
-        }
+        }.sorted() // scheduledAlarms is ordered by trigger time, which depends on the clock
 
     @Test
     fun configureStoresMinuteAndSchedulesAlarm() {
