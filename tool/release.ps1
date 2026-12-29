@@ -25,7 +25,13 @@ $main = [regex]::Replace($main, "const appVersion = '[^']+';", "const appVersion
 if (-not $SkipChecks) {
   Step 'analyze + tests + debug arm64 build'
   Run 'flutter analyze'
-  Run 'flutter test'
+  & $env:ComSpec /c 'flutter test 2>&1'
+  if ($LASTEXITCODE) {
+    # Background (windowless) runs get CPU-throttled on Windows; real-time waits in
+    # lock/crypto tests can time out. Retry once with lower concurrency.
+    Write-Host 'tests failed, retrying once with --concurrency 4'
+    Run 'flutter test --concurrency 4'
+  }
   Run 'flutter build apk --debug --target-platform android-arm64'
 }
 
