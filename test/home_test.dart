@@ -39,7 +39,7 @@ void main() {
     if (shots) {
       await fonts();
     }
-    t.view.physicalSize = shots ? const Size(720, 1560) : const Size(360, 780);
+    t.view.physicalSize = shots ? const Size(720, 1560) : const Size(360, 1200);
     t.view.devicePixelRatio = shots ? 2 : 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(const App());

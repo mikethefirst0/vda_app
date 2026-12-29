@@ -2350,5 +2350,14 @@
   "preBusyPreparing": "Подготавливаю текст…",
   "preBusyReadingDoc": "Читаю документ…",
   "preBusyReadingClipboard": "Читаю буфер обмена…",
-  "preBusyPreparingText": "Готовлю текст…"
+  "preBusyPreparingText": "Готовлю текст…",
+  "greetingMorning": "Доброе утро",
+  "greetingDay": "Добрый день",
+  "greetingEvening": "Добрый вечер",
+  "greetingNight": "Доброй ночи",
+  "homeQuietSub": "Дыхание и несколько минут тишины",
+  "homeCalmSub": "Поддерживающие фразы под рукой",
+  "homeWeekSub": "Записи и чувства за семь дней",
+  "homeTreeSub": "Листья-опоры и черты выживания",
+  "homeReminderSub": "Напоминание на сегодня"
 }

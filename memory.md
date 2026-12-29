@@ -2047,7 +2047,7 @@ Rules:
 
 ### Queue (in order)
 - [x] D1 Typography & hierarchy: tune textTheme in appTheme (display/headline/title sizes, letter-spacing, weights), make head() use theme style, consistent section rhythm with Space tokens.
-- [ ] D2 «Сегодня» hero: calm header with date and greeting, primary hero card with tonal surface, consistent card anatomy (icon, title, subtitle, action) for all home blocks.
+- [x] D2 «Сегодня» hero: calm header with date and greeting, primary hero card with tonal surface, consistent card anatomy (icon, title, subtitle, action) for all home blocks.
 - [ ] D3 Navigation polish: NavigationBar indicator/shape/height, filled icon when selected, outlined otherwise, Haptic.select on tab change, smooth tab content cross-fade.
 - [ ] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
 - [ ] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
@@ -2061,3 +2061,7 @@ Rules:
 - Files: lib/typography.dart, lib/style.dart, lib/main.dart, test/typography_test.dart.
 - Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
 - Result: feat(ui) type scale + themed head(); analyze clean, tests 563 passed / 37 skipped, debug arm64 APK OK. Progress: 1/8. Next: D2.
+#### D2 — «Сегодня» hero (2026-12-29)
+- lib/today.dart: TodayHeader (weekday date + greeting by hour, refresh on resume), blockBadge/blockHeader/homeTile anatomy; day card is a solid primaryContainer hero (no gradient; date moved to header); step, evening, backup, update, reminder and grouped tiles share the anatomy; badge hidden in blockHeader at very large text.
+- Tests: test/today_test.dart (incl. 200% text, light/dark); home/step_day/l10n_today tests adjusted to the taller home.
+- Verified: analyze clean, 568 passed / 37 skipped, debug arm64 APK OK. Progress: 2/8. Next: D3.

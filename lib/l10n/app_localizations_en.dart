@@ -4889,4 +4889,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preBusyPreparingText => 'Getting the text ready…';
+
+  @override
+  String get greetingMorning => 'Good morning';
+
+  @override
+  String get greetingDay => 'Good afternoon';
+
+  @override
+  String get greetingEvening => 'Good evening';
+
+  @override
+  String get greetingNight => 'Good night';
+
+  @override
+  String get homeQuietSub => 'Breathing and a few quiet minutes';
+
+  @override
+  String get homeCalmSub => 'Supportive phrases at hand';
+
+  @override
+  String get homeWeekSub => 'Entries and feelings over seven days';
+
+  @override
+  String get homeTreeSub => 'Leaves of support and survival traits';
+
+  @override
+  String get homeReminderSub => 'Reminder for today';
 }

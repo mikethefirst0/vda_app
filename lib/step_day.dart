@@ -122,69 +122,49 @@ class StepTodayCard extends StatelessWidget {
         ? L.stepContextLine(unitShort(), f.week + 1)
         : '${unitShort()} • ${roundName()}';
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8),
+      margin: const EdgeInsets.symmetric(vertical: Space.xs),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Icon(Icons.route_outlined, size: 20, color: scheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    L.stepDayTitle,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: scheme.primary,
-                    ),
-                  ),
-                ),
-                if (f.total > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Text(L.stepDayProgress(f.done, f.total)),
-                  ),
-              ],
-            ),
             // One tappable row for «open the step»: the chevron is a visual
             // cue only, so screen readers hear a single button.
             InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: Radii.chipR,
               onTap: withTap(onOpen),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          L.homeBlockStep,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Icon(
-                          Icons.chevron_right,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.xxs),
+                child: blockHeader(
+                  Icons.route_outlined,
+                  L.stepDayTitle,
+                  subtitle: L.homeBlockStep,
+                  trailing: Padding(
+                    padding: const EdgeInsets.only(right: Space.xs),
+                    child: Icon(
+                      Icons.chevron_right,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ),
             ),
+            const SizedBox(height: Space.xs),
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: Space.xs),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(stepContext),
+                  // Wraps, so large text never squeezes either side.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: Space.sm,
+                    children: [
+                      Text(stepContext),
+                      if (f.total > 0) Text(L.stepDayProgress(f.done, f.total)),
+                    ],
+                  ),
                   if (f.total > 0) ...[
                     const SizedBox(height: 8),
                     ProgressPulse(value: f.done / f.total),

@@ -90,6 +90,32 @@ String dateText(DateTime d) => effectiveLocale().languageCode == 'en'
     ? '${d.day} ${_monthsEn[d.month - 1]}'
     : dateLabel(d);
 
+const _weekdaysFull = {
+  'ru': [
+    'Понедельник',
+    'Вторник',
+    'Среда',
+    'Четверг',
+    'Пятница',
+    'Суббота',
+    'Воскресенье',
+  ],
+  'en': [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ],
+};
+
+/// «Вторник, 29 декабря» / «Tuesday, 29 December».
+String weekdayDateText(DateTime d) =>
+    '${_weekdaysFull[effectiveLocale().languageCode]![d.weekday - 1]}, '
+    '${dateText(d)}';
+
 /// LAN exchange status from `Vault.status` (stored as Russian text, also read
 /// by older versions and tests) shown in the current UI language.
 String lanStatusLabel(String status) {

@@ -460,86 +460,83 @@ Widget dayCard(DateTime d) => Builder(
     if (name == null) {
       return tile(L.dayCardSetup, manageFeeds);
     }
-    return AnimatedContainer(
-      duration: transition,
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          colors: [scheme.primaryContainer, scheme.tertiaryContainer],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    const radius = BorderRadius.all(Radius.circular(Radii.sheet));
+    final text = Theme.of(c).textTheme;
+    final ink = scheme.onPrimaryContainer;
+    return Pressable(
+      scale: 0.98,
+      child: AnimatedContainer(
+        duration: transition,
+        margin: const EdgeInsets.symmetric(vertical: Space.xs),
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          color: scheme.primaryContainer,
         ),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: open,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 12, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        L.dayCardToday(dateText(d), feedLabel(name)),
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onPrimaryContainer,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: withTap(open),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.md,
+                Space.sm,
+                Space.sm,
+                Space.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      blockBadge(
+                        Icons.auto_stories_outlined,
+                        color: scheme.surface,
+                        onColor: scheme.primary,
+                      ),
+                      const SizedBox(width: Space.sm),
+                      Expanded(
+                        child: Text(
+                          feedLabel(name),
+                          style: text.titleSmall?.copyWith(color: ink),
                         ),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: L.dayCardSetup,
-                      onPressed: manageFeeds,
-                      icon: Icon(Icons.tune, color: scheme.onPrimaryContainer),
-                    ),
-                  ],
-                ),
-                if (snippet.topic.isNotEmpty)
-                  Text(
-                    snippet.topic,
-                    style: TextStyle(
-                      fontSize: 26,
-                      height: 1.18,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onPrimaryContainer,
-                    ),
+                      IconButton(
+                        tooltip: L.dayCardSetup,
+                        onPressed: manageFeeds,
+                        icon: Icon(Icons.tune, color: ink),
+                      ),
+                    ],
                   ),
-                if (snippet.quote.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 7),
-                    child: Text(
-                      snippet.quote,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 20,
-                        height: 1.34,
-                        color: scheme.onPrimaryContainer,
+                  const SizedBox(height: Space.xs),
+                  if (snippet.topic.isNotEmpty)
+                    Text(
+                      snippet.topic,
+                      style: text.headlineMedium?.copyWith(color: ink),
+                    ),
+                  if (snippet.quote.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Text(
+                        snippet.quote,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 19, height: 1.4, color: ink),
                       ),
                     ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
-                    hasText
-                        ? L.dayCardReadFull
-                        : name == 'Мой EPUB'
-                        ? L.dayCardOpenBook
-                        : L.dayCardLoadFeed,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.underline,
-                      color: scheme.onPrimaryContainer,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Text(
+                      hasText
+                          ? L.dayCardReadFull
+                          : name == 'Мой EPUB'
+                          ? L.dayCardOpenBook
+                          : L.dayCardLoadFeed,
+                      style: text.titleSmall?.copyWith(color: ink),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

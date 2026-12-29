@@ -66,6 +66,7 @@ part 'quotes.dart';
 part 'notebook.dart';
 part 'preambles.dart';
 part 'timer.dart';
+part 'today.dart';
 part 'book_transfer.dart';
 part 'shortcuts.dart';
 part 'search.dart';

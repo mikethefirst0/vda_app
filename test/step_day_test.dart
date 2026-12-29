@@ -176,6 +176,9 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await t.pumpAndSettle();
+    // The card slides in while it is scrolled to: aim again once it rests.
+    await t.ensureVisible(find.text('Ответить', skipOffstage: false));
+    await t.pumpAndSettle();
     expect(find.text('Ответить'), findsOneWidget);
     expect(t.takeException(), isNull);
     await t.ensureVisible(find.text('Ответить'));

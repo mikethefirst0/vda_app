@@ -149,6 +149,8 @@ Widget crisisButtons() => LayoutBuilder(
 Widget home(VoidCallback toSteps) {
   final order = homeOrder();
   final out = <Widget>[
+    // Not const: the greeting follows the clock on every home rebuild.
+    TodayHeader(),
     if (updateCardDue()) const UpdateCard(),
     if (backupReminderDueNow()) const BackupReminderCard(),
   ];
@@ -196,41 +198,43 @@ Widget home(VoidCallback toSteps) {
         tiles.add(ritualTile());
       case 'quiet':
         tiles.add(
-          ListTile(
-            leading: const Icon(Icons.air_rounded),
-            title: Text(L.homeBlockQuiet),
-            onTap: withTap(quiet),
-          ),
+          homeTile(Icons.air_rounded, L.homeBlockQuiet, L.homeQuietSub, quiet),
         );
       case 'calm':
         tiles.add(
-          ListTile(
-            leading: const Icon(Icons.style_outlined),
-            title: Text(L.homeBlockCalm),
-            onTap: withTap(calmDeck),
+          homeTile(
+            Icons.style_outlined,
+            L.homeBlockCalm,
+            L.homeCalmSub,
+            calmDeck,
           ),
         );
       case 'week':
         tiles.add(
-          ListTile(
-            leading: const Icon(Icons.insights_outlined),
-            title: Text(L.homeBlockWeek),
-            onTap: withTap(weekReview),
+          homeTile(
+            Icons.insights_outlined,
+            L.homeBlockWeek,
+            L.homeWeekSub,
+            weekReview,
           ),
         );
       case 'parts':
         tiles.add(
-          ListTile(
-            leading: const Icon(Icons.hub_outlined),
-            title: Text(L.homeBlockParts),
-            onTap: withTap(innerMap),
+          homeTile(
+            Icons.hub_outlined,
+            L.homeBlockParts,
+            L.practicePartsHint,
+            innerMap,
           ),
         );
       case 'tree':
         tiles.add(
           ExpansionTile(
             title: Text(L.homeBlockTree),
-            leading: const Icon(Icons.park_outlined),
+            subtitle: Text(L.homeTreeSub),
+            leading: blockBadge(Icons.park_outlined),
+            shape: const Border(),
+            onExpansionChanged: (_) => Haptic.select(),
             children: const [Tree()],
           ),
         );

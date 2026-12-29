@@ -4886,4 +4886,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get preBusyPreparingText => 'Готовлю текст…';
+
+  @override
+  String get greetingMorning => 'Доброе утро';
+
+  @override
+  String get greetingDay => 'Добрый день';
+
+  @override
+  String get greetingEvening => 'Добрый вечер';
+
+  @override
+  String get greetingNight => 'Доброй ночи';
+
+  @override
+  String get homeQuietSub => 'Дыхание и несколько минут тишины';
+
+  @override
+  String get homeCalmSub => 'Поддерживающие фразы под рукой';
+
+  @override
+  String get homeWeekSub => 'Записи и чувства за семь дней';
+
+  @override
+  String get homeTreeSub => 'Листья-опоры и черты выживания';
+
+  @override
+  String get homeReminderSub => 'Напоминание на сегодня';
 }

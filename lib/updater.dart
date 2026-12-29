@@ -438,8 +438,6 @@ class UpdateCard extends StatelessWidget {
     if (u == null) {
       return const SizedBox.shrink();
     }
-    final theme = Theme.of(context);
-    final c = theme.colorScheme;
     return Card(
       key: updateCardKey,
       child: Padding(
@@ -447,30 +445,10 @@ class UpdateCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.system_update, color: c.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        L.updateAvailable(u.version),
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        L.updateCardText(appVersion),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: c.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            blockHeader(
+              Icons.system_update,
+              L.updateAvailable(u.version),
+              subtitle: L.updateCardText(appVersion),
             ),
             const SizedBox(height: 4),
             Wrap(
