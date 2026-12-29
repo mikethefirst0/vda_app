@@ -54,6 +54,7 @@ part 'journey.dart';
 part 'style.dart';
 part 'tokens.dart';
 part 'haptics.dart';
+part 'navigation.dart';
 part 'pressable.dart';
 part 'annotations.dart';
 part 'emotions.dart';
@@ -1137,40 +1138,21 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                       ),
                     ),
                 ])
-              : [
-                  () => home(() => setState(() => index = 2)),
-                  library,
-                  steps,
-                  resources,
-                  practice,
-                ][index](),
+              : TabFade(
+                  index: index,
+                  child: [
+                    () => home(() => setState(() => index = 2)),
+                    library,
+                    steps,
+                    resources,
+                    practice,
+                  ][index](),
+                ),
           bottomNavigationBar: locked
               ? null
-              : NavigationBar(
-                  selectedIndex: index,
-                  onDestinationSelected: (i) => setState(() => index = i),
-                  destinations: [
-                    NavigationDestination(
-                      icon: const Icon(Icons.spa_outlined),
-                      label: L.navToday,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.menu_book),
-                      label: L.navBooks,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.route_outlined),
-                      label: L.navSteps,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.groups_outlined),
-                      label: L.navGroups,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.edit_note),
-                      label: L.navPractices,
-                    ),
-                  ],
+              : appNavigationBar(
+                  index: index,
+                  onSelect: (i) => setState(() => index = i),
                 ),
         ),
       ),

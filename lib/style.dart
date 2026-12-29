@@ -54,6 +54,13 @@ ThemeData appTheme(Brightness brightness) {
     textTheme: appTextTheme,
     scaffoldBackgroundColor: surface,
     appBarTheme: AppBarTheme(backgroundColor: surface),
+    navigationBarTheme: navigationTheme(
+      scheme,
+      // Cream paper keeps its warmth instead of the cooler tonal surface.
+      surface == scheme.surface
+          ? scheme.surfaceContainer
+          : Color.alphaBlend(scheme.primary.withValues(alpha: 0.05), surface),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surfaceContainerLow,
@@ -97,6 +104,34 @@ ThemeData appTheme(Brightness brightness) {
     ),
   );
 }
+
+/// Low bar with a soft rounded indicator; the selected label is also heavier,
+/// so selection never depends on colour alone.
+NavigationBarThemeData navigationTheme(ColorScheme scheme, Color background) =>
+    NavigationBarThemeData(
+      height: 72,
+      elevation: 0,
+      backgroundColor: background,
+      indicatorColor: scheme.secondaryContainer,
+      indicatorShape: const RoundedRectangleBorder(borderRadius: Radii.cardR),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          size: 24,
+          color: states.contains(WidgetState.selected)
+              ? scheme.onSecondaryContainer
+              : scheme.onSurfaceVariant,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return TextStyle(
+          fontSize: 12,
+          height: 1.3,
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+        );
+      }),
+    );
 
 void pref(String id, dynamic x) => v.put(id, x, history: false);
 
