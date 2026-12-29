@@ -2052,7 +2052,7 @@ Rules:
 - [x] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
 - [x] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
 - [x] D6 Reader & groups polish: chapter header styling, quote/highlight cards, pleasant reading progress, consistent page tones.
-- [ ] D7 Dark theme & contrast audit: refine dark surfaces, check every palette for 4.5:1 with a test, fix weak contrast.
+- [x] D7 Dark theme & contrast audit: refine dark surfaces, check every palette for 4.5:1 with a test, fix weak contrast.
 - [ ] D8 Final polish pass: consistency sweep (spacing, radii, icons style), refresh screenshot tests/README screenshots, update RELEASE.md draft section «Моя опора 3.4.0» (do not release).
 
 ### Session 3 log
@@ -2089,3 +2089,8 @@ Rules:
 - Files: lib/reading_design.dart (new), lib/main.dart, reader_ui.dart, reading.dart, group_reader.dart, quotes.dart, annotations.dart, test/reading_design_test.dart.
 - Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
 - Result: feat(ui) lib/reading_design.dart (chapterHeading, readingProgress, accentCard); group readings in two tonal cards; readerTheme themes cards/dialogs/menus/fields. The ornament reuses 16px of the heading's top gap: shifting reader lines down broke the swipe test. Tests: test/reading_design_test.dart. Verified: analyze clean, 590 passed / 37 skipped, debug arm64 APK OK. Progress: 6/8. Next: D7 dark theme & contrast audit.
+
+#### D7 - dark theme & contrast audit (2026-12-29)
+- The run prompt said "Feature 3 of 8", but D1-D6 are logged done with a clean tree, so D7 was taken.
+- Dark scheme: calmDark() in lib/style.dart (deeper page, lifted cards). Reading tones: darker muted on cream paper, lighter muted/primary/error/outline on dark papers. Trait tree light green number darkened (was 4.05:1). Amber storage banners now use errorContainer.
+- Tests: test/contrast_test.dart (all palettes, themes, paper, reading tones). Verified: analyze clean, 594 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 7/8. Next: D8 final polish pass.
