@@ -2107,4 +2107,7 @@ Rules:
 - Goal: README starts with a "Скачать / Download" table (releases/latest/download/<version-less name>); release.yml also publishes version-less copies; a test keeps the two in sync.
 - Additive only: versioned names stay, so installed in-app updaters and tool/release.ps1 keep working. Non-goals: version bump, release, push.
 - Files: README.md, .github/workflows/release.yml, test/download_table_test.dart, test/updater_test.dart.
-- Steps: [ ] code; [ ] tests; [ ] analyze/test/APK; [ ] log.
+- Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
+- Result: README starts with the download table; release.yml adds version-less copies; tests: test/download_table_test.dart, updater_test. Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commits only.
+- The links return 404 until a release built with the new release.yml exists (3.4.0): merge and release together. No web build exists, so no web link.
+- Queue is empty again; the next run needs new user-queued items or a release go-ahead.
