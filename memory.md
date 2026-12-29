@@ -2111,3 +2111,48 @@ Rules:
 - Result: README starts with the download table; release.yml adds version-less copies; tests: test/download_table_test.dart, updater_test. Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commits only.
 - The links return 404 until a release built with the new release.yml exists (3.4.0): merge and release together. No web build exists, so no web link.
 - Queue is empty again; the next run needs new user-queued items or a release go-ahead.
+
+#### Session 3 check run (2026-12-29)
+- The run prompt said "Feature 4 of 8", but D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only.
+- Next: add new items to the queue, or give a go-ahead to merge and release 3.4.0 (needed for the README download links).
+
+#### Session 3 check run 2 (2026-12-29)
+- The run prompt said "Feature 4 of 8" again; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 3 (2026-12-29)
+- The run prompt said "Feature 5 of 8"; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 4 (2026-12-29)
+- The run prompt said "Feature 5 of 8" again; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 5 (2026-12-29)
+- The run prompt said "Feature 5 of 8" again; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 6 (2026-12-29)
+- The run prompt said "Feature 6 of 8" with RED build/tests; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 7 (2026-12-29)
+- The run prompt said "Feature 6 of 8"; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 8 (2026-12-29)
+- The run prompt said "Feature 6 of 8"; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
+
+#### Session 3 check run 9 (2026-12-29)
+- The run prompt said "Feature 7 of 8"; D1-D9 are done and the queue is empty, so no feature was invented and no code changed.
+- Verified: analyze clean, 599 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 8/8.
+- Next: queue new items, or give a go-ahead to merge and release 3.4.0.
