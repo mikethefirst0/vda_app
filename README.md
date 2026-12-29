@@ -1,5 +1,17 @@
 # Моя опора
 
+## Скачать / Download
+
+| Устройство / Device | Файл / File |
+| --- | --- |
+| Android, любой телефон / any phone | [Скачать APK / Download APK](https://github.com/mikethefirst0/vda_app/releases/latest/download/moya-opora-android-universal.apk) |
+| Android, большинство новых телефонов, файл меньше / most recent phones, smaller | [Скачать APK arm64 / Download arm64 APK](https://github.com/mikethefirst0/vda_app/releases/latest/download/moya-opora-android-arm64-v8a.apk) |
+| Windows | [Скачать ZIP / Download ZIP](https://github.com/mikethefirst0/vda_app/releases/latest/download/moya-opora-windows-x64.zip) |
+| Linux | [Скачать tar.gz / Download tar.gz](https://github.com/mikethefirst0/vda_app/releases/latest/download/moya-opora-linux-x64.tar.gz) |
+| iPhone, без подписи / unsigned | [Скачать IPA / Download IPA](https://github.com/mikethefirst0/vda_app/releases/latest/download/moya-opora-ios-unsigned.ipa) |
+
+Как поставить — в разделе [«Как установить»](#как-установить).
+
 Личный помощник для тех, кто проходит программу ВДА (Взрослые дети алкоголиков и дисфункциональных семей). Помогает работать по шагам, вести дневник чувств, готовиться к собраниям и находить поддержку в трудный момент.
 
 Все записи хранятся только на вашем телефоне или компьютере в зашифрованном виде. Никакой рекламы, регистрации и облака.
@@ -88,8 +100,8 @@
 
 ## Как установить
 
-1. Откройте страницу [Releases](../../releases) и выберите последнюю версию.
-2. Скачайте файл для своего устройства:
+1. Скачайте файл по ссылке из таблицы [«Скачать / Download»](#скачать--download) в начале страницы. Прошлые версии лежат в [Releases](../../releases).
+2. Выберите файл для своего устройства:
    - **Android** — файл `android-universal.apk`: подходит для любого телефона. Если знаете тип процессора, можно взять файл поменьше: `arm64-v8a` (большинство современных телефонов), `armeabi-v7a` (старые телефоны) или `x86_64`. При установке телефон может попросить разрешить установку из этого источника.
    - **Windows** — архив `windows-x64.zip`. Распакуйте его целиком и запустите `vda_app.exe`.
    - **Linux** — архив `linux-x64.tar.gz`.
