@@ -58,6 +58,10 @@ class TabFade extends StatelessWidget {
   Widget _layer(Widget tab, {required bool leaving}) => IgnorePointer(
     key: tab.key,
     ignoring: leaving,
-    child: ExcludeSemantics(excluding: leaving, child: tab),
+    child: ExcludeSemantics(
+      excluding: leaving,
+      // A leaving tab must not take part in a Hero flight.
+      child: HeroMode(enabled: !leaving, child: tab),
+    ),
   );
 }

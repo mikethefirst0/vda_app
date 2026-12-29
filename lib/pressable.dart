@@ -235,3 +235,52 @@ Widget emptyState(IconData icon, String text) => Builder(
     );
   },
 );
+
+/// Calm change between screen states (loading, content, error): the old state
+/// fades out first, the new one fades in while the height glides. Give every
+/// state its own key. Instant when motion is off.
+class StateSwitch extends StatelessWidget {
+  const StateSwitch({
+    super.key,
+    required this.child,
+    this.alignment = Alignment.topCenter,
+  });
+  final Widget child;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!motion || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      return child;
+    }
+    return AnimatedSize(
+      duration: Motion.state,
+      curve: Motion.standard,
+      alignment: alignment,
+      child: AnimatedSwitcher(
+        duration: Motion.state,
+        switchInCurve: const Interval(0.3, 1, curve: Motion.enter),
+        // Runs in reverse: the old state is gone within the first 30%.
+        switchOutCurve: const Interval(0.7, 1),
+        // Only the new state sizes the box; the leaving one is painted over it
+        // and takes no taps or screen-reader focus.
+        layoutBuilder: (current, previous) => Stack(
+          alignment: alignment,
+          fit: StackFit.passthrough,
+          children: [
+            for (final old in previous)
+              Positioned(
+                key: old.key,
+                top: 0,
+                left: 0,
+                right: 0,
+                child: IgnorePointer(child: ExcludeSemantics(child: old)),
+              ),
+            ?current,
+          ],
+        ),
+        child: child,
+      ),
+    );
+  }
+}

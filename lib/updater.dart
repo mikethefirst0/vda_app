@@ -358,8 +358,15 @@ void updatesPage() {
               ),
             ),
           ),
-          if (note != null)
-            Padding(padding: const EdgeInsets.all(8), child: Text(note!)),
+          StateSwitch(
+            child: note == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    key: ValueKey(note),
+                    padding: const EdgeInsets.all(8),
+                    child: Text(note!),
+                  ),
+          ),
           ValueListenableBuilder<double?>(
             valueListenable: updateProgress,
             builder: (_, p, _) => p == null
@@ -410,7 +417,13 @@ void updatesPage() {
                     }
                   },
             icon: const Icon(Icons.refresh),
-            label: Text(busy ? L.updateChecking : L.updateCheckNow),
+            label: StateSwitch(
+              alignment: Alignment.center,
+              child: Text(
+                busy ? L.updateChecking : L.updateCheckNow,
+                key: ValueKey(busy),
+              ),
+            ),
           ),
           SwitchListTile(
             title: Text(L.updateAutoTitle),

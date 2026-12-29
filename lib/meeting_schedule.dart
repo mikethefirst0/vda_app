@@ -322,6 +322,18 @@ Future<void> retryMeetingReminder(MeetingPlan plan) async {
 String meetingLeadLabel(int minutes) =>
     minutes == 60 ? L.meetingLead1h : L.meetingLeadMinutes(minutes);
 
+/// The meeting's badge flies from its card into the editor. No flight when
+/// motion is off.
+Widget meetingBadge(String? id) => Builder(
+  builder: (context) => HeroMode(
+    enabled: motion && !MediaQuery.disableAnimationsOf(context),
+    child: Hero(
+      tag: 'meeting-badge-$id',
+      child: blockBadge(Icons.event_outlined),
+    ),
+  ),
+);
+
 void meetingPlanPage() => page(
   L.meetingPlanTitle,
   // Not const on purpose: a fresh instance on every vault change rebuilds the
@@ -528,7 +540,7 @@ class _MeetingPlanListState extends State<MeetingPlanList> {
           Card(
             child: ListTile(
               key: ValueKey('meeting-${plan.id}'),
-              leading: const Icon(Icons.event_outlined),
+              leading: meetingBadge(plan.id),
               title: Text(plan.title),
               subtitle: Text(
                 [
@@ -680,6 +692,8 @@ class _MeetingPlanEditorState extends State<MeetingPlanEditor> {
     final scheme = Theme.of(context).colorScheme;
     final leadOn = lead >= 0;
     return list([
+      if (widget.initial != null)
+        Center(child: meetingBadge(widget.initial!.id)),
       Text(reminders == false ? L.meetingEditorNoReminders : L.meetingInfo),
       const SizedBox(height: 8),
       TextField(

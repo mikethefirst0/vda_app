@@ -135,13 +135,16 @@ Widget _wipeTile(BuildContext context, bool wiping, VoidCallback startWipe) {
       enabled: !wiping,
       leading: Icon(Icons.delete_forever_outlined, color: error),
       title: Text(L.wipeTitle, style: TextStyle(color: error)),
-      subtitle: wiping
-          ? Semantics(
-              key: const ValueKey('wipe-busy'),
-              liveRegion: true,
-              child: Text(L.wipeBusy),
-            )
-          : Text(L.wipeTileSub),
+      subtitle: StateSwitch(
+        alignment: Alignment.topLeft,
+        child: wiping
+            ? Semantics(
+                key: const ValueKey('wipe-busy'),
+                liveRegion: true,
+                child: Text(L.wipeBusy),
+              )
+            : Text(L.wipeTileSub),
+      ),
       trailing: wiping
           ? const SizedBox(
               width: 20,

@@ -618,7 +618,13 @@ void bookTransfer() => page(
               FilledButton.icon(
                 onPressed: busy ? null : importSingleEpub,
                 icon: const Icon(Icons.file_open_outlined),
-                label: Text(busy ? L.transferImporting : L.transferImportOne),
+                label: StateSwitch(
+                  alignment: Alignment.center,
+                  child: Text(
+                    busy ? L.transferImporting : L.transferImportOne,
+                    key: ValueKey(busy),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(

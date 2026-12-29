@@ -242,39 +242,46 @@ class _StorageErrorAppState extends State<StorageErrorApp> {
                           color: c.onSurfaceVariant,
                         ),
                       ),
-                      if (failed) ...[
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: c.errorContainer,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            L.storageOpenRetryFailed,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: c.onErrorContainer),
-                          ),
-                        ),
-                      ],
+                      StateSwitch(
+                        child: !failed
+                            ? const SizedBox.shrink()
+                            : Container(
+                                key: const ValueKey('failed'),
+                                margin: const EdgeInsets.only(top: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: c.errorContainer,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  L.storageOpenRetryFailed,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: c.onErrorContainer),
+                                ),
+                              ),
+                      ),
                       const SizedBox(height: 24),
                       FilledButton.icon(
                         onPressed: retrying ? null : retry,
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(52),
                         ),
-                        icon: retrying
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.refresh),
+                        icon: StateSwitch(
+                          alignment: Alignment.center,
+                          child: retrying
+                              ? const SizedBox(
+                                  key: ValueKey('retrying'),
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.refresh),
+                        ),
                         label: Text(L.storageRetry),
                       ),
                     ],
