@@ -2051,7 +2051,7 @@ Rules:
 - [x] D3 Navigation polish: NavigationBar indicator/shape/height, filled icon when selected, outlined otherwise, Haptic.select on tab change, smooth tab content cross-fade.
 - [x] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
 - [x] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
-- [ ] D6 Reader & groups polish: chapter header styling, quote/highlight cards, pleasant reading progress, consistent page tones.
+- [x] D6 Reader & groups polish: chapter header styling, quote/highlight cards, pleasant reading progress, consistent page tones.
 - [ ] D7 Dark theme & contrast audit: refine dark surfaces, check every palette for 4.5:1 with a test, fix weak contrast.
 - [ ] D8 Final polish pass: consistency sweep (spacing, radii, icons style), refresh screenshot tests/README screenshots, update RELEASE.md draft section «Моя опора 3.4.0» (do not release).
 
@@ -2087,4 +2087,5 @@ Rules:
 - Goal: accented chapter heading; one tweened reading-progress bar (reader, group reader); accent-edged quote/annotation/search cards; active group item on a tonal surface; group readings in tonal section cards; reader paper tones also theme cards/menus/inputs (today a dark tone keeps light app cards).
 - Non-goals: reader typography settings, group text bodies, new strings.
 - Files: lib/reading_design.dart (new), lib/main.dart, reader_ui.dart, reading.dart, group_reader.dart, quotes.dart, annotations.dart, test/reading_design_test.dart.
-- Steps: [ ] code; [ ] tests; [ ] analyze/test/APK; [ ] log.
+- Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
+- Result: feat(ui) lib/reading_design.dart (chapterHeading, readingProgress, accentCard); group readings in two tonal cards; readerTheme themes cards/dialogs/menus/fields. The ornament reuses 16px of the heading's top gap: shifting reader lines down broke the swipe test. Tests: test/reading_design_test.dart. Verified: analyze clean, 590 passed / 37 skipped, debug arm64 APK OK. Progress: 6/8. Next: D7 dark theme & contrast audit.
