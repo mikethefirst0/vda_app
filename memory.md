@@ -2049,7 +2049,7 @@ Rules:
 - [x] D1 Typography & hierarchy: tune textTheme in appTheme (display/headline/title sizes, letter-spacing, weights), make head() use theme style, consistent section rhythm with Space tokens.
 - [x] D2 «Сегодня» hero: calm header with date and greeting, primary hero card with tonal surface, consistent card anatomy (icon, title, subtitle, action) for all home blocks.
 - [x] D3 Navigation polish: NavigationBar indicator/shape/height, filled icon when selected, outlined otherwise, Haptic.select on tab change, smooth tab content cross-fade.
-- [ ] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
+- [x] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
 - [ ] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
 - [ ] D6 Reader & groups polish: chapter header styling, quote/highlight cards, pleasant reading progress, consistent page tones.
 - [ ] D7 Dark theme & contrast audit: refine dark surfaces, check every palette for 4.5:1 with a test, fix weak contrast.
@@ -2074,4 +2074,5 @@ Rules:
 - Goal: one StateSwitch widget (fade-through + size glide, instant with motion off) for loading/content/error on: storage error screen, preamble import, day reading, wipe tile, updater page, busy button labels (backup copy, QR, book import); Hero of the meeting badge from list card to editor.
 - Rejected: Hero for book (reader top bar is crowded and hidden in full screen) and step (opens a tab or the generic editor).
 - Files: lib/pressable.dart, lib/main.dart, preambles.dart, journey.dart, wipe.dart, updater.dart, book_transfer.dart, qr_transfer.dart, meeting_schedule.dart, navigation.dart, test/state_switch_test.dart.
-- Steps: [ ] code; [ ] tests; [ ] analyze/test/APK; [ ] log.
+- Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
+- Result: feat(ui) StateSwitch in lib/pressable.dart (old state fades out, new fades in, height glides; instant with motion off) on the listed screens; meeting badge Hero (list card -> editor), disabled for the leaving tab. Tests: test/state_switch_test.dart, preambles_test waits for the fade. Verified: analyze clean, 579 passed / 37 skipped, debug arm64 APK OK. Progress: 4/8. Next: D5 settings redesign.
