@@ -1,3 +1,34 @@
+## Моя опора 3.4.0
+
+Черновик: версия ещё не выпущена.
+
+### Новое
+
+- Спокойное обновление оформления: единая типографика, отступы, скругления и значки.
+- «Сегодня»: дата, приветствие по времени суток и главная карточка дня.
+- Нижняя навигация с заполненным значком выбранной вкладки и мягкой сменой разделов.
+- Плавные переходы между загрузкой, содержимым и ошибкой.
+- Настройки собраны в разделы, стирание данных вынесено в отдельную зону.
+- Чтение и группы: акценты глав, полоса прогресса, карточки цитат; тона страницы распространяются на карточки и меню.
+- Более мягкая тёмная тема и проверенный контраст во всех палитрах.
+
+---
+
+## My Support 3.4.0
+
+Draft: not released yet.
+
+### What's new
+
+- A calmer design: one type scale, consistent spacing, corners and icons.
+- Today: date, time-of-day greeting and a primary card for the day.
+- Bottom navigation with a filled icon for the selected tab and a soft cross-fade.
+- Smooth transitions between loading, content and error states.
+- Settings grouped into sections, with data erasing in a separate zone.
+- Reading and groups: chapter accents, a progress bar, quote cards; page tones now apply to cards and menus.
+- A softer dark theme and contrast checked in every palette.
+
+---
 ## Моя опора 3.3.0
 
 ### Новое

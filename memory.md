@@ -2053,7 +2053,7 @@ Rules:
 - [x] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
 - [x] D6 Reader & groups polish: chapter header styling, quote/highlight cards, pleasant reading progress, consistent page tones.
 - [x] D7 Dark theme & contrast audit: refine dark surfaces, check every palette for 4.5:1 with a test, fix weak contrast.
-- [ ] D8 Final polish pass: consistency sweep (spacing, radii, icons style), refresh screenshot tests/README screenshots, update RELEASE.md draft section «Моя опора 3.4.0» (do not release).
+- [x] D8 Final polish pass: consistency sweep (spacing, radii, icons style), refresh screenshot tests/README screenshots, update RELEASE.md draft section «Моя опора 3.4.0» (do not release).
 
 ### Session 3 log
 #### D1 plan — typography & hierarchy (2026-12-29)
@@ -2094,3 +2094,10 @@ Rules:
 - The run prompt said "Feature 3 of 8", but D1-D6 are logged done with a clean tree, so D7 was taken.
 - Dark scheme: calmDark() in lib/style.dart (deeper page, lifted cards). Reading tones: darker muted on cream paper, lighter muted/primary/error/outline on dark papers. Trait tree light green number darkened (was 4.05:1). Amber storage banners now use errorContainer.
 - Tests: test/contrast_test.dart (all palettes, themes, paper, reading tones). Verified: analyze clean, 594 passed / 37 skipped, debug arm64 APK OK. Local commit only. Progress: 7/8. Next: D8 final polish pass.
+
+#### D8 - final polish pass (2026-12-29)
+- The run prompt said "Feature 3 of 8", but D1-D7 are logged done with a clean tree, so D8 (the last one) was taken.
+- Sweep: one icon family (no _rounded variants), card-sized corners use Radii.cardR; test/consistency_test.dart guards both.
+- Regenerated docs/screenshots (RU, EN) and docs/store cards, inspected; RELEASE.md has a draft "Моя опора 3.4.0" section (RU then EN). Version not bumped, nothing released.
+- Verified: analyze clean, tests green, debug arm64 APK OK. Local commits only. Progress: 8/8. Queue complete.
+- Open before a 3.4.0 release (needs the user's go-ahead): README has no "Скачать / Download" table yet; it needs version-less asset names in release.yml/release.ps1 (check the in-app updater's asset matching first).
