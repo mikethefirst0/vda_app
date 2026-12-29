@@ -51,6 +51,7 @@ ThemeData appTheme(Brightness brightness) {
   return ThemeData(
     colorScheme: scheme,
     fontFamily: familyName,
+    textTheme: appTextTheme,
     scaffoldBackgroundColor: surface,
     appBarTheme: AppBarTheme(backgroundColor: surface),
     inputDecorationTheme: InputDecorationTheme(

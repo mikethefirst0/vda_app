@@ -79,6 +79,7 @@ part 'backup_reminder.dart';
 part 'qr_transfer.dart';
 part 'updater.dart';
 part 'l10n.dart';
+part 'typography.dart';
 
 final v = Vault();
 Completer<void>? unlockGate;
@@ -339,13 +340,16 @@ const hints = [
 String uid() => DateTime.now().microsecondsSinceEpoch.toString();
 String stamp(int n) =>
     DateTime.fromMicrosecondsSinceEpoch(n).toString().substring(0, 16);
+
+/// Section heading: the theme's `titleLarge` with a consistent rhythm (more
+/// air above than below, so a heading belongs to the content under it).
 Widget head(String s) => Padding(
-  padding: const EdgeInsets.fromLTRB(6, 10, 4, 5),
+  padding: const EdgeInsets.fromLTRB(Space.xxs, Space.md, Space.xxs, Space.xs),
   child: Semantics(
     header: true,
-    child: Text(
-      s,
-      style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
+    child: Builder(
+      builder: (context) =>
+          Text(s, style: Theme.of(context).textTheme.titleLarge),
     ),
   ),
 );

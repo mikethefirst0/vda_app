@@ -2046,7 +2046,7 @@ Rules:
 - Each feature = local commits only. NEVER push, tag, release or touch PRs. Mark done here with progress N/8.
 
 ### Queue (in order)
-- [ ] D1 Typography & hierarchy: tune textTheme in appTheme (display/headline/title sizes, letter-spacing, weights), make head() use theme style, consistent section rhythm with Space tokens.
+- [x] D1 Typography & hierarchy: tune textTheme in appTheme (display/headline/title sizes, letter-spacing, weights), make head() use theme style, consistent section rhythm with Space tokens.
 - [ ] D2 «Сегодня» hero: calm header with date and greeting, primary hero card with tonal surface, consistent card anatomy (icon, title, subtitle, action) for all home blocks.
 - [ ] D3 Navigation polish: NavigationBar indicator/shape/height, filled icon when selected, outlined otherwise, Haptic.select on tab change, smooth tab content cross-fade.
 - [ ] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
@@ -2059,4 +2059,5 @@ Rules:
 #### D1 plan — typography & hierarchy (2026-12-29)
 - Goal: one type scale in appTheme (new lib/typography.dart, weights 400/600, tighter letter-spacing on headings, body line height 1.45); head() uses titleLarge; section spacing from Space tokens. Non-goals: reader text (typeSize/leading), layout changes.
 - Files: lib/typography.dart, lib/style.dart, lib/main.dart, test/typography_test.dart.
-- Steps: [ ] code; [ ] tests; [ ] analyze/test/APK; [ ] log.
+- Steps: [x] code; [x] tests; [x] analyze/test/APK; [x] log.
+- Result: feat(ui) type scale + themed head(); analyze clean, tests 563 passed / 37 skipped, debug arm64 APK OK. Progress: 1/8. Next: D2.
