@@ -975,26 +975,33 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           children: [
             if (v.failed)
               Material(
-                color: Colors.amber,
+                color: Theme.of(c).colorScheme.errorContainer,
                 child: SafeArea(
                   bottom: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                     child: Row(
                       children: [
-                        const Icon(Icons.error_outline, color: Colors.black87),
+                        Icon(
+                          Icons.error_outline,
+                          color: Theme.of(c).colorScheme.onErrorContainer,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             L.diskWriteError,
-                            style: const TextStyle(color: Colors.black87),
+                            style: TextStyle(
+                              color: Theme.of(c).colorScheme.onErrorContainer,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         TextButton(
                           onPressed: v.save,
                           style: TextButton.styleFrom(
-                            foregroundColor: Colors.black87,
+                            foregroundColor: Theme.of(c)
+                                .colorScheme
+                                .onErrorContainer,
                             minimumSize: const Size(48, 48),
                           ),
                           child: Text(L.storageRetry),
@@ -1006,7 +1013,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               ),
             if (v.unreadableBooks.isNotEmpty)
               Material(
-                color: Colors.amber,
+                color: Theme.of(c).colorScheme.errorContainer,
                 child: SafeArea(
                   child: Row(
                     children: [
@@ -1015,13 +1022,17 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                           child: Text(
                             booksNotOpened(v.unreadableBooks.length),
-                            style: const TextStyle(color: Colors.black87),
+                            style: TextStyle(
+                              color: Theme.of(c).colorScheme.onErrorContainer,
+                            ),
                           ),
                         ),
                       ),
                       TextButton(
                         style: TextButton.styleFrom(
-                          foregroundColor: Colors.black87,
+                          foregroundColor: Theme.of(c)
+                              .colorScheme
+                              .onErrorContainer,
                         ),
                         onPressed: v.dismissUnreadableBooks,
                         child: const Text('Понятно'),

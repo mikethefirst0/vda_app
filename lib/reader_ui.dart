@@ -20,13 +20,13 @@ const readerTones = <String, ReaderTone>{
   'Бумага': (
     paper: Color(0xfff8f1e3),
     ink: Color(0xff3b2f25),
-    muted: Color(0xff76664f),
+    muted: Color(0xff6a5a45),
     tone: Brightness.light,
   ),
   'Серая': (
     paper: Color(0xff48484b),
     ink: Color(0xffeeeeee),
-    muted: Color(0xffc2c2c6),
+    muted: Color(0xffd4d4d8),
     tone: Brightness.dark,
   ),
   'Ночь': (
@@ -65,21 +65,29 @@ ThemeData readerTheme(ThemeData base) {
   if (paper == null) {
     return base;
   }
-  final scheme =
-      ColorScheme.fromSeed(
-        seedColor: palettes[v.get('_palette')] ?? palettes[defaultPalette]!,
-        brightness: t.tone,
-      ).copyWith(
-        surface: paper,
-        onSurface: t.ink,
-        onSurfaceVariant: t.muted,
-        surfaceContainerLowest: paper,
-        surfaceContainerLow: Color.lerp(paper, t.ink, .035),
-        surfaceContainer: Color.lerp(paper, t.ink, .055),
-        surfaceContainerHigh: Color.lerp(paper, t.ink, .075),
-        surfaceContainerHighest: Color.lerp(paper, t.ink, .1),
-        outlineVariant: Color.lerp(paper, t.ink, .16),
-      );
+  final seeded = ColorScheme.fromSeed(
+    seedColor: palettes[v.get('_palette')] ?? palettes[defaultPalette]!,
+    brightness: t.tone,
+  );
+  // Dark papers (the grey one above all) are lighter than a Material dark
+  // surface, so accents are lifted to stay readable on them.
+  Color lift(Color c) => t.tone == Brightness.dark
+      ? Color.lerp(c, const Color(0xffffffff), .2)!
+      : c;
+  final scheme = seeded.copyWith(
+    primary: lift(seeded.primary),
+    error: lift(seeded.error),
+    outline: Color.lerp(paper, t.ink, .6),
+    surface: paper,
+    onSurface: t.ink,
+    onSurfaceVariant: t.muted,
+    surfaceContainerLowest: paper,
+    surfaceContainerLow: Color.lerp(paper, t.ink, .035),
+    surfaceContainer: Color.lerp(paper, t.ink, .055),
+    surfaceContainerHigh: Color.lerp(paper, t.ink, .075),
+    surfaceContainerHighest: Color.lerp(paper, t.ink, .1),
+    outlineVariant: Color.lerp(paper, t.ink, .16),
+  );
   return base.copyWith(
     brightness: t.tone,
     colorScheme: scheme,

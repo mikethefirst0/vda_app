@@ -149,7 +149,7 @@ void main() {
     expect(list.brightness, Brightness.dark);
     expect(list.scaffoldBackgroundColor, const Color(0xff48484b));
     expect(list.colorScheme.onSurface, const Color(0xffeeeeee));
-    expect(list.colorScheme.onSurfaceVariant, const Color(0xffc2c2c6));
+    expect(list.colorScheme.onSurfaceVariant, const Color(0xffd4d4d8));
     await t.tap(find.textContaining('Моя заметка'));
     await t.pumpAndSettle();
     expect(find.text('Заметка'), findsOneWidget);

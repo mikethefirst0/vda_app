@@ -40,11 +40,25 @@ String? get familyName => switch (v.get('_font')) {
         : 'monospace',
   _ => null,
 };
+
+/// Deeper page and lifted containers, so cards read as layers in the dark
+/// without borders or shadows.
+ColorScheme calmDark(ColorScheme s) => s.copyWith(
+  surface: Color.lerp(s.surface, const Color(0xff000000), .2),
+  surfaceContainerLow: Color.lerp(
+    s.surfaceContainerLow,
+    s.surfaceContainerHigh,
+    .4,
+  ),
+  surfaceContainer: Color.lerp(s.surfaceContainer, s.surfaceContainerHigh, .5),
+);
+
 ThemeData appTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(
+  final seeded = ColorScheme.fromSeed(
     seedColor: palettes[v.get('_palette')] ?? palettes[defaultPalette]!,
     brightness: brightness,
   );
+  final scheme = brightness == Brightness.dark ? calmDark(seeded) : seeded;
   final surface = v.get('_paper') == true && brightness == Brightness.light
       ? const Color(0xfffff5e0)
       : scheme.surface;
