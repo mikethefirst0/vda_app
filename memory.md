@@ -2070,3 +2070,8 @@ Rules:
 - Practices tab icon changed edit_note -> note_alt (needs a distinct filled variant).
 - Tests: test/navigation_test.dart (incl. 200% text, label contrast in all palettes/themes/paper).
 - Verified: analyze clean, 574 passed / 37 skipped, debug arm64 APK OK. Commit 8c11df3 (local). Progress: 3/8. Next: D4 state transitions.
+#### D4 plan — state transitions (2026-12-29)
+- Goal: one StateSwitch widget (fade-through + size glide, instant with motion off) for loading/content/error on: storage error screen, preamble import, day reading, wipe tile, updater page, busy button labels (backup copy, QR, book import); Hero of the meeting badge from list card to editor.
+- Rejected: Hero for book (reader top bar is crowded and hidden in full screen) and step (opens a tab or the generic editor).
+- Files: lib/pressable.dart, lib/main.dart, preambles.dart, journey.dart, wipe.dart, updater.dart, book_transfer.dart, qr_transfer.dart, meeting_schedule.dart, navigation.dart, test/state_switch_test.dart.
+- Steps: [ ] code; [ ] tests; [ ] analyze/test/APK; [ ] log.
