@@ -2101,3 +2101,10 @@ Rules:
 - Regenerated docs/screenshots (RU, EN) and docs/store cards, inspected; RELEASE.md has a draft "Моя опора 3.4.0" section (RU then EN). Version not bumped, nothing released.
 - Verified: analyze clean, tests green, debug arm64 APK OK. Local commits only. Progress: 8/8. Queue complete.
 - Open before a 3.4.0 release (needs the user's go-ahead): README has no "Скачать / Download" table yet; it needs version-less asset names in release.yml/release.ps1 (check the in-app updater's asset matching first).
+
+#### D9 plan - download table in README (2026-12-29)
+- The run prompt said "Feature 4 of 8" with RED build/tests; checked first: analyze clean, 596 passed / 37 skipped, debug arm64 APK OK. Queue D1-D8 is done, so the open item from D8 is taken (user release rule 5).
+- Goal: README starts with a "Скачать / Download" table (releases/latest/download/<version-less name>); release.yml also publishes version-less copies; a test keeps the two in sync.
+- Additive only: versioned names stay, so installed in-app updaters and tool/release.ps1 keep working. Non-goals: version bump, release, push.
+- Files: README.md, .github/workflows/release.yml, test/download_table_test.dart, test/updater_test.dart.
+- Steps: [ ] code; [ ] tests; [ ] analyze/test/APK; [ ] log.
