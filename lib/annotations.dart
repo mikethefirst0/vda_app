@@ -33,7 +33,8 @@ void openAnnotations(
   page(
     L.annTitle,
     () => list([
-      if (_records(scope).isEmpty) Text(L.annEmpty),
+      if (_records(scope).isEmpty)
+        emptyState(Icons.bookmark_border, L.annEmpty),
       for (final kind in _kinds)
         if (v.ids('$kind:$scope:').any((k) => v.get(k) != false)) ...[
           head(
