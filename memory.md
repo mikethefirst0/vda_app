@@ -2011,3 +2011,52 @@ This section overrides every older Autopilot section above.
   - Acceptance criteria: every image referenced by README exists under `docs/`; new screens show only real UI text (no clipping, no placeholder, no Russian leftovers in EN shots); `test/readme_test.dart` checks the 12 RU and 12 EN gallery screens and the new feature statements; `flutter analyze` clean; `flutter test` green with the same 25 skipped golden tests; `flutter build apk --debug --target-platform android-arm64` OK; memory.md log updated.
   - Steps: [x] plan; [x] shot tests; [x] generate and inspect goldens; [x] README + readme_test; [x] analyze/test/APK; [x] memory log.
   - Result: commit `0dd9593` `docs(readme): describe 3.0.1 features and add screenshots` (24 files, +271/−4: 12 modified, 12 new PNG) plus plan `4c7c162`. README: «Что умеет» adds «Шаг дня» (question of the current step, progress, one-tap answer) and «Итог дня» (evening card with marked items, tags and a quote; time, reminder and past summaries under «Настройки → Итог дня»; hide until tomorrow), expands «Для собраний» (host mode «Провести собрание» with official-format stages, host scripts, sharing timer, progress marks and per-group templates; «Мои собрания» with nearest meeting, link and Android reminder; preambles from DOCX/ODT read in the background with «Повторить») and «Таймер» (count keeps running in the background when the app is minimized); «Ваши данные» adds the Android fingerprint bullet (fast unlock on this phone, password stays as fallback, fingerprint never leaves the device and is not exported) and the «Стереть все данные» bullet (tile in «Настройки → Приватность», word «СТЕРЕТЬ», saved backup files remain, no undo), and extends the backup bullet (last backup time visible in Settings, key copied with one tap, saving progress, «Повторить» on failure). Galleries grew from 6 to 12 images each (RU `13-host`, `14-meetings`, `15-step`, `16-evening`, `17-wipe`, `18-lock`; EN `en-34-host`, `en-35-meetings`, `en-36-step`, `en-37-evening`, `en-38-wipe`, `en-39-lock`). Goldens: 12 new shots generated and visually inspected; refreshed `01-home`, `02-builder`, `10-groups`, `en-01-home`, `en-02-builder`, `en-10-groups`, `en-13-reminders` for 3.0.1 UI drift; `docs/store/01-01-home.png` recomposed with the local sharp script (not committed). Stability run under `SHOTS=true` leaves only the four planned date-drift failures (`08 Карточки и обзор недели` → 09-week, `en-09`, `en-18` → en-20-calendar, `en-23` → en-24-notebook-note); `test/failures` deleted. Tests: `test/readme_test.dart` gains «README: возможности 3.0.1 описаны» and extends the gallery test with the 12 new screen names and `>= 12` English images (now 4 tests; mandatory phrases unchanged); `test/shots_test.dart` +6 tests (host mode, My meetings, step card, evening card, wipe confirmation, fingerprint lock), `test/shots_en_test.dart` +6 tests (same six in English), both `skip: !shots`. Verified: `flutter analyze` clean («No issues found!», 16.8s); `flutter test` 556 passed / 37 skipped («All tests passed!», +1 test; skipped went 25 → 37 because of the 12 new golden tests); `flutter build apk --debug --target-platform android-arm64` OK (`assembleDebug` 27.2s, `build\\app\\outputs\\flutter-apk\\app-debug.apk` 155,462,072 bytes — identical to Feature 3 since only docs and tests changed). Version stays 3.0.1+2019 in `pubspec.yaml`. Commits local only (no push, no PR edits, no gh write commands). Progress: 4/10. Next: Feature 5 = new pool item 5 (English leftovers: localize the remaining Russian literals still shown in the English UI) — write its plan first.
+
+## UI polish (2026-12-28)
+- Plan: plans/ui-polish-plan.md (6 steps).
+- DONE step 1 tokens 9de6e43 (lib/tokens.dart: Space/Radii/Motion, applied in appTheme).
+- DONE step 2 haptics b02a52f (lib/haptics.dart, setting _haptics, l10n keys, test/haptics_test.dart). Timer alarm buzz intentionally ignores setting.
+- Tests 558 passed + 37 skipped; analyze clean; debug arm64 green. No push.
+- Next: step 3 Pressable wrapper on home blocks.
+
+- 3.1.0 RELEASED: PR #13 merged, tag v3.1.0, CI release with 7 assets. Installed on EQUS8HAMWCINX8CM; HA228AJF failed (signature mismatch with existing debug install, not uninstalled to keep data).
+- Hook C:/src/autopilot/hooks/pre-push now allows push only with AUTOPILOT_RELEASE=1 (backup pre-push.bak).
+- Pipeline: tool/release.ps1 -Version X.Y.Z (needs RELEASE.md section on top). Commit of the script is local only.
+- Step 6 (states/a11y sweep) not done yet.
+
+- 3.2.0 RELEASED via tool/release.ps1 (PR #14, tag v3.2.0, 7 assets). iOS job cancelled in queue -> rerun --failed fixed it; script now retries automatically (local commit).
+- Steps 6 (semantic headers) and 7 (Entrance cascade, SwipeToRemove on annotations) done. Smooth timer arc tween rejected: breaks pumpAndSettle in timer tests.
+- biometric_test waitFor budget raised to 15s (failed under WMI-launched pipeline).
+- Install: EQUS8HAMWCINX8CM was offline; HA228AJF still signature mismatch.
+
+- 3.3.0 RELEASED fully by tool/release.ps1 (empty states, switch haptics). Installed on EQUS8HAMWCINX8CM; HA228AJF signature mismatch.
+- Pipeline: tests retry once with --concurrency 4 (windowless WMI runs are CPU-throttled). lock_gate_test waits raised to 150.
+- Idle orphan flutter_tester.exe from 2026-12-28 15:59 left untouched (not ours).
+- UI plan complete except smooth timer arc (rejected).
+
+
+## Autopilot session 3 — design redesign (2026-12-29)
+This section overrides older Autopilot sections. Branch: auto/design-1 (from main f4dbf03, v3.3.0). Model: Claude Sonnet 5.6 (pplx_asi_sonnet_5_6), effort medium. ~8 hours, 8 features.
+Goal: make «Моя опора» visibly more beautiful, calm and premium, tactile on every gesture. Character: warm, quiet support tool — no glows, gradient text, emoji labels, pulsing elements.
+Rules:
+- Use design tokens from lib/tokens.dart (Space/Radii/Motion), haptics from lib/haptics.dart (Haptic.*, hapticPref), widgets from lib/pressable.dart (Pressable, withTap, ProgressPulse, Entrance, SwipeToRemove, emptyState). Follow skills/ui-ux-excellence/SKILL.md and plans/ui-polish-plan.md.
+- Respect the in-app motion switch (motion) and MediaQuery.disableAnimations. No never-ending animations (they break pumpAndSettle in tests). Timer: no extra vibration (timer_test contract).
+- Touch targets >= 48dp, text scale 200% without overflow, contrast >= 4.5:1. Both light and dark themes, all 5 palettes.
+- No new packages unless trivial. Update/extend tests for every change; keep all existing tests green.
+- Each feature = local commits only. NEVER push, tag, release or touch PRs. Mark done here with progress N/8.
+
+### Queue (in order)
+- [ ] D1 Typography & hierarchy: tune textTheme in appTheme (display/headline/title sizes, letter-spacing, weights), make head() use theme style, consistent section rhythm with Space tokens.
+- [ ] D2 «Сегодня» hero: calm header with date and greeting, primary hero card with tonal surface, consistent card anatomy (icon, title, subtitle, action) for all home blocks.
+- [ ] D3 Navigation polish: NavigationBar indicator/shape/height, filled icon when selected, outlined otherwise, Haptic.select on tab change, smooth tab content cross-fade.
+- [ ] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
+- [ ] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
+- [ ] D6 Reader & groups polish: chapter header styling, quote/highlight cards, pleasant reading progress, consistent page tones.
+- [ ] D7 Dark theme & contrast audit: refine dark surfaces, check every palette for 4.5:1 with a test, fix weak contrast.
+- [ ] D8 Final polish pass: consistency sweep (spacing, radii, icons style), refresh screenshot tests/README screenshots, update RELEASE.md draft section «Моя опора 3.4.0» (do not release).
+
+### Session 3 log
+#### D1 plan — typography & hierarchy (2026-12-29)
+- Goal: one type scale in appTheme (new lib/typography.dart, weights 400/600, tighter letter-spacing on headings, body line height 1.45); head() uses titleLarge; section spacing from Space tokens. Non-goals: reader text (typeSize/leading), layout changes.
+- Files: lib/typography.dart, lib/style.dart, lib/main.dart, test/typography_test.dart.
+- Steps: [ ] code; [ ] tests; [ ] analyze/test/APK; [ ] log.
