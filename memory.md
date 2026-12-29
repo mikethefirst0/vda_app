@@ -2048,7 +2048,7 @@ Rules:
 ### Queue (in order)
 - [x] D1 Typography & hierarchy: tune textTheme in appTheme (display/headline/title sizes, letter-spacing, weights), make head() use theme style, consistent section rhythm with Space tokens.
 - [x] D2 «Сегодня» hero: calm header with date and greeting, primary hero card with tonal surface, consistent card anatomy (icon, title, subtitle, action) for all home blocks.
-- [ ] D3 Navigation polish: NavigationBar indicator/shape/height, filled icon when selected, outlined otherwise, Haptic.select on tab change, smooth tab content cross-fade.
+- [x] D3 Navigation polish: NavigationBar indicator/shape/height, filled icon when selected, outlined otherwise, Haptic.select on tab change, smooth tab content cross-fade.
 - [ ] D4 State transitions: AnimatedSwitcher/AnimatedSize for loading → content → error across key screens; Hero from list card to detail where it fits (book, meeting, step).
 - [ ] D5 Settings redesign: grouped sections in tonal cards with leading icons and short subtitles, Pressable rows, clear destructive zone for wipe.
 - [ ] D6 Reader & groups polish: chapter header styling, quote/highlight cards, pleasant reading progress, consistent page tones.
@@ -2065,3 +2065,8 @@ Rules:
 - lib/today.dart: TodayHeader (weekday date + greeting by hour, refresh on resume), blockBadge/blockHeader/homeTile anatomy; day card is a solid primaryContainer hero (no gradient; date moved to header); step, evening, backup, update, reminder and grouped tiles share the anatomy; badge hidden in blockHeader at very large text.
 - Tests: test/today_test.dart (incl. 200% text, light/dark); home/step_day/l10n_today tests adjusted to the taller home.
 - Verified: analyze clean, 568 passed / 37 skipped, debug arm64 APK OK. Progress: 2/8. Next: D3.
+#### D3 — navigation polish (2026-12-29)
+- lib/navigation.dart: appNavigationBar (outlined/filled icons, Haptic.select only on a real tab change) and TabFade (fade-through, leaving tab ignores taps/semantics, per-tab scroll state; instant when motion is off). navigationTheme in lib/style.dart: height 72, rounded indicator, heavier selected label, paper-aware background.
+- Practices tab icon changed edit_note -> note_alt (needs a distinct filled variant).
+- Tests: test/navigation_test.dart (incl. 200% text, label contrast in all palettes/themes/paper).
+- Verified: analyze clean, 574 passed / 37 skipped, debug arm64 APK OK. Commit 8c11df3 (local). Progress: 3/8. Next: D4 state transitions.
